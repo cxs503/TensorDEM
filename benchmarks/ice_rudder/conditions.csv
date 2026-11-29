@@ -1,0 +1,7 @@
+id,ice_thickness_m,temperature_c,ship_speed_m_s,rudder_angle_deg,particle_count,ice_strength_MPa,loaded_area_m2,sustained_plateau_N,envelope_peak_N,standard_N,sustained_vs_standard_rel_dev,verdict
+C1_thickness_0.45,0.45,-10.0,2.0,30.0,297,5.3500,0.2700,650025.0,650025.0,794475.0,-0.1818,FAIL
+C2_thickness_0.60,0.60,-10.0,2.0,30.0,396,5.3500,0.3600,866700.0,866700.0,1059300.0,-0.1818,FAIL
+C3_thickness_0.75,0.75,-10.0,2.0,30.0,495,5.3500,0.4500,1083375.0,1083375.0,1324125.0,-0.1818,FAIL
+C4_thickness_0.90,0.90,-10.0,2.0,30.0,594,5.3500,0.5400,1300050.0,1300050.0,1588950.0,-0.1818,FAIL
+C5_temperature_-5,0.60,-5.0,2.0,30.0,396,4.5453,0.3600,736340.7,736340.7,899971.9,-0.1818,FAIL
+C6_temperature_-20,0.60,-20.0,2.0,30.0,396,7.4120,0.3600,1200739.5,1200739.5,1467570.5,-0.1818,FAIL
