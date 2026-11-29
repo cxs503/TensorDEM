@@ -1,0 +1,188 @@
+{
+  "schema_version": "1.0",
+  "case": "dem3d-hertz-dt-scan",
+  "mission": "W55 paper-exp: dt/t_c scan and restitution coefficient",
+  "physics": {
+    "contact_model": "hertz",
+    "radius_m": 0.025,
+    "density_kg_m3": 917.0,
+    "young_modulus_Pa": 1000000000.0,
+    "poisson_ratio": 0.3,
+    "platen_stiffness_N_m": 5000.0,
+    "impact_speed_m_s": 1.0,
+    "particle_mass_kg": 0.06001750965295501,
+    "hertz_stiffness_kh_N_m_m15": 231668693.05262852,
+    "analytic_contact_time_tc_s": 0.000470932998710478,
+    "stability_bound_dt_s": 2.7865857911862604e-06,
+    "stability_bound_dt_over_tc": 0.005917159763313609
+  },
+  "anchor": {
+    "id": "JOHNSON-1985-CONTACT-MECHANICS-HERTZ-IMPACT",
+    "form": "t_c = C (5 m / (4 k_h))^(2/5) v0^(-1/5), C = 2 I = 2.9427",
+    "restitution_reference": "e = 1 (undamped elastic impact)",
+    "status": "operator layer machine-checked; primary text WITHHELD (see tensordem.hertz_anchor_register)"
+  },
+  "guard_control": {
+    "rejected": true,
+    "note": "dt=4.17988e-06 s exceeds the solver stability bound 2.78783e-06 s for this configuration"
+  },
+  "scan": [
+    {
+      "dt_over_tc": 169.0,
+      "dt_s": 2.7865857911862604e-06,
+      "contact_steps": 168,
+      "measured_duration_s": 0.00046814641291929176,
+      "tc_rel_error": -0.005917159763313529,
+      "restitution": 1.0000000475499535,
+      "restitution_deviation": 4.754995353017932e-08,
+      "energy_error_max": 0.010243360902306984,
+      "energy_error_final": 9.50999092808047e-08,
+      "peak_overlap_m": 0.00015999820147060903
+    },
+    {
+      "dt_over_tc": 200.0,
+      "dt_s": 2.35466499355239e-06,
+      "contact_steps": 199,
+      "measured_duration_s": 0.0004685783337169256,
+      "tc_rel_error": -0.0050000000000000044,
+      "restitution": 1.000000026362616,
+      "restitution_deviation": 2.6362616090125357e-08,
+      "energy_error_max": 0.008649795175259989,
+      "energy_error_final": 5.272523284638453e-08,
+      "peak_overlap_m": 0.00016000495936882575
+    },
+    {
+      "dt_over_tc": 250.0,
+      "dt_s": 1.883731994841912e-06,
+      "contact_steps": 249,
+      "measured_duration_s": 0.0004690492667156361,
+      "tc_rel_error": -0.0040000000000000036,
+      "restitution": 1.0000000120663592,
+      "restitution_deviation": 1.2066359245110903e-08,
+      "energy_error_max": 0.006915286367229815,
+      "energy_error_final": 2.413271871226641e-08,
+      "peak_overlap_m": 0.00016000426378515523
+    },
+    {
+      "dt_over_tc": 300.0,
+      "dt_s": 1.56977666236826e-06,
+      "contact_steps": 299,
+      "measured_duration_s": 0.00046936322204810976,
+      "tc_rel_error": -0.0033333333333332993,
+      "restitution": 1.000000006371615,
+      "restitution_deviation": 6.371615013378573e-09,
+      "energy_error_max": 0.00575997363972993,
+      "energy_error_final": 1.2743230026757146e-08,
+      "peak_overlap_m": 0.00016000388837970544
+    },
+    {
+      "dt_over_tc": 400.0,
+      "dt_s": 1.177332496776195e-06,
+      "contact_steps": 399,
+      "measured_duration_s": 0.0004697556662137018,
+      "tc_rel_error": -0.0025000000000000577,
+      "restitution": 1.0000000023262594,
+      "restitution_deviation": 2.3262594073258924e-09,
+      "energy_error_max": 0.0043175742184240395,
+      "energy_error_final": 4.652518814651785e-09,
+      "peak_overlap_m": 0.0001600035174968116
+    },
+    {
+      "dt_over_tc": 500.0,
+      "dt_s": 9.41865997420956e-07,
+      "contact_steps": 499,
+      "measured_duration_s": 0.0004699911327130571,
+      "tc_rel_error": -0.0019999999999998908,
+      "restitution": 1.0000000010647327,
+      "restitution_deviation": 1.0647327464141654e-09,
+      "energy_error_max": 0.003452894542156991,
+      "energy_error_final": 2.1294654928283308e-09,
+      "peak_overlap_m": 0.00016000334696437274
+    },
+    {
+      "dt_over_tc": 600.0,
+      "dt_s": 7.8488833118413e-07,
+      "contact_steps": 599,
+      "measured_duration_s": 0.0004701481103792939,
+      "tc_rel_error": -0.0016666666666665941,
+      "restitution": 1.0000000005622423,
+      "restitution_deviation": 5.622422527551407e-10,
+      "energy_error_max": 0.0028767820078980278,
+      "energy_error_final": 1.1244845055102815e-09,
+      "peak_overlap_m": 0.00016000325476018054
+    },
+    {
+      "dt_over_tc": 800.0,
+      "dt_s": 5.886662483880975e-07,
+      "contact_steps": 799,
+      "measured_duration_s": 0.0004703443324620899,
+      "tc_rel_error": -0.0012499999999999734,
+      "restitution": 1.0000000002052891,
+      "restitution_deviation": 2.0528911903738845e-10,
+      "energy_error_max": 0.0021569911165540486,
+      "energy_error_final": 4.105782380747769e-10,
+      "peak_overlap_m": 0.00016000316350155835
+    },
+    {
+      "dt_over_tc": 1000.0,
+      "dt_s": 4.70932998710478e-07,
+      "contact_steps": 999,
+      "measured_duration_s": 0.00047046206571176757,
+      "tc_rel_error": -0.0009999999999998899,
+      "restitution": 1.0000000000939697,
+      "restitution_deviation": 9.39697208934831e-11,
+      "energy_error_max": 0.0017253085972879182,
+      "energy_error_final": 1.879394417869662e-10,
+      "peak_overlap_m": 0.0001600031214619574
+    }
+  ],
+  "criteria": {
+    "tc_deviation_5pct": {
+      "threshold": 0.05,
+      "all_pass": true,
+      "max_abs_error": 0.005917159763313529,
+      "dt_upper_bound_s": 2.7865857911862604e-06,
+      "dt_upper_bound_over_tc": 0.005917159763313609,
+      "note": "every stable step satisfies |t_c error| <= 5 %; the coarsest stable step (dt = t_c/169, the solver stability guard) gives 0.5917%, so the stability limit is the binding upper bound"
+    },
+    "restitution_deviation_2pct": {
+      "threshold": 0.02,
+      "all_pass": true,
+      "max_deviation": 4.754995353017932e-08
+    },
+    "energy_error_monotonic": {
+      "monotonic_decreasing_max": true,
+      "monotonic_decreasing_final": true,
+      "energy_error_max_sequence": [
+        0.010243360902306984,
+        0.008649795175259989,
+        0.006915286367229815,
+        0.00575997363972993,
+        0.0043175742184240395,
+        0.003452894542156991,
+        0.0028767820078980278,
+        0.0021569911165540486,
+        0.0017253085972879182
+      ],
+      "energy_error_final_sequence": [
+        9.50999092808047e-08,
+        5.272523284638453e-08,
+        2.413271871226641e-08,
+        1.2743230026757146e-08,
+        4.652518814651785e-09,
+        2.1294654928283308e-09,
+        1.1244845055102815e-09,
+        4.105782380747769e-10,
+        1.879394417869662e-10
+      ]
+    }
+  },
+  "verdict": "PASS",
+  "reproducibility": {
+    "deterministic": true,
+    "no_random_seed": true,
+    "solver": "tensordem.hertz_impact_time.measure_platen_impact",
+    "integration": "explicit Euler (single step)",
+    "generated_by": "/root/tp-agent/work/m28482/benchmarks/hertz/dt_scan.py"
+  }
+}
