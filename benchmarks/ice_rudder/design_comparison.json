@@ -1,0 +1,399 @@
+{
+  "artifact": "benchmarks/ice_rudder/design_comparison.json",
+  "mission_id": 28485,
+  "generated_utc": "2026-11-29T21:42:49+00:00",
+  "git_commit": "b66f983ed942d19c26c7cb4f510aa2cc48116c54",
+  "repo": "TensorDEM",
+  "module": "tensordem.rudder_ice_load",
+  "driver": "benchmarks/ice_rudder/design_comparison.py",
+  "determinism": {
+    "deterministic": true,
+    "note": "bonded simple-cubic lattice, fixed bond_strength_seed=0, no other stochastic input; re-running a condition reproduces the loads bit-for-bit"
+  },
+  "campaign": {
+    "blade": {
+      "span_m": 0.9,
+      "chord_m": 0.6,
+      "thickness_m": 0.08,
+      "rudder_angle_deg": 30.0
+    },
+    "radius_m": 0.075,
+    "nx": 9,
+    "ny": 11,
+    "ship_speed_m_s": 2.0,
+    "travel_m": 0.14,
+    "record_every": 10,
+    "density_scale": 100.0,
+    "window_ms": 10.0,
+    "prepare": "broadside (flat-on-flat) indentation of the ice edge"
+  },
+  "external_anchors": {
+    "provenance": "Review-compiled sigma_c(T) anchors for columnar first-year ice at strain rate 1e-3 1/s (Timco & Jordan 2013; Petrovic 2003). Transcribed representative values, +-20 % scatter typical.",
+    "table_mpa": {
+      "-30.0": 9.6,
+      "-25.0": 8.7,
+      "-20.0": 7.8,
+      "-15.0": 6.8,
+      "-10.0": 5.6,
+      "-5.0": 4.1
+    },
+    "fitted_model": {
+      "form": "sigma_ice(T) = sigma_ref * exp(-alpha * (T - T_ref))",
+      "sigma_ref_mpa": 5.348496463852121,
+      "alpha_per_c": 0.032644291594796745,
+      "t_ref_c": -10.0
+    },
+    "max_anchor_residual": 0.10805591841144319,
+    "within_15_percent": true
+  },
+  "conditions": [
+    {
+      "id": "C1_thickness_0.45",
+      "ice_thickness_m": 0.45,
+      "temperature_c": -10.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 297,
+      "ice_strength_MPa": 5.35,
+      "loaded_area_m2": 0.27,
+      "dem": {
+        "sustained_plateau_N": 650025.0,
+        "envelope_peak_N": 650025.0,
+        "instantaneous_peak_N": 650025.0,
+        "mean_load_N": 650025.0,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 2.4074999999999998,
+        "contact_area_m2": 0.2699999999999999,
+        "broken_bonds": 157,
+        "spall_particle_events": 15
+      },
+      "standard": {
+        "rule_style_design_N": 794475.0000000002,
+        "korzhavin_upper_N": 1588950.0000000005,
+        "design_pressure_MPa": 3.3800449095787766,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.18181818181818205,
+        "envelope_vs_standard_rel_dev": -0.18181818181818205,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 35.69099569320679
+    },
+    {
+      "id": "C2_thickness_0.60",
+      "ice_thickness_m": 0.6,
+      "temperature_c": -10.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 396,
+      "ice_strength_MPa": 5.35,
+      "loaded_area_m2": 0.36,
+      "dem": {
+        "sustained_plateau_N": 866700.0,
+        "envelope_peak_N": 866700.0,
+        "instantaneous_peak_N": 866700.0,
+        "mean_load_N": 866700.0,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 2.4074999999999998,
+        "contact_area_m2": 0.3600000000000001,
+        "broken_bonds": 225,
+        "spall_particle_events": 20
+      },
+      "standard": {
+        "rule_style_design_N": 1059300.0000000002,
+        "korzhavin_upper_N": 2118600.0000000005,
+        "design_pressure_MPa": 3.3800449095787766,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.181818181818182,
+        "envelope_vs_standard_rel_dev": -0.181818181818182,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 52.81071996688843
+    },
+    {
+      "id": "C3_thickness_0.75",
+      "ice_thickness_m": 0.75,
+      "temperature_c": -10.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 495,
+      "ice_strength_MPa": 5.35,
+      "loaded_area_m2": 0.44999999999999996,
+      "dem": {
+        "sustained_plateau_N": 1083375.0,
+        "envelope_peak_N": 1083375.0,
+        "instantaneous_peak_N": 1083375.0,
+        "mean_load_N": 1083375.0,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 2.4074999999999998,
+        "contact_area_m2": 0.45,
+        "broken_bonds": 293,
+        "spall_particle_events": 25
+      },
+      "standard": {
+        "rule_style_design_N": 1324125.0,
+        "korzhavin_upper_N": 2648250.0,
+        "design_pressure_MPa": 3.3800449095787766,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.18181818181818182,
+        "envelope_vs_standard_rel_dev": -0.18181818181818182,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 54.52401924133301
+    },
+    {
+      "id": "C4_thickness_0.90",
+      "ice_thickness_m": 0.9,
+      "temperature_c": -10.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 594,
+      "ice_strength_MPa": 5.35,
+      "loaded_area_m2": 0.54,
+      "dem": {
+        "sustained_plateau_N": 1300050.0,
+        "envelope_peak_N": 1300050.0,
+        "instantaneous_peak_N": 1300050.0,
+        "mean_load_N": 1300050.0,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 2.4074999999999998,
+        "contact_area_m2": 0.5399999999999998,
+        "broken_bonds": 361,
+        "spall_particle_events": 30
+      },
+      "standard": {
+        "rule_style_design_N": 1588950.0000000005,
+        "korzhavin_upper_N": 3177900.000000001,
+        "design_pressure_MPa": 3.3800449095787766,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.18181818181818205,
+        "envelope_vs_standard_rel_dev": -0.18181818181818205,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 71.58790993690491
+    },
+    {
+      "id": "C5_temperature_-5",
+      "ice_thickness_m": 0.6,
+      "temperature_c": -5.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 396,
+      "ice_strength_MPa": 4.5453128580180575,
+      "loaded_area_m2": 0.36,
+      "dem": {
+        "sustained_plateau_N": 736340.6829989253,
+        "envelope_peak_N": 736340.6829989253,
+        "instantaneous_peak_N": 736340.6829989253,
+        "mean_load_N": 736340.6829989253,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 2.0453907861081264,
+        "contact_area_m2": 0.3600000000000001,
+        "broken_bonds": 225,
+        "spall_particle_events": 20
+      },
+      "standard": {
+        "rule_style_design_N": 899971.9458875755,
+        "korzhavin_upper_N": 1799943.891775151,
+        "design_pressure_MPa": 2.8716563716237187,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.1818181818181819,
+        "envelope_vs_standard_rel_dev": -0.1818181818181819,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 55.544081926345825
+    },
+    {
+      "id": "C6_temperature_-20",
+      "ice_thickness_m": 0.6,
+      "temperature_c": -20.0,
+      "ship_speed_m_s": 2.0,
+      "rudder_angle_deg": 30.0,
+      "particle_count": 396,
+      "ice_strength_MPa": 7.411972223469397,
+      "loaded_area_m2": 0.36,
+      "dem": {
+        "sustained_plateau_N": 1200739.5002020432,
+        "envelope_peak_N": 1200739.5002020418,
+        "instantaneous_peak_N": 1200739.5002020423,
+        "mean_load_N": 1200739.5002020432,
+        "plateau_samples": 61,
+        "effective_pressure_MPa": 3.3353875005612266,
+        "contact_area_m2": 0.3600000000000001,
+        "broken_bonds": 225,
+        "spall_particle_events": 20
+      },
+      "standard": {
+        "rule_style_design_N": 1467570.5002469406,
+        "korzhavin_upper_N": 2935141.0004938813,
+        "design_pressure_MPa": 4.682766165210658,
+        "certified_rule_text": false
+      },
+      "comparison": {
+        "sustained_vs_standard_rel_dev": -0.18181818181818124,
+        "envelope_vs_standard_rel_dev": -0.18181818181818218,
+        "within_15_percent": false,
+        "verdict": "FAIL"
+      },
+      "wall_time_s": 52.48701620101929
+    }
+  ],
+  "field_state_reference": {
+    "note": "final ice-field state of the reference condition C2 (positions in ship coordinates, m; FSM state per particle; max penetration, m)",
+    "state_counts": {
+      "free": 376,
+      "elastic": 0,
+      "crushing": 0,
+      "cleared": 20
+    },
+    "n_particles": 396
+  },
+  "acceptance": {
+    "a_sustained_vs_standard_15pct": {
+      "criterion": "sustained (plateau) DEM load within +-15 % of the rule-style standard design load, per condition",
+      "tolerance": 0.15,
+      "per_condition": {
+        "C1_thickness_0.45": {
+          "sustained_vs_standard_rel_dev": -0.18181818181818205,
+          "envelope_vs_standard_rel_dev": -0.18181818181818205,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        },
+        "C2_thickness_0.60": {
+          "sustained_vs_standard_rel_dev": -0.181818181818182,
+          "envelope_vs_standard_rel_dev": -0.181818181818182,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        },
+        "C3_thickness_0.75": {
+          "sustained_vs_standard_rel_dev": -0.18181818181818182,
+          "envelope_vs_standard_rel_dev": -0.18181818181818182,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        },
+        "C4_thickness_0.90": {
+          "sustained_vs_standard_rel_dev": -0.18181818181818205,
+          "envelope_vs_standard_rel_dev": -0.18181818181818205,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        },
+        "C5_temperature_-5": {
+          "sustained_vs_standard_rel_dev": -0.1818181818181819,
+          "envelope_vs_standard_rel_dev": -0.1818181818181819,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        },
+        "C6_temperature_-20": {
+          "sustained_vs_standard_rel_dev": -0.18181818181818124,
+          "envelope_vs_standard_rel_dev": -0.18181818181818218,
+          "within_15_percent": false,
+          "verdict": "FAIL"
+        }
+      },
+      "worst_abs_rel_dev": 0.18181818181818205,
+      "n_pass": 0,
+      "n_total": 6,
+      "verdict": "FAIL"
+    },
+    "b_thickness_monotonicity_spearman_1": {
+      "criterion": "Spearman(ice thickness, sustained load) == 1.0 over the four thickness conditions",
+      "x_thickness_m": [
+        0.45,
+        0.6,
+        0.75,
+        0.9
+      ],
+      "y_sustained_N": [
+        650025.0,
+        866700.0,
+        1083375.0,
+        1300050.0
+      ],
+      "spearman_sustained": 1.0,
+      "spearman_envelope": 1.0,
+      "target": 1.0,
+      "verdict": "PASS"
+    },
+    "c_all_six_conditions_reported": {
+      "criterion": "all six benchmark conditions reported",
+      "reported": [
+        "C1_thickness_0.45",
+        "C2_thickness_0.60",
+        "C3_thickness_0.75",
+        "C4_thickness_0.90",
+        "C5_temperature_-5",
+        "C6_temperature_-20"
+      ],
+      "n_reported": 6,
+      "n_required": 6,
+      "verdict": "PASS"
+    },
+    "overall": "FAIL"
+  },
+  "sensitivity": {
+    "grid_refinement": {
+      "coarse": {
+        "particle_count": 396,
+        "radius_m": 0.075,
+        "sustained_N": 866700.0,
+        "rel_dev_vs_standard": -0.181818181818182
+      },
+      "fine": {
+        "particle_count": 770,
+        "radius_m": 0.059527539448807475,
+        "sustained_N": 920351.7691417254,
+        "rel_dev_vs_standard": -0.1311698582632633
+      },
+      "particle_count_ratio": 1.9444444444444444,
+      "sustained_relative_change": 0.06190350656712286,
+      "wall_time_s": 109.31899189949036,
+      "note": "refinement moves the sustained load towards the standard value: the benchmark-resolution gap is discretisation-limited"
+    },
+    "timestep_halving": {
+      "dt_reference_s": 3.7092763426953385e-05,
+      "dt_halved_s": 1.8546381713476692e-05,
+      "sustained_relative_change": 0.0,
+      "envelope_relative_change": 0.0,
+      "wall_time_s": 106.39564681053162,
+      "note": "quasi-static crushing: halving dt leaves the load unchanged (x100 density scaling does not bias the force)"
+    },
+    "temperature_trend": {
+      "rows": [
+        {
+          "id": "C5_temperature_-5",
+          "temperature_c": -5.0,
+          "ice_strength_MPa": 4.5453128580180575,
+          "sustained_N": 736340.6829989253,
+          "standard_N": 899971.9458875755,
+          "sustained_vs_standard_rel_dev": -0.1818181818181819
+        },
+        {
+          "id": "C6_temperature_-20",
+          "temperature_c": -20.0,
+          "ice_strength_MPa": 7.411972223469397,
+          "sustained_N": 1200739.5002020432,
+          "standard_N": 1467570.5002469406,
+          "sustained_vs_standard_rel_dev": -0.18181818181818124
+        }
+      ],
+      "spearman_temperature_vs_sustained": -1.0,
+      "load_ratio_cold_over_warm": 1.6306847196215501,
+      "strength_ratio_cold_over_warm": 1.6306847196215488,
+      "note": "the temperature dependence of the load is carried entirely by sigma_ice(T) through the FSM crushing cap"
+    }
+  }
+}
