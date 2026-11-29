@@ -1,0 +1,227 @@
+{
+  "task_key": "paper-exp-ice-polygon-floe-field-2",
+  "mission_id": 28486,
+  "topic": "ice-polygon-floe-field",
+  "experiment": "领域实验与锚对比 (domain experiment and anchor comparison)",
+  "generated_at": "2026-11-29T19:03:11+00:00",
+  "t1_anchor_status": "WITHHELD",
+  "t1_anchor_reason": "ISO 19906:2019 正本不可得，锚核销未销项前不得用本项结果做达标判决",
+  "design": {
+    "decision": "比较4种FSD族在相同覆盖度下的冰多边形场尺寸分布一致性",
+    "alternatives": [
+      "A: 4 FSD族在phi=0.85下直接比较（本方案）",
+      "B: 固定FSD族扫描覆盖度（T1完成后做）",
+      "C: 与ISO 19906 p(A)律对比（T1核销后做）"
+    ],
+    "hypothesis": "不同FSD族产生的冰多边形场在尺寸分布上有可量化的差异",
+    "metrics": [
+      "K-S检验p值（>0.05表示分布无显著差异）",
+      "中位尺寸偏差（≤15%表示尺寸接近）",
+      "均值偏差"
+    ],
+    "conditions": "4 FSD族 × 1覆盖度(0.85) × 4种子 = 16个算例",
+    "predeclared_thresholds": {
+      "ks_p_threshold": 0.05,
+      "median_dev_threshold_pct": 15.0
+    },
+    "stopping_rule": "全量生成16个算例后统一计算，不中途停止"
+  },
+  "conditions": {
+    "coverage": 0.85,
+    "n_floes": 400,
+    "seeds": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "fsd_families": [
+      "PowerLawFSD(2.5)",
+      "LogNormalFSD(0.5)",
+      "BimodalFSD()",
+      "DeltaFSD(5.0)"
+    ]
+  },
+  "per_family": {
+    "PowerLawFSD(2.5)": {
+      "n_floes_total": 1600,
+      "r_eq_mean": 5.561295225976277,
+      "r_eq_median": 5.000020803902379,
+      "r_eq_std": 1.7859338374390743,
+      "r_eq_min": 3.544329292723718,
+      "r_eq_max": 10.588926791804361,
+      "seeds": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "LogNormalFSD(0.5)": {
+      "n_floes_total": 1600,
+      "r_eq_mean": 5.5874594223899,
+      "r_eq_median": 4.999981865320693,
+      "r_eq_std": 2.7744990253897206,
+      "r_eq_min": 1.1987401336164036,
+      "r_eq_max": 20.85525885996712,
+      "seeds": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "BimodalFSD()": {
+      "n_floes_total": 1600,
+      "r_eq_mean": 4.9012280501604115,
+      "r_eq_median": 4.999516920360412,
+      "r_eq_std": 2.773660097857562,
+      "r_eq_min": 0.8497074949923484,
+      "r_eq_max": 12.573988420279791,
+      "seeds": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "DeltaFSD(5.0)": {
+      "n_floes_total": 1600,
+      "r_eq_mean": 4.999999992611528,
+      "r_eq_median": 4.999990020574591,
+      "r_eq_std": 0.00027181743799531714,
+      "r_eq_min": 4.9986036538635465,
+      "r_eq_max": 5.0038263873221425,
+      "seeds": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "pairwise_comparison": [
+    {
+      "pair": "PowerLawFSD(2.5) vs LogNormalFSD(0.5)",
+      "fam_a": "PowerLawFSD(2.5)",
+      "fam_b": "LogNormalFSD(0.5)",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.2325,
+      "ks_p_value": 2.541072775109281e-38,
+      "ks_p_pass": false,
+      "median_a_m": 5.000020803902379,
+      "median_b_m": 4.999981865320693,
+      "median_dev_pct": 0.0007787683934205512,
+      "median_dev_pass": true,
+      "mean_a_m": 5.561295225976277,
+      "mean_b_m": 5.5874594223899,
+      "mean_dev_pct": 0.46826642371268756
+    },
+    {
+      "pair": "PowerLawFSD(2.5) vs BimodalFSD()",
+      "fam_a": "PowerLawFSD(2.5)",
+      "fam_b": "BimodalFSD()",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.4475,
+      "ks_p_value": 1.365186419907241e-144,
+      "ks_p_pass": false,
+      "median_a_m": 5.000020803902379,
+      "median_b_m": 4.999516920360412,
+      "median_dev_pct": 0.010077628908535256,
+      "median_dev_pass": true,
+      "mean_a_m": 5.561295225976277,
+      "mean_b_m": 4.9012280501604115,
+      "mean_dev_pct": 11.868946872893119
+    },
+    {
+      "pair": "PowerLawFSD(2.5) vs DeltaFSD(5.0)",
+      "fam_a": "PowerLawFSD(2.5)",
+      "fam_b": "DeltaFSD(5.0)",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.5,
+      "ks_p_value": 3.702193226100049e-182,
+      "ks_p_pass": false,
+      "median_a_m": 5.000020803902379,
+      "median_b_m": 4.999990020574591,
+      "median_dev_pct": 0.0006156639941027936,
+      "median_dev_pass": true,
+      "mean_a_m": 5.561295225976277,
+      "mean_b_m": 4.999999992611528,
+      "mean_dev_pct": 10.092886828647272
+    },
+    {
+      "pair": "LogNormalFSD(0.5) vs BimodalFSD()",
+      "fam_a": "LogNormalFSD(0.5)",
+      "fam_b": "BimodalFSD()",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.2625,
+      "ks_p_value": 7.4120704332099e-49,
+      "ks_p_pass": false,
+      "median_a_m": 4.999981865320693,
+      "median_b_m": 4.999516920360412,
+      "median_dev_pct": 0.009298932932265308,
+      "median_dev_pass": true,
+      "mean_a_m": 5.5874594223899,
+      "mean_b_m": 4.9012280501604115,
+      "mean_dev_pct": 12.281635003551749
+    },
+    {
+      "pair": "LogNormalFSD(0.5) vs DeltaFSD(5.0)",
+      "fam_a": "LogNormalFSD(0.5)",
+      "fam_b": "DeltaFSD(5.0)",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.5,
+      "ks_p_value": 3.702193226100049e-182,
+      "ks_p_pass": false,
+      "median_a_m": 4.999981865320693,
+      "median_b_m": 4.999990020574591,
+      "median_dev_pct": 0.0001631054034989995,
+      "median_dev_pass": true,
+      "mean_a_m": 5.5874594223899,
+      "mean_b_m": 4.999999992611528,
+      "mean_dev_pct": 10.513891652158083
+    },
+    {
+      "pair": "BimodalFSD() vs DeltaFSD(5.0)",
+      "fam_a": "BimodalFSD()",
+      "fam_b": "DeltaFSD(5.0)",
+      "n_a": 1600,
+      "n_b": 1600,
+      "ks_statistic": 0.5,
+      "ks_p_value": 3.702193226100049e-182,
+      "ks_p_pass": false,
+      "median_a_m": 4.999516920360412,
+      "median_b_m": 4.999990020574591,
+      "median_dev_pct": 0.009462023168702227,
+      "median_dev_pass": true,
+      "mean_a_m": 4.9012280501604115,
+      "mean_b_m": 4.999999992611528,
+      "mean_dev_pct": 1.9754388519414234
+    }
+  ],
+  "summary": {
+    "n_pairs": 6,
+    "n_ks_pass": 0,
+    "n_median_pass": 6,
+    "overall_ks_pass": false,
+    "overall_median_pass": true,
+    "overall_pass": false,
+    "min_ks_p": 3.702193226100049e-182,
+    "max_ks_p": 2.541072775109281e-38,
+    "median_dev_range": [
+      0.0001631054034989995,
+      0.010077628908535256
+    ]
+  },
+  "verdict": "FAIL",
+  "verdict_reason": "K-S检验: 0/6 通过; 中位偏差: 6/6 通过; 整体: FAIL",
+  "note": "T1锚核销未销项，本结果仅用于内部一致性检查，不得作为与ISO 19906对标依据",
+  "timings": {
+    "generation_seconds": 29.397
+  }
+}
