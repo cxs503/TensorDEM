@@ -1,0 +1,244 @@
+{
+  "anchor": {
+    "anchor_id": "A1_pressure_area_exponent_and_reference",
+    "c_a_pa_m2ex": 1579658.645201085,
+    "exponent": -0.3,
+    "note": "unverified candidate triple from the T1 ledger; used only as a cross-check reference, never in a claim (claim gate)",
+    "usable_for_claim": false,
+    "verification_status": "UNVERIFIED_CANDIDATE"
+  },
+  "case_caliber": {
+    "dem_source": "artifacts/threefield/dem_sweep.json",
+    "dem_steps": 1500,
+    "ice_thickness_levels_m": [
+      0.3,
+      0.45,
+      0.6
+    ],
+    "unit_width_basis": "unit-width normalisation: the hull-ice DEM is run as a unit-width section and reports the bow reaction in N/m",
+    "unit_width_m": 1.0
+  },
+  "cases": [
+    {
+      "case_id": "h0.30",
+      "dem": {
+        "crushing_phase_resistance_per_width_N_m": 81.3428741822382,
+        "fragment_count": 9,
+        "layers": 6,
+        "max_contact_pressure_pa": 2296.108614655107,
+        "mean_contact_pressure_pa": 1328.2310092980758,
+        "particle_count": 216,
+        "peak_resistance_per_width_N_m": 119.5763167590758,
+        "resistance_per_width_N_m": 77.6343671475855,
+        "simulated_time_s": 0.12798219270886985
+      },
+      "deviation": {
+        "vs_inrepo_band_centre": {
+          "line_load_rel_dev_pct": 97.48308046461966
+        },
+        "vs_iso_anchor": {
+          "line_load_rel_dev_pct": 99.98858421212712,
+          "pressure_rel_dev_pct": 99.9414068639749
+        }
+      },
+      "inrepo_baseline_per_width": {
+        "band_centre_N": 67858.98608350998,
+        "band_centre_per_beam_N_m": 3084.499367432272,
+        "band_high_N": 84058.93681067252,
+        "band_low_N": 51659.035356347435,
+        "hull_beam_m": 22.0,
+        "hull_speed_m_s": 0.5,
+        "lindqvist_total_N": 51659.035356347435,
+        "provenance": "in-repo engineering baselines (Lindqvist/Riska structure); coefficient set is the implemented and documented set, used as a band, not a single authority (docs/threefield/FORMULAS.md)",
+        "riska_total_N": 84058.93681067252
+      },
+      "iso_anchor_converted": {
+        "area_m2": 0.3,
+        "force_n": 680061.402787335,
+        "line_load_n_per_m": 680061.402787335,
+        "pressure_mpa": 2.2668713426244502,
+        "pressure_pa": 2266871.34262445
+      },
+      "thickness_m": 0.3
+    },
+    {
+      "case_id": "h0.45",
+      "dem": {
+        "crushing_phase_resistance_per_width_N_m": 443.8720352973751,
+        "fragment_count": 200,
+        "layers": 9,
+        "max_contact_pressure_pa": 28825.854612637722,
+        "mean_contact_pressure_pa": 3985.261481937932,
+        "particle_count": 324,
+        "peak_resistance_per_width_N_m": 800.4368670764577,
+        "resistance_per_width_N_m": 37.55877712313284,
+        "simulated_time_s": 0.12798219270886985
+      },
+      "deviation": {
+        "vs_inrepo_band_centre": {
+          "line_load_rel_dev_pct": 99.4560155500228
+        },
+        "vs_iso_anchor": {
+          "line_load_rel_dev_pct": 99.9958418568608,
+          "pressure_rel_dev_pct": 99.80145574400309
+        }
+      },
+      "inrepo_baseline_per_width": {
+        "band_centre_N": 151896.45526513725,
+        "band_centre_per_beam_N_m": 6904.384330233512,
+        "band_high_N": 188194.29972849277,
+        "band_low_N": 115598.61080178173,
+        "hull_beam_m": 22.0,
+        "hull_speed_m_s": 0.5,
+        "lindqvist_total_N": 115598.61080178173,
+        "provenance": "in-repo engineering baselines (Lindqvist/Riska structure); coefficient set is the implemented and documented set, used as a band, not a single authority (docs/threefield/FORMULAS.md)",
+        "riska_total_N": 188194.29972849277
+      },
+      "iso_anchor_converted": {
+        "area_m2": 0.45,
+        "force_n": 903258.3984197417,
+        "line_load_n_per_m": 903258.3984197417,
+        "pressure_mpa": 2.0072408853772035,
+        "pressure_pa": 2007240.8853772036
+      },
+      "thickness_m": 0.45
+    },
+    {
+      "case_id": "h0.60",
+      "dem": {
+        "crushing_phase_resistance_per_width_N_m": 103.58312289078337,
+        "fragment_count": 17,
+        "layers": 12,
+        "max_contact_pressure_pa": 3381.1639040225878,
+        "mean_contact_pressure_pa": 1729.1712510219613,
+        "particle_count": 432,
+        "peak_resistance_per_width_N_m": 161.85215857629876,
+        "resistance_per_width_N_m": 103.58312289078337,
+        "simulated_time_s": 0.12798219270886985
+      },
+      "deviation": {
+        "vs_inrepo_band_centre": {
+          "line_load_rel_dev_pct": 99.15366688679883
+        },
+        "vs_iso_anchor": {
+          "line_load_rel_dev_pct": 99.99062395082701,
+          "pressure_rel_dev_pct": 99.90608820688747
+        }
+      },
+      "inrepo_baseline_per_width": {
+        "band_centre_N": 269259.0740042975,
+        "band_centre_per_beam_N_m": 12239.04881837716,
+        "band_high_N": 333573.25658320525,
+        "band_low_N": 204944.89142538974,
+        "hull_beam_m": 22.0,
+        "hull_speed_m_s": 0.5,
+        "lindqvist_total_N": 204944.89142538974,
+        "provenance": "in-repo engineering baselines (Lindqvist/Riska structure); coefficient set is the implemented and documented set, used as a band, not a single authority (docs/threefield/FORMULAS.md)",
+        "riska_total_N": 333573.25658320525
+      },
+      "iso_anchor_converted": {
+        "area_m2": 0.6,
+        "force_n": 1104763.0081667919,
+        "line_load_n_per_m": 1104763.0081667919,
+        "pressure_mpa": 1.8412716802779867,
+        "pressure_pa": 1841271.6802779867
+      },
+      "thickness_m": 0.6
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_id": "D1_dem_experiment_real_and_reproducible",
+      "measured": {
+        "bond_strength_seed": 0,
+        "cases_run": 3,
+        "dem_steps": 1500,
+        "deterministic": true,
+        "source_artifact": "artifacts/threefield/dem_sweep.json",
+        "source_sha256": "3c4e3f945eaed2f69d1e98b0014da67819124b3ae31bb321e8f3f61a0740552d"
+      },
+      "requirement": "the DEM hull-ice experiment is actually run (not mock, not random-seed noise) and reproducible",
+      "status": "PASS",
+      "why": "each case is a real moving-wedge bonded-particle DEM run (tensordem.threefield.hull_ice) with a fixed bond-strength seed; re-running the same command reproduces the numbers"
+    },
+    {
+      "criterion_id": "D2_three_cases_all_reported",
+      "measured": {
+        "cases_reported": 3,
+        "note": "all cases are reported with their full deviation rows; none is dropped because it does not match the anchor",
+        "thicknesses_m": [
+          0.3,
+          0.45,
+          0.6
+        ]
+      },
+      "requirement": ">=3 cases, all reported (not only the passing ones)",
+      "status": "PASS"
+    },
+    {
+      "criterion_id": "D3_anchor_comparison_admissible",
+      "measured": {
+        "anchor_usable_for_claim": false,
+        "blocked_until": "C1 passes: anchors transcribed verbatim with locators",
+        "domain_comparison_allowed": false,
+        "t1_overall": "HONEST_FAIL",
+        "t1_task_key": "paper-exp-ice-hull-propeller-threefield-1",
+        "t1_unmet": [
+          "C1_verbatim_transcription"
+        ]
+      },
+      "requirement": "the anchor comparison is admissible for a pass/fail verdict (requires T1 closed)",
+      "status": "FAIL",
+      "why": "T1 (external-anchor verification) is an honest FAIL on C1_verbatim_transcription: the ISO 19906:2019 primary text is absent from the worktree, so the registered pressure-area triple is an unverified candidate and the T1 ledger sets downstream_gate.domain_comparison_allowed=false.  Per the research-plan dependency order the comparison below is reported for the record but may not gate a verdict until T1 passes; a past FAIL is not re-judged here."
+    },
+    {
+      "criterion_id": "D4_relative_deviations_listed",
+      "measured": {
+        "cases": 3,
+        "items": [
+          "line_load vs ISO anchor (N/m)",
+          "pressure vs ISO anchor (Pa)",
+          "line_load vs in-repo band centre (N/m)"
+        ],
+        "items_per_case": 3,
+        "worst_iso_line_load_dev_pct": 99.9958418568608,
+        "worst_iso_pressure_dev_pct": 99.9414068639749
+      },
+      "requirement": "relative deviations listed item by item for every case",
+      "status": "PASS"
+    }
+  ],
+  "experiment": "exp-2 domain experiment and anchor comparison",
+  "generated_by": "scripts/build_ice_hull_propeller_comparison.py",
+  "git_revision": "b66f983ed942d19c26c7cb4f510aa2cc48116c54",
+  "protocol": "tensordem-ice-hull-propeller-comparison-v1",
+  "repository": "TensorDEM",
+  "study": "ice-hull-propeller-threefield",
+  "t1_dependency": {
+    "blocked_until": "C1 passes: anchors transcribed verbatim with locators",
+    "consequence": "per the dependency order, the anchor comparison below is reported for the record but is NOT admissible for a pass/fail verdict until T1 is closed",
+    "domain_comparison_allowed": false,
+    "t1_artifact": "benchmarks/anchors/ice-hull-propeller-threefield.json",
+    "t1_artifact_sha256": "d14b550912938d943dc805059dd3ff1de728ba8efc7e94d44c9bcd52777a435d",
+    "t1_overall": "HONEST_FAIL",
+    "t1_task_key": "paper-exp-ice-hull-propeller-threefield-1",
+    "t1_unmet": [
+      "C1_verbatim_transcription"
+    ]
+  },
+  "task_key": "paper-exp-ice-hull-propeller-threefield-2",
+  "verdict": {
+    "criteria_met": 3,
+    "criteria_total": 4,
+    "headline": "the DEM hull-ice experiment is real and reproducible at three ice thicknesses (D1, D2, D4 pass), but the anchor comparison is NOT admissible for a pass/fail verdict because T1 (external-anchor verification) is an honest FAIL: the ISO 19906:2019 anchors are unverified candidates, so the listed deviations measure agreement with a recalled triple, not with the standard",
+    "met": [
+      "D1_dem_experiment_real_and_reproducible",
+      "D2_three_cases_all_reported",
+      "D4_relative_deviations_listed"
+    ],
+    "overall": "HONEST_FAIL",
+    "unmet": [
+      "D3_anchor_comparison_admissible"
+    ]
+  }
+}
