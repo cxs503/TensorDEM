@@ -1,0 +1,202 @@
+{
+  "schema": "ice-ridge-pipeline-seabed-bearing/comparison/v1",
+  "task_key": "paper-exp-ice-ridge-pipeline-seabed-bearing-2",
+  "project": "ice-ridge-pipeline-seabed-bearing",
+  "experiment": 2,
+  "experiment_name": "领域实验（DEM 耦合承载力）vs ISO 形式包络",
+  "generated_at_utc": "2026-11-30T07:30:11Z",
+  "generator_script": "scripts/run_ice_ridge_pipeline_seabed_bearing.py",
+  "ice_thickness_conditions": [
+    0.3,
+    0.5,
+    1.0
+  ],
+  "soil_cohesion_values": [
+    30000.0,
+    15000.0,
+    45000.0
+  ],
+  "keel_parameters": {
+    "keel_depth_m": 6.0,
+    "keel_width_m": 12.0,
+    "porosity": 0.1
+  },
+  "pipe_parameters": {
+    "outer_diameter_m": 0.914,
+    "wall_thickness_m": 0.0159,
+    "young_modulus_pa": 207000000000.0,
+    "yield_strength_pa": 448000000.0
+  },
+  "acceptance_threshold": 0.15,
+  "total_cases": 3,
+  "successful_cases": 3,
+  "failed_cases": 0,
+  "total_time_s": 145.8560528755188,
+  "results": [
+    {
+      "case": {
+        "name": "v_cover0.30_su30",
+        "cover_depth": 0.3,
+        "su": 30000.0,
+        "keel_depth": 6.0,
+        "keel_width": 12.0,
+        "particle_radius": 0.5,
+        "loading": "vertical",
+        "pipe_response": "compliant",
+        "dt": 0.00021498809427924183,
+        "steps": 11610,
+        "time": 2.496011774582313,
+        "particles": 38,
+        "broken_bonds": 52
+      },
+      "dem": {
+        "peak_load_per_length": 286128.2695328293,
+        "residual_load_per_length": 157490.26339656784,
+        "softening_ratio": 0.44958160319598206,
+        "displacement_at_peak": -3.214117661690108e-05,
+        "keel_penetration_final": 0.8643293679539269,
+        "pipe_displacement_final": 0.9005127380958169,
+        "pipe_displacement_max": 0.9005127549171448
+      },
+      "iso": {
+        "vertical": {
+          "n_q": 1.0,
+          "n_c": 6.505417943107221,
+          "n_gamma": 0.0,
+          "overburden_stress_pa": 0.0,
+          "cohesion_pa": 30000.0,
+          "diameter_m": 0.914,
+          "depth_m": 1.214,
+          "q_term_n_per_m": 0.0,
+          "c_term_n_per_m": 178378.56000000003,
+          "gamma_term_n_per_m": 0.0,
+          "total_n_per_m": 178378.56000000003
+        },
+        "total_n_per_m": 178378.56000000003
+      },
+      "comparison": {
+        "dem_peak_load_per_length": 286128.2695328293,
+        "iso_total_n_per_m": 178378.56000000003,
+        "relative_deviation": 0.6040507868929386,
+        "abs_deviation": 0.6040507868929386,
+        "within_threshold": false,
+        "threshold": 0.15,
+        "dem_below_iso": false,
+        "ratio": 1.6040507868929386
+      }
+    },
+    {
+      "case": {
+        "name": "v_cover0.50_su15",
+        "cover_depth": 0.5,
+        "su": 15000.0,
+        "keel_depth": 6.0,
+        "keel_width": 12.0,
+        "particle_radius": 0.5,
+        "loading": "vertical",
+        "pipe_response": "compliant",
+        "dt": 0.00021498809427924183,
+        "steps": 13936,
+        "time": 2.9960740818763014,
+        "particles": 38,
+        "broken_bonds": 52
+      },
+      "dem": {
+        "peak_load_per_length": 110325.06265504264,
+        "residual_load_per_length": 92876.8499297359,
+        "softening_ratio": 0.15815275609552748,
+        "displacement_at_peak": 0.3057375527224231,
+        "keel_penetration_final": 1.0842141214064016,
+        "pipe_displacement_final": 0.9266148424179392,
+        "pipe_displacement_max": 0.9266148209571838
+      },
+      "iso": {
+        "vertical": {
+          "n_q": 1.0,
+          "n_c": 6.730363238512035,
+          "n_gamma": 0.0,
+          "overburden_stress_pa": 0.0,
+          "cohesion_pa": 15000.0,
+          "diameter_m": 0.914,
+          "depth_m": 1.4140000000000001,
+          "q_term_n_per_m": 0.0,
+          "c_term_n_per_m": 92273.28,
+          "gamma_term_n_per_m": 0.0,
+          "total_n_per_m": 92273.28
+        },
+        "total_n_per_m": 92273.28
+      },
+      "comparison": {
+        "dem_peak_load_per_length": 110325.06265504264,
+        "iso_total_n_per_m": 92273.28,
+        "relative_deviation": 0.19563391108501443,
+        "abs_deviation": 0.19563391108501443,
+        "within_threshold": false,
+        "threshold": 0.15,
+        "dem_below_iso": false,
+        "ratio": 1.1956339110850145
+      }
+    },
+    {
+      "case": {
+        "name": "v_cover1.00_su45",
+        "cover_depth": 1.0,
+        "su": 45000.0,
+        "keel_depth": 6.0,
+        "keel_width": 12.0,
+        "particle_radius": 0.5,
+        "loading": "vertical",
+        "pipe_response": "compliant",
+        "dt": 0.00021498809427924183,
+        "steps": 19750,
+        "time": 4.246014862016485,
+        "particles": 38,
+        "broken_bonds": 52
+      },
+      "dem": {
+        "peak_load_per_length": 292198.2098513185,
+        "residual_load_per_length": 279862.78058300336,
+        "softening_ratio": 0.04221596454883103,
+        "displacement_at_peak": 1.0500009839559772,
+        "keel_penetration_final": 1.330199074246463,
+        "pipe_displacement_final": 0.6556645013994283,
+        "pipe_displacement_max": 0.6556645035743713
+      },
+      "iso": {
+        "vertical": {
+          "n_q": 1.0,
+          "n_c": 7.292726477024069,
+          "n_gamma": 0.0,
+          "overburden_stress_pa": 0.0,
+          "cohesion_pa": 45000.0,
+          "diameter_m": 0.914,
+          "depth_m": 1.9140000000000001,
+          "q_term_n_per_m": 0.0,
+          "c_term_n_per_m": 299949.83999999997,
+          "gamma_term_n_per_m": 0.0,
+          "total_n_per_m": 299949.83999999997
+        },
+        "total_n_per_m": 299949.83999999997
+      },
+      "comparison": {
+        "dem_peak_load_per_length": 292198.2098513185,
+        "iso_total_n_per_m": 299949.83999999997,
+        "relative_deviation": -0.025843088126606312,
+        "abs_deviation": 0.025843088126606312,
+        "within_threshold": true,
+        "threshold": 0.15,
+        "dem_below_iso": true,
+        "ratio": 0.9741569118733937
+      }
+    }
+  ],
+  "summary": {
+    "cases_within_threshold": 1,
+    "cases_exceeding_threshold": 2,
+    "max_deviation": 0.6040507868929386,
+    "min_deviation": 0.025843088126606312,
+    "mean_deviation": 0.2751759287015198
+  },
+  "verdict": "FAIL",
+  "honest_fail_note": "2 case(s) exceed 15.0% threshold: v_cover0.30_su30: abs_dev=60.41%, v_cover0.50_su15: abs_dev=19.56%"
+}
