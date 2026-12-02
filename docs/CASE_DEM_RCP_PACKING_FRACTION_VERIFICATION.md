@@ -6,6 +6,30 @@
 > DOI: 10.1038/188910a0
 > **验收判据**：体积分数 φ ∈ [0.62, 0.66]；10000 球，无摩擦/低摩擦两档
 
+
+## 返修轮2 闭环（m29456，2026-12-02）
+
+maturity_gate 对原单 m18143 裁定 L1（证据链不全）。本轮补齐 L2-L4 证据并全部入库：
+
+| 证据键 | 工件 | 状态 |
+|---|---|---|
+| impl_files | `src/tensordem/deposition_packing.py`（913 行真实 DEM 实现） | 在库 |
+| entry | `benchmarks/case_rcp_deposition/run_case.py` | 在库 |
+| run_artifacts | `runs/deposition_n10000_mu0_kn4000_e0.1_seed{1,2,3}.json`、`runs/deposition_n10000_mu0.1_kn4000_e0.1_seed1.json` | 在库（git 跟踪） |
+| integration_callers | `src/tensordem/capabilities.py`、`tests/test_rcp_deposition.py`、`benchmarks/case_rcp_deposition/aggregate.py` | grep 可复核 |
+| benchmark | `runs/benchmark.json`（make_benchmark.py 程序化生成，ref vs got + 误差） | 在库 |
+| repro_cmd | 见 `runs/benchmark.json` 的 `repro_cmd` 字段 | 在库 |
+
+N=10000 生产运行结果（零手抄，取自 runs/*.json）：
+
+| 档 | φ_bulk | φ_corr | vs ref 0.6366 | 判定 |
+|---|---|---|---|---|
+| μ=0（无摩擦） | 0.64261 | 0.64042 | +0.907% | PASS（<3%） |
+| μ=0.1（低摩擦） | 0.62671 | 0.62449 | 带内 [0.62,0.66] | PASS |
+
+三 seed 极差 0.00045（<0.005）；7/7 门禁 PASS（`runs/benchmark.json`）。
+快测试子集 19/19 PASS（15.5 s）。论文级报告已发布（report id 26681）。
+
 ---
 
 ## ① 案例介绍（物理背景 / 几何 / 参数表）
