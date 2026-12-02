@@ -1,0 +1,47 @@
+{
+ "repo": "TensorDEM",
+ "scope": "m15279 CASE-BIAXIAL-SHEAR-BAND",
+ "mission_id": 29605,
+ "level": 3,
+ "verdict_by": "board-audit",
+ "evidence": {
+  "impl_files": [
+   "src/tensordem/biaxial_shear_band.py:1-920 (main, merged via PR 1286, merge commit c4aaefc2; run_biaxial_shear_band entry, Radon projection band-angle operator)"
+  ],
+  "entry": "benchmarks/biaxial_shear_band/run_benchmark.py:1-201 (main; THETA_REF_DEG=60.0, TOLERANCE=0.15, CONFIGS 4 configs, _run_one, main)",
+  "run_artifacts": "artifacts/biaxial_shear_band/{results.json,shear_band.png,final_field.npz} + logs/biaxial_shear_band_bench.log (per tensor_dev_missions id=15279 result.on_disk_changes; m15279 worktree recycled, artifacts not on main per discipline)",
+  "tests": "tests/test_biaxial_shear_band.py:1-115 (8 test functions; independently re-run on main e55adccc 2026-12-02: 15 passed in 5.79s)",
+  "integration_callers": [
+   "src/tensordem/capabilities.py:2086-2100 (capability dem.biaxial_shear_band registered, module_path=tensordem.biaxial_shear_band, test_path=tests/test_biaxial_shear_band.py)",
+   "src/tensordem/integration_callers.py:520-710 (run_biaxial_shear_band_case platform entry + CLI + check_biaxial_maturity_gate)"
+  ],
+  "benchmark": {
+   "anchor": "CASE-BIAXIAL-SHEAR-BAND",
+   "case_id": 179,
+   "metric": "shear band inclination vs anchor (deg)",
+   "tolerance": "<15% (owner standard)",
+   "ref_deg": 60.0,
+   "got_deg": [
+    44.25,
+    44.67
+   ],
+   "rel_err_pct": [
+    26.3,
+    25.6
+   ],
+   "within_tolerance": false,
+   "verdict": "m15279 own full run = honest FAIL (26.3%/25.6% > 15%); 2x 16x32 configs unresolved (honestly marked); anchor status=passed (2026-11-17) attributable to later rounds R7 ensemble (theta=55.00+/-2.07, n=8) + R10 literature verification (8.33%), NOT m15279"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/biaxial_shear_band/run_benchmark.py --workers 4 --out artifacts/biaxial_shear_band/results.json (executability verified by cluster job cj7067 on n330, --quick --workers 2, EXIT=0, runs/audit_m29605_quick.json written; first attempt cj7061 failed EXIT=1 on node-side path access, corrected and re-submitted)",
+  "external_anchor": [
+   "Desrues & Viggiani (2004) IJNAMG 28:279-321 dense Hostun sand plane-strain biaxial shear band 55-60 deg from sigma_3 (midpoint 60)",
+   "Mohr-Coulomb 45+phi/2 = 60 deg at phi=30 deg",
+   "Roscoe (1970) Geotechnique 20(2): theta=45+psi/2",
+   "Arthur et al. (1977) Geotechnique 27(1): theta=45+(phi+psi)/4"
+  ],
+  "report": "tensor_reports id=14385 (six sections verified: case/method/params/ref-vs-got table/convergence/artifacts + explicit error verdict)",
+  "level_rationale": "L3 system integration: real code in solver source tree (920-line core module, input->compute->output closed loop), capability registered in capabilities.py, platform entry in integration_callers.py, 15 tests independently re-passed on main. NOT L4: m15279 own benchmark = honest FAIL (25.6-26.3% > 15%); anchor passed status is later-round (R7/R10) achievement, not m15279.",
+  "audit_doc": "docs/board_audit/m29605/AUDIT.md",
+  "independence": "m15279 worktree recycled; all evidence re-verified against merged main (PR 1286), DB records (tensor_dev_missions id=15279, tensor_benchmark_cases id=179, tensor_reports id=14385), independent pytest re-run, and cluster smoke job cj7061 for repro_cmd. Supersedes invalid verdict id=279 (m29577, gate_state=invalid)."
+ }
+}
