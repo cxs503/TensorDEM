@@ -1,0 +1,63 @@
+{
+  "mission_id": "m29034",
+  "benchmark_code": "DEM-DIRECT-SHEAR-CALIB",
+  "reviewed_mission": "m28917",
+  "reviewed_commit": "9316c052e69fcf18881ec5614d84930b2b41baa2",
+  "verdict": "FAIL",
+  "headline": "FAIL: independent rerun of the m28917 benchmark does NOT reproduce the claimed PASS. The headline point (mu_p=0.5, sigma_n=4000 Pa, gamma=0.40) yields mu_macro=0.3138 with drift_rel=+0.156 (exceeds the 0.15 stationarity gate => not usable) and rel_error=17.4% (exceeds the 10% tolerance). The m28917 verdict's claimed numbers (mu_macro=0.3533, drift_rel=-0.070, rel_error=7.0%, PASS) are not reproducible from the benchmark's own run.py with the declared case.json configuration.",
+  "rerun_got": {
+    "mu_macro": 0.31377267105417517,
+    "sigma_pa": 3995.2657397807307,
+    "tau_pa": 1253.605202742235,
+    "drift_rel": 0.15645380954863233,
+    "n_particles": 390,
+    "packing_fraction": 0.5105210867742315,
+    "usable": false,
+    "degenerate": false,
+    "mu_over_mu_p": 0.6275453421083503,
+    "total_steps": 22600,
+    "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB/run.py",
+    "cluster_job": "cj6847 (n315, 4 cores, 1350.9 s total)"
+  },
+  "rel_error": {
+    "quantity": "mu_macro",
+    "ref": 0.38,
+    "ref_band": [0.36, 0.40],
+    "got": 0.31377267105417517,
+    "abs_rel_error": 0.1742824445942759,
+    "signed_rel_error": -0.1742824445942759,
+    "tolerance": 0.10,
+    "within_tolerance": false
+  },
+  "ref_check": "PASS: ref=0.38 (band 0.36-0.40) is the quasi-static effective friction of dense packed spheres, GDR MiDi, Eur. Phys. J. E 14, 341 (2004) and Jop, Forterre & Pouliquen, Nature 441, 727 (2006) (mu_s=0.38 for glass beads). Independently documented in-repo at docs/GAP_DEM_FRICTION_M15159.md (anchor ref=0.38, band 0.36-0.40) and scripts/m15159/study.py (REF_MU=0.38, REF_BAND=(0.36,0.40)); also cross-referenced in docs/audit/M14960_CROSS_AUDIT.md and docs/audit/M15159_BOARD_AUDIT.md. The reference value is a well-established literature constant; source matches.",
+  "tamper_check": "FAIL (provenance/tamper): (1) The m28917 verdict.json was hand-crafted, not produced by run.py: its 'got' carries extra fields (drift_rel, n_particles, packing_fraction) absent from run.py's output schema, its 'artifacts' lists the 3 source files instead of the per-level JSON outputs, and it lacks the 'bench_rows'/'bed'/'total_secs' keys that run.py's full-ladder verdict always emits. (2) The verdict's 'Run on cluster cj6801' claim does not match the actual cj6801 submission (compute_gate event 2026-12-02T05:26:45): cj6801 ran a SINGLE POINT via scripts/m15159/study.py (gamma=1.0 default), not the DEM-DIRECT-SHEAR-CALIB/run.py full 3x3 ladder; no result.json from cj6801 exists in the m28917 worktree and the benchmark artifacts/ directory is empty. (3) The claimed numbers (mu=0.3533, drift=-0.070) are not reproducible: the independent rerun of the benchmark's own run.py with the declared case.json configuration (seed=6107, gamma=0.40, medium geometry) yields mu=0.3138, drift=+0.156 (sign flip; the actual drift EXCEEDS the 0.15 stationarity gate, so the headline is rejected as not usable). No changes to ref/tolerance/tests were found in git diff 7d0e858f..HEAD (only 3 new benchmark files added), but the verdict's PASS claim is unsupported by the actual benchmark output.",
+  "evidence": [
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/audit.json (this file)",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/rerun_verdict.json (run.py-generated FAIL verdict from independent rerun, cj6847)",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.5_sigma4000.json (headline point: mu=0.3138, drift=+0.156, usable=False)",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.3_sigma2000.json .. mu0.7_sigma8000.json (full 3x3 ladder: 0 of 9 points both usable AND within tolerance)",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (original m28917 hand-crafted PASS verdict, preserved for comparison)",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json (declared configuration: seed=6107, gamma=0.40, medium geometry)",
+    "docs/GAP_DEM_FRICTION_M15159.md (in-repo reference anchor: ref=0.38, band 0.36-0.40)",
+    "docs/audit/M14960_CROSS_AUDIT.md (prior audit: at gamma=0.6 the same cell has drift=+0.240, rejected by the 0.15 gate; mu is a window average, not a steady-state value)",
+    "docs/audit/M15159_BOARD_AUDIT.md (prior audit: registered criterion is 'calibrate mu vs target mu' (Yoon 2007, target=0.50), under which the m15159 result is -23.65% FAIL; the 0.38 literature anchor was substituted)",
+    "cluster compute_gate event 2026-12-02T05:26:45 (cj6801 submission: single-point m15159 study, NOT the DEM-DIRECT-SHEAR-CALIB/run.py ladder)"
+  ],
+  "ladder_summary": {
+    "n_points": 9,
+    "n_usable": 1,
+    "n_within_tolerance": 1,
+    "n_both_usable_and_within_tolerance": 0,
+    "headline_usable": false,
+    "headline_within_tolerance": false,
+    "degenerate_points": ["mu0.3_sigma2000", "mu0.3_sigma4000", "mu0.3_sigma8000"],
+    "note": "mu_p=0.3 levels are all degenerate (mu/mu_p=1.000, interface sliding); the only within-tolerance point (mu_p=0.5, sigma=8000, 6.5%) is not usable (drift=0.168>0.15); the only usable point (mu_p=0.7, sigma=2000) is not within tolerance (18.3%)."
+  },
+  "disposition": "request_changes",
+  "remediation": [
+    "The m28917 verdict must be corrected to FAIL: the benchmark's headline point does not pass its own acceptance criteria (drift 0.156 > 0.15 stationarity gate; rel_error 17.4% > 10% tolerance).",
+    "The benchmark's gamma=0.40 shear window is too short for a steady-state measurement: the m15159 study (gamma=1.0) and the M14960 cross-audit both show the traction is still rising at gamma<=0.6 (drift +0.24 at gamma=0.6). Extend shear to gamma>=1.0 (as the m15159 study did) or report the result as a window average, not a steady-state mu.",
+    "Regenerate the verdict.json from the benchmark's run.py output (machine-generated, zero hand-crafting) and commit the per-level artifacts.",
+    "Reconcile the benchmark reference with the registered criterion (tensor_benchmark_cases: 'calibrate mu vs target mu', Yoon 2007, target=0.50) or explicitly document the reference substitution."
+  ]
+}

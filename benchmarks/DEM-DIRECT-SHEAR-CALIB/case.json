@@ -1,0 +1,52 @@
+{
+  "code": "DEM-DIRECT-SHEAR-CALIB",
+  "title": "Direct-shear calibration: macroscopic mu vs. literature anchor with degeneracy gate",
+  "physics": "Calibrate the DEM contact friction so the macroscopic direct-shear friction matches a literature anchor; the servo platen must stay in contact (validity gate) and interface-slip degeneracy is machine-rejected.",
+  "params": {
+    "dt": 2.542e-05,
+    "kn": 100000,
+    "device": "two-stage servo platen (fast approach + near-target force control)",
+    "kt_over_kn": 0.5,
+    "restitution": 0.3,
+    "degeneracy_gate": "mu/mu_p in [0.98, 1.02] => interface slip, bulk friction not mobilized, rejected",
+    "target_mu_ladder": [0.3, 0.5, 0.7],
+    "sigma_n_levels_Pa": [2000, 4000, 8000],
+    "bed_packing_fraction": 0.508,
+    "radius": 0.005,
+    "density": 2500.0,
+    "mu_rolling": 0.05,
+    "gravity": 9.81,
+    "box_width": 0.080,
+    "box_depth": 0.064,
+    "fill_height": 0.080,
+    "shear_velocity": 0.05,
+    "shear_strain_target": 0.40,
+    "consol_time": 0.04,
+    "settle_time": 0.02,
+    "settle_v_tol": 0.01,
+    "settle_max_time": 0.80,
+    "sample_every": 25,
+    "stationarity_tol": 0.15,
+    "servo_plate_mass_frac": 1.0,
+    "servo_damping_time": 5.0e-4,
+    "servo_v_limit": 0.5,
+    "servo_mode": "bedref",
+    "wall_mu": 0.0,
+    "seed": 6107
+  },
+  "ref": {
+    "mu_macro_literature_anchor": 0.38,
+    "ref_band": [0.36, 0.40],
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
+    "tolerance_rel": 0.10
+  },
+  "protocol": {
+    "steps": [
+      "1. Prepare HCP bed with gravity settle (same bed reused across all levels)",
+      "2. For each (mu_p, sigma_n) pair: consolidate under servo -> shear -> measure tau/sigma",
+      "3. Apply validity gate: sigma_n >= 0.5 * target AND tau > 0 AND stationarity check",
+      "4. Apply degeneracy gate: mu/mu_p NOT in [0.98, 1.02]",
+      "5. Benchmark headline mu (at sigma_n=4000 Pa) vs ref=0.38, tolerance 10%"
+    ]
+  }
+}
