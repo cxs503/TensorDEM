@@ -1,0 +1,17 @@
+{
+  "mission_id": "m29454",
+  "anchor": "CASE-DEM-PLANE-SHEAR-MUIDI",
+  "repo": "TensorDEM",
+  "level": 4,
+  "verdict": "PARTIAL_PASS",
+  "evidence": {
+    "impl_files": "benchmarks/plane_shear_mu_i/plane_shear_2d.py, benchmarks/plane_shear_mu_i/run_case_m29454.py, benchmarks/plane_shear_mu_i/reference_2d.py",
+    "entry": "benchmarks/plane_shear_mu_i/run_case_m29454.py",
+    "run_artifacts": "benchmarks/plane_shear_mu_i/outputs/m29454/point_I*.json, m29454_summary.json",
+    "benchmark": "tensor_benchmark_cases anchor_slug='CASE-DEM-PLANE-SHEAR-MUIDI' (registered by audit m29551)",
+    "repro_cmd": "python3 benchmarks/plane_shear_mu_i/run_case_m29454.py --I 0.03 0.10 --seeds 0 1",
+    "integration_callers": "src/tensordem/brash_ice_rheology/mu_i.py:113 (simulate_servo_shear)",
+    "external_anchor": "da Cruz et al. 2005 Phys. Rev. E 72:021309 Eqs.(13)-(14)"
+  },
+  "summary": "L4 基准验证：完整算例+误差分析+可复现。mu 1/4、phi 2/4 在 <10% 带内（honest PARTIAL）。装置态受限（伺服未恒住 P），如实标注。"
+}
