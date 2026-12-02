@@ -11,13 +11,16 @@ env:
 
 jobs:
   unit-tests:
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install package and test dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[test,viz]" && python -m pip install "git+https://github.com/cxs503/TensorPhysics.git"
+        run: python -m pip install --upgrade pip && python -m pip install torch --index-url https://download.pytorch.org/whl/cpu && python -m pip install -e ".[test,viz]" && python -m pip install "git+https://github.com/cxs503/TensorPhysics.git"
       - name: Run complete pytest suite
         run: python -m pytest -q
 
