@@ -90,6 +90,20 @@ class BeverlooCase:
     n_windows: int = 5               # >= 5 windows for a steady mean
     plate_thickness: Optional[float] = None   # default: 2 r
     wall_mu: float = 0.0             # side-wall friction (0 = smooth)
+    # bed protocol (forwarded to the silo solver).  m6296 found the crystal
+    # (``"hcp"``) bed arches over the orifice after a start-up burst; the
+    # ``"settled"`` protocol (loose lattice, plugged orifice, settle under
+    # gravity) gives the disordered bed and the *steady* discharge the
+    # Beverloo law describes.  Default stays ``"hcp"`` for backward compat.
+    packing: str = "hcp"
+    plug_during_settle: bool = False
+    settle_loose_gap: float = 0.5
+    steady_quantiles: tuple = (0.2, 0.8)
+    # density basis of the analytic prediction: ``None`` = the *measured*
+    # bed density (consistent basis, m15418 audit); a number = that packing
+    # fraction times the particle density.  The legacy hard-coded 0.64 is
+    # kept only as a labelled secondary reference.
+    packing_fraction: Optional[float] = None
 
     @property
     def particle_mass(self) -> float:
@@ -154,6 +168,16 @@ class BeverlooCase:
                 raise BeverlooError("plate_thickness must be finite and nonnegative")
         if self.settle_time + self.window * self.n_windows <= 0.0:
             raise BeverlooError("settle_time + n_windows*window must be positive")
+        if self.packing not in ("hcp", "settled"):
+            raise BeverlooError("packing must be 'hcp' or 'settled'")
+        if self.packing_fraction is not None:
+            pf = self.packing_fraction
+            if not (isinstance(pf, (int, float)) and not isinstance(pf, bool)
+                    and math.isfinite(pf) and 0.0 < pf <= 1.0):
+                raise BeverlooError("packing_fraction must lie in (0, 1]")
+        q = tuple(self.steady_quantiles)
+        if len(q) != 2 or not (0.0 <= q[0] < q[1] <= 1.0):
+            raise BeverlooError("steady_quantiles must be (lo, hi) with 0 <= lo < hi <= 1")
 
     def replace(self, **kwargs) -> "BeverlooCase":
         """Create a new case with modified parameters."""
@@ -192,6 +216,10 @@ def to_silo_case(case: BeverlooCase):
         discharge_time=case.discharge_time,
         window=case.window,
         n_windows=case.n_windows,
+        packing=case.packing,
+        plug_during_settle=case.plug_during_settle,
+        settle_loose_gap=case.settle_loose_gap,
+        steady_quantiles=case.steady_quantiles,
     )
 
 
@@ -289,16 +317,31 @@ def simulate_discharge(case: BeverlooCase, *, return_history: bool = False,
     windows = [float(x) for x in sim["flow_rate_windows_kg_s"]]
     W = float(sim["flow_rate_kg_s"])
     W_std = float(sim["flow_rate_std_kg_s"])
+    W_steady = float(sim["steady_flow_rate_kg_s"])
     n_discharged = int(sim["n_discharged"])
     discharged_mass = float(sim["discharged_mass_kg"])
     rho_b = float(sim["bulk_density_kg_m3"])
+    rho_b_bed = float(sim["bulk_density_bed_kg_m3"])
 
-    pred = beverloo_prediction(case, C=C, k=k)
+    # consistent basis (m15418 audit): the correlation evaluated at the
+    # *measured* bed density, compared against the *steady* rate (the
+    # Beverloo law is a steady flow law).  This is the primary comparison.
+    pred = beverloo_prediction(case, C=C, k=k, rho_b=rho_b_bed)
     W_lit = float(pred["W_kg_s"])
+    W_ref = W_steady if W_steady > 0.0 else W
     if W_lit > 0.0 and math.isfinite(W_lit):
-        rel_err = (W - W_lit) / W_lit
+        rel_err = (W_ref - W_lit) / W_lit
     else:
         rel_err = float("nan")
+
+    # legacy basis (hard-coded phi = 0.64, window-average rate): kept only
+    # as a labelled reference so the m15418 density-basis defect stays visible.
+    pred_legacy = beverloo_prediction(case, C=C, k=k)
+    W_lit_legacy = float(pred_legacy["W_kg_s"])
+    if W_lit_legacy > 0.0 and math.isfinite(W_lit_legacy):
+        rel_err_legacy = (W - W_lit_legacy) / W_lit_legacy
+    else:
+        rel_err_legacy = float("nan")
 
     out = {
         "n_initial": int(sim["n_initial"]),
@@ -311,6 +354,8 @@ def simulate_discharge(case: BeverlooCase, *, return_history: bool = False,
             discharged_mass - sum(windows) * case.window,
         "flow_rate_kg_s": W,
         "flow_rate_std_kg_s": W_std,
+        "steady_flow_rate_kg_s": W_steady,
+        "steady_rate_cv": float(sim["steady_rate_cv"]),
         "flow_rate_windows_kg_s": windows,
         "flow_rate_source": "dem_mass_balance",
         "t_settle_s": case.settle_time,
@@ -318,8 +363,11 @@ def simulate_discharge(case: BeverlooCase, *, return_history: bool = False,
         "r2": _steadiness_r2(windows, case.window, case.settle_time),
         "r2_basis": "steady_flow_cumulative_mass_vs_time",
         "rel_err_vs_beverloo": rel_err,
-        "recovered_C": recovered_C(case, W, k=k, rho_b=rho_b),
-        "recovered_C_at_reference_rho": recovered_C(case, W, k=k),
+        "rel_err_vs_beverloo_basis": "steady_rate_vs_measured_bed_density",
+        "recovered_C": recovered_C(case, W_ref, k=k, rho_b=rho_b_bed),
+        "recovered_C_at_reference_rho": recovered_C(case, W_ref, k=k),
+        "rel_err_vs_beverloo_legacy_phi064": rel_err_legacy,
+        "recovered_C_legacy_phi064": recovered_C(case, W, k=k),
         "initial_max_overlap_over_radius": worst_overlap,
         "dt": float(sim["dt"]),
         "steps": int(sim["steps"]),
@@ -331,12 +379,21 @@ def simulate_discharge(case: BeverlooCase, *, return_history: bool = False,
         "radius": case.radius,
         "density": case.density,
         "bulk_density_kg_m3": rho_b,
+        "bulk_density_bed_kg_m3": rho_b_bed,
         "packing_fraction": float(sim["packing_fraction"]),
+        "packing_fraction_bed": float(sim["packing_fraction_bed"]),
         "D_over_d": float(sim["D_over_d"]),
         "plate_thickness": case.resolved_plate_thickness,
         "window": case.window,
         "n_windows": case.n_windows,
         "beverloo_prediction": pred,
+        "beverloo_prediction_legacy_phi064": pred_legacy,
+        # discharge time series (forwarded so the JSON artifact is self-contained
+        # for figure regeneration / reproducibility)
+        "discharge_time_s": [float(x) for x in sim["discharge_time_s"]],
+        "discharge_cumulative_n": [int(x) for x in sim["discharge_cumulative_n"]],
+        "steady_interval_s": list(sim["steady_interval_s"]),
+        "steady_rate_windows_kg_s": [float(x) for x in sim["steady_rate_windows_kg_s"]],
     }
     if return_history:
         out["positions"] = sim["positions"]
@@ -345,20 +402,38 @@ def simulate_discharge(case: BeverlooCase, *, return_history: bool = False,
     return out
 
 
-def beverloo_prediction(case: BeverlooCase, *, C: float = 0.58, k: float = 1.5) -> dict:
-    """Analytic Beverloo correlation for the case (a *prediction*, not a measurement)."""
+def beverloo_prediction(case: BeverlooCase, *, C: float = 0.58, k: float = 1.5,
+                        rho_b: Optional[float] = None) -> dict:
+    """Analytic Beverloo correlation for the case (a *prediction*, not a measurement).
+
+    ``rho_b`` is the bulk density the correlation is evaluated at.  Beverloo's
+    ``W`` is *linear* in the in-situ bulk density, so the density basis must
+    match the bed the DEM actually packs, or the comparison sits on two
+    different physical states (m15418 audit: a hard-coded ``phi = 0.64``
+    against a bed at ``phi ~ 0.41`` understates the deviation by x1.57).
+    Resolution order: explicit ``rho_b`` > ``case.packing_fraction * rho_p``
+    > the legacy ``0.64 * rho_p`` (kept only as a labelled reference).
+    """
     d = 2.0 * case.radius
     D = case.orifice_diameter
     g = case.gravity
     rho_p = case.density
-    phi = 0.64
-    rho_b = phi * rho_p
+    if rho_b is None:
+        if case.packing_fraction is not None:
+            rho_b = case.packing_fraction * rho_p
+            basis = "case_packing_fraction"
+        else:
+            rho_b = 0.64 * rho_p
+            basis = "legacy_phi_0.64"
+    else:
+        basis = "measured"
     D_eff = D - k * d
     if D_eff <= 0 or g <= 0:
         return {"W_kg_s": 0.0, "D_eff": D_eff, "C": C, "k": k, "rho_b": rho_b,
-                "valid": g > 0 and D_eff > 0}
+                "rho_b_basis": basis, "valid": g > 0 and D_eff > 0}
     W = C * rho_b * math.sqrt(g) * D_eff ** 2.5
-    return {"W_kg_s": W, "D_eff": D_eff, "C": C, "k": k, "rho_b": rho_b, "valid": True}
+    return {"W_kg_s": W, "D_eff": D_eff, "C": C, "k": k, "rho_b": rho_b,
+            "rho_b_basis": basis, "valid": True}
 
 
 def recovered_C(case: BeverlooCase, W_measured: float, *, k: float = 1.5,
