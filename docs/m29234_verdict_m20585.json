@@ -1,0 +1,32 @@
+{
+  "impl_files": [
+    "benchmarks/m20585_beverloo/analyse.py:211 lines (analysis+figure script; py_compile OK; never executed)",
+    "benchmarks/m20585_beverloo_kn_sensitivity/run_kn_sweep.py:168 lines (kn=1e5/1e6/1e7 sweep; py_compile OK; never executed)",
+    "docs/CASE-DEM-SILO-BEVERLOO_m20585.md:166 lines (diagnostic report, 6 sections)",
+    "docs/oss_solutions_CASE-DEM-SILO-BEVERLOO.json:92 lines (method selection + migration plan)"
+  ],
+  "entry": "No entry point executed. All 4 cluster jobs failed: cj2798 rc=1 (SSH timeout 300s during git clone); cj2800/cj2811/cj2812 rc=1 ('cd: /root/tp-agent/work/m20585: Permission denied' - stage_dir mechanism broken). cluster_jobs DB shows state=succeeded/rc=0 for the latter three, but that is wrapper-level only; the inner job rc=1 per /root/tp-agent/cluster/jobs/cj28{00,11,12}.log.",
+  "run_artifacts": "NONE from m20585's own computation: zero JSON results, zero figures, zero summary in repo. The report's 'local quick test +160% (D/d=4, kn=1e5)' claim has no supporting artifact (worktree /root/tp-agent/work/m20585 reclaimed; unverifiable -> WITHHELD).",
+  "tests": "NONE specific to m20585 (no pytest/test file added by this mission).",
+  "integration_callers": "NONE - the two m20585 scripts were never executed, so no input->compute->output was demonstrated.",
+  "benchmark": {
+    "anchor": "CASE-DEM-SILO-BEVERLOO",
+    "ref_kg_s": null,
+    "got_kg_s": null,
+    "rel_pct": null,
+    "verdict": "NO SELF-COMPUTED RESULT. Report section 4 honestly cites m20055 D4 +25.0% FAIL (kn=1e5) and m15259 -0.4% PASS (kn=1e6) from OTHER missions; explicitly marked 'honest citation, not hand-copied'.",
+    "registered_referee": "NONE - SELECT ... FROM tensor_benchmark_cases WHERE anchor_slug='CASE-DEM-SILO-BEVERLOO' returns 0 rows; no machine referee registered for this anchor."
+  },
+  "repro_cmd": "Scripts exist and compile but were never executed: (1) PYTHONPATH=src python benchmarks/m20585_beverloo_kn_sensitivity/run_kn_sweep.py; (2) PYTHONPATH=src python benchmarks/m20585_beverloo/analyse.py. No output artifacts exist to verify reproducibility.",
+  "external_anchor": [
+    "Beverloo, Leniger & van de Velde 1961, Chem. Eng. Sci. 15(3-4), 260-269, DOI:10.1016/0009-2509(61)80059-4 (C=0.58, k=1.4)",
+    "Nedderman 1992, Statics and Kinematics of Granular Materials, CUP, section 5.3",
+    "m20055 D4 +25.0% FAIL at kn=1e5 (docs/CASE-DEM-SILO-BEVERLOO_m20055.md)",
+    "m15259 hopper kernel -0.4% PASS at kn=1e6 (benchmarks/beverloo_hopper_m15259.py)",
+    "PR #1547 (m20585 deliverables merged to main, commit 6f4906e6); PR #1548 (m20620 prior-audit verdict files, commit 81566536)"
+  ],
+  "level_reason": "L0 = document output only. m20585 produced a diagnostic report + oss_solutions JSON + two never-executed analysis scripts. L1 not reached: the kn-sensitivity hypothesis is mathematically sound but was never computationally verified by this mission (the +160% local-test claim is artifact-less). L2 not reached: no input->compute->output demonstrated. L4 not reached: no self-computed got value, and no registered benchmark referee (0 rows). Consistent with prior audit m20620 (report 18749, L0); this audit additionally confirms via cluster_jobs DB + node logs that ALL 4 cluster jobs failed (root cause: SSH timeout + stage_dir Permission denied), and that the prior verdict was never inserted into tensor_maturity_verdicts (0 rows) - this insert closes that gap.",
+  "audit_id": 29234,
+  "audited_mission": 20585,
+  "verdict_by": "board-audit"
+}
