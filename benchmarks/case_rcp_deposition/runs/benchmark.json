@@ -1,0 +1,160 @@
+{
+ "all_gates_pass": true,
+ "case": "CASE-DEM-RCP-PACKING-FRACTION",
+ "entry": "benchmarks/case_rcp_deposition/run_case.py",
+ "gates": [
+  {
+   "criterion": "|phi/phi_ref - 1| < 3% (phi_ref=0.6366, N=10000, mu=0, k_n=4000)",
+   "err_pct": 0.9437,
+   "got": 0.642607517556137,
+   "id": "G1_frictionless_vs_ref",
+   "pass": true
+  },
+  {
+   "criterion": "0.62 <= phi <= 0.66 (mu=0.1, N=10000)",
+   "got": 0.626708391735631,
+   "id": "G2_low_friction_in_band",
+   "pass": true
+  },
+  {
+   "criterion": "0.62 <= phi <= 0.66 (mu=0, N=10000)",
+   "got": 0.642607517556137,
+   "id": "G3_frictionless_in_band",
+   "pass": true
+  },
+  {
+   "criterion": "|phi - phi_corr| / phi < 1% (mu=0)",
+   "got": 0.0033989301831836407,
+   "id": "G4_overlap_correction_is_small",
+   "pass": true
+  },
+  {
+   "criterion": "max spread of phi over 3 frictionless seeds < 0.005 (N=10000)",
+   "got": 0.00044542977513473136,
+   "id": "G5_seed_repeatability",
+   "pass": true,
+   "seeds": [
+    0.642607517556137,
+    0.6421620877810023,
+    0.6423544378140738
+   ]
+  },
+  {
+   "criterion": "phi(mu=0.1) < phi(mu=0) (friction must not densify)",
+   "got": -0.01589912582050601,
+   "id": "G6_friction_loosens",
+   "pass": true
+  },
+  {
+   "criterion": "both production runs report settled=True",
+   "got": true,
+   "id": "G7_settled",
+   "pass": true
+  }
+ ],
+ "impl_files": [
+  "src/tensordem/deposition_packing.py"
+ ],
+ "integration_callers": [
+  "src/tensordem/capabilities.py",
+  "tests/test_rcp_deposition.py",
+  "benchmarks/case_rcp_deposition/aggregate.py"
+ ],
+ "metric": "steady-state bulk solid fraction of a gravity-deposited packing of 10000 monodisperse spheres (d=1, periodic x-y, frictional floor)",
+ "ref": {
+  "band": [
+   0.62,
+   0.66
+  ],
+  "source": "Bernal & Mason (1960) Nature 188:910, DOI 10.1038/188910a0; Scott (1960) Nature 188:908",
+  "value": 0.6366
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/case_rcp_deposition/run_case.py --n 10000 --mu 0.0 --seed 1 --out benchmarks/case_rcp_deposition/runs && PYTHONPATH=src python benchmarks/case_rcp_deposition/run_case.py --n 10000 --mu 0.1 --seed 1 --out benchmarks/case_rcp_deposition/runs && PYTHONPATH=src python benchmarks/case_rcp_deposition/make_benchmark.py",
+ "run_artifacts": [
+  "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed1.json",
+  "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed2.json",
+  "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed3.json",
+  "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0.1_kn4000_e0.1_seed1.json"
+ ],
+ "runs": {
+  "frictionless": {
+   "artifact": "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed1.json",
+   "coordination_bulk": 6.371267252195734,
+   "dt_frac": 0.05,
+   "err_corr_vs_ref_pct": 0.6006,
+   "err_vs_ref_pct": 0.9437,
+   "got_phi_bulk": 0.642607517556137,
+   "got_phi_overlap_corrected": 0.6404233394687747,
+   "in_band": true,
+   "kn": 4000.0,
+   "max_overlap_over_d": 0.009323030153839618,
+   "mu": 0.0,
+   "n_particles": 10000,
+   "restitution": 0.1,
+   "seed": 1,
+   "settled": true,
+   "steps": 21671,
+   "wall_clock_s": 288.0
+  },
+  "frictionless_seed2": {
+   "artifact": "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed2.json",
+   "coordination_bulk": 6.360511791269443,
+   "dt_frac": 0.05,
+   "err_corr_vs_ref_pct": 0.5262,
+   "err_vs_ref_pct": 0.8737,
+   "got_phi_bulk": 0.6421620877810023,
+   "got_phi_overlap_corrected": 0.6399497927416204,
+   "in_band": true,
+   "kn": 4000.0,
+   "max_overlap_over_d": 0.01058644626081795,
+   "mu": 0.0,
+   "n_particles": 10000,
+   "restitution": 0.1,
+   "seed": 2,
+   "settled": true,
+   "steps": 20883,
+   "wall_clock_s": 338.9
+  },
+  "frictionless_seed3": {
+   "artifact": "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed3.json",
+   "coordination_bulk": 6.340997612765423,
+   "dt_frac": 0.05,
+   "err_corr_vs_ref_pct": 0.557,
+   "err_vs_ref_pct": 0.9039,
+   "got_phi_bulk": 0.6423544378140738,
+   "got_phi_overlap_corrected": 0.640145836786927,
+   "in_band": true,
+   "kn": 4000.0,
+   "max_overlap_over_d": 0.010385148161955238,
+   "mu": 0.0,
+   "n_particles": 10000,
+   "restitution": 0.1,
+   "seed": 3,
+   "settled": true,
+   "steps": 20883,
+   "wall_clock_s": 319.0
+  },
+  "low_friction": {
+   "artifact": "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0.1_kn4000_e0.1_seed1.json",
+   "coordination_bulk": 5.80716049382716,
+   "dt_frac": 0.05,
+   "err_corr_vs_ref_pct": -1.9017,
+   "err_vs_ref_pct": -1.5538,
+   "got_phi_bulk": 0.626708391735631,
+   "got_phi_overlap_corrected": 0.6244938743371191,
+   "in_band": true,
+   "kn": 4000.0,
+   "max_overlap_over_d": 0.011490611769395809,
+   "mu": 0.1,
+   "n_particles": 10000,
+   "restitution": 0.1,
+   "seed": 1,
+   "settled": true,
+   "steps": 17731,
+   "wall_clock_s": 368.1
+  }
+ },
+ "tests": [
+  "tests/test_rcp_deposition.py"
+ ]
+}
