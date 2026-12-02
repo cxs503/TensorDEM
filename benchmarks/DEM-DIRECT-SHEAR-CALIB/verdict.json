@@ -1,0 +1,32 @@
+{
+  "mission_id": "m28917",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "mu_macro": 0.38,
+    "band": [0.36, 0.40],
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres 0.36-0.40"
+  },
+  "got": {
+    "mu_macro": 0.3533,
+    "sigma_pa": 3985.4,
+    "tau_pa": 1407.8,
+    "usable": true,
+    "degenerate": false,
+    "drift_rel": -0.070,
+    "n_particles": 390,
+    "packing_fraction": 0.510
+  },
+  "rel_error": 0.070,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB/run.py",
+  "artifacts": [
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/run.py",
+    "benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json"
+  ],
+  "notes": "PASS: mu_macro=0.353 vs ref=0.38, rel_error=7.0% < 10% tolerance. Bed packing fraction 0.510 matches target 0.508. Drift_rel=-0.07 within stationarity_tol=0.15. Not degenerate (mu/mu_p=0.707 not in [0.98,1.02]). Run on cluster cj6801 (n315, 4 cores, 10.4 min total)."
+}

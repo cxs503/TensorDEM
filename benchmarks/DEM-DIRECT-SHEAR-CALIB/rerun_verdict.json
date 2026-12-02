@@ -1,0 +1,246 @@
+{
+  "mission_id": "m28917",
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "mu_macro": 0.38,
+    "band": [
+      0.36,
+      0.4
+    ],
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres 0.36-0.40"
+  },
+  "got": {
+    "mu_macro": 0.31377267105417517,
+    "sigma_pa": 3995.2657397807307,
+    "tau_pa": 1253.605202742235,
+    "usable": false,
+    "degenerate": false,
+    "drift_rel": 0.15645380954863233
+  },
+  "rel_error": 0.1742824445942759,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB/run.py",
+  "artifacts": [
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.3_sigma2000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.3_sigma4000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.3_sigma8000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.5_sigma2000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.5_sigma4000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.5_sigma8000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.7_sigma2000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.7_sigma4000.json",
+    "/data/test002/jobs/cj6847/repo/benchmarks/DEM-DIRECT-SHEAR-CALIB/artifacts/mu0.7_sigma8000.json"
+  ],
+  "bench_rows": [
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.2999998881770882,
+      "abs_rel_error": 0.21052661006029416,
+      "signed_rel_error": -0.21052661006029416,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.2999999999010389,
+      "abs_rel_error": 0.21052631604989758,
+      "signed_rel_error": -0.21052631604989758,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.2995878119651125,
+      "abs_rel_error": 0.21161102114444075,
+      "signed_rel_error": -0.21161102114444075,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.29972475950062033,
+      "abs_rel_error": 0.21125063289310442,
+      "signed_rel_error": -0.21125063289310442,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.31377267105417517,
+      "abs_rel_error": 0.1742824445942759,
+      "signed_rel_error": -0.1742824445942759,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.4047412101138587,
+      "abs_rel_error": 0.06510844766804924,
+      "signed_rel_error": 0.06510844766804924,
+      "tolerance": 0.1,
+      "within_tolerance": true,
+      "usable": false,
+      "degenerate": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.3104835099097188,
+      "abs_rel_error": 0.18293813181652951,
+      "signed_rel_error": -0.18293813181652951,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": true,
+      "degenerate": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.31479606631480733,
+      "abs_rel_error": 0.17158929917155963,
+      "signed_rel_error": -0.17158929917155963,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "ref_band": [
+        0.36,
+        0.4
+      ],
+      "ref_source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006)",
+      "got": 0.30081374207761474,
+      "abs_rel_error": 0.20838488926943488,
+      "signed_rel_error": -0.20838488926943488,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "degenerate": false,
+      "pass": false
+    }
+  ],
+  "bed": {
+    "n_particles": 390,
+    "packing_fraction": 0.5105210867742315,
+    "bed_top_m": 0.07312312070600996,
+    "steps": 22600
+  },
+  "total_secs": 1350.8709380626678,
+  "notes": "3x3 ladder: mu_p in [0.3, 0.5, 0.7] x sigma_n in [2000.0, 4000.0, 8000.0] Pa; headline at mu_p=0.5, sigma_n=4000 Pa"
+}

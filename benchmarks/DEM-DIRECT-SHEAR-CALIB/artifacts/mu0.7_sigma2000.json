@@ -1,0 +1,47 @@
+{
+  "tag": "mu0.7_sigma2000",
+  "case": {
+    "mu_p": 0.7,
+    "mu_rolling": 0.05,
+    "seed": 6107,
+    "sigma_target_pa": 2000.0,
+    "kn": 100000.0,
+    "kt_ratio": 0.5,
+    "restitution": 0.3,
+    "shear_velocity": 0.05,
+    "consol_time_s": 0.04,
+    "stationarity_tol": 0.15,
+    "timestep_s": 2.5415823762102344e-05,
+    "box_width": 0.08,
+    "box_depth": 0.064,
+    "fill_height": 0.08
+  },
+  "bed": {
+    "n_particles": 390,
+    "steps": 22600,
+    "packing_fraction": 0.5105210867742315,
+    "bed_top_m": 0.07312312070600996
+  },
+  "level": {
+    "sigma_target_pa": 2000.0,
+    "sigma_pa": 1962.5873307088184,
+    "sigma_rel_err": -0.018706334645590794,
+    "tau_pa": 609.35100294282,
+    "tau_sem_pa": 50.05389628402803,
+    "mu_macro": 0.3104835099097188,
+    "mu_over_mu_p": 0.44354787129959833,
+    "drift_rel": -0.09275197637806454,
+    "n_particles": 390,
+    "total_steps": 49355,
+    "device_valid": true,
+    "device_invalid_reason": "",
+    "usable": true,
+    "degenerate": false,
+    "reject_reasons": []
+  },
+  "secs": {
+    "shear": 123.58811020851135,
+    "total": 123.58813524246216
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB/run.py --mu 0.7 --sigma 2000"
+}
