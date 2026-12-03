@@ -1,0 +1,35 @@
+{
+  "code": "DEM-ICE-FLOE-BUOYANCY",
+  "title": "Floating Ice Floe Buoyancy and Draft",
+  "physics": "Hydrostatic buoyancy of a floating ice floe: draft and freeboard vs density ratio.",
+  "params": {
+    "dt": 0.0001,
+    "steps": 1000,
+    "gravity": 9.81,
+    "n_floes": 1,
+    "floe_type": "polyhedron",
+    "density_ratio": 0.9
+  },
+  "ref": [
+    {
+      "unit": "fraction",
+      "value": 0.1,
+      "source": "Archimedes principle: for density ratio 0.9, freeboard = 1 - 0.9 = 0.1",
+      "locator": "docs/H1_BROKEN_ICE_DEM.md",
+      "quantity": "freeboard_fraction"
+    },
+    {
+      "unit": "fraction",
+      "value": 0.9,
+      "source": "Archimedes principle: for density ratio 0.9, draft = 0.9",
+      "locator": "docs/H1_BROKEN_ICE_DEM.md",
+      "quantity": "draft_fraction"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "freeboard_fraction"
+  },
+  "suggested_command": "python benchmarks/h1_broken_ice_dem/run_validation.py --cases buoyancy --out artifacts/DEM-ICE-FLOE-BUOYANCY/results.json",
+  "compute_estimate": "~5 min CPU"
+}

@@ -1,0 +1,67 @@
+{
+  "mission_id": 29771,
+  "audited_mission_id": 29767,
+  "anchor": "BENCH-DEM-ICE-FLOE-BUOYANCY",
+  "code": "DEM-ICE-FLOE-BUOYANCY",
+  "verdict": "PASS",
+  "role": "independent_review_R1",
+  "rerun_cmd": "python benchmarks/DEM-ICE-FLOE-BUOYANCY/run.py",
+  "rerun_got": {
+    "freeboard_fraction": 0.10007184922803813,
+    "draft_fraction": 0.9000302868305324,
+    "submerged_fraction": 0.8999281507719619,
+    "draft_m": 0.10800363441966389,
+    "z_centroid_settled_m": -0.04799137809263535,
+    "steps": 2927,
+    "sim_time_s": 1.4634999999998943,
+    "settled": true,
+    "settle_std": 0.000136256610849505
+  },
+  "rel_error": {
+    "freeboard_fraction": 0.0007184922803812888,
+    "draft_fraction": 3.365203392490122e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "freeboard_fraction",
+    "freeboard_pass": true,
+    "draft_pass": true
+  },
+  "ref_check": "PASS: Archimedes principle verified in repo docs/H1_BROKEN_ICE_DEM_ROUND2.md (line 27: 'draft = rho_i/rho_w*t'; line 36: 'V_sub/V = rho_i/rho_w, independent of plan form'). For spec density_ratio=0.9: draft_fraction = 0.9, freeboard_fraction = 1-0.9 = 0.1 (pure arithmetic, independently recomputed). NOTE: spec locator 'docs/H1_BROKEN_ICE_DEM.md' does not exist as a file; the Archimedes content lives in 'docs/H1_BROKEN_ICE_DEM_ROUND2.md' (minor locator drift, source content present).",
+  "tamper_check": "PASS: (1) case.json in benchmark dir matches the task spec exactly (ref 0.1/0.9, rel_tol 0.05, density_ratio 0.9) - no ref/tolerance edits; (2) run.py calls the real DEM solver buoyancy_equilibrium_case() and reduces its output - no hardcoded 'got'; (3) underlying solver src/tensordem/polyhedron_floe3d/h1_cases.py is UNCHANGED vs main (suggested_command still uses repo default rho 917/1025=0.8946); (4) benchmark dir is new/untracked (no commit to diff), rerun reproduced the exact same got values (deterministic).",
+  "config_mismatch_finding": "The spec's suggested_command (benchmarks/h1_broken_ice_dem/run_validation.py --cases buoyancy) does NOT honor the spec's density_ratio=0.9: it runs with repo defaults rho_ice=917/rho_water=1025=0.8946, which against the spec ref (freeboard 0.1) gives freeboard=0.1054 -> rel_err 5.4% > 5% tolerance (would FAIL). The m29767 runner correctly used the spec-declared density_ratio=0.9 (rho 922.5/1025) and documented this deviation in verdict.json notes. This is a spec/suggested-command inconsistency, NOT tampering; the benchmark as specified by case.json is correctly implemented and passes.",
+  "sensitivity": {
+    "dt_fine_2.5e-4_12000steps": {
+      "freeboard_fraction": 0.10002268311311902,
+      "draft_fraction": 0.9000375530378404,
+      "rel_error_freeboard": 0.00022683113119009723,
+      "rel_error_draft": 4.172559760040606e-05,
+      "settled": true
+    },
+    "spec_budget_dt1e-4_steps1000": {
+      "freeboard_fraction": 0.4454188783619164,
+      "draft_fraction": 0.6139870142841055,
+      "rel_error_freeboard": 3.454188783619164,
+      "rel_error_draft": 0.31779220635099387,
+      "settled": false,
+      "note": "spec fixed budget 0.1s = 15% of heave period (T=0.659s); floe still oscillating, does not settle - confirms m29767 note that the settle-criterion run is the correct mechanism"
+    }
+  },
+  "independent_checks": [
+    "Archimedes prediction independently recomputed: draft_fraction=0.9, freeboard_fraction=0.1 for density_ratio=0.9",
+    "Reduction logic independently verified: freeboard=1-submerged_fraction=1-0.8999281507719619=0.10007184922803813; draft_fraction=draft_m/thickness=0.10800363441966389/0.12=0.9000302868305324",
+    "rel_error independently recomputed: |0.10007184922803813-0.1|/0.1=7.1849e-4; |0.9000302868305324-0.9|/0.9=3.3652e-5 - matches verdict.json exactly",
+    "Heave period independently computed: omega0=9.531 rad/s, T=0.659s; spec budget 0.1s is 15% of period (cannot settle)",
+    "Suggested_command cross-check: run_validation.py --cases buoyancy uses rho 917/1025=0.8946 (internal self-check passes vs its own 0.8946 ref, but would FAIL vs spec ref 0.1/0.9)"
+  ],
+  "evidence": [
+    "benchmarks/DEM-ICE-FLOE-BUOYANCY/artifacts/results.json (rerun output, 2026-12-03)",
+    "benchmarks/DEM-ICE-FLOE-BUOYANCY/artifacts/relaxation.png (settle relaxation curve)",
+    "benchmarks/DEM-ICE-FLOE-BUOYANCY/verdict.json (m29767 original verdict, reproduced)",
+    "benchmarks/DEM-ICE-FLOE-BUOYANCY/case.json (spec, unchanged)",
+    "docs/H1_BROKEN_ICE_DEM_ROUND2.md (Archimedes reference source, lines 27/36/76-77)",
+    "src/tensordem/polyhedron_floe3d/h1_cases.py (solver, unchanged vs main)"
+  ],
+  "disposition": "approve",
+  "notes": "Independent review R1 of m29767 PASS: rerun reproduced identical results (deterministic), physics and reference verified, no tampering. The only caveat is the spec's suggested_command density mismatch (documented, non-blocking) and the locator file-name drift (H1_BROKEN_ICE_DEM.md -> H1_BROKEN_ICE_DEM_ROUND2.md)."
+}
