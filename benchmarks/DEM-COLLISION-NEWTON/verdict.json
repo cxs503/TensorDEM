@@ -1,0 +1,41 @@
+{
+  "mission_id": "m29750",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: 1D Newton's cradle chain conserves momentum (rel_err 4e-16) and mechanical energy (rel_err 6.9e-5) to <0.01% in the IceDEM3D solver",
+  "ref": {
+    "momentum_conservation": 1.0,
+    "energy_conservation": 1.0,
+    "source": "Newton's cradle / conservation laws: total momentum conserved (equal-and-opposite pair forces); total kinetic energy conserved at restitution=1.0 (no dashpot, no drag, no gravity)",
+    "locator": "docs/COLLISION-NEWTON.md"
+  },
+  "got": {
+    "momentum_conservation": 0.9999999999999996,
+    "energy_conservation": 1.0000689702605225,
+    "kinetic_energy_ratio": 1.0000689702605225,
+    "momentum_error_abs_kg_m_s": 4.336808689942018e-19,
+    "energy_error_abs_J": 3.448513026126001e-08,
+    "contact_energy_final_J": 0.0,
+    "all_separated": true,
+    "separated_at_step": 255,
+    "velocities_final_m_s": [-0.13226525094025107, -0.07532370963548787, -0.031032327637308184, 0.29616450127396493, 0.942456786939082]
+  },
+  "rel_error": {
+    "momentum_conservation": 4.336808689942018e-16,
+    "energy_conservation": 6.8970260522501e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "momentum_conservation"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-COLLISION-NEWTON/run.py --out artifacts/DEM-COLLISION-NEWTON/results.json",
+  "artifacts": [
+    "benchmarks/DEM-COLLISION-NEWTON/case.json",
+    "benchmarks/DEM-COLLISION-NEWTON/run.py",
+    "benchmarks/DEM-COLLISION-NEWTON/verdict.json",
+    "benchmarks/DEM-COLLISION-NEWTON/REPORT.md",
+    "docs/COLLISION-NEWTON.md",
+    "artifacts/DEM-COLLISION-NEWTON/results.json"
+  ],
+  "notes": "PASS: momentum_conservation=1.0 (rel_err 4.3e-16, round-off only) and energy_conservation=1.000069 (rel_err 6.9e-5 = 0.0069%) both < 1% tolerance. The collision completes at step 255 (all 5 adjacent pairs separated, contact_energy=0), so KE_final=E_mech_final and the 'total kinetic energy conserved' reference is recovered exactly. Sensitivity: k=1e5..5e5 N/m all conserve to <0.007014%; dt=5e-7 halves the energy error (1.000028 vs 1.000069), consistent with O(dt) explicit-Euler discretisation. The nominal 100-step snapshot is mid-collision (KE_ratio=0.53, energy stored in the contact spring) -- the conservation endpoint is the separated state, not step 100. Solver: shipped IceDEM3D (explicit Euler, free-particle chain, no new kernel)."
+}
