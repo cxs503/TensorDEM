@@ -1,0 +1,55 @@
+{
+  "impl_files": [
+    "src/tensordem/deposition_packing.py (913 lines; DepositionSpec:87, packing_profile:380, measure_packing:410, run_deposition:757, inspect_source_sha256:751)"
+  ],
+  "entry": "benchmarks/case_rcp_deposition/run_case.py (main:29; spec -> run_deposition -> json+npz)",
+  "run_artifacts": [
+    "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed1.json",
+    "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed1.npz",
+    "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed2.json",
+    "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0_kn4000_e0.1_seed3.json",
+    "benchmarks/case_rcp_deposition/runs/deposition_n10000_mu0.1_kn4000_e0.1_seed1.json",
+    "benchmarks/case_rcp_deposition/runs/benchmark.json"
+  ],
+  "tests": [
+    "tests/test_rcp_deposition.py (27/27 PASS, re-run this audit m29869, 75.7s+53.5s)",
+    "tests/test_rcp_references.py (39/39 PASS with next file, re-run this audit)",
+    "tests/test_rcp_packing_fraction_ledger.py (39/39 PASS with prev file, re-run this audit)"
+  ],
+  "integration_callers": [
+    "src/tensordem/capabilities.py:3123 (dem.deposition_packing, wired=True verified=True)",
+    "benchmarks/case_rcp_deposition/aggregate.py (consumes runs/*.json, gate ledger)",
+    "benchmarks/case_rcp_deposition/make_benchmark.py (programmatic ref-vs-got, 7 gates)"
+  ],
+  "benchmark": {
+    "anchor": "CASE-DEM-RCP-PACKING-FRACTION",
+    "anchor_source": "feature_ledger (tensor_benchmark_cases has NO row for this anchor_slug - ledger gap, same as prior audit verdict id=1043)",
+    "ref": 0.6366,
+    "ref_source": "Bernal & Mason 1960 Nature 188:910 (DOI 10.1038/188910a0); Scott 1960 Nature 188:908",
+    "tolerance": "band [0.62, 0.66] (feature ledger); G1 point check <3% vs ref",
+    "got": {
+      "mu0_seed1": 0.642607517556137,
+      "mu0_seed2": 0.6421620877810023,
+      "mu0_seed3": 0.6423544378140738,
+      "mu0.1_seed1": 0.626708391735631
+    },
+    "err_vs_ref_pct": {
+      "mu0_seed1": 0.9437,
+      "mu0_seed2": 0.8737,
+      "mu0_seed3": 0.9039,
+      "mu0.1_seed1": -1.5538
+    },
+    "within_tolerance": true,
+    "gates": "7/7 PASS (G1 +0.944%<3%; G2/G3 in band; G4 0.340%<1%; G5 spread 0.000445<0.005; G6 dphi=-0.0159; G7 settled)",
+    "independent_recompute": "npz->phi_bulk recomputed from stored positions with own script (no import of tested code): 4/4 artifacts match json to 12 decimals",
+    "fresh_rerun_from_main": "cluster cj7188 (n330, rc=0, 14 min): mu0 0.6420821373720157 (+0.861% vs ref, PASS), mu0.1 0.6261806857011237 (in band, PASS); delta vs committed artifacts 0.08% rel - all gates still PASS"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/case_rcp_deposition/run_case.py --n 10000 --mu 0.0 --seed 1 --out benchmarks/case_rcp_deposition/runs && PYTHONPATH=src python benchmarks/case_rcp_deposition/run_case.py --n 10000 --mu 0.1 --seed 1 --out benchmarks/case_rcp_deposition/runs && PYTHONPATH=src python benchmarks/case_rcp_deposition/make_benchmark.py (re-executed this audit on cluster cj7188, rc=0, outputs to separate dir)",
+  "external_anchor": "Bernal & Mason 1960 Nature 188:910 (DOI 10.1038/188910a0); Scott 1960 Nature 188:908",
+  "report": "tensor_reports id=26681 (six sections + explicit error verdict + 3 figures)",
+  "mission": "tensor_dev_missions id=29456 status=succeeded; PR 1809 merged (merge commit 10b30db3 on origin/main); deliverable blobs verified identical to 7cf14983",
+  "provenance_caveat": "production artifacts stamped impl_sha256=cf4b761c (uncommitted impl variant, blob absent from git object db); committed main impl b44c1914 reproduces phi within 0.08% rel, all gates unchanged - benchmark verdict robust; recommend restoring cf4b761c or re-running production artifacts",
+  "level_rationale": "L4: real 913-line DEM impl (L2), capability registered + 66 tests green (L3), complete benchmark case with literature anchor, error analysis, reproducible pipeline (L4). Not L5: benchmark verification case, no new research engineering output beyond the verification.",
+  "audit_doc": "docs/board_audit/m29869/AUDIT.md",
+  "audit_order": "m29869 (board-audit, successor of m18143 verdict id=1043)"
+}
