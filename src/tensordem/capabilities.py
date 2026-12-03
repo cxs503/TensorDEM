@@ -4953,7 +4953,12 @@ class _cap_dem_mu_i_contact_proxy:
     endpoint=None,
 )
 class _cap_dem_mu_i_rheology:
-    """capability marker for dem.mu_i_rheology"""
+    """capability marker for dem.mu_i_rheology
+
+    Integrated caller (L3 evidence): src/tensordem/brash_ice_rheology/mu_i.py
+    imports ServoShearCase / simulate_servo_shear from tensordem.mu_i_rheology
+    and drives a constant-stress servo shear cell per inertial-number target.
+    """
 
 @capability(
     id='dem.packing_measure',
