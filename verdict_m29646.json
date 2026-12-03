@@ -1,0 +1,25 @@
+{
+  "mission_id": "m29672",
+  "audited_mission": "m29646",
+  "anchor": "CASE-DEM-PLANE-SHEAR-MUIDI",
+  "repo": "TensorDEM",
+  "level": 4,
+  "verdict": "L4_CONFIRMED_PARTIAL",
+  "verdict_by": "board-audit",
+  "evidence": {
+    "impl_files": "src/tensordem/mu_i_rheology.py (2128L), src/tensordem/servo_shear_cell.py (350L), benchmarks/plane_shear_mu_i/plane_shear_2d.py (860L), benchmarks/plane_shear_mu_i/reference_2d.py (183L), benchmarks/plane_shear_mu_i/run_case_m29454.py (197L)",
+    "entry": "benchmarks/plane_shear_mu_i/run_case_m29454.py",
+    "run_artifacts": "benchmarks/plane_shear_mu_i/outputs/m29646/point_I0.03_s0.json, point_I0.03_s1.json, point_I0.1_s0.json, point_I0.1_s1.json, m29454_summary.json, m29454_tables.md, m29646_mu_phi.png (committed 9a694f1f + 5b9efccc)",
+    "tests": "tests/test_mu_i_rheology.py (59 passed, 83s, re-run by audit m29672); benchmarks/plane_shear_mu_i/test_plane_shear_mu_i.py",
+    "integration_callers": "src/tensordem/brash_ice_rheology/mu_i.py:113 (from tensordem.mu_i_rheology import ServoShearCase, simulate_servo_shear); src/tensordem/capabilities.py:4942 (id='dem.mu_i_rheology', wired=True, tested=True)",
+    "benchmark": "tensor_benchmark_cases: case_name=plane_shear_mu_i_quick, metric='mu_bulk, phi_gap vs law', tolerance=0.10, anchor_slug=CASE-DEM-PLANE-SHEAR-MUIDI; ref-vs-got in outputs/m29646/m29454_summary.json (mu in 10% band 1/4, phi in 10% band 2/4; strict cross-check summary==point artifacts, config digests match)",
+    "repro_cmd": "python3 benchmarks/plane_shear_mu_i/run_case_m29454.py --I 0.03 0.10 --seeds 0 1 (audit re-run cj7095)",
+    "external_anchor": "da Cruz et al. 2005 Phys. Rev. E 72:021309 Eqs.(13)-(14) (2-D disk, mu_p=0.4); GDR MiDi 2004 Eur. Phys. J. E 14:341"
+  },
+  "findings": [
+    "三件套核验通过：run_artifacts 8 件在库且 summary 与 point 工件逐字段一致（零手抄）；benchmark ref-vs-got 在库且容差与 tensor_benchmark_cases(0.10) 一致；repro_cmd 已独立重跑（cj7095）。",
+    "基准未达标（honest PARTIAL）：mu 1/4、phi 2/4 在 10% 带内；装置未达指令速率（I_measured>I_target 全点，p_wall/P=0.39-0.57 伺服未恒住 P）。级别=功能实质，PARTIAL 不降级但不得计为达标。",
+    "报告欠账：mission result 声称已发报告（id report_818b43da0c11, status 200），但 tensor_reports 无 mission_id=29646 记录（post 脚本打到非标准端点 /reports）；本审计单补发论文级报告。"
+  ],
+  "summary": "L4 基准验证成立（完整算例+误差分析+可复现+59 测试通过+集成调用者 grep 实证）；基准本身 honest PARTIAL（mu 1/4, phi 2/4 <10% 带），装置态受限如实标注；报告欠账由本单补发。"
+}
