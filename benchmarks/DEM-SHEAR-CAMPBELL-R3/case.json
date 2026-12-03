@@ -1,0 +1,54 @@
+{
+ "code": "DEM-SHEAR-CAMPBELL-R3",
+ "anchor": "BENCH-DEM-SHEAR-CAMPBELL-R3",
+ "title": "Campbell Elastic Limit: Elastic-Quasi-Static Exponent via kappa-Similarity",
+ "physics": "Test the kappa-similarity hypothesis of the Campbell elastic limit: tau* = tau/(rho d^2 gdot^2) is a function of kappa = k_n/(rho d^3 gdot^2) alone; measure the elastic-quasi-static exponent n -> 0 (tau* ~ kappa^1). n is the shear-rate exponent tau ~ gdot^n; in the elastic-quasi-static limit tau is independent of gdot so n = 0, equivalently beta = d ln tau*/d ln kappa -> 1 and n = 2(1-beta) -> 0.",
+ "mission_id": "m29904",
+ "round": 1,
+ "params": {
+  "mu": 0.5,
+  "k_n": [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0, 1000000.0],
+  "phi": 0.8,
+  "seed": 20261112,
+  "dt_factor": 0.004,
+  "gamma_dot": [1.0, 2.0, 4.0, 8.0, 16.0],
+  "size_ratio": 1.4,
+  "n_particles": 400,
+  "restitution": 0.7,
+  "strain_from": 0.7,
+  "strain_total": 1.4,
+  "dimensionality": "2-D"
+ },
+ "grid_note": "The machine-registered params block lists the full 7x5 factorial (k_n x gamma_dot). The design task's implemented route (suggested_command -> kappa_collapse.py) uses a 12-point ISO-KAPPA grid: points are chosen so that (k_n, gamma_dot) and (lambda^2 k_n, lambda gamma_dot) share the same kappa, which is the minimal design that can actually test the similarity hypothesis (a one-stiffness ladder only measures the local exponent). This benchmark follows the implemented 12-point iso-kappa grid + 2 seed-noise twins; the discrepancy is declared here and in the report.",
+ "grid": [
+  {"tag": "kn2.5e3_g0.5", "kn": 2500.0, "gdot": 0.5},
+  {"tag": "kn2.5e3_g2.0", "kn": 2500.0, "gdot": 2.0},
+  {"tag": "kn1e4_g0.5", "kn": 10000.0, "gdot": 0.5},
+  {"tag": "kn1e4_g1.0", "kn": 10000.0, "gdot": 1.0},
+  {"tag": "kn1e4_g2.0", "kn": 10000.0, "gdot": 2.0},
+  {"tag": "kn1e4_g4.0", "kn": 10000.0, "gdot": 4.0},
+  {"tag": "kn4e4_g2.0", "kn": 40000.0, "gdot": 2.0},
+  {"tag": "kn4e4_g4.0", "kn": 40000.0, "gdot": 4.0},
+  {"tag": "kn1e5_g0.5", "kn": 100000.0, "gdot": 0.5},
+  {"tag": "kn1e5_g1.0", "kn": 100000.0, "gdot": 1.0},
+  {"tag": "kn4e5_g2.0", "kn": 400000.0, "gdot": 2.0},
+  {"tag": "kn1e6_g1.0", "kn": 1000000.0, "gdot": 1.0}
+ ],
+ "noise_twins": {"from": "kn4e4_g2.0", "seeds": [20261113, 20261114]},
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.0,
+   "source": "Campbell (2002) JFM 465:261 abstract: 'a non-inertial quasi-static regime in which the stresses scale purely elastically (elastic-quasi-static)' => tau independent of gdot => n = 0",
+   "locator": "benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json",
+   "quantity": "elastic_quasistatic_exponent"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "elastic_quasistatic_exponent",
+  "zero_ref_rule": "ref = 0.0 makes |got-ref|/|ref| undefined; the pre-declared rule is to compare the ABSOLUTE deviation |got - 0| against the 0.15 band (relative tolerance degenerates to absolute at a zero reference). This rule is declared before inspecting results."
+ },
+ "suggested_command": "python benchmarks/DEM-SHEAR-CAMPBELL-R3/run.py",
+ "compute_estimate": "~30 min CPU serial (12-point grid + 2 noise twins); ~3-5 min wall with 6 local jobs"
+}
