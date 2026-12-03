@@ -1,0 +1,29 @@
+{
+ "mission_id": "m29795",
+ "round": 1,
+ "verdict": "FAIL",
+ "ref": {
+  "bagnold_exponent": 2.0,
+  "source": "Campbell (2002) JFM 465:261 + Bagnold 1954 (tau ~ rho d^2 gdot^2 => n = 2); anchored in benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json"
+ },
+ "got": {
+  "bagnold_exponent": -0.02988800292620481,
+  "n_raw": -0.02988800292620481,
+  "n_gated": null,
+  "n_gated_points": 0
+ },
+ "rel_error": {
+  "bagnold_exponent": 1.0149440014631024
+ },
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "bagnold_exponent"
+ },
+ "repro_cmd": "python benchmarks/DEM-SHEAR-CAMPBELL-R1/run.py",
+ "artifacts": [
+  "artifacts/DEM-SHEAR-CAMPBELL-R1/results.json",
+  "benchmarks/DEM-SHEAR-CAMPBELL-R1/case.json",
+  "benchmarks/DEM-SHEAR-CAMPBELL-R1/run.py"
+ ],
+ "notes": "FAIL (round 2, m29795): reproduced n_raw=-0.03 (tau 0.0389->0.0359 across gdot 1->16), rel_error vs Bagnold n=2 ~101% >> 15%; all 5 points fail the overlap gate. Root cause (not a solver bug): at fixed phi=0.8 the cell is in the elastic/quasi-static regime -- kinetic stress share < 8 % (0.08 at gdot=1 down to 0.0008 at gdot=16), stress carried by the linear-spring contacts. The kappa<1 criterion mislabels all 5 points as 'inertial' because it assumes small overlaps, but the measured overlaps are mean~0.2 / max~0.5 (outside the linear-spring validity band). Campbell (2002) states there is NO path from quasi-static to inertial flow by varying the shear rate at fixed concentration; the transition requires reducing the concentration, which this setup does not do. dt convergence (0.004->0.001) leaves tau unchanged to 0.2 %, ruling out integration error. Reference value (n=2, Bagnold 1954 / Campbell 2002) and tolerance (15%) are unchanged; this is an honest FAIL of the benchmark design, not a solver defect. Next round: reduce phi to reach the inertial branch, or use a nonlinear (Hertz) contact law. See docs/m29795/bench_dem_shear_campbell_r1_round2.md and tests/test_dem_shear_campbell_r1_regime.py."
+}
