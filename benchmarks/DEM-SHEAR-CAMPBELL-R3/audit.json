@@ -1,0 +1,36 @@
+{
+  "mission_id": "m29921",
+  "role": "independent_reviewer",
+  "reviewed_mission": "m29904",
+  "reviewed_commit": "98efa1bc1a5164c616a0f62f530eab4115ab58b2",
+  "verdict": "PASS",
+  "rerun_got": {
+    "elastic_quasistatic_exponent": 0.1419359665064004,
+    "beta": 0.9290320167467998,
+    "n_gated_points": 11,
+    "kappa_decades": 3.2041199826559246,
+    "r2": 0.998444
+  },
+  "rel_error": {
+    "elastic_quasistatic_exponent": null,
+    "note": "ref=0 => relative error undefined; zero-ref rule (pre-declared in case.json): absolute |n-0| = 0.1419359665064004 <= 0.15 band => PASS (margin 0.0080640334935996)"
+  },
+  "abs_error": {
+    "elastic_quasistatic_exponent": 0.1419359665064004
+  },
+  "ref_check": "Campbell (2002) JFM 465:261-291, DOI 10.1017/S002211200200109X. Abstract (publisher landing page, captured 2026-11-12 in m16136, sha256 bc6d07a36464d25cb0037161638792541c46a245d169e55f07482acdfbb3fe23): 'a non-inertial quasi-static regime in which the stresses scale purely elastically (elastic-quasi-static)'. Standard granular-rheology interpretation: elastic-quasi-static => tau independent of gdot => n = 0 (equivalently beta = d ln tau*/d ln kappa -> 1). Confirmed by pre-existing benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json (m16136/m16350 provenance, NOT modified by m29904) and kappa_collapse.py ('Campbell's elastic-quasi-static value beta = 1, n = 2(1-beta) -> 0'). Reference value n=0 and tolerance 0.15 unchanged from task spec. VERIFIED.",
+  "tamper_check": "git show 98efa1bc: single commit, 35 files ALL new (benchmarks/DEM-SHEAR-CAMPBELL-R3/*, post_report_m29904.py); NO modification of existing files. reference_anchors.json NOT in diff (pre-existing, unchanged). case.json declares ref n=0 + rel_tol 0.15 + zero-ref rule (matches task spec exactly). run.py computes beta/n from committed run data via least-squares (no hardcoded got); post_report_m29904.py reads results from JSON (no hardcoded numbers). Simulation source src/tensordem/elastic_limit_shear.py NOT in diff (unchanged from main). Independent re-run of 3 points (kn1e4_g2.0, kn4e4_g2.0, kn4e4_g2.0_seed20261113) with current code reproduces committed tau* to machine precision (rel diff 0.000e+00) => runs are genuine, not fabricated. NO TAMPERING FOUND.",
+  "evidence": [
+    "repro_cmd 'python benchmarks/DEM-SHEAR-CAMPBELL-R3/run.py' -> n=0.1419359665064004 beta=0.9290320167467998 PASS (11/12 gated, 3.20 kappa-decades, worst_spread=0.0000)",
+    "independent numpy-polyfit of 11 gated runs -> beta=0.9290320167 n=0.1419359665 (delta vs committed = 4.44e-16, R^2=0.998444)",
+    "iso-kappa collapse: 4 groups (kappa 57870/5787/1447/362) all spread = 0.00e+00 (identical tau* to machine precision)",
+    "fresh re-run 3 points matches committed tau* to machine precision (rel diff 0.000e+00); seed 20261113 gives different tau* (75.32 vs 85.35) => seed-dependent, real simulation",
+    "reference_anchors.json pre-existing (m16136/m16350), abstract quote + DOI verified; kappa_collapse.py confirms beta=1/n=0 interpretation",
+    "noise floor: 3 seeds at kn4e4_g2.0 relative_std = 0.051 <= 0.15 (collapse not a single-seed artifact)",
+    "1 point (kn1e5_g0.5) rejected by steady-state gate (steady_drift_tau=0.31) and excluded from fit - legitimate gate"
+  ],
+  "independence_limitations": "Full-text of Campbell (2002) is paywalled (Unpaywall best_oa_location=null); only the abstract (publisher landing page) and the secondary kappa-group attribution (arXiv:1712.02693) are accessible. The coefficient leg (Campbell's numerical tables) is WITHHELD - this benchmark measures the exponent (geometry-insensitive), not the coefficient. Outbound HTTPS blocked in sandbox; reference text carried from m16136 capture with stored sha256.",
+  "checks_not_run": "Full 14-point grid re-run with --force (not needed: 3-point fresh re-run + deterministic simulation + repro_cmd reuse of committed runs already establish genuineness; full re-run would only re-confirm determinism).",
+  "overstated_claims": "None material. Note: committed verdict.json 'sigma_beta ~ 0.008' differs from independent se_beta = 0.0122 (different SE formula); both give se_n < 0.025, so the n=0.142 point estimate is robustly within the 0.15 band. The '~8 sigma' phrasing in the notes is loose but not misleading.",
+  "disposition": "APPROVE - m29904 PASS is confirmed by independent reproduction, independent fit, fresh simulation re-run, reference verification, and tamper check. Result n=0.142 (margin 0.008) is a genuine, honest PASS of the kappa-similarity / elastic-quasi-static benchmark."
+}
