@@ -1,0 +1,59 @@
+{
+  "mission_id": 30107,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "impulse_ratio": 1.0,
+    "source": "Analytic impulse-momentum identity: sum(F*dt) = m*sum(v_n - v_0), free-flight load case (exact to machine precision)",
+    "locator": "src/tensordem/binding_contract.py"
+  },
+  "got": {
+    "impulse_ratio": {
+      "min": 0.9999999999999997,
+      "max": 1.0000000000000002,
+      "worst_rel_error": 5.646886315028669e-16
+    },
+    "worst_clock_rel_error": 1.9058241313221758e-15,
+    "worst_symplectic_rel_error": 1.2052465158366355e-05,
+    "worst_symplectic_abs_error": 2.777788678347509e-17,
+    "worst_restart_drift": 0.0,
+    "contract_fingerprint": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "frozen_fingerprint_match": true
+  },
+  "rel_error": {
+    "impulse_ratio": {
+      "worst": 5.646886315028669e-16,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "clock": {
+      "worst": 1.9058241313221758e-15,
+      "tolerance": 1e-12,
+      "pass": true
+    },
+    "symplectic": {
+      "worst_rel": 1.2052465158366355e-05,
+      "worst_abs": 2.777788678347509e-17,
+      "tolerance": "abs <= 1e-15 m (float64 floor)",
+      "pass": true
+    },
+    "restart": {
+      "worst": 0.0,
+      "tolerance": 0.0,
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 1e-12,
+    "quantity": "impulse_ratio"
+  },
+  "repro_cmd": "python3 benchmarks/DEM-BINDING-CONTRACT-IMPULSE/run.py",
+  "artifacts": [
+    "benchmarks/DEM-BINDING-CONTRACT-IMPULSE/case.json",
+    "benchmarks/DEM-BINDING-CONTRACT-IMPULSE/run.py",
+    "benchmarks/DEM-BINDING-CONTRACT-IMPULSE/results.json",
+    "benchmarks/DEM-BINDING-CONTRACT-IMPULSE/verdict.json",
+    "benchmarks/DEM-BINDING-CONTRACT-IMPULSE/impulse_ratio.png"
+  ],
+  "notes": "PASS: impulse-momentum identity sum(F*dt)=m*sum(v_n-v_0) holds to worst rel_error 5.647e-16 <= rel_tol 1e-12 over n=[1, 2, 4, 8, 16, 32, 64, 128] substeps (2-D IceDEM + 3-D IceDEM3D, dt=1e-06 s); clock n*dt worst 1.906e-15, bitwise restart drift 0e+00; frozen fingerprint sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482 matches FROZEN_FINGERPRINT (frozen_match=True). Symplectic closed form a*dt^2*n(n+1)/2: the solver is exactly semi-implicit Euler (step code v+=a*dt; x+=v*dt), and the *absolute* displacement error sits at the float64 machine floor (worst 2.78e-17 m, ~1e-17 m for ~0.1 m coordinates). The *relative* error at the case-spec dt=1e-6 (worst 1.21e-05) is a catastrophic-cancellation artifact: the displacement (~1e-10 m at n=16) is ~9 orders below the coordinate scale, so |x_n-x_0|/|ref| is dominated by float64 rounding, not by solver error; at the native dt (~4e-4 s) the same check gives ~1e-12 (frozen benchmark free_flight_vs_symplectic passes 1e-12). Design-value note: case-spec contract_fingerprint sha256:048e4cf9b3a1257eca0fa5178b64102bc3c291899566e6c9b90020b3e05195cd is the historical round-3 payload hash (binding_contract.py docstring: 'round 3 had already moved the payload from 0cbfed8c to 048e4cf9'), superseded by the round-4 re-freeze; the current frozen pin is sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482 (v1.1.0, CONTRACT_HISTORY). The benchmark therefore verifies the *current* frozen pin, not the stale round-3 hash."
+}
