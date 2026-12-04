@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output", type=Path, default=Path("results-3d"))
     parser.add_argument("--restart", type=Path, default=None,
                         help="从之前保存的 checkpoint_3d.pt 续算；物理参数以检查点为准")
+    parser.add_argument("--cache-contact-candidates", action="store_true",
+                        help="复用各颗粒分桶坐标未变时的有序接触候选表")
     parser.add_argument("--fix-bottom", action="store_true", help="固定底部颗粒层")
     parser.add_argument("--top-platen", action="store_true", help="启用上部平面压板")
     parser.add_argument("--bottom-platen", action="store_true", help="启用下部平面压板")
@@ -59,7 +61,7 @@ def main(argv: list[str] | None = None) -> None:
             if not isinstance(saved_config, dict):
                 parser.error("restart checkpoint has no valid saved configuration")
             config = DEM3DConfig(**{**saved_config, "device": args.device})
-            sim = IceDEM3D(config)
+            sim = IceDEM3D(config, cache_contact_candidates=args.cache_contact_candidates)
             state_to_load = checkpoint["state"]
             if saved_config.get("device") != args.device:
                 # Device is an execution choice, not physical state; permit a
@@ -81,7 +83,7 @@ def main(argv: list[str] | None = None) -> None:
                 bottom_platen_gap=args.bottom_platen_gap,
                 top_platen_velocity=args.top_platen_velocity,
                 bottom_platen_velocity=args.bottom_platen_velocity)
-            sim = IceDEM3D(config)
+            sim = IceDEM3D(config, cache_contact_candidates=args.cache_contact_candidates)
     except (ValueError, RuntimeError, TypeError, OSError, KeyError) as exc:
         parser.error(str(exc))
     if sim.device.type == "cpu":

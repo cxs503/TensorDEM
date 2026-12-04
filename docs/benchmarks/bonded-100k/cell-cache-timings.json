@@ -1,0 +1,77 @@
+{
+  "particles": 103823,
+  "cpu_intraop_threads": 1,
+  "torch_version": "2.7.1+cpu",
+  "final_positions_sha256": "b706d32c746e8bd5b3bb40adb7bae642fb868b8d3d48b6509468d62aa93ae76f",
+  "final_velocities_sha256": "1f88c743b03020c26bcca547ea1bd99cb00faf07028163694d243241ffd5f182",
+  "trials": [
+    {
+      "pair": 1,
+      "cache_enabled": false,
+      "full_workload_wall_s": 37.032945129001746,
+      "full_workload_cpu_s": 11.220441512,
+      "measured_second_step_s": 8.507593776012072
+    },
+    {
+      "pair": 1,
+      "cache_enabled": true,
+      "full_workload_wall_s": 19.73637632399914,
+      "full_workload_cpu_s": 4.913725898999999,
+      "measured_second_step_s": 2.7899864120117854
+    },
+    {
+      "pair": 2,
+      "cache_enabled": true,
+      "full_workload_wall_s": 12.252196092013037,
+      "full_workload_cpu_s": 4.757348596,
+      "measured_second_step_s": 1.6369594460120425
+    },
+    {
+      "pair": 2,
+      "cache_enabled": false,
+      "full_workload_wall_s": 12.141587873979006,
+      "full_workload_cpu_s": 9.871739629,
+      "measured_second_step_s": 2.2339794729778077
+    },
+    {
+      "pair": 3,
+      "cache_enabled": false,
+      "full_workload_wall_s": 11.831894854985876,
+      "full_workload_cpu_s": 9.633023715,
+      "measured_second_step_s": 2.2047402579919435
+    },
+    {
+      "pair": 3,
+      "cache_enabled": true,
+      "full_workload_wall_s": 9.455125751992455,
+      "full_workload_cpu_s": 4.703249986000003,
+      "measured_second_step_s": 1.652491471992107
+    },
+    {
+      "pair": 4,
+      "cache_enabled": true,
+      "full_workload_wall_s": 18.726604848983698,
+      "full_workload_cpu_s": 4.955490670000003,
+      "measured_second_step_s": 2.8717845900100656
+    },
+    {
+      "pair": 4,
+      "cache_enabled": false,
+      "full_workload_wall_s": 41.69548652000958,
+      "full_workload_cpu_s": 10.891706769000002,
+      "measured_second_step_s": 7.40837329000351
+    }
+  ],
+  "medians": {
+    "uncached": {
+      "full_workload_wall_s": 24.587266501490376,
+      "full_workload_cpu_s": 10.381723199000001,
+      "measured_second_step_s": 4.821176381490659
+    },
+    "cached": {
+      "full_workload_wall_s": 15.489400470498367,
+      "full_workload_cpu_s": 4.8355372475,
+      "measured_second_step_s": 2.2212389420019463
+    }
+  }
+}

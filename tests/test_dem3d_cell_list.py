@@ -249,3 +249,41 @@ def test_candidate_count_matches_baseline_case():
         sim = IceDEM3D(DEM3DConfig(nx=nx, ny=ny, nz=nz))
         pairs = sim._contact_candidate_pairs()
         assert pairs.shape[0] == case["n_candidate_pairs"], case["grid"]
+
+def test_membership_cache_reuses_order_and_rebuilds_on_cell_crossing():
+    cfg = DEM3DConfig(nx=3, ny=3, nz=3, radius=.25)
+    sim = IceDEM3D(cfg, cache_contact_candidates=True)
+    # Put all initial positions strictly inside bins.
+    sim.positions += .125
+    first = sim._contact_candidate_pairs()
+    sim.positions[0, 0] += .05
+    assert sim._contact_candidate_pairs() is first
+    torch.testing.assert_close(first, _legacy_candidate_pairs(sim.positions, cfg.radius))
+    sim.positions[0, 0] -= 1.1
+    changed = sim._contact_candidate_pairs()
+    assert changed is not first
+    torch.testing.assert_close(changed, _legacy_candidate_pairs(sim.positions, cfg.radius))
+
+
+def test_cached_candidates_follow_contacts_and_checkpoint_restore():
+    cfg = DEM3DConfig(nx=3, ny=3, nz=3, radius=.25, fix_x_edges=False, fix_bottom=False)
+    sim = IceDEM3D(cfg, cache_contact_candidates=True)
+    sim.positions += .125
+    save = sim.state_dict()
+    original = sim._contact_candidate_pairs()
+    # Positions stay in their bins, but the (0,1) pair now carries a contact.
+    sim.positions[0, 0] += .01
+    sim.alive[(sim.pairs == torch.tensor([0, 1])).all(dim=1)] = False
+    assert sim._contact_candidate_pairs() is original
+    reference = IceDEM3D(cfg)
+    reference.load_state_dict(sim.state_dict())
+    for model in (sim, reference):
+        model.step()
+    torch.testing.assert_close(sim.positions, reference.positions, rtol=0, atol=0)
+    torch.testing.assert_close(sim.velocities, reference.velocities, rtol=0, atol=0)
+    # Populate the cache with a different arrangement, then restore old state.
+    sim.positions[0, 0] -= 2.
+    sim._contact_candidate_pairs()
+    sim.load_state_dict(save)
+    restored = sim._contact_candidate_pairs()
+    torch.testing.assert_close(restored, original)

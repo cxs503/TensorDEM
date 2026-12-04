@@ -567,8 +567,9 @@ class IceDEM3D:
     State arrays have shape (N, 3); external forces are instantaneous nodal
     loads in newtons. The indenter translates downward at constant speed.
     Bond failure is irreversible. Permanent local bonds are stored in O(N);
-    contacts use a spatial cell list rebuilt each force evaluation. The current
-    CPU-side cell hashing is a prototype and can synchronize CUDA execution.
+    contacts use a spatial cell list. Set cache_contact_candidates=True to reuse
+    the ordered pairs while every particle retains the same integer bin. Cell
+    hashing runs on the CPU and can synchronize CUDA execution.
 
     Contact model (SIR-PC2|F05):
     - Normal: linear spring-dashpot, damping derived from restitution_coefficient.
@@ -576,8 +577,10 @@ class IceDEM3D:
     - Rolling: resistance torque T_r = mu_r * R_eff * |F_n|.
     """
 
-    def __init__(self, config: DEM3DConfig = DEM3DConfig()) -> None:
+    def __init__(self, config: DEM3DConfig = DEM3DConfig(), *, cache_contact_candidates: bool = False) -> None:
         self.config = config
+        self._cache_contact_candidates = cache_contact_candidates
+        self._contact_cell_cache = None
         self.device = torch.device(config.device)
         if self.device.type == "cuda" and not torch.cuda.is_available():
             raise ValueError("CUDA requested but unavailable")
@@ -822,9 +825,16 @@ class IceDEM3D:
         if n < 2:
             return torch.empty((0, 2), dtype=torch.long, device=self.device)
         width = 2.0 * self.config.radius
-        coords = torch.floor(self.positions.detach().cpu() / width).to(torch.int64).tolist()
+        coords = torch.floor(self.positions.detach().cpu() / width).to(torch.int64)
+        # Candidate ordering is determined entirely by the ordered integer
+        # cell coordinates. Distances and bond status are evaluated afresh.
+        cache_enabled = getattr(self, "_cache_contact_candidates", False)
+        if cache_enabled and self._contact_cell_cache is not None:
+            previous, candidates = self._contact_cell_cache
+            if torch.equal(coords, previous):
+                return candidates
         cells: dict[tuple[int, int, int], list[int]] = {}
-        for idx, xyz in enumerate(coords):
+        for idx, xyz in enumerate(coords.tolist()):
             key = (xyz[0], xyz[1], xyz[2])
             cells.setdefault(key, []).append(idx)
         pairs: list[tuple[int, int]] = []
@@ -840,9 +850,10 @@ class IceDEM3D:
                             for j in other:
                                 if j > i:
                                     pairs.append((i, j))
-        if not pairs:
-            return torch.empty((0, 2), dtype=torch.long, device=self.device)
-        return torch.tensor(pairs, dtype=torch.long, device=self.device)
+        candidates = torch.tensor(pairs, dtype=torch.long, device=self.device).reshape(-1, 2)
+        if cache_enabled:
+            self._contact_cell_cache = (coords, candidates)
+        return candidates
 
     @torch.no_grad()
     def _alive_bond_for_pairs(self, pairs: torch.Tensor) -> torch.Tensor:
