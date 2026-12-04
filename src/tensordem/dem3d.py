@@ -618,35 +618,24 @@ class IceDEM3D:
 
         # Build only valid neighbour bonds and remap full-grid IDs to compact IDs.
         n = len(grid)
-        bond_pairs: list[tuple[int, int]] = []
-        for dz in range(0, 2):
-            for dy in range(-1, 2):
-                for dx in range(-1, 2):
-                    if dx == dy == dz == 0:
+        compact_ids = full_to_compact.reshape(config.nz, config.ny, config.nx)
+        bond_pairs = []
+        for dz in (0, 1):
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if (dz, dy, dx) <= (0, 0, 0):
                         continue
-                    # Keep one half-space of offsets to avoid duplicate bonds.
-                    if not (dz > 0 or (dz == 0 and dy > 0) or
-                            (dz == 0 and dy == 0 and dx > 0)):
-                        continue
-                    for z in range(config.nz):
-                        zz2 = z + dz
-                        if not 0 <= zz2 < config.nz:
-                            continue
-                        for y in range(config.ny):
-                            yy2 = y + dy
-                            if not 0 <= yy2 < config.ny:
-                                continue
-                            for x in range(config.nx):
-                                xx2 = x + dx
-                                if not 0 <= xx2 < config.nx:
-                                    continue
-                                full_a = (z * config.ny + y) * config.nx + x
-                                full_b = (zz2 * config.ny + yy2) * config.nx + xx2
-                                a = int(full_to_compact[full_a].item())
-                                b = int(full_to_compact[full_b].item())
-                                if a >= 0 and b >= 0:
-                                    bond_pairs.append((min(a, b), max(a, b)))
-        self.pairs = torch.tensor(bond_pairs, dtype=torch.long, device=self.device)
+                    # Match the two overlapping lattice blocks at this offset.
+                    # Compaction preserves the ordering of surviving flat IDs.
+                    shifts = (dz, dy, dx)
+                    source = tuple(slice(max(0, -s), size - max(0, s))
+                                   for size, s in zip(compact_ids.shape, shifts))
+                    target = tuple(slice(max(0, s), size - max(0, -s))
+                                   for size, s in zip(compact_ids.shape, shifts))
+                    a, b = compact_ids[source], compact_ids[target]
+                    keep_pair = (a >= 0) & (b >= 0)
+                    bond_pairs.append(torch.stack((a[keep_pair], b[keep_pair]), dim=1))
+        self.pairs = torch.cat(bond_pairs, dim=0)
         order = torch.argsort(self.pairs[:, 0] * n + self.pairs[:, 1])
         self.pairs = self.pairs[order]
         i, j = self.pairs.T

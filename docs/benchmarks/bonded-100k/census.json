@@ -1,0 +1,39 @@
+{
+  "grid": [
+    47,
+    47,
+    47
+  ],
+  "particles": 103823,
+  "radius_m": 0.025,
+  "bond_stiffness_N_per_m": 100.0,
+  "dt_s": 3.3717702052221915e-05,
+  "steps": 2,
+  "reference_bonds": 1290898,
+  "bond_count_error": 0,
+  "pair_ids_sha256_le_i64": "279b563597908ce2f2963a92efad388a406cd14bf6cdb8095f0a80963cae776d",
+  "final_positions_sha256_le_f64": "9f74b17ce9658226fad5c9a6d56e366ed1008a86e04fbf2a8a7ba4bfa370dcb1",
+  "final_velocities_sha256_le_f64": "1c463b24cc25776040b4dbc88b61ed50ca7478ddb947dd7b7091c80767a88934",
+  "max_speed_m_per_s": 0.0,
+  "final_pair_counts": {
+    "live_bonds": 1290898,
+    "contact_candidates": 1290898,
+    "overlapping_pairs": 125913,
+    "unbonded_overlaps": 0
+  },
+  "box": {
+    "particles": 100,
+    "reference_pairs": 795,
+    "max_rest_length_error_m": 0.0
+  },
+  "cylinder_xz": {
+    "particles": 52,
+    "reference_pairs": 359,
+    "max_rest_length_error_m": 0.0
+  },
+  "unbonded_overlaps_before_compression_after_compression_after_break": [
+    0,
+    0,
+    1
+  ]
+}

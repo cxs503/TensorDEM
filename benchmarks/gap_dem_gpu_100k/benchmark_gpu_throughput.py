@@ -53,14 +53,14 @@ def _make_config(nx: int, ny: int, nz: int, device: str) -> DEM3DConfig:
     """Create a minimal DEM3DConfig for throughput measurement.
 
     Uses the same physical parameters as the scale benchmark cases so results
-    are comparable.  Bonds are disabled (contact-only) to isolate the
-    contact-resolution bottleneck, which dominates at large N.
+    are comparable. The structured lattice has live linear bonds and a
+    separate particle contact search.
     """
     return DEM3DConfig(
         nx=nx, ny=ny, nz=nz,
         radius=0.025,
         density=917.0,
-        bond_stiffness=100.0,       # minimal stiffness for throughput focus
+        bond_stiffness=100.0,       # N/m, the original bonded workload
         contact_stiffness=5000.0,
         contact_damping=5.0,
         drag=2.0,
@@ -76,9 +76,19 @@ def _make_config(nx: int, ny: int, nz: int, device: str) -> DEM3DConfig:
     )
 
 
-def _count_particles(nx: int, ny: int, nz: int) -> int:
-    """Return the actual particle count for a given grid size."""
-    return nx * ny * nz
+def final_pair_counts(sim: IceDEM3D) -> dict[str, int]:
+    """Census of the post-step configuration, outside the timed interval."""
+    candidates = sim._contact_candidate_pairs()
+    i, j = candidates.T
+    distances = torch.linalg.vector_norm(sim.positions[j] - sim.positions[i], dim=1)
+    overlapping = candidates[distances < 2 * sim.config.radius]
+    contacts = ~sim._alive_bond_for_pairs(overlapping)
+    return {
+        "live_bonds": int(sim.alive.sum().item()),
+        "contact_candidates": len(candidates),
+        "overlapping_pairs": len(overlapping),
+        "unbonded_overlaps": int(contacts.sum().item()),
+    }
 
 
 def benchmark_single_step(config: DEM3DConfig, warmup_steps: int = 3,
@@ -87,12 +97,14 @@ def benchmark_single_step(config: DEM3DConfig, warmup_steps: int = 3,
 
     Returns a dict with timing and throughput metrics.
     """
+    if warmup_steps < 0 or measure_steps < 1:
+        raise ValueError("expected nonnegative warmup and at least one measured step")
     device_name = config.device
     nx, ny, nz = config.nx, config.ny, config.nz
-    n_particles = _count_particles(nx, ny, nz)
 
     # Create simulation
     sim = IceDEM3D(config)
+    n_particles = len(sim.positions)
 
     # Warmup: run a few steps without timing to let CUDA kernels compile / caches fill
     for _ in range(warmup_steps):
@@ -102,6 +114,9 @@ def benchmark_single_step(config: DEM3DConfig, warmup_steps: int = 3,
     if device_name == "cuda":
         torch.cuda.synchronize()
 
+    if device_name == "cuda":
+        torch.cuda.reset_peak_memory_stats(sim.device)
+
     # Measure
     t_start = time.perf_counter()
     for _ in range(measure_steps):
@@ -109,6 +124,7 @@ def benchmark_single_step(config: DEM3DConfig, warmup_steps: int = 3,
     if device_name == "cuda":
         torch.cuda.synchronize()
     t_end = time.perf_counter()
+    peak_bytes = torch.cuda.max_memory_allocated(sim.device) if device_name == "cuda" else None
 
     wall_time_s = t_end - t_start
     time_per_step_s = wall_time_s / measure_steps
@@ -125,6 +141,9 @@ def benchmark_single_step(config: DEM3DConfig, warmup_steps: int = 3,
         "throughput_particles_steps_per_s": round(throughput, 1),
         "n_pairs": int(sim.pairs.shape[0]),
         "broken_bonds": sim.broken_bonds,
+        "bond_stiffness_N_m": config.bond_stiffness,
+        "final_pair_counts": final_pair_counts(sim),
+        **({"peak_allocated_bytes": peak_bytes} if device_name == "cuda" else {}),
     }
 
 
@@ -160,7 +179,7 @@ def get_device_info(device: str) -> dict[str, Any]:
         info["cuda_version"] = torch.version.cuda
         info["device_name"] = torch.cuda.get_device_name(0)
         info["device_count"] = torch.cuda.device_count()
-        info["memory_total_GB"] = round(torch.cuda.get_device_properties(0).total_mem / 1e9, 2)
+        info["memory_total_GB"] = round(torch.cuda.get_device_properties(0).total_memory / 1e9, 2)
     else:
         info["cuda_available"] = torch.cuda.is_available()
         info["cpu_threads"] = torch.get_num_threads()
@@ -238,18 +257,18 @@ def _generate_report(data: dict[str, Any]) -> str:
     lines += [
         "## Results",
         "",
-        "| Scale | Particles | Device | Time/step (s) | Throughput (N·steps/s) | Pairs | Status |",
-        "|-------|-----------|--------|---------------|------------------------|-------|--------|",
+        "| Scale | Particles | Device | Time/step (s) | Throughput (N·steps/s) | Permanent bond pairs | Final unbonded overlaps | Status |",
+        "|-------|-----------|--------|---------------|------------------------|-------|-------|--------|",
     ]
     for r in data["results"]:
         if r.get("status") != "ok":
-            lines.append(f"| {r.get('scale_label', '?')} | — | {r.get('device', '?')} | — | — | — | ERROR: {r.get('error', '?')} |")
+            lines.append(f"| {r.get('scale_label', '?')} | — | {r.get('device', '?')} | — | — | — | — | ERROR: {r.get('error', '?')} |")
         else:
             acc = r.get("acceptance_label", "")
             lines.append(
                 f"| {r['scale_label']} | {r['n_particles']:,} | {r['device']} "
                 f"| {r['time_per_step_s']:.4f} | {r['throughput_particles_steps_per_s']:,.0f} "
-                f"| {r['n_pairs']:,} | {acc} |"
+                f"| {r['n_pairs']:,} | {r.get('final_pair_counts', {}).get('unbonded_overlaps', 'unrecorded')} | {acc} |"
             )
     lines.append("")
 
@@ -272,8 +291,9 @@ def _generate_report(data: dict[str, Any]) -> str:
         "",
         "- Warmup steps are excluded from timing to allow JIT compilation / cache warming.",
         "- GPU runs use `torch.cuda.synchronize()` before and after timing to ensure accurate wall-clock measurement.",
-        "- Bond stiffness set to 0 for pure contact-throughput measurement (bonds disabled).",
-        "- Physical parameters match the `scale_cases.json` benchmark protocol for comparability.",
+        "- The original lattice has linear bonds of stiffness 100 N/m. Geometric overlaps between live-bond neighbours are excluded from particle contact.",
+        "- Final counts exclude the indenter and are obtained outside the timed interval.",
+        "See the [independent bond and contact census](../../docs/benchmarks/bonded-100k/README.md) for the two-step workload.",
         "",
     ]
     return "\n".join(lines)
