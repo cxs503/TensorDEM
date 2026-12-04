@@ -16,7 +16,7 @@
 
 ## Results
 
-| Scale | Particles | Device | Time/step (s) | Throughput (N·steps/s) | Pairs | Status |
+| Scale | Particles | Device | Time/step (s) | Throughput (N·steps/s) | Permanent bond pairs | Status |
 |-------|-----------|--------|---------------|------------------------|-------|--------|
 | 10k | 10,648 | cpu | 0.4121 | 25,841 | 125,748 |  |
 | 50k | 50,653 | cpu | 1.9176 | 26,414 | 622,188 |  |
@@ -30,5 +30,7 @@
 
 - Warmup steps are excluded from timing to allow JIT compilation / cache warming.
 - GPU runs use `torch.cuda.synchronize()` before and after timing to ensure accurate wall-clock measurement.
-- Bond stiffness set to 0 for pure contact-throughput measurement (bonds disabled).
+- The run used linear bonds with stiffness 100 N/m. The pair column counts permanent bonds; the historical run did not record active particle contacts.
 - Physical parameters match the `scale_cases.json` benchmark protocol for comparability.
+
+See the [independent bond and contact census](../../docs/benchmarks/bonded-100k/README.md) for the two-step workload.
