@@ -1,0 +1,31 @@
+{
+  "cpu": "AMD EPYC 9V74",
+  "architecture": "x86_64",
+  "torch": "2.7.1+cpu",
+  "cpu_quota_cores": 4,
+  "shared_executor": true,
+  "trials": [
+    {
+      "hardware": {
+        "device": "cpu",
+        "cuda_available": false,
+        "cpu_threads": 1,
+        "cpu_interop_threads": 5
+      },
+      "warmup_step_s": 1.9723729059915058,
+      "measured_second_step_s": 2.331649689003825,
+      "particles_steps_per_s": 44527.700919067895
+    },
+    {
+      "hardware": {
+        "device": "cpu",
+        "cuda_available": false,
+        "cpu_threads": 1,
+        "cpu_interop_threads": 5
+      },
+      "warmup_step_s": 7.794633510988206,
+      "measured_second_step_s": 9.17807619899395,
+      "particles_steps_per_s": 11312.06559511682
+    }
+  ]
+}

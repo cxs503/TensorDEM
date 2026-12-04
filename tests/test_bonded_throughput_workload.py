@@ -15,3 +15,13 @@ def test_compact_bond_topology_matches_all_pairs(geometry):
 
 def test_compression_and_bond_failure_change_contact_census():
     assert broken_contact_reference() == [0, 0, 1]
+
+
+@pytest.mark.parametrize("size", [4, 5])
+def test_precracked_interface_force_and_impulse(size):
+    from verify_loaded_plane import run
+
+    result, _ = run(size)
+    assert result["before"]["unbonded_overlaps"] == result["after"]["unbonded_overlaps"] == size**2
+    assert result["right_half_force_N"] == pytest.approx(10 * size**2)
+    assert result["contact_energy_J"] == pytest.approx(.01 * size**2)

@@ -1,0 +1,32 @@
+{
+  "size": 47,
+  "device": "cpu",
+  "particles": 103823,
+  "overlap_m": 0.002,
+  "dt_s": 3.3717702052221915e-05,
+  "steps": 2,
+  "prescribed_broken_bonds": 19321,
+  "reference_contacts": 2209,
+  "before": {
+    "live_bonds": 1271577,
+    "contact_candidates": 1329540,
+    "overlapping_pairs": 128122,
+    "unbonded_overlaps": 2209
+  },
+  "after": {
+    "live_bonds": 1271577,
+    "contact_candidates": 1325122,
+    "overlapping_pairs": 136958,
+    "unbonded_overlaps": 2209
+  },
+  "reference_force_N": 22090.0,
+  "right_half_force_N": 22090.000000000004,
+  "max_nodal_force_error_N": 5.0678306179704667e-14,
+  "reference_contact_energy_J": 22.09,
+  "contact_energy_J": 22.09000000000004,
+  "right_half_impulse_N_s": 0.7448240383335826,
+  "reference_first_impulse_N_s": 0.7448240383335821,
+  "max_first_velocity_error_m_s": 2.847095852792397e-17,
+  "final_positions_sha256": "b706d32c746e8bd5b3bb40adb7bae642fb868b8d3d48b6509468d62aa93ae76f",
+  "final_velocities_sha256": "1f88c743b03020c26bcca547ea1bd99cb00faf07028163694d243241ffd5f182"
+}
