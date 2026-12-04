@@ -28,3 +28,5 @@ python -m pytest -q tests/test_bonded_throughput_workload.py tests/test_dem3d_ce
 The [archived census](census.json) includes little-endian SHA-256 digests of sorted pair IDs, final positions and final velocities. [Historical throughput](../../../benchmarks/gap_dem_gpu_100k/report.md) was 3.9736 s/step on CPU. Its two-second threshold remains open for GPU hardware. This case verifies workload composition at the two-step endpoint. Fracture throughput under load requires a separate moving or failing specimen.
 
 [Loaded regression with 2,209 simultaneous contacts](LOADED-PLANE.md)
+
+[Contact cell-membership cache and paired CPU timings](CELL-CACHE.md)

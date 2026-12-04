@@ -11,11 +11,11 @@ import torch
 from benchmark_gpu_throughput import IceDEM3D, _make_config, final_pair_counts, get_device_info
 
 
-def run(size=47, device="cpu"):
+def run(size=47, device="cpu", *, cache_contact_candidates=False):
     if size < 3:
         raise ValueError("at least three columns are required")
     cfg = _make_config(size, size, size, device)
-    sim = IceDEM3D(cfg)
+    sim = IceDEM3D(cfg, cache_contact_candidates=cache_contact_candidates)
     # Split on an inter-column plane and keep all original particle and bond IDs.
     column = torch.arange(len(sim.positions), device=sim.device) % size
     left = column < size // 2
@@ -80,10 +80,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--size", type=int, default=47)
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
+    parser.add_argument("--cache-contact-candidates", action="store_true")
     parser.add_argument("--timing-output", type=Path)
     args = parser.parse_args()
     torch.set_num_threads(1)
-    evidence, timings = run(args.size, args.device)
+    evidence, timings = run(args.size, args.device, cache_contact_candidates=args.cache_contact_candidates)
     if args.timing_output:
         args.timing_output.write_text(json.dumps(timings, indent=2)+"\n")
     print(json.dumps(evidence, indent=2, allow_nan=False))
