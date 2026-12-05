@@ -1,0 +1,29 @@
+{
+  "mission_id": 30214,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "bagnold_exponent": {
+      "value": 2.0,
+      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract",
+      "locator": "benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json"
+    }
+  },
+  "got": {
+    "bagnold_exponent": null,
+    "n_gated": 0,
+    "notes": "No points passed both physics gates. The overlap gate (max_overlap_ratio < 0.1) and kinetic stress share gate (>= 0.5) are mutually exclusive for the given parameter range (kn=1000-10000, phi=0.3, gamma_dot<=16). At kn=1000, gdot=1.0 has overlap=0.093 (pass) but kinetic=0.446 (fail). At higher gdot, kinetic increases but overlap exceeds 0.1. This is a fundamental conflict between linear-spring validity and inertial regime reachability at the specified stiffness."
+  },
+  "rel_error": null,
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "bagnold_exponent"
+  },
+  "repro_cmd": "python benchmarks/DEM-SHEAR-CAMPBELL-R1B/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R1B/results.json",
+  "artifacts": [
+    "artifacts/DEM-SHEAR-CAMPBELL-R1B/results.json",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R1B/case.json",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R1B/run.py"
+  ],
+  "notes": "FAIL: Honest failure. The case parameters (kn=10000, phi=0.6 originally, reduced to 0.3) do not allow reaching the inertial branch (kinetic_stress_share >= 0.5) while maintaining linear-spring validity (max_overlap_ratio < 0.1). Campbell's map requires kappa < 1 for the inertial branch, which implies gamma_dot > sqrt(kn). For kn=10000, gamma_dot > 100 is needed, but the case limits gamma_dot to 16. Reducing kn to 1000 brings gamma_dot=1.0 close to passing both gates, but still fails. The case design is physically inconsistent for the specified constraints."
+}
