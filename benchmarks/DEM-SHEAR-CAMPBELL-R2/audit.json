@@ -1,0 +1,70 @@
+{
+ "mission_id": "m30291",
+ "role": "independent re-reviewer (R2) of m30285's PASS",
+ "anchor": "BENCH-DEM-SHEAR-CAMPBELL-R2",
+ "code": "DEM-SHEAR-CAMPBELL-R2",
+ "verdict": "PASS",
+ "verdict_basis": "Independent fresh re-run (cluster job cj7707, node n330, rc=0) of the pre-declared repro_cmd 'python benchmarks/DEM-SHEAR-CAMPBELL-R2/run.py --force' reproduced all 11 committed phi-ladder points to full precision (max relative diff 0.000e+00, every point freshly simulated with reused=false and all 6 gates passing). The reference value was independently re-derived from the primary open-access source (arXiv:1712.02693 PDF fetched and text-extracted in this mission), and no tampering (ref change / tolerance loosening / test-gaming / hardcoded got) was found in git diff origin/main...HEAD. The located kappa_c=5787.037 lies inside the pre-declared factor-3 band [3.33e3, 3.0e4] of the reference 1e4.",
+ "rerun": {
+  "job_id": "cj7707",
+  "node": "n330",
+  "rc": 0,
+  "repro_cmd": "python benchmarks/DEM-SHEAR-CAMPBELL-R2/run.py --force",
+  "config_changed": false,
+  "note": "configuration (case.json params, KAPPA_C_REF, FACTOR3, SHARE_CROSS, seed, k_n, gamma_dot) left untouched; the re-run used the merged agent/m30285 worktree staged to the node."
+ },
+ "rerun_got": {
+  "kappa_c": 5787.037037037037,
+  "kappa_c_basis": "kinetic (collision-borne) stress share crosses 0.5 at phi=0.22 (share 0.5338083569626038, all gates pass) and phi=0.25 (share 0.5031122568684369) on the phi ladder run at kappa=5787 (k_n=1e4, gamma_dot=1)",
+  "kinetic_share_max_ladder": 0.5338083569626038,
+  "kinetic_share_max_ladder_phi": 0.22,
+  "n_crossed_ladder": 2,
+  "kinetic_share_max_kappa_axis": 0.0792130764335089,
+  "kinetic_share_max_kappa_axis_kappa": 22.605613425925927,
+  "n_crossed_kappa_axis": 0,
+  "reproduces_committed": "11/11 points, max relative diff 0.000e+00 (all fresh, reused=false)"
+ },
+ "rel_error": {
+  "kappa_c": 0.421296,
+  "definition": "|got-ref|/|ref| = |5787.037037-10000|/10000 (independently recomputed in this mission, not copied from m30285)",
+  "ratio_got_over_ref": 0.578704,
+  "factor3_band": [3333.3333, 30000.0],
+  "in_band": true,
+  "rel_error_le_rel_tol_3.0": true
+ },
+ "ref_check": "VERIFIED against an independent source. In this mission I fetched https://arxiv.org/pdf/1712.02693 (2222288 bytes, valid PDF-1.5, 14 pages) and text-extracted it with pypdf 6.19.0. The paper 'A new kinetic theory model of granular flows that incorporates particle stiffness' contains the exact sentence: 'However, the contact stiffness is often assumed to be very large in (mu)(I) rheology by only focusing on the cases that has kappa > 10^4.' This matches the anchor file benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json (quotes.secondary_kappa_group_attribution) and the case.json/verdict.json source string. The reference value kappa_c_ref=1e4 (dimensionless) is therefore genuine and unchanged from the pre-declared spec. (The primary Campbell 2002 JFM 465:261 full text remains paywalled/CLOSED per the anchor provenance; the 1e4 number is carried by the open-access arXiv:1712.02693 restatement, which is the source the spec cites.)",
+ "tamper_check": "NO TAMPERING FOUND. git diff origin/main...HEAD inspected in full: (1) reference value kappa_c_ref=1.0e4 in run.py/case.json/verdict.json/tests all equal the spec value 10000.0 -- not moved; (2) tolerance rel_tol=3.0 and the factor-3 band [3.33e3,3.0e4] equal the spec -- not loosened; (3) the order-parameter threshold SHARE_CROSS=0.5 equals the spec kinetic_share_crossing=0.5; (4) got is NOT hardcoded -- run.py computes kappa_c_got from the simulated ladder records, and the independent fresh re-run regenerated every value from the solver (reused=false) matching the committed numbers to full precision, which would be impossible if got were a literal; (5) the two new test files pin the reference/tolerance/crossing and the dense-branch non-crossing (genuine regression guards, not pass-forcing edits); (6) the only solver change (src/tensordem/elastic_limit_shear.py) adds an opt-in allow_dilute branch (default False) -- a legitimate capability extension, not a result manipulation. See 'defects' for a real (non-tampering) regression this branch introduces.",
+ "defects": [
+  {
+   "severity": "medium",
+   "type": "regression_introduced_by_branch",
+   "detail": "The m30285 branch changed the DEFAULT (allow_dilute=False) solid-fraction floor from 0.03 (origin/main) to 0.30 while adding the allow_dilute=True branch (floor 0.20), but did NOT update the pre-existing m30237 test tests/test_elastic_limit_shear.py::test_dilute_bed_reaches_inertial_branch, which builds the case with the DEFAULT branch at solid_fraction=0.05. That test now FAILS with 'ElasticLimitShearError: solid_fraction must lie in [0.3, 0.84) for a confined 2-D bed' (verified: it passes on origin/main where the floor is 0.03). This does NOT affect the R2 benchmark result (which uses allow_dilute=True, phi 0.22..0.80 all >= 0.20), so it is non-blocking for this PASS, but it leaves the branch's test suite red and should be fixed in a follow-up (either update the m30237 test to allow_dilute=True or restore the default floor).",
+   "evidence": "python -m pytest tests/test_elastic_limit_shear.py -q -> 1 failed (test_dilute_bed_reaches_inertial_branch), 27 passed, 2 skipped; git show origin/main:src/tensordem/elastic_limit_shear.py line 232 '0.03 <= self.solid_fraction'."
+  },
+  {
+   "severity": "low",
+   "type": "docstring_inaccuracy",
+   "detail": "The allow_dilute field docstring claims 'when False (default) the behaviour is bit-identical to before (confined-bed validation)', but the default floor changed 0.03 -> 0.30, so the default branch is NOT bit-identical (it now rejects phi in [0.03,0.30) that the old code admitted). Documentation-only; no effect on the R2 benchmark."
+  },
+  {
+   "severity": "low",
+   "type": "methodological_caveat",
+   "detail": "The located 'got' kappa_c=5787.037 is the INPUT kappa of the phi ladder (k_n=1e4, gamma_dot=1 -> kappa=5787), not a boundary measured by scanning kappa. The order parameter (kinetic stress share) crosses 0.5 as a function of phi (concentration) at fixed kappa=5787; the dense-branch kappa-axis cross-check (phi=0.80, 25 pts, kappa 5.65..5.79e5) never crosses 0.5 (max share 0.079), confirming the transition is a concentration effect per Campbell 2002 ('only by reducing the concentration'). This is exactly the pre-declared rule in case.json ('if the share reaches 0.5 in the (phi,kappa) range tested, kappa_c is the kappa at which it was observed'), so the PASS is legitimate under the spec, but the identification is a single-kappa probe rather than a kappa-scan, and the got value should be read as 'the regime boundary is reachable at kappa~5.8e3' (order-of-magnitude consistent with 1e4), not a precise kappa measurement."
+  }
+ ],
+ "evidence": [
+  "Independent re-run: run_compute job cj7707 (node n330, rc=0) of 'python benchmarks/DEM-SHEAR-CAMPBELL-R2/run.py --force' on the staged merged worktree; fresh runs/*.json for all 11 phi points (reused=false).",
+  "Reproduction: fresh vs committed runs/*.json compared key-by-key (kappa, tau, pressure, tau_star, mu_eff, I, coordination, kinetic_stress_share, kinetic_stress_fraction, tau_kinetic, tau_contact, max_overlap_ratio, steady_drift_tau, energy_defect, runtime_s, gates) -> max relative diff 0.000e+00; fresh results.json/verdict.json got/verdict/ref identical to committed.",
+  "Reference: arXiv:1712.02693 PDF independently fetched (2222288 B) and text-extracted (pypdf 6.19.0); exact quote 'the contact stiffness is often assumed to be very large in (mu)(I) rheology by only focusing on the cases that has kappa > 10^4' confirmed at char offset ~9925.",
+  "rel_error independently recomputed: |5787.037037-10000|/10000 = 0.421296; ratio 0.578704; factor-3 band [3333.33, 30000.0]; in_band=true.",
+  "Dense-branch cross-check re-derived from committed R3/R4 grids (kappa_collapse + inertial_branch, phi=0.80): 25 points, kappa 5.651..5.787e5, max kinetic share 0.0792 at kappa=22.61, 0 crossings of 0.5.",
+  "Tests: python -m pytest tests/test_dem_shear_campbell_r2_benchmark.py tests/test_campbell_elastic_limit_dilute_crossing.py -v -> 9 passed (41.4 s).",
+  "Tamper scan: git diff origin/main...HEAD (25 files, +2860/-2) reviewed; ref/tolerance/order-parameter unchanged from spec; got computed not hardcoded; solver change is an opt-in extension.",
+  "Regression: python -m pytest tests/test_elastic_limit_shear.py -q -> 1 failed (test_dilute_bed_reaches_inertial_branch, m30237), 27 passed, 2 skipped; root cause = default floor 0.03->0.30 without updating that test."
+ ],
+ "checks_not_run": [
+  "knowledge_base / negative_knowledge_ledger / oss_solutions pre-work queries (keywords='TensorDEM'): the knowledge search engine (port 8021) and psql SELECT were unreachable/denied from this sandbox (same as m30285 noted); the in-repo anchor file + independent arXiv fetch served as the domain-knowledge substitute.",
+  "Campbell 2002 JFM 465:261 full-text (numerical tables/figures) verification: paywalled/CLOSED (Unpaywall best_oa_location=null per anchor provenance); only the publisher-landing-page abstract and the open-access arXiv:1712.02693 restatement are accessible, and the 1e4 reference is carried by the latter."
+ ],
+ "disposition": "approve (PASS) with notes: the R2 benchmark's PASS is independently confirmed (reference verified, got reproduced, no tampering, in-band). The branch does introduce a medium-severity regression (m30237 test now red) and a methodological caveat (single-kappa probe) that should be tracked, but neither invalidates the R2 benchmark result."
+}

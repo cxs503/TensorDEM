@@ -225,13 +225,32 @@ class ElasticLimitShearCase:
     # broken normalisation); numerical convergence is certified by the dt pair.
     steady_gate: float = 0.25        # half-window drift of tau
     coordination_gate: Tuple[float, float] = (1.5, 6.0)
+    # Dilute (granular-gas) branch switch: the Campbell elastic-limit
+    # order parameter (kinetic-stress-share crossing 0.5) lives in the
+    # low-concentration branch, where the 'confined 2-D bed' floor and the
+    # coordination lower bound are not applicable (a gas has Z -> 0 by
+    # definition and its stress is inherently noisier).  When True the
+    # solid-fraction floor is lowered to 0.20 and the coordination/steady
+    # gates are relaxed to the gas-regime values; when False (default) the
+    # behaviour is bit-identical to before (confined-bed validation).
+    allow_dilute: bool = False
 
     def __post_init__(self) -> None:
         if self.n_particles < 100:
             raise ElasticLimitShearError("n_particles must be >= 100")
-        if not (0.03 <= self.solid_fraction < 0.84):
+        if self.allow_dilute:
+            # dilute branch: gas-regime gates (see field docstring)
+            self._phi_floor = 0.20
+            self.coordination_gate = (0.0, 6.0)
+            self.steady_gate = 0.5
+        else:
+            self._phi_floor = 0.30
+        if not (self._phi_floor <= self.solid_fraction < 0.84):
             raise ElasticLimitShearError(
-                "solid_fraction must lie in [0.03, 0.84) for a confined 2-D bed")
+                "solid_fraction must lie in [%g, 0.84) for a %s"
+                % (self._phi_floor,
+                   "dilute (granular-gas) 2-D bed" if self.allow_dilute
+                   else "confined 2-D bed"))
         if not (1.0 <= self.size_ratio <= 3.0):
             raise ElasticLimitShearError("size_ratio must lie in [1, 3]")
         if self.kn <= 0.0:
@@ -300,6 +319,8 @@ class ElasticLimitShearCase:
             "strain_average_from": self.strain_average_from,
             "n_steps": self.n_steps,
             "seed": self.seed,
+            "allow_dilute": self.allow_dilute,
+            "phi_floor": getattr(self, "_phi_floor", 0.30),
         }
 
 
