@@ -1,0 +1,33 @@
+{
+  "code": "DEM-SHEAR-CAMPBELL-R1B",
+  "title": "Campbell Elastic Limit: Bagnold Exponent in Inertial Regime via Reduced Concentration",
+  "physics": "Measure the Bagnold shear-rate exponent n = d ln tau / d ln gdot in the inertial branch (tau ~ rho d^2 gdot^2, n = 2) by REDUCING the area fraction phi (the only route Campbell 2002 states can reach the inertial branch from the elastic limit), instead of the fixed-phi high-shear-rate route that R1/R4 could not reach.",
+  "params": {
+    "mu": 0.5,
+    "k_n": 100.0,
+    "phi": 0.3,
+    "seed": 20261112,
+    "dt_factor": 0.004,
+    "gamma_dot": [1.0, 2.0, 4.0, 8.0, 16.0],
+    "size_ratio": 1.4,
+    "contact_law": "linear spring-dashpot",
+    "n_particles": 400,
+    "restitution": 0.7,
+    "strain_from": 0.8,
+    "overlap_gate": "max_overlap_ratio < 0.1",
+    "strain_total": 2.0,
+    "dimensionality": "2-D",
+    "kinetic_share_gate": "PASS only if kinetic_stress_share >= 0.5"
+  },
+  "ref": {
+    "bagnold_exponent": {
+      "value": 2.0,
+      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract",
+      "locator": "benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "bagnold_exponent"
+  }
+}
