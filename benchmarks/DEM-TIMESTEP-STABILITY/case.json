@@ -1,0 +1,29 @@
+{
+  "code": "DEM-TIMESTEP-STABILITY",
+  "title": "Explicit Time-Step Stability: Critical Step dt_crit = 2/omega (SDOF)",
+  "physics": "Verify the explicit (semi-implicit Euler) DEM integrator's stability boundary: the per-step growth factor rho of the SDOF update must stay <= 1 up to the analytic critical step dt_crit = 4/(sqrt(gamma^2 + 4 w^2) + gamma) (reduces to 2/w undamped), and the measured energy amplification must match the closed-form parabola d^2 + 2 g <= 4.",
+  "params": {
+    "seed": 20261112,
+    "steps": 4000,
+    "criterion": "rho <= 1 <=> 0 <= g <= 2 and d^2 + 2 g <= 4",
+    "integrator": "semi-implicit (symplectic) Euler",
+    "sdof_omega": 100.0,
+    "damping_ladder": [0.0, 0.5, 1.0],
+    "dt_fraction_ladder": [0.5, 0.9, 1.0, 1.1, 1.5]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "Analytic derivation (src/tensordem/stability.py): critical step d = dt*w = 2 for the undamped SDOF (d^2 + 2 g = 4 with g = 0); the coupled form dt_crit = 4/(sqrt(gamma^2 + 4 w^2) + gamma)",
+      "locator": "src/tensordem/stability.py",
+      "quantity": "dt_crit_dimensionless"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "dt_crit_dimensionless"
+  },
+  "suggested_command": "python benchmarks/timestep_stability_audit.py --output artifacts/DEM-TIMESTEP-STABILITY",
+  "compute_estimate": "~5 min CPU (closed-form growth factor + 5-point dt sweep; no heavy simulation)"
+}

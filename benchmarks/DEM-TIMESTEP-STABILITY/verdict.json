@@ -1,0 +1,26 @@
+{
+  "artifacts": [
+    "artifacts/DEM-TIMESTEP-STABILITY/results.json",
+    "artifacts/DEM-TIMESTEP-STABILITY/stability_map.png",
+    "benchmarks/DEM-TIMESTEP-STABILITY/case.json",
+    "benchmarks/DEM-TIMESTEP-STABILITY/run.py"
+  ],
+  "got": {
+    "dt_crit_dimensionless": 2.0000009536743164
+  },
+  "mission_id": 30203,
+  "notes": "Measured undamped d_crit = dt_crit*w = 2.000001 vs ref 2.0 (rel_error 4.768e-07 <= 0.1). Ladder (3 gammas x 5 dt fractions, 4000 steps each): f<1 stable, f=1 marginal (rho within 0.005 of 1), f>1 unstable -- pattern holds. Measured critical points lie on the parabola d^2+2g=4 (max |residual| 1.73e-05 <= 0.05). Measured rho vs closed form (src/tensordem/stability.py): max rel error 2.87e-04. Engine fidelity (3x3x3 IceDEM3D, 2000 steps at dt/dt_crit=0.0225): peak energy ratio 1.0000, closed-form rho 0.999438 < 1. Ref value 2.0 verified independently: symplectic Euler on x''=-w^2 x has |lambda|=sqrt(det)=1 for d<2, repeated root -1 at d=2, |lambda|>1 for d>2 (docs/dem3d_timestep_stability.md).",
+  "ref": {
+    "dt_crit_dimensionless": 2.0
+  },
+  "rel_error": {
+    "dt_crit_dimensionless": 4.76837158203125e-07
+  },
+  "repro_cmd": "python benchmarks/DEM-TIMESTEP-STABILITY/run.py --output artifacts/DEM-TIMESTEP-STABILITY",
+  "round": 1,
+  "tolerance": {
+    "quantity": "dt_crit_dimensionless",
+    "rel_tol": 0.1
+  },
+  "verdict": "PASS"
+}

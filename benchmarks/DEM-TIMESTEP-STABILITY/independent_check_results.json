@@ -1,0 +1,26 @@
+{
+  "d_crit_undamped": 1.9999999999998863,
+  "dt_crit_undamped": 0.019999999999998862,
+  "rel_error_vs_ref_2": 5.684341886080802e-14,
+  "gamma_0.0": {
+    "d_crit_closed_form": 2.0,
+    "d_crit_measured_spectral": 1.9999999999998863,
+    "rel_error": 5.684341886080802e-14
+  },
+  "gamma_0.5": {
+    "d_crit_closed_form": 1.9950062499902343,
+    "d_crit_measured_spectral": 1.9950062499900696,
+    "rel_error": 8.258475223081619e-14
+  },
+  "gamma_1.0": {
+    "d_crit_closed_form": 1.990024999843752,
+    "d_crit_measured_spectral": 1.9900249998439676,
+    "rel_error": 1.0834301649433237e-13
+  },
+  "rho_at": {
+    "d=1.5": 1.0,
+    "d=2.0": 1.0,
+    "d=2.5": 4.0
+  },
+  "rho_d15_g15": 2.0
+}
