@@ -1,0 +1,52 @@
+{
+  "tag": "mu0.3_sigma2000",
+  "case": {
+    "mu_p": 0.3,
+    "mu_rolling": 0.05,
+    "seed": 6107,
+    "sigma_target_pa": 2000.0,
+    "kn": 100000.0,
+    "kt_ratio": 0.5,
+    "restitution": 0.3,
+    "shear_velocity": 0.05,
+    "timestep_s": 2.542e-05,
+    "box_width": 0.08,
+    "box_depth": 0.064,
+    "fill_height": 0.08,
+    "radius": 0.005,
+    "density": 2500.0
+  },
+  "bed": {
+    "n_particles": 390,
+    "steps": 11000,
+    "packing_fraction": 0.5095493995920197,
+    "bed_top_m": 0.07327209789072489
+  },
+  "level": {
+    "sigma_target_pa": 2000.0,
+    "sigma_pa": 2000.328360511213,
+    "sigma_rel_err": 0.00016418025560649419,
+    "tau_pa": 600.0825293118618,
+    "tau_sem_pa": 0.08089394411862977,
+    "mu_macro": 0.29999201189073876,
+    "mu_over_mu_p": 0.9999733729691292,
+    "drift_rel": -0.0008210431820839378,
+    "n_particles": 390,
+    "total_steps": 37751,
+    "g1_platen_contact": true,
+    "g2_stationarity": false,
+    "g3_degeneracy": false,
+    "device_valid": true,
+    "device_invalid_reason": "",
+    "usable": false,
+    "reject_reasons": [
+      "G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+    ]
+  },
+  "secs": {
+    "bed": 1.1920928955078125e-06,
+    "shear": 120.2204315662384,
+    "total": 120.22047424316406
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --mu 0.3 --sigma 2000"
+}

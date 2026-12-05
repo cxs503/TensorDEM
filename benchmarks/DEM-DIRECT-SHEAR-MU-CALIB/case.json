@@ -1,0 +1,69 @@
+{
+  "code": "DEM-DIRECT-SHEAR-MU-CALIB",
+  "title": "Direct-Shear Calibration: Macroscopic mu vs Literature Anchor",
+  "mission_id": "m30353",
+  "round": 1,
+  "physics": "Calibrate the DEM contact friction so the macroscopic direct-shear friction matches the quasi-static dense-sphere literature anchor (mu_macro = 0.38, band 0.36-0.40); the servo platen must stay in contact (validity gate) and interface-slip degeneracy is machine-rejected.",
+  "params": {
+    "dt": 2.542e-05,
+    "kn": 100000.0,
+    "seed": 6107,
+    "radius": 0.005,
+    "density": 2500.0,
+    "box_depth": 0.064,
+    "box_width": 0.08,
+    "kt_over_kn": 0.5,
+    "fill_height": 0.08,
+    "mu_p_ladder": [0.3, 0.5, 0.7],
+    "n_particles": 390,
+    "restitution": 0.3,
+    "particle_type": "sphere",
+    "shear_velocity": 0.05,
+    "degenerate_band": [0.98, 1.02],
+    "stationarity_tol": 0.15,
+    "sigma_n_levels_Pa": [2000, 4000, 8000],
+    "shear_strain_target": 0.4,
+    "bed_packing_fraction": 0.508
+  },
+  "protocol": {
+    "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor, frictionless side walls)",
+    "headline_point": {"mu_p": 0.5, "sigma_n_pa": 4000.0,
+                        "rationale": "design precedent benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (m28917): calibration point at mid ladder"},
+    "gates": [
+      "G1 validity: servo platen stays in contact (device_valid == true)",
+      "G2 stationarity: |shear_stress_drift_rel| <= stationarity_tol (0.15)",
+      "G3 degeneracy: mu_macro/mu_p NOT in degenerate_band [0.98, 1.02] (interface slip => bulk friction not mobilized => machine-rejected)"
+    ],
+    "pass_rule": "headline point passes G1+G2+G3 AND |mu_macro - 0.38|/0.38 <= 0.10",
+    "protocol_knots_not_in_spec": {
+      "mu_rolling": 0.05,
+      "consol_time": 0.04,
+      "settle_time": 0.02,
+      "settle_v_tol": 0.01,
+      "settle_max_time": 0.80,
+      "sample_every": 25,
+      "servo_plate_mass_frac": 1.0,
+      "servo_damping_time": 5.0e-04,
+      "servo_v_limit": 0.5,
+      "servo_mode": "bedref",
+      "wall_mu": 0.0,
+      "gravity": 9.81,
+      "note": "not in the machine-ingested spec; values follow the design ticket's own case.json (benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json, m28917) and tensordem.shear_cell module defaults"
+    }
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.38,
+      "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres 0.36-0.40",
+      "locator": "benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json",
+      "quantity": "mu_macro"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py",
+  "compute_estimate": "~10 min CPU (3x3 ladder, 9 points; cluster cj6801 measured 10.4 min on the identical device)"
+}

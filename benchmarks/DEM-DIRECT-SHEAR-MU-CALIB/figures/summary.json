@@ -1,0 +1,126 @@
+{
+  "verdict": "PASS",
+  "headline": {
+    "mu_macro": 0.35091302090459076,
+    "ref": 0.38,
+    "rel_error": 0.07654468183002439,
+    "tolerance": 0.1
+  },
+  "bed": {
+    "n_particles": 390,
+    "packing_fraction": 0.5078721516968189
+  },
+  "rows": [
+    {
+      "tag": "mu0.3_sigma2000",
+      "mu_p": 0.3,
+      "sigma_target_pa": 2000.0,
+      "sigma_pa": 2000.0,
+      "tau_pa": 600.0,
+      "mu_macro": 0.3,
+      "drift_rel": -0.0,
+      "usable": false,
+      "reject": [
+        "G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+      ]
+    },
+    {
+      "tag": "mu0.3_sigma4000",
+      "mu_p": 0.3,
+      "sigma_target_pa": 4000.0,
+      "sigma_pa": 4000.0,
+      "tau_pa": 1200.0,
+      "mu_macro": 0.3,
+      "drift_rel": -0.0,
+      "usable": false,
+      "reject": [
+        "G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+      ]
+    },
+    {
+      "tag": "mu0.3_sigma8000",
+      "mu_p": 0.3,
+      "sigma_target_pa": 8000.0,
+      "sigma_pa": 8000.0,
+      "tau_pa": 2400.0,
+      "mu_macro": 0.3,
+      "drift_rel": -0.0,
+      "usable": false,
+      "reject": [
+        "G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+      ]
+    },
+    {
+      "tag": "mu0.5_sigma2000",
+      "mu_p": 0.5,
+      "sigma_target_pa": 2000.0,
+      "sigma_pa": 1996.8,
+      "tau_pa": 608.2,
+      "mu_macro": 0.3046,
+      "drift_rel": -0.0483,
+      "usable": true,
+      "reject": []
+    },
+    {
+      "tag": "mu0.5_sigma4000",
+      "mu_p": 0.5,
+      "sigma_target_pa": 4000.0,
+      "sigma_pa": 3996.4,
+      "tau_pa": 1402.4,
+      "mu_macro": 0.3509,
+      "drift_rel": 0.031,
+      "usable": true,
+      "reject": []
+    },
+    {
+      "tag": "mu0.5_sigma8000",
+      "mu_p": 0.5,
+      "sigma_target_pa": 8000.0,
+      "sigma_pa": 7990.9,
+      "tau_pa": 3203.8,
+      "mu_macro": 0.4009,
+      "drift_rel": 0.0521,
+      "usable": true,
+      "reject": []
+    },
+    {
+      "tag": "mu0.7_sigma2000",
+      "mu_p": 0.7,
+      "sigma_target_pa": 2000.0,
+      "sigma_pa": 1947.8,
+      "tau_pa": 680.3,
+      "mu_macro": 0.3492,
+      "drift_rel": -0.7669,
+      "usable": false,
+      "reject": [
+        "G2 stationarity: |drift_rel| = 0.7669 > 0.150",
+        "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift -0.767 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
+      ]
+    },
+    {
+      "tag": "mu0.7_sigma4000",
+      "mu_p": 0.7,
+      "sigma_target_pa": 4000.0,
+      "sigma_pa": 3943.7,
+      "tau_pa": 1311.8,
+      "mu_macro": 0.3326,
+      "drift_rel": 0.0199,
+      "usable": true,
+      "reject": []
+    },
+    {
+      "tag": "mu0.7_sigma8000",
+      "mu_p": 0.7,
+      "sigma_target_pa": 8000.0,
+      "sigma_pa": 7944.6,
+      "tau_pa": 3201.0,
+      "mu_macro": 0.4029,
+      "drift_rel": -0.3056,
+      "usable": false,
+      "reject": [
+        "G2 stationarity: |drift_rel| = 0.3056 > 0.150",
+        "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift -0.306 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
+      ]
+    }
+  ]
+}

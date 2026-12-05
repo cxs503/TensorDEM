@@ -1,0 +1,53 @@
+{
+  "tag": "mu0.7_sigma4000",
+  "case": {
+    "mu_p": 0.7,
+    "mu_rolling": 0.05,
+    "seed": 6107,
+    "sigma_target_pa": 4000.0,
+    "kn": 100000.0,
+    "kt_ratio": 0.5,
+    "restitution": 0.3,
+    "shear_velocity": 0.05,
+    "timestep_s": 2.542e-05,
+    "box_width": 0.08,
+    "box_depth": 0.064,
+    "fill_height": 0.08,
+    "radius": 0.005,
+    "density": 2500.0
+  },
+  "bed": {
+    "n_particles": 390,
+    "steps": 11700,
+    "packing_fraction": 0.5077332389479571,
+    "bed_top_m": 0.07355207700734114
+  },
+  "level": {
+    "sigma_target_pa": 4000.0,
+    "sigma_pa": 3958.560290565049,
+    "sigma_rel_err": -0.010359927358737808,
+    "tau_pa": 1184.493752628597,
+    "tau_sem_pa": 75.42456580855522,
+    "mu_macro": 0.2992233705399801,
+    "mu_over_mu_p": 0.42746195791425734,
+    "drift_rel": -0.19693701743247743,
+    "n_particles": 390,
+    "total_steps": 38057,
+    "g1_platen_contact": false,
+    "g2_stationarity": false,
+    "g3_degeneracy": true,
+    "device_valid": false,
+    "device_invalid_reason": "shear traction not steady over the averaged window: relative drift -0.197 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging)",
+    "usable": false,
+    "reject_reasons": [
+      "G2 stationarity: |drift_rel| = 0.1969 > 0.150",
+      "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift -0.197 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
+    ]
+  },
+  "secs": {
+    "bed": 2.384185791015625e-07,
+    "shear": 102.32341837882996,
+    "total": 102.32345247268677
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --mu 0.7 --sigma 4000"
+}

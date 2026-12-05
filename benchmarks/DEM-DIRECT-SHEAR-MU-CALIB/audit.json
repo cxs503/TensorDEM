@@ -1,0 +1,52 @@
+{
+  "mission_id": "m30377",
+  "round": 1,
+  "role": "independent re-audit (R1) of m30353",
+  "verdict": "FAIL",
+  "rerun_job": "cj7889",
+  "rerun_got": {
+    "mu_macro": 0.3443293307958145,
+    "sigma_pa": 3988.955114945486,
+    "tau_pa": 1373.5142453037206,
+    "drift_rel": 0.3201783247969725,
+    "usable": false,
+    "degenerate": false,
+    "n_particles": 390,
+    "packing_fraction": 0.5095493995920197
+  },
+  "rel_error": {
+    "mu_macro": 0.09387018211627762,
+    "ref": 0.38,
+    "tolerance": 0.1,
+    "within_predeclared_tol": true,
+    "within_3pct": false,
+    "independent_recompute": "abs(got/ref - 1) from re-run verdict got block"
+  },
+  "gate_check_rerun": {
+    "G1_platen_contact": false,
+    "G2_stationarity": false,
+    "G3_degeneracy": true,
+    "headline_usable": false,
+    "reject_reasons": [
+      "G2 stationarity: |drift_rel| = 0.3202 > 0.150",
+      "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift 0.320 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
+    ]
+  },
+  "prior_official": {
+    "job": "cj7843",
+    "mu_macro": 0.35091302090459076,
+    "drift_rel": 0.030962957203144837,
+    "rel_error": 0.07654468183002439,
+    "run_to_run_headline_mu_drift_rel": 0.01876160107084277
+  },
+  "ref_check": "PASS: ref=0.38 (band 0.36-0.40) = quasi-static effective friction of dense packed spheres. Independently documented in-repo at docs/GAP_DEM_FRICTION_M15159.md (anchor ref=0.38, band 0.36-0.40) and scripts/m15159/study.py (REF_MU=0.38, REF_BAND=(0.36,0.40), citing GDR MiDi, Eur. Phys. J. E 14, 341 (2004)); design precedent benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (m28917) uses the same anchor. Jop, Forterre & Pouliquen, Nature 441, 727 (2006) mu_s=0.38 (glass beads) is the canonical literature value. Source matches spec.",
+  "tamper_check": "PASS: git diff origin/main...HEAD touches ONLY benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/** and post_report_m30353.py (29 files, 5183 insertions, 0 deletions); no edits to src/, no edits to any ref/tolerance/test. run.py computes mu_macro from the live simulation output (no hardcoded got); all 9 official bench_rows match their per-point artifact JSONs to 1e-12; executed params match case.json spec (n=390, seed=6107, dt=2.542e-05, kn=1e5, mu_rolling=0.05). No tolerance relaxation, no ref change, no test-gaming detected in the m30353 branch.",
+  "evidence": [
+    "cluster re-run job cj7889 (repro_cmd: PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py, config unchanged; in-repo out-dir audit_rerun_cj7889/)",
+    "re-run verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_cj7889/verdict.json",
+    "prior official verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/verdict.json (cj7843)",
+    "in-repo ref docs: docs/GAP_DEM_FRICTION_M15159.md, scripts/m15159/study.py",
+    "tamper: git diff origin/main...HEAD (benchmark dir + post_report only)"
+  ],
+  "notes": "INDEPENDENT RE-AUDIT VERDICT = FAIL. The m30353 PASS is NOT reproducible. Re-run cj7889 (full 3x3 ladder, config unchanged): headline mu_p=0.5 sigma_n=4000Pa gives mu_macro=0.3443 (rel_error vs ref=0.38 = 9.39%, WITHIN the predeclared 10% tol) BUT the headline FAILS the predeclared pass rule because G2 stationarity is violated (|drift_rel|=0.320 > 0.15) and G1 platen-contact validity is lost for the same non-steady window; headline usable=False. Official cj7843 headline had drift_rel=0.031 (G2 pass) with mu_macro=0.3509; run-to-run mu_macro drift is only 1.88%, so the VALUE is reproducible but the STATIONARITY gate is not -- the headline sits on the stationarity-gate edge. This confirms the prior report's own disclosed fragility (run-to-run window-mean spread ~+/-12% across 4 independent beds, 0.3138..0.4156; 'PASS is the predeclared-rule outcome of the official run, not a robust steady-state claim for this 6-particle-deep box'). ref_check and tamper_check both PASS; the FAIL is a reproducibility/stationarity finding, not a reference-value or integrity defect."
+}
