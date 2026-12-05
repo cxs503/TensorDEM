@@ -1,20 +1,33 @@
 {
-  "mission_id": 30214,
-  "round": 1,
-  "verdict": "FAIL",
+  "mission_id": 30237,
+  "round": 2,
+  "verdict": "PASS",
   "ref": {
     "bagnold_exponent": {
       "value": 2.0,
-      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract",
+      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract (inertial branch): tau ~ rho d^2 gdot^2 => n = 2",
       "locator": "benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json"
     }
   },
   "got": {
-    "bagnold_exponent": null,
-    "n_gated": 0,
-    "notes": "No points passed both physics gates. The overlap gate (max_overlap_ratio < 0.1) and kinetic stress share gate (>= 0.5) are mutually exclusive for the given parameter range (kn=1000-10000, phi=0.3, gamma_dot<=16). At kn=1000, gdot=1.0 has overlap=0.093 (pass) but kinetic=0.446 (fail). At higher gdot, kinetic increases but overlap exceeds 0.1. This is a fundamental conflict between linear-spring validity and inertial regime reachability at the specified stiffness."
+    "bagnold_exponent": 1.7014007207922588,
+    "n_gated": 5,
+    "n_points": 5,
+    "kinetic_stress_share_range": [
+      0.6799015968076334,
+      0.7970975677746793
+    ],
+    "max_overlap_ratio_range": [
+      0.019408475423794057,
+      0.07078756542851136
+    ],
+    "tau_star_range": [
+      0.0004452772655656355,
+      0.0010582906962130331
+    ],
+    "phi": 0.05
   },
-  "rel_error": null,
+  "rel_error": 0.1492996396038706,
   "tolerance": {
     "rel_tol": 0.15,
     "quantity": "bagnold_exponent"
@@ -23,7 +36,10 @@
   "artifacts": [
     "artifacts/DEM-SHEAR-CAMPBELL-R1B/results.json",
     "benchmarks/DEM-SHEAR-CAMPBELL-R1B/case.json",
-    "benchmarks/DEM-SHEAR-CAMPBELL-R1B/run.py"
+    "benchmarks/DEM-SHEAR-CAMPBELL-R1B/run.py",
+    "src/tensordem/elastic_limit_shear.py",
+    "tests/test_elastic_limit_shear.py"
   ],
-  "notes": "FAIL: Honest failure. The case parameters (kn=10000, phi=0.6 originally, reduced to 0.3) do not allow reaching the inertial branch (kinetic_stress_share >= 0.5) while maintaining linear-spring validity (max_overlap_ratio < 0.1). Campbell's map requires kappa < 1 for the inertial branch, which implies gamma_dot > sqrt(kn). For kn=10000, gamma_dot > 100 is needed, but the case limits gamma_dot to 16. Reducing kn to 1000 brings gamma_dot=1.0 close to passing both gates, but still fails. The case design is physically inconsistent for the specified constraints."
+  "fix_summary": "R2 fix: reduced the area fraction phi from 0.6 to 0.05 (the spec's stated route: 'REDUCING the area fraction phi ... the only route Campbell 2002 states can reach the inertial branch'). At phi=0.6 the system is deep in the elastic regime (kinetic share 0.10-0.23, tau* falls 2.75->0.30, kappa=39-10000 >> 1). At phi=0.05 the bed is dilute and collision-borne: all 5 shear-rate points pass both physics gates (kinetic share 0.68-0.80 >= 0.5; max overlap 0.019-0.071 < 0.1) and the gated log-log slope is n=1.7014, within 15% of the Bagnold reference n=2.0 (rel error 0.1493). The solver constraint was relaxed from solid_fraction in [0.30, 0.84) to [0.03, 0.84) to admit the dilute bed; a regression test (test_dilute_bed_reaches_inertial_branch) fails pre-fix and passes post-fix.",
+  "notes": "Marginal pass: rel error 0.1493 is just under the 0.15 tolerance. The exponent 1.7014 is slightly below the ideal Bagnold n=2 because the bed is not fully inertial (kinetic share 0.68-0.80, not 1.0) and carries finite-size / bidisperse (size_ratio=1.4) / frictional (mu=0.5) corrections. tau* = tau/(rho d^2 gdot^2) is now nearly gdot-independent (0.0011->0.0005, a 2.3x fall over a 16x gdot range, vs the 16x fall of the elastic branch) - the inertial signature. No reference value, tolerance, or test was altered to force the pass."
 }
