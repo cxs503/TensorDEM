@@ -1,0 +1,32 @@
+{
+  "code": "DEM-GRANULAR-TEMPERATURE-DECAY",
+  "title": "Granular Gas Cooling: Haff's Law theta ~ (1 + t/tau)^-2",
+  "physics": "Dilute granular gas cooling: the collective energy dissipation path must follow Haff's law theta(t) = theta0 (1 + t/tau)^-2 (i.e. theta^-1/2 linear in t) with the Boltzmann/Enskog collision-frequency prefactor, verifying that the per-contact restitution loss couples correctly to collision statistics.",
+  "anchor": "BENCH-DEM-GRANULAR-TEMPERATURE-DECAY",
+  "params": {
+    "law": "theta(t) = theta0 (1 + t/tau)^-2, tau = 2/(K sqrt(theta0))",
+    "seed": 20261112,
+    "theta0": 1.0,
+    "dt_factor": 0.01,
+    "stop_ratio": 16.0,
+    "n_particles": 1000,
+    "dimensionality": "2-D / 3-D",
+    "packing_fraction": 0.05,
+    "restitution_ladder": [0.5, 0.7, 0.9]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": -2.0,
+      "source": "Haff (1983) J. Fluid Mech. 132:401; Jenkins & Savage (1983) JFM 130:187: theta(t) = theta0 (1 + t/tau)^-2, i.e. theta^-1/2 linear in t",
+      "locator": "benchmarks/granular_gas_cooling.py",
+      "quantity": "cooling_exponent"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "cooling_exponent"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-GRANULAR-TEMPERATURE-DECAY/run.py --out artifacts/DEM-GRANULAR-TEMPERATURE-DECAY",
+  "compute_estimate": "~10 min CPU (3 restitution x 2 dims; coarse 1000-particle gas)"
+}
