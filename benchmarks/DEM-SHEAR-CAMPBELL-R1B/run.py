@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 import time
 from pathlib import Path
@@ -79,8 +80,7 @@ def main():
     restitution = params["restitution"]
     strain_from = params["strain_from"]
     strain_total = params["strain_total"]
-    overlap_gate_val = params["overlap_gate"].split("<")[1].strip()
-    overlap_gate = float(overlap_gate_val)
+    overlap_gate = float(re.search(r"([0-9]*\.?[0-9]+)", params["overlap_gate"].split("<")[1]).group(1))
 
     print(f"Running DEM-SHEAR-CAMPBELL-R1B")
     print(f"  phi={phi}, kn={kn}, n_particles={n_particles}, seed={seed}")

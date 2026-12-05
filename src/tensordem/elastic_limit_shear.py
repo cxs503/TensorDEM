@@ -229,9 +229,9 @@ class ElasticLimitShearCase:
     def __post_init__(self) -> None:
         if self.n_particles < 100:
             raise ElasticLimitShearError("n_particles must be >= 100")
-        if not (0.30 <= self.solid_fraction < 0.84):
+        if not (0.03 <= self.solid_fraction < 0.84):
             raise ElasticLimitShearError(
-                "solid_fraction must lie in [0.30, 0.84) for a confined 2-D bed")
+                "solid_fraction must lie in [0.03, 0.84) for a confined 2-D bed")
         if not (1.0 <= self.size_ratio <= 3.0):
             raise ElasticLimitShearError("size_ratio must lie in [1, 3]")
         if self.kn <= 0.0:

@@ -233,3 +233,29 @@ def test_benchmark_table_is_shipped_and_states_its_legs():
     manifest = json.loads((ART / "run_manifest.json").read_text())
     assert manifest["profile"] == "production"
     assert manifest["sha256"]["impl"]
+
+
+# ------------------------------------------------- R2 regression (m30237) ----
+def test_dilute_bed_reaches_inertial_branch():
+    """R2 regression (m30237): the inertial (Bagnold) branch is reached by
+    REDUCING the area fraction phi (Campbell 2002), not by raising gdot at
+    fixed phi.
+
+    Before the fix the case rejected solid_fraction < 0.30, so a dilute bed
+    (the only route to the inertial branch) could not be built and the kinetic
+    stress share stayed below the 0.5 gate. After the fix the constraint
+    admits phi down to 0.03 and a dilute bed (phi=0.05) is collision-borne
+    (kinetic share >= 0.5) with a bounded overlap (linear-spring validity).
+    """
+    case = ElasticLimitShearCase(
+        n_particles=100, solid_fraction=0.05, kn=1.0e4, shear_rate=4.0,
+        size_ratio=1.4, restitution=0.7, friction=0.5, density=1.0,
+        small_diameter=1.0, strain_total=1.4, strain_average_from=0.7,
+        dt_factor=0.004, seed=20261112)
+    res = simulate_plane_shear(case, verbose=False)
+    # inertial = collision-borne (per Campbell abstract): kinetic share >= 0.5
+    assert res["kinetic_stress_share"] >= 0.5
+    # linear-spring validity band: bounded overlap
+    assert res["max_overlap_ratio"] < 0.1
+    # the dilute bed must still be a valid confined 2-D bed (positive pressure)
+    assert res["pressure"] > 0.0
