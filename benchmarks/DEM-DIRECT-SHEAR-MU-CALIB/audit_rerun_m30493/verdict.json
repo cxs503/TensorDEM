@@ -1,0 +1,211 @@
+{
+  "mission_id": "m30408",
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "mu_macro": 0.38,
+    "band": [
+      0.36,
+      0.4
+    ],
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres 0.36-0.40",
+    "locator": "benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json"
+  },
+  "got": {
+    "mu_macro": 0.49999691857098316,
+    "sigma_pa": 4000.194426691876,
+    "tau_pa": 2000.0848870307584,
+    "tau_sem_pa": 0.08433811992633172,
+    "usable": false,
+    "degenerate": true,
+    "drift_rel": -0.00024807485393622087,
+    "shear_strain_reached": 0.7177495874993948,
+    "shear_stop_reason": "traction stationary at gamma = 0.718 (drift_rel = -0.0002)",
+    "n_particles": 390,
+    "packing_fraction": 0.5085375890115003
+  },
+  "model": {
+    "contact_damping": "Cundall-Strack shear dashpot, damping ratio = the normal mode's zeta (|ln e|/sqrt(pi^2+ln^2 e)); 0 = off (legacy)",
+    "tangential_damping_match_normal": true,
+    "wall_spin_friction": false,
+    "sample_mode": "block",
+    "stationarity_stop": true,
+    "shear_strain_target": 0.4,
+    "shear_strain_max": 1.5,
+    "stationarity_tol": 0.15
+  },
+  "ladder_summary": {
+    "n_points": 9,
+    "n_usable": 5,
+    "n_within_tolerance": 1,
+    "n_pass": 1,
+    "n_degenerate": 4
+  },
+  "rel_error": 0.3157813646604819,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py",
+  "artifacts": [
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/case.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/verdict.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.3_sigma2000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.3_sigma4000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.3_sigma8000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.5_sigma2000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.5_sigma4000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.5_sigma8000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.7_sigma2000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.7_sigma4000.json",
+    "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu0.7_sigma8000.json"
+  ],
+  "bench_rows": [
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.2999998096108473,
+      "abs_rel_error": 0.21052681681355967,
+      "signed_rel_error": -0.21052681681355967,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.29984597032554733,
+      "abs_rel_error": 0.2109316570380334,
+      "signed_rel_error": -0.2109316570380334,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.3,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.2999999998604256,
+      "abs_rel_error": 0.21052631615677475,
+      "signed_rel_error": -0.21052631615677475,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.2755216592212941,
+      "abs_rel_error": 0.27494300204922595,
+      "signed_rel_error": -0.27494300204922595,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.49999691857098316,
+      "abs_rel_error": 0.3157813646604819,
+      "signed_rel_error": 0.3157813646604819,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.3653900872523264,
+      "abs_rel_error": 0.038447138809667325,
+      "signed_rel_error": -0.038447138809667325,
+      "tolerance": 0.1,
+      "within_tolerance": true,
+      "usable": true,
+      "pass": true
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 2000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.2722202563287155,
+      "abs_rel_error": 0.2836309043981171,
+      "signed_rel_error": -0.2836309043981171,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 4000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.2919460297518634,
+      "abs_rel_error": 0.23172097433720162,
+      "signed_rel_error": -0.23172097433720162,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": true,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro (quasi-static bulk friction coefficient)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 8000.0,
+        "n_particles": 390
+      },
+      "ref": 0.38,
+      "got": 0.3114844097302768,
+      "abs_rel_error": 0.18030418492032418,
+      "signed_rel_error": -0.18030418492032418,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": true,
+      "pass": false
+    }
+  ],
+  "notes": "headline mu_p=0.5 sigma_n=4000 Pa: mu_macro=0.5000 vs ref=0.38 (band 0.36-0.40), rel_error=31.6%, tol=10%; usable 5/9 points; bed n=390 (spec 390), packing=0.509 (spec 0.508); total wall 518.2 s; adaptive shear protocol: declared strain 0.40 is the MINIMUM, headline sheared to gamma=0.718 (traction stationary at gamma = 0.718 (drift_rel = -0.0002)); contact model: tangential dashpot (zeta_t = zeta_n), wall spin kinematics, block-averaged traction sampling; headline rejected: G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+}
