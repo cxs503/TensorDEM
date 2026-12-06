@@ -15,6 +15,7 @@ except Exception:  # ImportError or backend RuntimeError
 
 if _TORCH_AVAILABLE:
     from .dem import DEMConfig, IceDEM
+    from .diff import DiffParams, Rollout
     from .clump import (
         Clump,
         ClumpGeometryError,
@@ -133,7 +134,7 @@ if _TORCH_AVAILABLE:
         "damping_for_restitution", "damping_for_clamped_restitution",
         "contact_restitution", "clamped_contact_restitution", "platen_restitution",
         "measure_platen_restitution",
-        "DEMConfig", "IceDEM", "DEM3DConfig", "IceDEM3D",
+        "DEMConfig", "IceDEM", "DEM3DConfig", "IceDEM3D", "DiffParams", "Rollout",
         "WetCouplingConfig", "WaveForceConfig", "compute_buoyancy_force", "compute_wet_drag_force",
         "compute_wet_forces", "compute_wave_force", "compute_all_wet_forces", "submerged_fraction_tensor",
         "submerged_fraction_sphere_tensor", "wetted_area", "wetted_area_sphere", "wetted_perimeter",
