@@ -1,0 +1,66 @@
+{
+  "mission_id": 30503,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "semantic_probe_pass_rate": 1.0,
+    "drift_class_detection_rate": 1.0,
+    "forgery_detection_rate_s1_s4": 1.0,
+    "restart_identity_bitwise": 1.0,
+    "contract_row_rel_tol": 1e-12,
+    "owner_band_rel_tol": 0.15,
+    "source": "tensor_benchmark_cases#90 + src/tensordem/binding_contract.py"
+  },
+  "got": {
+    "semantic_probe_pass_rate": 1.0,
+    "drift_class_detection_rate": 1.0,
+    "forgery_detection_rate_s1_s4": 1.0,
+    "numeric_rows_pass_rate": 1.0,
+    "fingerprint_match": true,
+    "pin_state": "RE-REGISTERED",
+    "restart_roundtrip_exact": true,
+    "contract_status": "CONFORMS"
+  },
+  "rel_error": {
+    "semantic_probe_pass_rate": {
+      "got": 1.0,
+      "tolerance": 1.0,
+      "pass": true
+    },
+    "drift_class_detection_rate": {
+      "got": 1.0,
+      "tolerance": 1.0,
+      "pass": true
+    },
+    "forgery_detection_rate_s1_s4": {
+      "got": 1.0,
+      "tolerance": 1.0,
+      "pass": true
+    },
+    "numeric_rows": {
+      "worst_rel_error": 0.045454545454616024,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    "contract_rows": {
+      "status": "CONFORMS",
+      "tolerance": 1e-12,
+      "pass": true
+    }
+  },
+  "gates": {
+    "G1_contract_rows_1e-12": true,
+    "G2_physics_rows_15pct": true,
+    "G3_probes_100pct": true,
+    "G4_drift_100pct": true,
+    "G5_forgeries_100pct": true,
+    "G6_restart_bitwise": true,
+    "G7_pin_resolved": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-BINDING-CONTRACT-FREEZE-AUDIT/run.py",
+  "artifacts": [
+    "results.json",
+    "verdict.json"
+  ],
+  "notes": "Verdict: PASS. G1=True, G2=True, G3=True, G4=True, G5=True, G6=True, G7=True. Fingerprint: sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482. Pin state: RE-REGISTERED (registered sha256:0cbfed8c1172f8412dedfc013e87c79f56f0567ca22d782e0387818f0ee4105d, re-registered at 1.1.0). Probes: 19/19 passed. Mutations: 7/7 detected. Forgeries: 4/4 detected."
+}

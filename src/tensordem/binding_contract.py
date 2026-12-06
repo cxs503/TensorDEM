@@ -2470,6 +2470,67 @@ def record_history_entry(previous_manifest: Mapping[str, Any], *, version: str,
     }
 
 
+def resolve_pin_state(registered_pin: str | None = None,
+                      contract: Mapping[str, Any] | None = None,
+                      history: list[Mapping[str, Any]] | None = None) -> dict[str, Any]:
+    """Resolve the frozen-contract pin state against an *externally* registered pin.
+
+    The frozen contract is pinned by an external anchor (``tensor_benchmark_cases#101``
+    registers ``contract_fingerprint``).  A re-pin is only legal when the
+    append-only FREEZE_LOG (``CONTRACT_HISTORY``) records a monotone-version
+    re-registration with a mandatory rationale and a decision.  This function
+    returns the resolution:
+
+    * ``MATCH``            -- the live fingerprint equals the registered pin
+    * ``RE-REGISTERED``    -- the live fingerprint differs, but a valid
+                              re-registration entry records the new pin
+    * ``UNREGISTERED``     -- no valid re-registration; the caller must fail
+                              with ``fail_stage=contract_repin_unregistered``
+
+    The returned dict always carries ``live_fingerprint`` and ``registered_pin``
+    so the caller can publish *which* pin it is running against (the three-way
+    lineage: registered pin / parked case file / live code).  A self-referential
+    check (``fingerprint() == FROZEN_FINGERPRINT``) is *not* a resolution: it
+    cannot see a consistent rewrite that re-pins the code without a record.
+    """
+    payload = BINDING_CONTRACT if contract is None else contract
+    chain = list(CONTRACT_HISTORY if history is None else history)
+    live = fingerprint(payload)
+    if registered_pin is None:
+        return {"status": "UNREGISTERED", "reason": "no_registered_pin",
+                "live_fingerprint": live, "registered_pin": None,
+                "fail_stage": "contract_repin_unregistered"}
+    if live == registered_pin:
+        return {"status": "MATCH", "live_fingerprint": live,
+                "registered_pin": registered_pin}
+    # live != registered: a re-pin is legal only if the FREEZE_LOG records it
+    # with a monotone version + mandatory rationale + decision.
+    registered_version = next((e.get("version") for e in chain
+                               if e.get("fingerprint") == registered_pin), None)
+    for entry in chain:
+        if entry.get("fingerprint") != live:
+            continue
+        version = entry.get("version")
+        reason = entry.get("reason")
+        decision = entry.get("bump") or entry.get("changes")
+        if not version or not reason or not decision:
+            continue
+        if registered_version is not None:
+            rv = _semver(version)
+            pv = _semver(registered_version)
+            if rv is None or pv is None or rv <= pv:
+                continue  # not a monotone re-registration
+        return {"status": "RE-REGISTERED", "live_fingerprint": live,
+                "registered_pin": registered_pin,
+                "re_registered_version": version,
+                "re_registered_bump": entry.get("bump"),
+                "re_registered_changes": entry.get("changes"),
+                "rationale": reason}
+    return {"status": "UNREGISTERED", "reason": "no_re_registration_entry",
+            "live_fingerprint": live, "registered_pin": registered_pin,
+            "fail_stage": "contract_repin_unregistered"}
+
+
 def check_consumer_manifest(manifest: Mapping[str, Any], *,
                             contract: Mapping[str, Any] | None = None,
                             history: list[Mapping[str, Any]] | None = None) -> dict[str, Any]:

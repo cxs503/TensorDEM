@@ -1,0 +1,86 @@
+{
+  "code": "DEM-BINDING-CONTRACT-FREEZE-AUDIT",
+  "title": "Frozen DEM Binding Contract: Pin, 19 Probes, 7 Drift Classes, 4 Forgeries, Restart Identity",
+  "physics": "The frozen solver binding surface must be reproducible: the contract fingerprint must equal the registered pin, all semantic probes of the binding contract must pass, every drift class of the mutation matrix must be detected, the four escalating forgeries (S1 drift .. S4 consistent rewrite) must be detected, and a restart must reproduce the trajectory bit-for-bit.",
+  "params": {
+    "gates": [
+      "G1 contract rows within 1e-12 relative error",
+      "G2 physics rows within the owner band <15 % relative error",
+      "G3 all 19 semantic probes pass",
+      "G4 all 7 drift classes detected",
+      "G5 all 4 forgeries S1..S4 detected (detection rate 1.00)",
+      "G6 restart reproduces the trajectory bit-for-bit",
+      "G7 pin state resolved: the computed fingerprint equals the registered pin, OR a FREEZE_LOG re-registration entry (monotone version + mandatory rationale + decision) records the new pin; otherwise fail_stage=contract_repin_unregistered"
+    ],
+    "module": "tensordem.binding_contract (verify, probe_semantics, mutation_matrix, benchmark_physics, substep_rule_check, fingerprint)",
+    "forgeries": [
+      "S1 drift",
+      "S2 partial rewrite",
+      "S3 semantic rewrite",
+      "S4 consistent rewrite"
+    ],
+    "pass_rule": "G1..G6 all true and G7 resolved; the pin state is published as a separate field",
+    "compute_note": "probe/mutation/forgery legs are pure python (seconds); the numeric legs run 128 substeps",
+    "numeric_rows": [
+      "impulse n*dt*F",
+      "semi-implicit Euler closed form a*dt^2*n(n+1)/2",
+      "continuous solution 0.5*a*t^2",
+      "clock n*dt"
+    ],
+    "restart_identity": "bitwise (逐位重启恒等)",
+    "fingerprint_lineage_note": "three different fingerprints exist for the same anchor - the registered pin (tensor_benchmark_cases#101), the fingerprint hard-coded in the parked case file benchmarks/DEM-BINDING-CONTRACT-IMPULSE/case.json, and the fingerprint the shipped code computes now; the case must report which one it is running against",
+    "fingerprint_at_design_time": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "registered_artifact_sha256": "sha256:8d0bbfc3d42d1f5a6b7e0eb06af79c0d30c8ce38212a6326a7c750cb0d96969d",
+    "registered_contract_fingerprint": "sha256:0cbfed8c1172f8412dedfc013e87c79f56f0567ca22d782e0387818f0ee4105d"
+  },
+  "ref": [
+    {
+      "unit": "fraction",
+      "value": 1.0,
+      "source": "Registered criterion tensor_benchmark_cases#90 (anchor_slug=XVAL-DEM-LIBRARY-BINDING-FROZEN-CONTRACT): metric \"相对误差（逐行 ref vs got）+ 7 类漂移检出率 + 19 条语义探针通过率\", tolerance \"<15%（owner 标准）；契约行 1e-12；漂移检出/探针=100%\" - the probe pass rate must be 100 %. The live probe count (19) was verified at design time with tensordem.binding_contract.probe_semantics(seed=0).",
+      "locator": "tensor_benchmark_cases#90 + src/tensordem/binding_contract.py (probe_semantics)",
+      "quantity": "semantic_probe_pass_rate"
+    },
+    {
+      "unit": "fraction",
+      "value": 1.0,
+      "source": "Same registered row: the 7 drift classes must be detected at 100 %; the live mutation matrix has 7 rows (tensordem.binding_contract.mutation_matrix()).",
+      "locator": "tensor_benchmark_cases#90 + src/tensordem/binding_contract.py (mutation_matrix)",
+      "quantity": "drift_class_detection_rate"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1e-12,
+      "source": "Registered tolerance of the contract rows (\"<15%（owner 标准）；契约行 1e-12；漂移检出/探针=100%\"); the analytic references of the anchor are 解析参照：冲量 n*dt*F；半隐式 Euler 闭式 a*dt^2*n(n+1)/2；连续解 0.5*a*t^2；时钟 n*dt；逐位重启恒等；Hertz 1882 (4/3)E*sqrt(R*)*delta^1.5.",
+      "locator": "tensor_benchmark_cases#90 (anchor_slug=XVAL-DEM-LIBRARY-BINDING-FROZEN-CONTRACT)",
+      "quantity": "contract_row_rel_err"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.15,
+      "source": "Owner band of the anchor's numeric rows (\"<15%（owner 标准）；契约行 1e-12；漂移检出/探针=100%\").",
+      "locator": "tensor_benchmark_cases#90",
+      "quantity": "owner_band_rel_tol"
+    },
+    {
+      "unit": "fraction",
+      "value": 1.0,
+      "source": "Registered row #102 (binding_freeze_ledger_forge_detection): \"<15% owner band applies to numeric rows; this row requires detection 1.00 once the external anchor is registered (in-repo-only 0.75 is the documented residual risk)\". The four escalating forgeries are rebuilt in memory from this repository and must be detected through the sha256 pin + append-only FREEZE_LOG.",
+      "locator": "tensor_benchmark_cases#102 + src/tensordem/binding_contract.py",
+      "quantity": "forgery_detection_rate_s1_s4"
+    },
+    {
+      "unit": "fraction",
+      "value": 1.0,
+      "source": "Analytic reference listed in the anchor's ref_source: \"解析参照：冲量 n*dt*F；半隐式 Euler 闭式 a*dt^2*n(n+1)/2；连续解 0.5*a*t^2；时钟 n*dt；逐位重启恒等；Hertz 1882 (4/3)E*sqrt(R*)*delta^1.5\" - a restart must be bitwise identical.",
+      "locator": "tensor_benchmark_cases#90",
+      "quantity": "restart_identity_bitwise"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "owner_band_rel_tol"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-BINDING-CONTRACT-FREEZE-AUDIT/run.py --out artifacts/DEM-BINDING-CONTRACT-FREEZE-AUDIT",
+  "compute_estimate": "~3 min CPU (19 probes + 7 mutants + 4 forgeries + two 128-substep free-flight runs)"
+}

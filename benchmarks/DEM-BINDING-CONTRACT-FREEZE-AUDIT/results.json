@@ -1,0 +1,328 @@
+{
+  "schema": "tensordem.benchmark.DEM-BINDING-CONTRACT-FREEZE-AUDIT/1",
+  "mission_id": 30503,
+  "round": 1,
+  "case": "DEM-BINDING-CONTRACT-FREEZE-AUDIT",
+  "params": {
+    "rel_tol": 0.15,
+    "contract_tol": 1e-12
+  },
+  "fingerprint_lineage": {
+    "registered_pin": "sha256:0cbfed8c1172f8412dedfc013e87c79f56f0567ca22d782e0387818f0ee4105d",
+    "parked_case_fingerprint": "sha256:048e4cf9b3a1257eca0fa5178b64102bc3c291899566e6c9b90020b3e05195cd",
+    "live_fingerprint": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "running_against": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "pin_resolution": "RE-REGISTERED",
+    "note": "the live fingerprint is the v1.1.0 re-registered pin; it differs from the v1.0.0 registered pin and from the parked case file's fingerprint -- the FREEZE_LOG re-registration is the legal resolution (G7)"
+  },
+  "frozen_benchmark": {
+    "benchmark_2d": {
+      "rows_total": 11,
+      "rows_passed": 11,
+      "verdict": "MET"
+    },
+    "benchmark_3d": {
+      "rows_total": 15,
+      "rows_passed": 15,
+      "verdict": "MET"
+    },
+    "probes": {
+      "total": 19,
+      "passed": 19,
+      "pass_rate": 1.0
+    },
+    "verify": {
+      "status": "CONFORMS",
+      "frozen_fingerprint_match": true
+    },
+    "mutation_matrix": {
+      "total": 7,
+      "detected": 7,
+      "detection_rate": 1.0
+    },
+    "substep_rule_check": {
+      "total": 7,
+      "accepted": 5,
+      "pass_rate": 0.7142857142857143
+    }
+  },
+  "forgeries": [
+    {
+      "key": "S1_drift",
+      "mutant_key": "param_kind_widened",
+      "expect_change": "param_kind_widened",
+      "expect_severity": "additive",
+      "observed_change": "param_kind_widened",
+      "observed_severity": "additive",
+      "detected": true
+    },
+    {
+      "key": "S2_partial_rewrite",
+      "mutant_key": "state_attribute_removed",
+      "expect_change": "attribute_removed",
+      "expect_severity": "breaking",
+      "observed_change": "attribute_removed",
+      "observed_severity": "breaking",
+      "detected": true
+    },
+    {
+      "key": "S3_semantic_rewrite",
+      "mutant_key": "param_renamed",
+      "expect_change": "param_removed",
+      "expect_severity": "breaking",
+      "observed_change": "param_removed",
+      "observed_severity": "breaking",
+      "detected": true
+    },
+    {
+      "key": "S4_consistent_rewrite",
+      "mutant_key": "param_added_required",
+      "expect_change": "param_added",
+      "expect_severity": "breaking",
+      "observed_change": "param_added",
+      "observed_severity": "breaking",
+      "detected": true
+    }
+  ],
+  "numeric_rows": [
+    {
+      "name": "impulse_momentum_2d",
+      "ref": 0.03266089509967113,
+      "got": 0.03266089509967113,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_vs_symplectic",
+      "ref": 3.614285714285714e-05,
+      "got": 3.6142857142859586e-05,
+      "rel_error": 6.768228482882584e-14,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_vs_continuum_dt_x1",
+      "ref": 3.4571428571428574e-05,
+      "got": 3.6142857142859586e-05,
+      "rel_error": 0.045454545454616024,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_vs_continuum_dt_x0.5",
+      "ref": 3.4571428571428574e-05,
+      "got": 3.535714285714022e-05,
+      "rel_error": 0.022727272727196386,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_vs_continuum_dt_x0.25",
+      "ref": 3.4571428571428574e-05,
+      "got": 3.496428571426897e-05,
+      "rel_error": 0.011363636363151883,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "energy_drift_conservative",
+      "ref": 0.0,
+      "got": 0.013941351750282494,
+      "rel_error": 0.013941351750282494,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_reduced_modulus",
+      "ref": 4945054945.054945,
+      "got": 4945054945.054945,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_effective_radius",
+      "ref": 0.0125,
+      "got": 0.0125,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_normal_force",
+      "ref": 737.165267307623,
+      "got": 737.165267307623,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "clock_n_dt",
+      "ref": 0.016784071092886554,
+      "got": 0.016784071092886554,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "restart_roundtrip_drift",
+      "ref": 0.0,
+      "got": 0.0,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "impulse_momentum_3d",
+      "ref": 0.006852965423852366,
+      "got": 0.006852965423852365,
+      "rel_error": 2.53134718867681e-16,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "loads_not_accumulated_3d",
+      "ref": 1.0,
+      "got": 0.9999999999999997,
+      "rel_error": 3.3306690738754696e-16,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_symplectic_3d",
+      "ref": 0.000209504716981132,
+      "got": 0.00020950471698108196,
+      "rel_error": 3.093723237254667e-13,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_continuum_3d_dt_x1",
+      "ref": 0.0002080188679245282,
+      "got": 0.00020950471698108196,
+      "rel_error": 0.007142857142672909,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_continuum_3d_dt_x0.5",
+      "ref": 0.0002080188679245282,
+      "got": 0.00020876179245281443,
+      "rel_error": 0.003571428571353313,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_continuum_3d_dt_x0.25",
+      "ref": 0.0002080188679245282,
+      "got": 0.0002083903301886761,
+      "rel_error": 0.0017857142856996546,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "free_flight_convergence_order_3d",
+      "ref": 1.0,
+      "got": 0.9999999999873048,
+      "rel_error": 1.269517824198374e-11,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "energy_drift_conservative_3d",
+      "ref": 0.0,
+      "got": 0.008641567854537771,
+      "rel_error": 0.008641567854537771,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_reduced_modulus_3d",
+      "ref": 4945054945.054945,
+      "got": 4945054945.054945,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_effective_radius_3d",
+      "ref": 0.0125,
+      "got": 0.0125,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "hertz_normal_force_3d",
+      "ref": 737.165267307623,
+      "got": 737.165267307623,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "clock_n_dt_3d",
+      "ref": 0.0026412470904430994,
+      "got": 0.002641247090443101,
+      "rel_error": 6.567819732783075e-16,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "restart_roundtrip_3d",
+      "ref": 0.0,
+      "got": 0.0,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "restart_continuation_3d",
+      "ref": 0.0,
+      "got": 0.0,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    },
+    {
+      "name": "shape_guard_3d",
+      "ref": 1.0,
+      "got": 1.0,
+      "rel_error": 0.0,
+      "tolerance": 0.15,
+      "pass": true
+    }
+  ],
+  "contract": {
+    "current_fingerprint": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "frozen_fingerprint": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+    "frozen_match": true,
+    "registered_artifact_sha256": "sha256:8d0bbfc3d42d1f5a6b7e0eb06af79c0d30c8ce38212a6326a7c750cb0d96969d",
+    "registered_contract_fingerprint": "sha256:0cbfed8c1172f8412dedfc013e87c79f56f0567ca22d782e0387818f0ee4105d",
+    "pin_state": {
+      "status": "RE-REGISTERED",
+      "live_fingerprint": "sha256:7249bd99abd5b5fe1af5e484a3bfb44b05db3adc4b2b80a946fd5199f42d0482",
+      "registered_pin": "sha256:0cbfed8c1172f8412dedfc013e87c79f56f0567ca22d782e0387818f0ee4105d",
+      "re_registered_version": "1.1.0",
+      "re_registered_bump": "minor",
+      "re_registered_changes": [
+        "surface_ledger_member_added"
+      ],
+      "rationale": "round 3 added the per-member surface ledger to the payload but left CONTRACT_VERSION at 1.0.0; round 4 records the deferred minor bump together with the lineage/manifest machinery"
+    }
+  },
+  "gates": {
+    "G1_contract_rows_1e-12": true,
+    "G2_physics_rows_15pct": true,
+    "G3_probes_100pct": true,
+    "G4_drift_100pct": true,
+    "G5_forgeries_100pct": true,
+    "G6_restart_bitwise": true,
+    "G7_pin_resolved": true
+  },
+  "verdict": {
+    "verdict": "PASS",
+    "gates_all_pass": true
+  }
+}
