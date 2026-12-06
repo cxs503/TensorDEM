@@ -3137,6 +3137,23 @@ class _cap_dem_deposition_packing:
     """capability marker for dem.deposition_packing"""
 
 @capability(
+    id='dem.diff',
+    kind='dem',
+    maturity='developing',
+    module_path='tensordem.diff',
+    entry='DiffParams',
+    params={},
+    wired=True,
+    tested=True,
+    verified=False,
+    test_path='tests/test_diff_rollout.py',
+    evidence={'grade': 'B', 'note': 'test binding'},
+    endpoint=None,
+)
+class _cap_dem_diff:
+    """capability marker for dem.diff"""
+
+@capability(
     id='dem.elastic_limit_shear',
     kind='dem',
     maturity='developing',
