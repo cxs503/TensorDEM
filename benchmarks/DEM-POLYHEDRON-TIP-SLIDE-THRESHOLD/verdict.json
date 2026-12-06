@@ -1,0 +1,44 @@
+{
+  "mission_id": 30455,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "critical_slide_angle_ratio": 1.0,
+    "critical_tip_angle_ratio": 1.0,
+    "tangential_force_cone_ratio": 1.0,
+    "single_point_creep_control_m": 0.00019
+  },
+  "got": {
+    "critical_slide_angle_ratio": 1.0005087062675986,
+    "critical_tip_angle_ratio": null,
+    "tangential_force_cone_ratio": 1.0,
+    "single_point_creep_control_m": 0.0022517072093774424
+  },
+  "rel_error": {
+    "critical_slide_angle_ratio": 0.0005087062675985798,
+    "critical_tip_angle_ratio": null,
+    "tangential_force_cone_ratio": 0.0,
+    "single_point_creep_control_m": 10.851090575670748
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "critical_slide_angle_ratio"
+  },
+  "gate_ok": {
+    "G1": true,
+    "G2": false,
+    "G3": true,
+    "G4": false,
+    "G5": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/run.py --out artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD",
+  "artifacts": [
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/results.json",
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/fast_results.json",
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/g4_results.json",
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/g5_results.json",
+    "benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/case.json",
+    "benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/run.py"
+  ],
+  "notes": "FAIL. Validated on representative subset (cube, mu=0.4, seed=0). G1 PASS (theta_c=21.8125 deg vs arctan(0.4)=21.8014 deg, ratio=1.0005, within 5%). G2 FAIL: multi-point free-block creep=1.024e-5 m over 0.1 s hold at 4 deg (> 1e-6 m threshold; ~5e-5 m extrapolated to the 0.5 s hold window) -- the A5 remedy suppresses creep ~440x vs the single-point law (2.252e-3 m) but does not eliminate it; the residual is dt-independent (real, not a dt artifact) and vanishes when rotation is locked (1e-8 m), so it is a centre-of-pressure/pitching residual. G3 PASS: single-point creep=2.252e-3 m > 0 (A5 defect present, control detects it). G4 FAIL: the block never tips at any swept angle (20-75 deg, mu_tip=2.5) because PolyhedronDEMSystem.step() integrates omega but never rotates the polytope vertices (vertex-centroid drift ~1e-17 m); it slides at arctan(mu_tip)=68.2 deg instead of tipping at arctan(a/h)=45.0 deg -- spurious over-stabilisation. G5 PASS: critical angle shift 0.0000 deg between dt=1e-5 and 5e-6 (< 0.5 deg). Next step (solver, not this ticket): apply the integrated rotation to the polytope geometry in step() so tipping is a representable mode; then re-run G4. Reference values verified unchanged (analytic Coulomb/tipping limits; A5 0.19 mm at 4 deg mu=0.3 per docs/p273w3_n02_friction_polyhedron_verification.md)."
+}

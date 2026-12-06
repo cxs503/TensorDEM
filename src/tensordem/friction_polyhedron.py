@@ -806,6 +806,29 @@ def _convex_hull_inertia(vertices: np.ndarray, mass: float) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # DEM System
 # ---------------------------------------------------------------------------
+def _rotation_matrix(omega: np.ndarray, dt: float) -> np.ndarray:
+    """Exact rigid-body rotation map ``exp([omega]_x dt)`` (Rodrigues).
+
+    ``omega`` is the angular velocity (rad/s) about the shape centroid; the
+    returned 3x3 matrix maps a centroid-relative offset vector from the
+    start of the step to the end of the step.  For ``|omega| dt < 1e-12`` the
+    identity is returned so a resting particle keeps its vertices
+    bit-for-bit.  Used by :meth:`PolyhedronDEMSystem.step` to apply the
+    integrated angular velocity to the geometry -- without it ``omega`` is
+    integrated but never reaches the vertices, so a free block cannot tip
+    (tipping is not a representable mode; m30488).
+    """
+    w = np.asarray(omega, dtype=np.float64)
+    theta = float(np.linalg.norm(w)) * dt
+    if theta < 1.0e-12:
+        return np.eye(3)
+    axis = w / (theta / dt)
+    K = np.array([[0.0, -axis[2], axis[1]],
+                  [axis[2], 0.0, -axis[0]],
+                  [-axis[1], axis[0], 0.0]])
+    return np.eye(3) + math.sin(theta) * K + (1.0 - math.cos(theta)) * (K @ K)
+
+
 class PolyhedronDEMSystem:
     """DEM system for polyhedron particles with Coulomb friction + rolling resistance.
 
@@ -912,15 +935,24 @@ class PolyhedronDEMSystem:
             # Update position
             p.x += p.v * dt
 
-            # Update shape centroid (for Sphere/Box, update center)
+            # Update shape: translate AND rotate (rigid body).  The rotation
+            # is the exact Rodrigues map of the (already-updated) angular
+            # velocity over dt, applied about the shape centroid -- the same
+            # point the contact torques are taken about.  Translating only
+            # (the historic behaviour) froze the vertices while ``omega``
+            # kept integrating, so a free block could spin its state vector
+            # but never change its geometry: tipping was not a representable
+            # mode and the pitch/centre-of-pressure feedback of the
+            # multi-point wall law was cut off (m30488, G4).
+            R = _rotation_matrix(p.omega, dt)
             if isinstance(p.shape, Sphere):
                 p.shape = Sphere(p.x.tolist(), p.shape.radius)
             elif isinstance(p.shape, Box):
-                p.shape = Box(p.x.tolist(), p.shape.half_extents.tolist(), p.shape.orientation)
+                p.shape = Box(p.x.tolist(), p.shape.half_extents.tolist(),
+                              R @ p.shape.orientation)
             elif isinstance(p.shape, Polytope):
-                # Translate vertices
-                delta = p.v * dt
-                new_verts = p.shape.vertices + delta
+                c = p.shape.centroid()
+                new_verts = (p.shape.vertices - c) @ R.T + c + p.v * dt
                 p.shape = Polytope(new_verts)
 
         # --- Energy ledger ---

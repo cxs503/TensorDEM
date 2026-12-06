@@ -1,0 +1,102 @@
+{
+  "code": "DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD",
+  "title": "Polyhedral Grain on a Rough Plane: Sliding/Tipping Mode Switch and the A5 Multi-Point Contact Fix",
+  "physics": "A convex polyhedral grain resting on a rough plane must switch mode at analytically computable critical angles: it slides when tan(theta) > mu, and it tips when the vertical through the centre of mass crosses the downhill edge, tan(theta_tip) = (half-width)/(half-height). The case is a differential test of the contact law: the legacy single-point (face-centroid) law cannot shift the centre of pressure and therefore lets a free block creep below atan(mu) (the repository's own A5 defect), while the opt-in multi-point vertex-face law must recover atan(mu), creep not at all below it, and still tip the block when the centre of mass leaves the support.",
+  "params": {
+    "gates": [
+      "G1 rotation-locked control (both contact laws): the critical sliding angle is within 5 % (relative) of arctan(mu)",
+      "G2 free block, multi-point law ON: creep below arctan(mu) <= 1e-6 m over the hold window (the A5 defect must be absent)",
+      "G3 differential control, multi-point law OFF: the legacy path must show creep > 0 and its creep must exceed the multi-point law's creep over the same hold window (the control proves the measurement can detect the A5 defect; m30488: the rotation fix makes both laws shift the contact point as the block pitches, so the pre-fix critical-angle differential is replaced by the creep differential)",
+      "G4 free block, multi-point law ON: it still tips when the centre of mass leaves the support, and the tipping angle is within 3 deg of arctan(half_width/half_height) - no spurious over-stabilisation",
+      "G5 dt-refinement: the critical angle shifts by < 0.5 deg between two time-step levels"
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "device": "tensordem.friction_polyhedron.PolyhedronDEMSystem + compute_wall_contact_force_multi_point (opt-in FrictionPolyhedronConfig.wall_multi_point) / compute_wall_contact_force (legacy single-point path)",
+    "shapes": [
+      {
+        "name": "cube",
+        "half_width_m": 0.005,
+        "half_height_m": 0.005
+      },
+      {
+        "name": "block_2x1",
+        "half_width_m": 0.006,
+        "half_height_m": 0.003
+      }
+    ],
+    "mu_wall": [
+      0.4,
+      0.6
+    ],
+    "pass_rule": "G1..G5 all true for both shapes and both mu values",
+    "compute_note": "each angle point is a short wall-contact run (hundreds of steps); the differential pair doubles the sweep",
+    "hold_window_s": 0.5,
+    "angle_sweep_deg": {
+      "to": 55,
+      "from": 15,
+      "step": 1
+    },
+    "contact_law_ladder": [
+      false,
+      true
+    ],
+    "bisection_refinement_deg": 0.25
+  },
+  "design_decisions": {
+    "note": "R1 verification additions (m30455); the analytic refs are unchanged.",
+    "theta_hold_deg": 4.0,
+    "theta_hold_rationale": "G2/G3 creep is measured at a fixed angle below arctan(mu) for both mu values (4 deg < arctan(0.4)=21.8 deg < arctan(0.6)=31.0 deg), matching the A5 documentation angle (docs/p273w3_n02_friction_polyhedron_verification.md, 0.19 mm at 4 deg, mu=0.3).",
+    "mu_tip": 2.5,
+    "mu_tip_rationale": "G4 tipping must precede sliding: arctan(2.5)=68.2 deg is above both tipping angles (cube 45.0 deg, block_2x1 63.4 deg), so the mode switch is tipping, not sliding.",
+    "slide_tol_m": 1e-05,
+    "t_sweep_s": 0.05,
+    "dt_sweep": 1e-05,
+    "dt_refinement_levels": [
+      1e-05,
+      5e-06
+    ],
+    "t_tipping_s": 0.2,
+    "dt_tipping": 5e-05,
+    "tilt_tip_tol_deg": 3.0,
+    "seed_perturbation": "each seed applies a deterministic initial jitter (position 1e-8 m, orientation 1e-5 rad about the wall-normal-parallel axis) so the result is not an artifact of a perfectly symmetric start; the jitter is 100x below the G2 creep threshold."
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Rigid-body Coulomb limit tan(theta_c) = mu (analytic, independent of the contact law); the measured critical angle divided by the analytic one must be 1.",
+      "locator": "derived in benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/run.py (analytic arm)",
+      "quantity": "critical_slide_angle_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Rigid-body tipping condition: the vertical through the centre of mass crosses the downhill edge at tan(theta_tip) = half_width/half_height (exact geometry).",
+      "locator": "derived in benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/run.py (analytic arm)",
+      "quantity": "critical_tip_angle_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Coulomb cone implemented by the solver: |F_t| <= mu|F_n| (the friction-cone limit is exercised by every point of the angle sweep).",
+      "locator": "src/tensordem/friction_polyhedron.py (friction_cone_limit)",
+      "quantity": "tangential_force_cone_ratio"
+    },
+    {
+      "unit": "m",
+      "value": 0.00019,
+      "source": "The repository's own recorded A5 defect: the legacy single-point (face-centroid) wall law collapses the normal reaction onto the centroid, so a freely rotating block creeps below atan(mu) - documented as 0.19 mm of creep at 4 deg with mu = 0.3 (src/tensordem/friction_polyhedron_real_verification.py, known limitation; the multi-point remedy is recorded as A5/WITHHELD there and is implemented in friction_polyhedron.compute_wall_contact_force_multi_point).",
+      "locator": "src/tensordem/friction_polyhedron_real_verification.py (known limitation) + tests/test_wall_multipoint_contact_m16086.py",
+      "quantity": "single_point_creep_control_m"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "critical_slide_angle_ratio"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/run.py --out artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD",
+  "compute_estimate": "~12 min CPU (2 shapes x 2 mu x 41 angle points x 2 seeds x 2 contact laws, wall contacts only)"
+}
