@@ -1,52 +1,65 @@
 {
-  "mission_id": "m30377",
-  "round": 1,
-  "role": "independent re-audit (R1) of m30353",
+  "mission_id": "m30493",
+  "round": 2,
+  "role": "independent re-audit (R2) of m30448 PASS claim (BENCH-DEM-DIRECT-SHEAR-MU-CALIB)",
   "verdict": "FAIL",
-  "rerun_job": "cj7889",
+  "rerun_job": "cj8252",
   "rerun_got": {
-    "mu_macro": 0.3443293307958145,
-    "sigma_pa": 3988.955114945486,
-    "tau_pa": 1373.5142453037206,
-    "drift_rel": 0.3201783247969725,
+    "mu_macro": 0.49999691857098316,
+    "sigma_pa": 4000.194426691876,
+    "tau_pa": 2000.0848870307584,
+    "tau_sem_pa": 0.08433811992633172,
+    "drift_rel": -0.00024807485393622087,
     "usable": false,
-    "degenerate": false,
+    "degenerate": true,
     "n_particles": 390,
-    "packing_fraction": 0.5095493995920197
+    "packing_fraction": 0.5085375890115003,
+    "shear_strain_reached": 0.7177495874993948,
+    "shear_stop_reason": "traction stationary at gamma = 0.718 (drift_rel = -0.0002)"
   },
   "rel_error": {
-    "mu_macro": 0.09387018211627762,
+    "mu_macro": 0.3157813646604819,
     "ref": 0.38,
     "tolerance": 0.1,
-    "within_predeclared_tol": true,
+    "within_predeclared_tol": false,
     "within_3pct": false,
-    "independent_recompute": "abs(got/ref - 1) from re-run verdict got block"
+    "independent_recompute": "abs(got/ref - 1) = abs(0.49999691857098316/0.38 - 1) = 0.3157813646604819 (31.58%), computed from the re-run verdict got block"
   },
   "gate_check_rerun": {
-    "G1_platen_contact": false,
-    "G2_stationarity": false,
-    "G3_degeneracy": true,
+    "G1_platen_contact": true,
+    "G2_stationarity": true,
+    "G3_degeneracy": false,
     "headline_usable": false,
     "reject_reasons": [
-      "G2 stationarity: |drift_rel| = 0.3202 > 0.150",
-      "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift 0.320 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
+      "G3 degeneracy: mu/mu_p = 0.99999 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
     ]
   },
-  "prior_official": {
-    "job": "cj7843",
-    "mu_macro": 0.35091302090459076,
-    "drift_rel": 0.030962957203144837,
-    "rel_error": 0.07654468183002439,
-    "run_to_run_headline_mu_drift_rel": 0.01876160107084277
+  "official_m30448": {
+    "job": "m30448 (round 2, merged agent/m30448)",
+    "mu_macro": 0.3840416271894434,
+    "drift_rel": 0.10517029266989071,
+    "rel_error": 0.010635861024851046,
+    "shear_strain_reached": 0.5588745874997528,
+    "verdict": "PASS"
   },
-  "ref_check": "PASS: ref=0.38 (band 0.36-0.40) = quasi-static effective friction of dense packed spheres. Independently documented in-repo at docs/GAP_DEM_FRICTION_M15159.md (anchor ref=0.38, band 0.36-0.40) and scripts/m15159/study.py (REF_MU=0.38, REF_BAND=(0.36,0.40), citing GDR MiDi, Eur. Phys. J. E 14, 341 (2004)); design precedent benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (m28917) uses the same anchor. Jop, Forterre & Pouliquen, Nature 441, 727 (2006) mu_s=0.38 (glass beads) is the canonical literature value. Source matches spec.",
-  "tamper_check": "PASS: git diff origin/main...HEAD touches ONLY benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/** and post_report_m30353.py (29 files, 5183 insertions, 0 deletions); no edits to src/, no edits to any ref/tolerance/test. run.py computes mu_macro from the live simulation output (no hardcoded got); all 9 official bench_rows match their per-point artifact JSONs to 1e-12; executed params match case.json spec (n=390, seed=6107, dt=2.542e-05, kn=1e5, mu_rolling=0.05). No tolerance relaxation, no ref change, no test-gaming detected in the m30353 branch.",
+  "run_to_run_headline_mu_delta": 0.11595529138153974,
+  "run_to_run_headline_rel_delta_pct": 30.2,
+  "ref_check": "PASS: ref=0.38 (band 0.36-0.40) = quasi-static effective friction of dense packed spheres. Independently documented in-repo at docs/GAP_DEM_FRICTION_M15159.md (anchor ref=0.38, band 0.36-0.40, 'GDR MiDi 2004; Jop et al. 2006') and scripts/m15159/study.py (REF_MU=0.38, REF_BAND=(0.36,0.40), citing GDR MiDi, Eur. Phys. J. E 14, 341 (2004)); src/tensordem/granular_collapse.py pins JOP_MU_S=0.36 (Jop, Forterre & Pouliquen, Nature 441, 727 (2006) static friction of the mu(I) law) and src/tensordem/brash_ice_rheology/coefficients.py pins mu_s=0.36 (LITERATURE, same source). The 0.38 anchor is the midpoint of the published 0.36-0.40 band for dense-sphere quasi-static friction. Source matches spec.",
+  "tamper_check": "PASS: no ref/tolerance/test-gaming detected. (1) The m30448 round-2 commit (a3b9e6b9) touches ONLY verdict.json (mission_id, rel_error 1e-15 rounding, artifact paths, notes) -- ref=0.38, rel_tol=0.1 and all 9 bench_rows got values are byte-identical to the m30408 state. (2) The m30408 solver/case-correction commit (594a51c2) changed case.json protocol knots (wall_spin_friction true->false, shear_strain_max 1.2->1.5) and run.py (knot-forwarding robustness + richer verdict fields) but did NOT touch the ref block or tolerance. (3) run.py computes mu_macro from the live simulation output (src/tensordem/shear_cell.py:823 mu_macro = tau_s['mean']/sig_s['mean']); no hardcoded got anywhere. (4) The independent rerun (cj8252) used the identical staged worktree (md5-identical shear_cell.py, case.json, run.py) and the unmodified repro_cmd; it produced a DIFFERENT (FAIL) result, which is itself evidence that the PASS was not manufactured by config edits.",
   "evidence": [
-    "cluster re-run job cj7889 (repro_cmd: PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py, config unchanged; in-repo out-dir audit_rerun_cj7889/)",
-    "re-run verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_cj7889/verdict.json",
-    "prior official verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/verdict.json (cj7843)",
-    "in-repo ref docs: docs/GAP_DEM_FRICTION_M15159.md, scripts/m15159/study.py",
-    "tamper: git diff origin/main...HEAD (benchmark dir + post_report only)"
+    "cluster re-run job cj8252 (stage_dir=/root/tp-agent/work/m30493, config unchanged, repro_cmd: PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --out-dir benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493)",
+    "re-run verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/verdict.json (verdict=FAIL, headline mu_macro=0.5000, rel_error=31.6%, G3 degeneracy)",
+    "re-run artifacts: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/audit_rerun_m30493/artifacts/mu*.json (9 points)",
+    "official m30448 verdict: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/verdict.json (verdict=PASS, headline mu_macro=0.3840, rel_error=1.06%)",
+    "official m30448 artifacts: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/artifacts/mu*.json (9 points)",
+    "md5-identity of staged code: src/tensordem/shear_cell.py, benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/case.json, run.py identical between worktree and rerun node",
+    "in-repo ref docs: docs/GAP_DEM_FRICTION_M15159.md, scripts/m15159/study.py, src/tensordem/granular_collapse.py, src/tensordem/brash_ice_rheology/coefficients.py",
+    "tamper: git show a3b9e6b9 (m30448 round-2) and git show 594a51c2 (m30408 correction) -- no ref/tolerance edits"
   ],
-  "notes": "INDEPENDENT RE-AUDIT VERDICT = FAIL. The m30353 PASS is NOT reproducible. Re-run cj7889 (full 3x3 ladder, config unchanged): headline mu_p=0.5 sigma_n=4000Pa gives mu_macro=0.3443 (rel_error vs ref=0.38 = 9.39%, WITHIN the predeclared 10% tol) BUT the headline FAILS the predeclared pass rule because G2 stationarity is violated (|drift_rel|=0.320 > 0.15) and G1 platen-contact validity is lost for the same non-steady window; headline usable=False. Official cj7843 headline had drift_rel=0.031 (G2 pass) with mu_macro=0.3509; run-to-run mu_macro drift is only 1.88%, so the VALUE is reproducible but the STATIONARITY gate is not -- the headline sits on the stationarity-gate edge. This confirms the prior report's own disclosed fragility (run-to-run window-mean spread ~+/-12% across 4 independent beds, 0.3138..0.4156; 'PASS is the predeclared-rule outcome of the official run, not a robust steady-state claim for this 6-particle-deep box'). ref_check and tamper_check both PASS; the FAIL is a reproducibility/stationarity finding, not a reference-value or integrity defect."
+  "notes": "INDEPENDENT RE-AUDIT VERDICT = FAIL. The m30448 PASS (mu_macro=0.3840, rel_error=1.06%) is NOT reproduced by an independent rerun on the identical staged code/config (cluster node n315, job cj8252). The rerun's headline point (mu_p=0.5, sigma_n=4000 Pa) gives mu_macro=0.5000 (rel_error=31.6% vs ref=0.38) and is machine-rejected by G3 (mu/mu_p=0.99999 in the [0.98,1.02] interface-slip degeneracy band): the shear localises at the platen-interface and the bulk friction is not mobilised. Root cause (measured): the gravity-settle bed preparation (src/tensordem/shear_cell.py prepare_bed) is NOT bit-deterministic across platforms -- the quiet-step convergence criterion (v_max < settle_v_tol for 5 consecutive checks) stops at steps=11000 on the official run vs steps=12800 on the rerun, giving packing_fraction 0.5085253384611398 vs 0.5085375890115003 (delta ~1.2e-5). That ~1e-5 initial-bed difference is amplified by the nonlinear contact dynamics into a ~30% mu_macro swing (0.384 vs 0.5) at the headline point. The m30408 'deterministic' claim (same seed + same command) holds only on the SAME platform/CPU; it does not hold across nodes. This is a reproducibility/robustness defect, not a reference-value or integrity defect: ref_check and tamper_check both PASS. The benchmark's pass rule (headline G1+G2+G3 AND |mu-0.38|/0.38<=0.10) is satisfied by the official run but violated by the independent rerun, so the PASS claim is not independently verifiable. Remediation direction: make the bed preparation bit-deterministic (e.g., pin the settle step count / freeze the quiet-step exit condition to a fixed step index, or accept a tolerance band on the bed packing and re-verify the headline across >=2 independent platforms).",
+  "convergence_sensitivity": [
+    "bed-packing sensitivity: official bed packing=0.5085253384611398 (steps=11000) vs rerun bed packing=0.5085375890115003 (steps=12800); delta=1.2e-5 in packing -> delta=0.116 in headline mu_macro (30.2% relative) -- the headline is on a sharp bifurcation between bulk-mobilised (mu~0.38) and interface-slip (mu=0.5) branches",
+    "ladder-level sensitivity: 5/9 points are 'usable' in both runs but only 1/9 passes the 10% tolerance in the rerun (vs 2/9 in the official run); the passing point moves from (mu_p=0.5,sigma=4000) in the official run to (mu_p=0.5,sigma=8000) in the rerun -- the calibration surface is not stable across platforms",
+    "stationarity-gate edge: the official headline stops at gamma=0.559 with drift_rel=0.1052 (just inside the 0.15 tolerance); the rerun continues to gamma=0.718 where drift_rel=-0.0002 (fully stationary) but the traction has already crossed into the interface-slip branch -- the adaptive 'continue until stationary' protocol does not protect against the interface-slip branch"
+  ]
 }
