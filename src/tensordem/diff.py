@@ -29,7 +29,7 @@ Example -- sensitivity of the tool work to the six contact parameters::
     run.tool_work().backward()          # params.values.grad
 
 Equivalence with the forward solver (same forces, same trajectory to the bit)
-is pinned by ``tests/test_ad_rollout.py``.
+is pinned by ``tests/test_diff_rollout.py``.
 """
 from __future__ import annotations
 

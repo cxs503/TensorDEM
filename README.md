@@ -199,7 +199,7 @@ run = Rollout(model).rollout(params, steps=200, checkpoint=True)
 run.tool_work().backward()          # params.values.grad
 ```
 
-验证口径见 `tests/test_ad_rollout.py`：float64，自动微分对中心差分，`tests/gradcheck_kit.py`
+验证口径见 `tests/test_diff_rollout.py`：float64，自动微分对中心差分，`tests/gradcheck_kit.py`
 扫步长取最优。2026-12 实测（CPU）：压头功对 6 参数的梯度，200 步（无断键）5 个非零分量为
 2.3e-08 … 4.4e-12；400 步（断 5 键后）6 个分量为 5.5e-08 … 3.0e-12；验收门 1e-4。
 冻结颗粒上的外载对压头功的梯度恰为 0。用合成压头反力记录反演接触刚度与阻尼，
