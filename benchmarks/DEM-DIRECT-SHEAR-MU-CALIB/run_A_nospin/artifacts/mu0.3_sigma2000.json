@@ -1,0 +1,61 @@
+{
+  "tag": "mu0.3_sigma2000",
+  "case": {
+    "mu_p": 0.3,
+    "mu_rolling": 0.05,
+    "seed": 6107,
+    "sigma_target_pa": 2000.0,
+    "kn": 100000.0,
+    "kt_ratio": 0.5,
+    "restitution": 0.3,
+    "shear_velocity": 0.05,
+    "timestep_s": 2.542e-05,
+    "shear_strain_target": 0.4,
+    "shear_strain_reached": 0.3999995875001109,
+    "shear_stop_reason": "traction stationary at gamma = 0.400 (drift_rel = 0.0000)",
+    "tangential_damping_ratio": 0.0,
+    "tangential_damping_match_normal": true,
+    "wall_spin_friction": false,
+    "sample_mode": "block",
+    "box_width": 0.08,
+    "box_depth": 0.064,
+    "fill_height": 0.08,
+    "radius": 0.005,
+    "density": 2500.0
+  },
+  "bed": {
+    "n_particles": 390,
+    "steps": 11000,
+    "packing_fraction": 0.5085253384611398,
+    "bed_top_m": 0.0734297211338948
+  },
+  "level": {
+    "sigma_target_pa": 2000.0,
+    "sigma_pa": 1999.999989815025,
+    "sigma_rel_err": -5.092487542768254e-09,
+    "tau_pa": 599.999990778181,
+    "tau_sem_pa": 0.00018026073533031678,
+    "mu_macro": 0.2999999969168367,
+    "mu_over_mu_p": 0.999999989722789,
+    "drift_rel": 1.831526397366855e-07,
+    "tau_floor_pa": -676.2001594561414,
+    "tau_platen_vs_floor_rel": 2.12700028308189,
+    "n_particles": 390,
+    "total_steps": 37751,
+    "g1_platen_contact": true,
+    "g2_stationarity": false,
+    "g3_degeneracy": false,
+    "device_valid": true,
+    "device_invalid_reason": "",
+    "usable": false,
+    "reject_reasons": [
+      "G3 degeneracy: mu/mu_p = 1.000 in [0.98, 1.02] (interface slip, bulk friction not mobilized)"
+    ]
+  },
+  "secs": {
+    "bed": 4.76837158203125e-07,
+    "shear": 128.39784502983093,
+    "total": 128.39796233177185
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --mu 0.3 --sigma 2000"
+}

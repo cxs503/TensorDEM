@@ -1,0 +1,14 @@
+{
+  "ref_mu_macro": 0.38,
+  "band": [
+    0.36,
+    0.4
+  ],
+  "tol": 0.1,
+  "figures": [
+    "m30408_tau_gamma_ablation.png",
+    "m30408_ablation_stationarity.png",
+    "m30408_ladder.png",
+    "m30408_velocity_profile.png"
+  ]
+}

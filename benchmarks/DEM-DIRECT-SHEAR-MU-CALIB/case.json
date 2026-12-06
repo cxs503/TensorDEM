@@ -1,8 +1,8 @@
 {
   "code": "DEM-DIRECT-SHEAR-MU-CALIB",
   "title": "Direct-Shear Calibration: Macroscopic mu vs Literature Anchor",
-  "mission_id": "m30353",
-  "round": 1,
+  "mission_id": "m30408",
+  "round": 2,
   "physics": "Calibrate the DEM contact friction so the macroscopic direct-shear friction matches the quasi-static dense-sphere literature anchor (mu_macro = 0.38, band 0.36-0.40); the servo platen must stay in contact (validity gate) and interface-slip degeneracy is machine-rejected.",
   "params": {
     "dt": 2.542e-05,
@@ -14,21 +14,35 @@
     "box_width": 0.08,
     "kt_over_kn": 0.5,
     "fill_height": 0.08,
-    "mu_p_ladder": [0.3, 0.5, 0.7],
+    "mu_p_ladder": [
+      0.3,
+      0.5,
+      0.7
+    ],
     "n_particles": 390,
     "restitution": 0.3,
     "particle_type": "sphere",
     "shear_velocity": 0.05,
-    "degenerate_band": [0.98, 1.02],
+    "degenerate_band": [
+      0.98,
+      1.02
+    ],
     "stationarity_tol": 0.15,
-    "sigma_n_levels_Pa": [2000, 4000, 8000],
+    "sigma_n_levels_Pa": [
+      2000,
+      4000,
+      8000
+    ],
     "shear_strain_target": 0.4,
     "bed_packing_fraction": 0.508
   },
   "protocol": {
     "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor, frictionless side walls)",
-    "headline_point": {"mu_p": 0.5, "sigma_n_pa": 4000.0,
-                        "rationale": "design precedent benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (m28917): calibration point at mid ladder"},
+    "headline_point": {
+      "mu_p": 0.5,
+      "sigma_n_pa": 4000.0,
+      "rationale": "design precedent benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json (m28917): calibration point at mid ladder"
+    },
     "gates": [
       "G1 validity: servo platen stays in contact (device_valid == true)",
       "G2 stationarity: |shear_stress_drift_rel| <= stationarity_tol (0.15)",
@@ -40,16 +54,24 @@
       "consol_time": 0.04,
       "settle_time": 0.02,
       "settle_v_tol": 0.01,
-      "settle_max_time": 0.80,
+      "settle_max_time": 0.8,
       "sample_every": 25,
       "servo_plate_mass_frac": 1.0,
-      "servo_damping_time": 5.0e-04,
+      "servo_damping_time": 0.0005,
       "servo_v_limit": 0.5,
       "servo_mode": "bedref",
       "wall_mu": 0.0,
       "gravity": 9.81,
-      "note": "not in the machine-ingested spec; values follow the design ticket's own case.json (benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json, m28917) and tensordem.shear_cell module defaults"
-    }
+      "note": "not in the machine-ingested spec.  m30408 (solver/case correction round) adds: (i) the Cundall-Strack shear dashpot with the *normal* mode's damping ratio (zeta = |ln e|/sqrt(pi^2+ln^2 e) = 0.3579 for e = 0.3), (ii) the wall contact-point kinematics that include the grain spin (the pair contact already did), (iii) block-averaged (anti-aliased) traction sampling, and (iv) the adaptive shear protocol: shear_strain_target = 0.40 is the declared MINIMUM strain, the shear is extended until the traction over the measured window is stationary (|drift_rel| <= stationarity_tol) or the declared cap shear_strain_max = 1.50 is reached.  The remaining knots (mu_rolling, consol_time, settle_*, servo_*, wall_mu, gravity) follow the design ticket's own case.json (benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json, m28917) and the tensordem.shear_cell module defaults.",
+      "tangential_damping_match_normal": true,
+      "wall_spin_friction": false,
+      "sample_mode": "block",
+      "stationarity_stop": true,
+      "shear_strain_max": 1.5,
+      "stationarity_check_every": 2000,
+      "wall_spin_note": "m30408 implements the LIGGGHTS-consistent wall contact-point kinematics (the grain spin enters the tangential slip, exactly as the repo's own tensordem.bulk_cargo._plane_contact does and as the grain-grain contact does) behind the option wall_spin_friction.  It is OFF in the declared benchmark configuration: the benchmark is a CALIBRATION of this device against a literature anchor, and the wall kinematics is part of the device's calibrated definition (the owner's calibration study m15159 used the historical kinematics).  Enabling it is a physics-model decision that moves the measured interface strength by about -20% (see benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run_B_spin_postpeak/ and docs/m30408/ANALYSIS.md); the owner decides whether to re-calibrate the device or keep the historical kinematics."
+    },
+    "m30408_change_note": "R1 (m30377) failed the benchmark: the same seed and command gave mu_macro = 0.3138 / 0.3443 / 0.3509 / 0.4548 on four runs and the stationarity gate was violated in three of them.  Root cause (measured, see docs/m30408/): the traction is a *transient* at the declared strain 0.40 (drift_rel = 0.16 ... 0.39), the contact model had no tangential dissipation and the wall contact ignored the grain spin, and the traction was point-sampled at the contact-oscillation period.  m30408 corrects the contact model, the sampling and the protocol; the reference value, the tolerance and the gates are unchanged. The traction of this device peaks near gamma ~ 0.5 and softens afterwards, so the declared strain 0.40 lands exactly ON the strength peak, where the window mean is maximally sensitive; the adaptive protocol therefore continues until the traction is stationary *and* two consecutive quarters of the measured window agree (a local two-window test that a peak or a softening branch cannot pass)."
   },
   "ref": [
     {

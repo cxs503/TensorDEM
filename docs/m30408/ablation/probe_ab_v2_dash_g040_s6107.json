@@ -1,0 +1,32 @@
+{
+ "variant": "v2_dash",
+ "gamma": 0.4,
+ "seed": 6107,
+ "mu_macro": 0.40567094933388326,
+ "sigma_pa": 4000.4812473896795,
+ "tau_pa": 1622.8790254209687,
+ "drift_rel": -0.00021977048281856642,
+ "valid": true,
+ "invalid_reason": "",
+ "packing_fraction": 0.5099585376609536,
+ "bed_top": 0.07320930044227096,
+ "n_particles": 390,
+ "bed_steps": 12800,
+ "total_steps": 39555,
+ "secs": {
+  "bed": 59.92391586303711,
+  "shear": 161.7933361530304
+ },
+ "spectrum": {
+  "n": 1007,
+  "dt_sample_s": 0.0006353955940525586,
+  "tau_mean": 1.4450759909003825e-13,
+  "tau_rms_fluct_rel": 0.2207225973163823,
+  "dom_freq_hz": 1.562882507652653,
+  "dom_freq_over_sampling": 0.0009930486593843098,
+  "spec_frac_at_dominant": 0.3754686449660209
+ },
+ "tau_first_half_mean": 1291.7248240661845,
+ "tau_second_half_mean": 1622.8790254209687,
+ "sigma_hist_mean": 3998.4391832293254
+}

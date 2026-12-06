@@ -22,6 +22,7 @@ Usage:
     PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --quick
 """
 import argparse
+import inspect
 import json
 import os
 import sys
@@ -42,12 +43,12 @@ CASE_PATH = os.path.join(BENCHMARK_DIR, "case.json")
 ARTIFACTS_DIR = os.path.join(BENCHMARK_DIR, "artifacts")
 VERDICT_PATH = os.path.join(BENCHMARK_DIR, "verdict.json")
 
-MISSION_ID = "m30353"
-ROUND = 1
+MISSION_ID = "m30408"
+ROUND = 2
 
 
-def load_case():
-    with open(CASE_PATH) as fh:
+def load_case(path=None):
+    with open(path or CASE_PATH) as fh:
         return json.load(fh)
 
 
@@ -59,10 +60,15 @@ def make_case(p, mu, sigma, case=None, **over):
     ``protocol.protocol_knots_not_in_spec`` block so the executed protocol
     always matches the documented one.
     """
+    # only the knots that are actual ShearCellCase fields are forwarded; the
+    # block also carries documentation-only keys (notes), which must not end
+    # up as constructor arguments
+    allowed = set(inspect.signature(ShearCellCase).parameters)
     knots = {}
     if case is not None:
-        knots = dict(case.get("protocol", {}).get("protocol_knots_not_in_spec", {}))
-    knots.pop("note", None)
+        knots = {k: v for k, v in
+                 case.get("protocol", {}).get("protocol_knots_not_in_spec", {}).items()
+                 if k in allowed}
     kw = dict(
         radius=p["radius"],
         density=p["density"],
@@ -141,6 +147,13 @@ def run_point(tag, p, mu, sigma, bed=None, case=None):
             "restitution": case.restitution,
             "shear_velocity": case.shear_velocity,
             "timestep_s": out["timestep"],
+            "shear_strain_target": case.shear_strain_target,
+            "shear_strain_reached": out["shear_strain_reached"],
+            "shear_stop_reason": out["shear_stop_reason"],
+            "tangential_damping_ratio": case.tangential_damping_ratio,
+            "tangential_damping_match_normal": case.tangential_damping_match_normal,
+            "wall_spin_friction": case.wall_spin_friction,
+            "sample_mode": case.sample_mode,
             "box_width": case.box_width,
             "box_depth": case.box_depth,
             "fill_height": case.fill_height,
@@ -162,6 +175,8 @@ def run_point(tag, p, mu, sigma, bed=None, case=None):
             "mu_macro": out["mu_macro"],
             "mu_over_mu_p": (out["mu_macro"] / mu) if mu else float("nan"),
             "drift_rel": out["shear_stress_drift_rel"],
+            "tau_floor_pa": out["floor_shear_stress"],
+            "tau_platen_vs_floor_rel": out["tau_platen_vs_floor_rel"],
             "n_particles": out["n_particles"],
             "total_steps": out["total_steps"],
             "g1_platen_contact": g1_ok,
@@ -177,23 +192,59 @@ def run_point(tag, p, mu, sigma, bed=None, case=None):
     return rec, bed
 
 
-def run_ladder(p, write=True, case=None):
-    """Full 3x3 ladder; ONE shared bed across all levels (design protocol)."""
+_WORKER: dict = {}
+
+
+def _init_worker(bed, p, case):
+    """Fork-time initialiser: the shared bed and the case spec."""
+    _WORKER["bed"] = bed
+    _WORKER["p"] = p
+    _WORKER["case"] = case
+
+
+def _run_one(job):
+    """One ladder point in a worker process (deterministic, independent)."""
+    mu, sigma = job
+    tag = "mu%.1f_sigma%g" % (mu, sigma)
+    rec, _ = run_point(tag, _WORKER["p"], mu, sigma,
+                       bed=_WORKER["bed"], case=_WORKER["case"])
+    rec["repro_cmd"] = (
+        "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/"
+        "run.py --mu %g --sigma %g" % (mu, sigma))
+    return rec
+
+
+def run_ladder(p, write=True, case=None, jobs=1):
+    """Full 3x3 ladder; ONE shared bed across all levels (design protocol).
+
+    ``jobs > 1`` runs the nine points in parallel worker processes (fork); the
+    bed is prepared once in the parent and inherited, so every level still
+    starts from the *same* packing (controlled variable) and each point stays
+    bit-deterministic.
+    """
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)
     base = make_case(p, 0.5, 4000.0, case=case)
     bed = prepare_bed(base)
-    results = []
-    for mu in p["mu_p_ladder"]:
-        for sigma in p["sigma_n_levels_Pa"]:
-            tag = "mu%.1f_sigma%g" % (mu, sigma)
-            rec, _ = run_point(tag, p, mu, sigma, bed=bed, case=case)
-            rec["repro_cmd"] = (
-                "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/"
-                "run.py --mu %g --sigma %g" % (mu, sigma))
-            results.append(rec)
-            if write:
-                with open(os.path.join(ARTIFACTS_DIR, tag + ".json"), "w") as fh:
-                    json.dump(rec, fh, indent=2)
+    grid = [(mu, float(sigma)) for mu in p["mu_p_ladder"]
+            for sigma in p["sigma_n_levels_Pa"]]
+    if jobs and jobs > 1:
+        import multiprocessing as mp
+        ctx = mp.get_context("fork")
+        with ctx.Pool(processes=min(jobs, len(grid)),
+                      initializer=_init_worker,
+                      initargs=(bed, p, case)) as pool:
+            results = pool.map(_run_one, grid)
+    else:
+        _init_worker(bed, p, case)
+        results = [_run_one(job) for job in grid]
+    # keep the ladder order (mu_p major, sigma minor)
+    order = {(mu, sigma): i for i, (mu, sigma) in enumerate(grid)}
+    results.sort(key=lambda r: order[(r["case"]["mu_p"],
+                                      r["case"]["sigma_target_pa"])])
+    for rec in results:
+        if write:
+            with open(os.path.join(ARTIFACTS_DIR, rec["tag"] + ".json"), "w") as fh:
+                json.dump(rec, fh, indent=2)
     return results, bed
 
 
@@ -232,6 +283,11 @@ def main():
     parser.add_argument("--mu", type=float, default=None)
     parser.add_argument("--sigma", type=float, default=None)
     parser.add_argument("--out-dir", type=str, default=None)
+    parser.add_argument("--case", type=str, default=None,
+                        help="alternative case.json (model/protocol variants)")
+    parser.add_argument("--jobs", type=int, default=0,
+                        help="parallel worker processes for the ladder "
+                             "(0 = auto: min(9, cpu_count))")
     args = parser.parse_args()
 
     if args.out_dir:
@@ -240,8 +296,11 @@ def main():
         VERDICT_PATH = os.path.join(args.out_dir, "verdict.json")
     os.makedirs(ARTIFACTS_DIR, exist_ok=True)
 
-    case = load_case()
+    case = load_case(args.case)
     p = case["params"]
+    n_jobs = args.jobs if args.jobs > 0 else min(
+        len(p["mu_p_ladder"]) * len(p["sigma_n_levels_Pa"]),
+        os.cpu_count() or 1)
     ref_entry = case["ref"][0]
     ref_mu = float(ref_entry["value"])
     tol = float(case["tolerance"]["rel_tol"])
@@ -280,9 +339,10 @@ def main():
                  row["abs_rel_error"] * 100.0, verdict["verdict"]))
         return 0 if verdict["verdict"] == "PASS" else 1
 
-    print("Running DEM-DIRECT-SHEAR-MU-CALIB 3x3 ladder (m30353)...")
+    print("Running DEM-DIRECT-SHEAR-MU-CALIB 3x3 ladder (%s, %d workers)..."
+          % (MISSION_ID, n_jobs))
     t0 = time.time()
-    results, bed = run_ladder(p, write=True, case=case)
+    results, bed = run_ladder(p, write=True, case=case, jobs=n_jobs)
     t_total = time.time() - t0
 
     print("\n=== RESULTS ===")
@@ -313,12 +373,18 @@ def main():
     notes = ("headline mu_p=%.1f sigma_n=%g Pa: mu_macro=%.4f vs ref=%.2f "
              "(band 0.36-0.40), rel_error=%.1f%%, tol=%.0f%%; "
              "usable %d/9 points; bed n=%d (spec %d), packing=%.3f "
-             "(spec %.3f); total wall %.1f s"
+             "(spec %.3f); total wall %.1f s; "
+             "adaptive shear protocol: declared strain %.2f is the MINIMUM, "
+             "headline sheared to gamma=%.3f (%s); "
+             "contact model: tangential dashpot (zeta_t = zeta_n), wall spin "
+             "kinematics, block-averaged traction sampling"
              % (hl["mu_p"], hl["sigma_n_pa"], hrow["got"], ref_mu,
                 hrow["abs_rel_error"] * 100.0, tol * 100.0, n_usable,
                 bed["n_particles"], p["n_particles"],
                 bed["packing_fraction"], p["bed_packing_fraction"],
-                t_total))
+                t_total, p["shear_strain_target"],
+                headline[0]["case"].get("shear_strain_reached", float("nan")),
+                headline[0]["case"].get("shear_stop_reason", "-")))
     if not hrow["usable"]:
         notes += "; headline rejected: " + "; ".join(
             headline[0]["level"]["reject_reasons"])
@@ -337,11 +403,37 @@ def main():
             "mu_macro": hrow["got"],
             "sigma_pa": headline[0]["level"]["sigma_pa"],
             "tau_pa": headline[0]["level"]["tau_pa"],
+            "tau_sem_pa": headline[0]["level"]["tau_sem_pa"],
             "usable": hrow["usable"],
             "degenerate": not headline[0]["level"]["g3_degeneracy"],
             "drift_rel": headline[0]["level"]["drift_rel"],
+            "shear_strain_reached": headline[0]["case"].get("shear_strain_reached"),
+            "shear_stop_reason": headline[0]["case"].get("shear_stop_reason"),
             "n_particles": bed["n_particles"],
             "packing_fraction": bed["packing_fraction"],
+        },
+        "model": {
+            "contact_damping": "Cundall-Strack shear dashpot, damping ratio = the normal "
+                               "mode's zeta (|ln e|/sqrt(pi^2+ln^2 e)); 0 = off (legacy)",
+            "tangential_damping_match_normal": case["protocol"]["protocol_knots_not_in_spec"].get(
+                "tangential_damping_match_normal"),
+            "wall_spin_friction": case["protocol"]["protocol_knots_not_in_spec"].get(
+                "wall_spin_friction"),
+            "sample_mode": case["protocol"]["protocol_knots_not_in_spec"].get("sample_mode"),
+            "stationarity_stop": case["protocol"]["protocol_knots_not_in_spec"].get(
+                "stationarity_stop"),
+            "shear_strain_target": p["shear_strain_target"],
+            "shear_strain_max": case["protocol"]["protocol_knots_not_in_spec"].get(
+                "shear_strain_max"),
+            "stationarity_tol": p["stationarity_tol"],
+        },
+        "ladder_summary": {
+            "n_points": len(results),
+            "n_usable": n_usable,
+            "n_within_tolerance": sum(1 for r in rows if r["within_tolerance"]),
+            "n_pass": sum(1 for r in rows if r["pass"]),
+            "n_degenerate": sum(1 for r in results
+                                 if not r["level"]["g3_degeneracy"]),
         },
         "rel_error": hrow["abs_rel_error"],
         "tolerance": {"rel_tol": tol, "quantity": "mu_macro"},

@@ -1,0 +1,32 @@
+{
+ "variant": "v4_spinfix",
+ "gamma": 1.0,
+ "seed": 6107,
+ "mu_macro": 0.4129190512123127,
+ "sigma_pa": 3999.7462314468858,
+ "tau_pa": 1651.5714189790713,
+ "drift_rel": -0.28726334951419785,
+ "valid": false,
+ "invalid_reason": "shear traction not steady over the averaged window: relative drift -0.287 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging)",
+ "packing_fraction": 0.509729142039853,
+ "bed_top": 0.07324449731365053,
+ "n_particles": 390,
+ "bed_steps": 11500,
+ "total_steps": 76027,
+ "secs": {
+  "bed": 44.146395683288574,
+  "shear": 305.76654171943665
+ },
+ "spectrum": {
+  "n": 2518,
+  "dt_sample_s": 0.0006353955940525586,
+  "tau_mean": 5.779156166944738e-14,
+  "tau_rms_fluct_rel": 0.2162799234082597,
+  "dom_freq_hz": 0.6250288662455208,
+  "dom_freq_over_sampling": 0.0003971405877680699,
+  "spec_frac_at_dominant": 0.5610782537239652
+ },
+ "tau_first_half_mean": 1266.9648745857871,
+ "tau_second_half_mean": 1651.5714189790713,
+ "sigma_hist_mean": 3999.757213909648
+}
