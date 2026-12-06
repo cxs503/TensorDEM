@@ -44,7 +44,6 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Callable, Tuple
 
 import torch
 
@@ -71,7 +70,6 @@ def polygon_distance(pos: torch.Tensor, points: torch.Tensor,
     (min over segments) with the sign of the inside test, plus the outward
     normal, so the bow-apex contact is resolved correctly.
     """
-    dtype = pos.dtype
     next_points = torch.roll(points, shifts=-1, dims=0)
     d = (pos[:, None, :] - points[None, :, :]) * normals[None, :, :]
     plane = d.sum(dim=-1)
@@ -112,10 +110,20 @@ class CrushingLaw:
     cap_diameters: float = 1.0
 
     def __post_init__(self) -> None:
+        # The three attributes may be 0-d float tensors: the law then stays
+        # differentiable in its own parameters (strength / modulus identification).
         for name in ("sigma_c", "modulus", "cap_diameters"):
-            value = float(getattr(self, name))
+            value = getattr(self, name)
+            if isinstance(value, torch.Tensor):
+                if value.numel() != 1 or not bool(torch.isfinite(value).all()) \
+                        or not bool((value > 0.0).all()):
+                    raise ValueError(
+                        f"{name} must be a finite positive scalar tensor, got {value!r}")
+                continue
+            value = float(value)
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f"{name} must be finite and positive, got {value!r}")
+            object.__setattr__(self, name, value)
 
     # -- regularisation -----------------------------------------------------
     def eps(self, r_eff: torch.Tensor) -> torch.Tensor:
@@ -168,18 +176,29 @@ class CrushingLaw:
         return torch.where(engaged, grad, torch.zeros_like(grad))
 
     def as_dict(self) -> dict[str, float]:
-        return {"sigma_c_pa": self.sigma_c, "modulus_pa": self.modulus,
-                "cap_diameters": self.cap_diameters}
+        return {"sigma_c_pa": float(self.sigma_c), "modulus_pa": float(self.modulus),
+                "cap_diameters": float(self.cap_diameters)}
 
 
-def _empty(pos: torch.Tensor) -> dict:
+def _empty(pos: torch.Tensor, vel: torch.Tensor | None = None) -> dict:
+    """Zero ledger of a field without contact, connected to ``pos`` (and ``vel``).
+
+    ``0 * pos.sum()`` is added to every zero so that an objective built from the
+    ledger stays in the autograd graph of the inputs: its gradient is then
+    exactly zero instead of "not required", which is what a differentiable
+    caller (and the gradient checks in CI) relies on.
+    """
     dtype = pos.dtype
     empty_i = torch.zeros(0, dtype=torch.long)
+    zero = pos.sum() * 0.0
+    if vel is not None:
+        zero = zero + vel.sum() * 0.0
     return {
-        "force": torch.zeros_like(pos), "torque": torch.zeros(pos.shape[0], dtype=dtype),
-        "count": 0, "potential": torch.zeros((), dtype=dtype),
-        "p_normal_damp": torch.zeros((), dtype=dtype),
-        "p_tangential": torch.zeros((), dtype=dtype),
+        "force": torch.zeros_like(pos) + zero,
+        "torque": torch.zeros(pos.shape[0], dtype=dtype) + zero,
+        "count": 0, "potential": zero.clone(),
+        "p_normal_damp": zero.clone(),
+        "p_tangential": zero.clone(),
         "i": empty_i, "j": empty_i, "pen": torch.zeros(0, dtype=dtype),
     }
 
@@ -192,14 +211,14 @@ def floe_floe_contacts(pos: torch.Tensor, vel: torch.Tensor, omega: torch.Tensor
     """Instrumented floe-floe contact kernel (all ``i < j`` pairs)."""
     n = pos.shape[0]
     if n < 2:
-        return _empty(pos)
+        return _empty(pos, vel)
     iu, ju = torch.triu_indices(n, n, offset=1)
     delta = pos[iu] - pos[ju]
     dist = torch.sqrt((delta ** 2).sum(dim=1) + 1e-30)
     pen_all = (radius[iu] + radius[ju]) - dist
     active = pen_all > 0.0
     if not bool(active.any()):
-        return _empty(pos)
+        return _empty(pos, vel)
     i, j = iu[active], ju[active]
     pen = pen_all[active]
     normal = delta[active] / dist[active][:, None]
@@ -252,11 +271,10 @@ def hull_contacts(pos: torch.Tensor, vel: torch.Tensor, omega: torch.Tensor,
     :meth:`tensordem.broken_ice_resistance.hull.ShipForm.signed_distance`
     (``s > 0`` outside the outline).  A floe penetrates by ``R - s``.
     """
-    dtype = pos.dtype
     pen = torch.clamp(radius - hull_dist, min=0.0)
     active = pen > 0.0
     if not bool(active.any()):
-        out = _empty(pos)
+        out = _empty(pos, vel)
         out["active"] = active
         return out
     normal = hull_normal
@@ -307,7 +325,7 @@ def wall_contacts(pos: torch.Tensor, vel: torch.Tensor, radius: torch.Tensor,
     pen_high = torch.clamp(y + radius - half_width, min=0.0)
     pen = pen_low + pen_high
     if not bool((pen > 0.0).any()):
-        out = _empty(pos)
+        out = _empty(pos, vel)
         out["p_dissipation"] = torch.zeros((), dtype=dtype)
         return out
     direction = torch.where(pen_high > 0.0, -torch.ones_like(y), torch.ones_like(y))
