@@ -180,6 +180,39 @@ IceDEM.forces(external_forces=loads) 和 IceDEM.step(external_forces=loads) 接�
 
 该接口仅是载荷入口，不代表已完成流固耦合。TensorLBM 侧应先将流体牵引力按对应表面积分成颗粒节点力，并验证总力/力矩传递守恒。
 
+## 可微分 rollout：接触参数的灵敏度与反演（`tensordem.diff`）
+
+`IceDEM` 在 `no_grad` 下原地推进，本身不可微。`tensordem.diff` 把同一套力律和半隐式欧拉步写成
+`(状态, 参数) → 新状态` 的纯函数（`Rollout.forces / step / rollout / rollout_batch`），默认算例上
+与 `IceDEM.step` 逐位一致（400 步轨迹最大差 0.0、断键 5/5；换压头半径同样一致）。于是轨迹上的
+目标量——压头功 `Trajectory.tool_work()` 或逐步反力 `reaction`——可以对 6 个接触参数
+（`bond_stiffness, contact_stiffness, contact_damping, drag, tool_radius, tool_speed`）做反向模式
+自动微分，即该离散格式的伴随；可选每步激活重算（`checkpoint=True`）。
+
+```python
+from tensordem.dem import DEMConfig, IceDEM
+from tensordem.diff import DiffParams, Rollout
+
+model = IceDEM(DEMConfig())
+params = DiffParams.from_config(model.config, requires_grad=True)
+run = Rollout(model).rollout(params, steps=200, checkpoint=True)
+run.tool_work().backward()          # params.values.grad
+```
+
+验证口径见 `tests/test_ad_rollout.py`：float64，自动微分对中心差分，`tests/gradcheck_kit.py`
+扫步长取最优。2026-12 实测（CPU）：压头功对 6 参数的梯度，200 步（无断键）5 个非零分量为
+2.3e-08 … 4.4e-12；400 步（断 5 键后）6 个分量为 5.5e-08 … 3.0e-12；验收门 1e-4。
+冻结颗粒上的外载对压头功的梯度恰为 0。用合成压头反力记录反演接触刚度与阻尼，
+Gauss–Newton（Jacobian 取自 `torch.func.jacfwd`）4 步把残差从 1.2e-01 降到 4.4e-15。
+200 步 rollout 的反向传播需保存的张量由 247 MiB 降到 1.7 MiB（逐步重算，146 倍），目标值与梯度不变。
+
+边界（如实）：只支持圆形压头（`hull_profile` 不支持）；`dt` 取正向求解器的步长，不随参数变；
+断键是离散事件，rollout 在 `no_grad` 下判定并作为常数携带，因此梯度是「固定断裂时序」下的次梯度，
+有限差分只在扰动不移动事件（断键步、首次触冰步）时才与之一致——测试对最优步长的整批扰动成员
+断言了同一时序。200 步内只有压头轴线上的颗粒被触到而间隙固定，`tool_radius` 的梯度按构造为零。
+每步都是一串小张量算子，CPU 上单条 200 步前向加反向约 3–4 s；参数向量用 `rollout_batch`
+一次批量推出（24 条 200 步无梯度 2.5 s），整次有限差分扫描因此只是一次批量 rollout。
+
 ## 两向 LBM–DEM 曳力闭合（`tensordem.lbmdem`）
 
 仓库内自带的 D3Q19 流体求解器与两种浸没边界，用于把颗粒–流体曳力闭合跑到解析锚上，
