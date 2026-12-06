@@ -119,6 +119,32 @@ class ShearCellCase:
     # carries no force, so the equilibrium moves to N_measured == N_target.
     # ``"drag"`` reproduces the m14721 law bit-for-bit (regression reference).
     servo_mode: str = "bedref"           # "bedref" (zero offset) | "drag" (m14721)
+    # m30408: the wall (floor / platen) contact model.
+    #   * ``tangential_damping_ratio``: viscous shear dashpot on the wall
+    #     contact (same convention as the pair contact).  0 = off (historical).
+    #   * ``wall_spin_friction``: include the particle's own spin in the
+    #     contact-point tangential velocity, i.e. the same kinematics the
+    #     pair contact uses.  False = historical (centre-of-mass only).
+    tangential_damping_ratio: float = 0.0
+    tangential_damping_match_normal: bool = False
+    wall_spin_friction: bool = False
+    # m30408: traction sampling.  "point" (historical) records the instantaneous
+    # traction every ``sample_every`` steps; "block" time-averages the traction
+    # over the sampling interval (anti-aliasing).
+    sample_mode: str = "point"           # "point" | "block"
+    # m30408: record the horizontal velocity profile (layer-wise mean v_x)
+    # every ``profile_every`` shear steps.  0 = off.  The profile shows where
+    # the shear band sits and whether the bed is in quasi-static balance.
+    profile_every: int = 0
+    profile_bins: int = 12
+    # m30408: adaptive shear protocol.  ``stationarity_stop`` extends the shear
+    # beyond ``shear_strain_target`` until the traction over the measured
+    # window is stationary (|drift_rel| <= stationarity_tol), i.e. until the
+    # run measures a quasi-state instead of a transient window average.
+    # ``shear_strain_max`` is the declared strain cap of that extension.
+    stationarity_stop: bool = False
+    shear_strain_max: Optional[float] = None
+    stationarity_check_every: int = 2000
 
     # ------------------------------------------------------------------ props
     @property
@@ -180,6 +206,19 @@ class ShearCellCase:
     def platen_mu_value(self) -> float:
         return self.mu if self.platen_mu is None else self.platen_mu
 
+    @property
+    def gamma_t_wall(self) -> float:
+        """Tangential (shear) dashpot of a grain-wall contact.
+
+        A wall is a rigid counterpart, so the effective mass is the full
+        particle mass (same convention as :attr:`gamma_wall`).
+        """
+        zeta_t = (self.zeta if self.tangential_damping_match_normal
+                  else self.tangential_damping_ratio)
+        if zeta_t <= 0.0:
+            return 0.0
+        return 2.0 * zeta_t * math.sqrt(self.kt * self.mass)
+
 
 # ---------------------------------------------------------------------------
 # plane-wall contact (numpy)
@@ -226,6 +265,12 @@ def _plane_contact(case: ShearCellCase, pos: np.ndarray, vel: np.ndarray,
     f = f_n[:, None] * normal[None, :]
     if mu > 0.0:
         v_t = v_rel - v_n[:, None] * normal[None, :]
+        if case.wall_spin_friction:
+            # contact-point tangential velocity: the particle surface velocity
+            # (v + omega x (-r n)) relative to the wall surface.  The pair
+            # contact already uses this kinematics; the wall did not, so a
+            # rolling grain was treated as if it were sliding on the wall.
+            v_t = v_t + np.cross(omega[idx], -normal[None, :] * r)
         tang = np.array([state.tang.get(int(i), np.zeros(3)) for i in idx])
         tang = tang + v_t * dt
         tnorm = np.linalg.norm(tang, axis=1)
@@ -238,6 +283,14 @@ def _plane_contact(case: ShearCellCase, pos: np.ndarray, vel: np.ndarray,
             if not active[i]:
                 del state.tang[i]
         f_t = -case.kt * tang
+        if case.gamma_t_wall > 0.0:
+            # Cundall-Strack shear dashpot on the wall contact (see
+            # ``granular3d_core.contact_forces`` for the pair counterpart).
+            f_t = f_t - case.gamma_t_wall * v_t
+            ft_mag = np.linalg.norm(f_t, axis=1)
+            ft_max = mu * f_n
+            sc = np.where(ft_mag > ft_max, ft_max / np.maximum(ft_mag, 1e-30), 1.0)
+            f_t = f_t * sc[:, None]
         f = f + f_t
         # contact point offset from the particle centre is opposite the normal
         torque[idx] += np.cross(np.broadcast_to(-normal * r, f_t.shape), f_t)
@@ -265,6 +318,173 @@ def _plane_contact(case: ShearCellCase, pos: np.ndarray, vel: np.ndarray,
 # ---------------------------------------------------------------------------
 # device
 # ---------------------------------------------------------------------------
+class TractionSampler:
+    """Anti-aliased traction sampler.
+
+    The DEM traction fluctuates on the contact time scale (the tangential
+    contact mode has a period of ~0.72 ms for the benchmark material).  Point
+    sampling every ``block`` steps aliases that oscillation whenever the
+    sampling interval is not short compared with the contact period -- the
+    recorded series then is a *beat* of a chaotic phase, which is what made
+    the benchmark irreproducible.
+
+    In block mode the traction is time-averaged over the sampling interval
+    before it is recorded, which is the anti-aliased estimator: the block
+    mean of an oscillation converges to the true mean as the block length
+    grows, while the point sample does not.
+
+    Parameters
+    ----------
+    block:
+        number of integration steps per recorded sample.  ``block = 1``
+        reproduces the historical point sampler.
+    """
+
+    __slots__ = ("block", "_n", "_tau", "_sigma", "_floor")
+
+    def __init__(self, block: int = 1) -> None:
+        self.block = max(int(block), 1)
+        self._n = 0
+        self._tau = 0.0
+        self._sigma = 0.0
+        self._floor = 0.0
+
+    def add(self, tau: float, sigma: float, tau_floor: float) -> None:
+        self._n += 1
+        self._tau += float(tau)
+        self._sigma += float(sigma)
+        self._floor += float(tau_floor)
+
+    @property
+    def ready(self) -> bool:
+        return self._n >= self.block
+
+    @property
+    def count(self) -> int:
+        return self._n
+
+    def mean(self) -> tuple[float, float, float]:
+        n = max(self._n, 1)
+        return (self._tau / n, self._sigma / n, self._floor / n)
+
+    def reset(self) -> None:
+        self._n = 0
+        self._tau = 0.0
+        self._sigma = 0.0
+        self._floor = 0.0
+
+
+def _drift_rel(tau_hist: Sequence[float], frac: float = 0.5) -> tuple[float, float]:
+    """Relative linear drift of the traction over the last ``frac`` of a history.
+
+    Returns ``(drift_rel, r_squared)``; ``drift_rel`` is the fitted trend over
+    the window divided by the window mean (0 = stationary).
+    """
+    arr = np.asarray(tau_hist, dtype=float)
+    if arr.size < 3:
+        return float("nan"), float("nan")
+    head = int(math.floor((1.0 - frac) * arr.size))
+    win = arr[head:]
+    if win.size < 3:
+        return float("nan"), float("nan")
+    gam = np.arange(win.size, dtype=float)
+    coef = np.polyfit(gam, win, 1)
+    pred = np.polyval(coef, gam)
+    ss_res = float(((win - pred) ** 2).sum())
+    ss_tot = float(((win - win.mean()) ** 2).sum())
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
+    return float(coef[0] * win.size / max(abs(win.mean()), 1e-30)), r2
+
+
+def _quarter_means(tau_hist: Sequence[float]) -> list[float]:
+    """Means of the four quarters of the traction history (transient audit)."""
+    arr = np.asarray(tau_hist, dtype=float)
+    if arr.size < 8:
+        return []
+    q = max(arr.size // 4, 2)
+    return [float(arr[i * q:(i + 1) * q].mean()) for i in range(4)]
+
+
+def _stationary(tau_hist: Sequence[float], tol: float,
+                frac: float = 0.5) -> tuple[bool, float]:
+    """Is the traction stationary over the measured window?
+
+    Two anchor-independent conditions have to hold:
+
+    (i)  ``|drift_rel| <= tol`` over the last ``frac`` of the history -- the
+         benchmark's own G2 metric (a linear trend over the window);
+    (ii) the mean traction of the last quarter and of the quarter before it
+         agree within ``tol``.  This local two-window test is what rules out a
+         *strength peak* or a *softening branch*: the direct-shear traction of
+         a dense pack peaks near gamma ~ 0.5 and then softens, so a window
+         that straddles the peak can easily show a flat *trend* by chance
+         while the traction is in fact evolving strongly.
+
+    Returns ``(stationary, drift_rel)``.
+    """
+    drift, _r2 = _drift_rel(tau_hist, frac)
+    arr = np.asarray(tau_hist, dtype=float)
+    if arr.size < 8:
+        return False, drift
+    q = max(arr.size // 4, 2)
+    m_last = float(arr[-q:].mean())
+    m_prev = float(arr[-2 * q:-q].mean())
+    dev = abs(m_last - m_prev) / max(abs(m_last), 1e-30)
+    # (iii) the strength peak must lie *before* the measured window: the
+    #       direct-shear traction of a dense pack peaks near gamma ~ 0.5 and
+    #       softens afterwards, so a window that still contains the peak is a
+    #       transient window (and the value on the peak branch is the most
+    #       bed-sensitive quantity of the whole test).  The quasi-static
+    #       strength -- the quantity the literature anchor refers to -- is the
+    #       *residual* plateau that follows the peak.
+    half = arr.size // 2
+    post_peak = float(arr[:half].max()) >= float(arr[half:].max()) * 1.01
+    ok = bool(drift == drift and abs(drift) <= tol and dev <= tol and post_peak)
+    return ok, drift
+
+
+def _velocity_profile(pos: np.ndarray, vel: np.ndarray, disp: float,
+                        case: ShearCellCase, tau: float, sigma: float,
+                        z_platen: float) -> dict:
+    """Layer-wise mean horizontal velocity of the bed (shear-band diagnostic).
+
+    The bins run from the floor to the top of the bed; a direct-shear specimen
+    in quasi-static balance shows a single linear (or step) profile, i.e. the
+    traction is balanced by the floor reaction.  A profile that reverses sign
+    inside the bed means the specimen is not in balance.
+    """
+    nz = max(int(case.profile_bins), 1)
+    zmax = float(pos[:, 2].max())
+    edges = np.linspace(0.0, max(zmax, 1e-12), nz + 1)
+    which = np.clip(np.digitize(pos[:, 2], edges) - 1, 0, nz - 1)
+    vx = []
+    for i in range(nz):
+        sel = which == i
+        vx.append(float(vel[sel, 0].mean()) if sel.any() else float("nan"))
+    return {
+        "gamma": disp / case.fill_height,
+        "z_centers": (0.5 * (edges[:-1] + edges[1:])).tolist(),
+        "vx_mean": vx,
+        "tau_pa": float(tau),
+        "sigma_pa": float(sigma),
+        "z_platen": float(z_platen),
+    }
+
+
+def _sorted_pairs(iu: np.ndarray, ju: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Canonical (lexicographic) contact-pair order.
+
+    :func:`granular3d_core.build_pairs` returns the pairs in the order the
+    KD-tree traversal produced them, which is *not* stable across SciPy
+    versions.  The force accumulation (``np.add.at``) sums in that order, so
+    the floating-point result -- and, through the chaotic amplification of a
+    dense DEM, the whole trajectory -- depended on the SciPy build.  Sorting
+    the pairs fixes the summation order and makes a run bit-reproducible.
+    """
+    order = np.lexsort((ju, iu))
+    return iu[order], ju[order]
+
+
 def _steady(hist: Sequence[float], frac: float = 0.5, n_blocks: int = 10) -> dict:
     """Mean + block standard error over the last ``frac`` of a history."""
     arr = np.asarray(hist, dtype=np.float64)
@@ -306,7 +526,9 @@ def prepare_bed(case: ShearCellCase) -> dict:
     state = ContactState()
     mat = Material3D(radius=r, density=case.density, mu=case.mu,
                      mu_rolling=case.mu_rolling, restitution=case.restitution,
-                     kn=case.kn, kt_ratio=case.kt_ratio, gravity=case.gravity)
+                     kn=case.kn, kt_ratio=case.kt_ratio, gravity=case.gravity,
+                     tangential_damping_ratio=case.tangential_damping_ratio,
+                     tangential_damping_match_normal=case.tangential_damping_match_normal)
 
     floor_n = np.array([0.0, 0.0, 1.0])
     floor_p = np.zeros(3)
@@ -325,7 +547,7 @@ def prepare_bed(case: ShearCellCase) -> dict:
     quiet = 0
     steps_done = n_settle_max
     for k in range(n_settle_max):
-        iu, ju = build_pairs(pos, r)
+        iu, ju = _sorted_pairs(*build_pairs(pos, r))
         force, torque = contact_forces(pos, vel, omega, iu, ju, state, mat, dt)
         force[:, 2] -= mass * case.gravity
         f_f, t_f, _ = _plane_contact(case, pos, vel, omega, floor_state, floor_n,
@@ -382,7 +604,9 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
 
     mat = Material3D(radius=r, density=case.density, mu=case.mu,
                      mu_rolling=case.mu_rolling, restitution=case.restitution,
-                     kn=case.kn, kt_ratio=case.kt_ratio, gravity=g)
+                     kn=case.kn, kt_ratio=case.kt_ratio, gravity=g,
+                     tangential_damping_ratio=case.tangential_damping_ratio,
+                     tangential_damping_match_normal=case.tangential_damping_match_normal)
 
     floor_state = _WallState()
     side_state = _WallState()
@@ -414,7 +638,7 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
         only, it is never averaged into a traction.
         """
         nonlocal pos, vel, omega, z_platen, vz_platen
-        iu, ju = build_pairs(pos, r)
+        iu, ju = _sorted_pairs(*build_pairs(pos, r))
         force, torque = contact_forces(pos, vel, omega, iu, ju, state, mat, dt)
         force[:, 2] -= mass * g
 
@@ -528,6 +752,13 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     # ---- phase 3: shear -------------------------------------------------
     vx_platen = case.shear_velocity
     n_shear = max(int(round(case.shear_time / dt)), 200)
+    # m30408: the declared minimum shear strain and the cap of the adaptive
+    # extension (see ``stationarity_stop``).
+    gamma_cap = (case.shear_strain_max if case.shear_strain_max is not None
+                 else case.shear_strain_target * 3.0)
+    n_shear_max = max(int(round(gamma_cap * case.fill_height
+                                / case.shear_velocity / dt)), n_shear)
+    shear_stop_reason = "declared strain reached"
     tau_hist: list[float] = []
     sig_hist: list[float] = []
     floor_hist: list[float] = []
@@ -535,10 +766,41 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     bed_hist: list[float] = []
     platen_hist: list[float] = []
     disp = 0.0
-    for k in range(n_shear):
+    # m30408: the traction is sampled every ``sample_every`` steps.  The
+    # tangential contact mode has a period of ~0.72 ms while the sampling
+    # interval is 25 * 2.542e-5 s = 0.64 ms, so point sampling *aliases* the
+    # contact oscillation: the recorded series is a beat of a phase that is
+    # itself chaotic.  In "block" mode the traction is time-averaged over the
+    # sampling interval, which is the anti-aliased estimator.
+    block_mode = case.sample_mode == "block"
+    sampler = TractionSampler(case.sample_every if block_mode else 1)
+    profiles: list[dict] = []
+    for k in range(n_shear_max if case.stationarity_stop else n_shear):
         tau, sigma, tau_floor, n_contact, n_above = step(drive=True, servo=True)
         disp += case.shear_velocity * dt
-        if k % case.sample_every == 0:
+        if (case.stationarity_stop and k >= n_shear - 1
+                and ((k - (n_shear - 1))
+                     % max(int(case.stationarity_check_every), 1) == 0)):
+            ok_now, drift_now = _stationary(tau_hist, case.stationarity_tol or 0.0)
+            if ok_now:
+                shear_stop_reason = ("traction stationary at gamma = %.3f "
+                                     "(drift_rel = %.4f)" % (disp / case.fill_height, drift_now))
+                break
+        if case.profile_every and (k % case.profile_every == 0):
+            profiles.append(_velocity_profile(pos, vel, disp, case, tau, sigma, z_platen))
+        if block_mode:
+            sampler.add(tau, sigma, tau_floor)
+            if sampler.ready:
+                tau_b, sig_b, floor_b = sampler.mean()
+                tau_hist.append(tau_b)
+                sig_hist.append(sig_b)
+                floor_hist.append(floor_b)
+                disp_hist.append(disp / case.fill_height)
+                bed_hist.append(float(pos[:, 2].max()))
+                platen_hist.append(float(z_platen))
+                _sample("shear", k, sig_b, tau_b, n_contact, n_above)
+                sampler.reset()
+        elif k % case.sample_every == 0:
             tau_hist.append(tau)
             sig_hist.append(sigma)
             floor_hist.append(tau_floor)
@@ -561,17 +823,7 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     mu_macro = tau_s["mean"] / sig_s["mean"] if sig_s["mean"] > 0 else float("nan")
     phi_deg = math.degrees(math.atan(mu_macro)) if mu_macro == mu_macro else float("nan")
     # stationarity diagnostic: linear drift fit of tau over the steady window
-    win = np.asarray(tau_hist[int(math.floor(0.5 * len(tau_hist))):], dtype=float)
-    if win.size >= 3:
-        gam = np.arange(win.size, dtype=float)
-        coef = np.polyfit(gam, win, 1)
-        pred = np.polyval(coef, gam)
-        ss_res = float(((win - pred) ** 2).sum())
-        ss_tot = float(((win - win.mean()) ** 2).sum())
-        r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-        drift_rel = float(coef[0] * win.size / max(abs(win.mean()), 1e-30))
-    else:
-        r2, drift_rel = float("nan"), float("nan")
+    drift_rel, r2 = _drift_rel(tau_hist)
 
     # ---- validity gate ---------------------------------------------------
     # A friction coefficient is only defined when the platen actually carries
@@ -606,6 +858,11 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
         "shear_stress_drift_rel": drift_rel,
         "consolidation_sigma_rel_err": sigma_rel,
         "shear_strain_history": disp_hist,
+        "shear_strain_reached": disp / case.fill_height,
+        "shear_stop_reason": shear_stop_reason,
+        "shear_window_quarter_means": _quarter_means(tau_hist),
+        "shear_strain_target": case.shear_strain_target,
+        "velocity_profiles": profiles,
         "shear_stress_history": tau_hist,
         "normal_stress_history": sig_hist,
         "floor_shear_history": floor_hist,

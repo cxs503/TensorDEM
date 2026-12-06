@@ -10,6 +10,13 @@
     "restitution": 0.3,
     "shear_velocity": 0.05,
     "timestep_s": 2.542e-05,
+    "shear_strain_target": 0.4,
+    "shear_strain_reached": 0.3999995875001109,
+    "shear_stop_reason": "traction stationary at gamma = 0.400 (drift_rel = -0.0276)",
+    "tangential_damping_ratio": 0.0,
+    "tangential_damping_match_normal": true,
+    "wall_spin_friction": false,
+    "sample_mode": "block",
     "box_width": 0.08,
     "box_depth": 0.064,
     "fill_height": 0.08,
@@ -18,36 +25,35 @@
   },
   "bed": {
     "n_particles": 390,
-    "steps": 17200,
-    "packing_fraction": 0.5078721516968189,
-    "bed_top_m": 0.07353059151161268
+    "steps": 11000,
+    "packing_fraction": 0.5085253384611398,
+    "bed_top_m": 0.0734297211338948
   },
   "level": {
     "sigma_target_pa": 8000.0,
-    "sigma_pa": 7944.6375598002305,
-    "sigma_rel_err": -0.006920305024971207,
-    "tau_pa": 3200.9779435826626,
-    "tau_sem_pa": 165.01613784483874,
-    "mu_macro": 0.4029105065509309,
-    "mu_over_mu_p": 0.5755864379299014,
-    "drift_rel": -0.30564381891250075,
+    "sigma_pa": 7968.283282302332,
+    "sigma_rel_err": -0.003964589712208477,
+    "tau_pa": 2892.8417970743308,
+    "tau_sem_pa": 141.0316170485429,
+    "mu_macro": 0.36304454731163643,
+    "mu_over_mu_p": 0.5186350675880521,
+    "drift_rel": -0.027559245140919654,
+    "tau_floor_pa": -1043.2384761971337,
+    "tau_platen_vs_floor_rel": 1.3606275591192754,
     "n_particles": 390,
-    "total_steps": 43951,
-    "g1_platen_contact": false,
-    "g2_stationarity": false,
+    "total_steps": 37751,
+    "g1_platen_contact": true,
+    "g2_stationarity": true,
     "g3_degeneracy": true,
-    "device_valid": false,
-    "device_invalid_reason": "shear traction not steady over the averaged window: relative drift -0.306 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging)",
-    "usable": false,
-    "reject_reasons": [
-      "G2 stationarity: |drift_rel| = 0.3056 > 0.150",
-      "G1 validity: platen lost contact (shear traction not steady over the averaged window: relative drift -0.306 > tolerance 0.150 (window mean is not a steady-state mu; shear further before averaging))"
-    ]
+    "device_valid": true,
+    "device_invalid_reason": "",
+    "usable": true,
+    "reject_reasons": []
   },
   "secs": {
-    "bed": 7.152557373046875e-07,
-    "shear": 107.99032473564148,
-    "total": 107.99048590660095
+    "bed": 4.76837158203125e-07,
+    "shear": 113.43199563026428,
+    "total": 113.43203711509705
   },
   "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/run.py --mu 0.7 --sigma 8000"
 }

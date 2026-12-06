@@ -1,0 +1,9 @@
+{
+  "rolling_grain_friction_N": -5.000000000000013,
+  "mu_fn_N": 5.000000000000013,
+  "rolling_grain_saturated_coulomb": true,
+  "undamped_osc_tail_over_head": 0.9989233053795453,
+  "point_sampler_bias": 300.0,
+  "block_sampler_bias": 1.1368683772161603e-13,
+  "source": "git HEAD (pre-fix) src/tensordem/{shear_cell,granular3d_core}.py"
+}

@@ -52,6 +52,16 @@ class Material3D:
     #: rolling spring.  LIGGGHTS removes it unless ``torsionTorque`` is on;
     #: ``True`` (default) is the legacy TensorDEM behaviour.
     rolling_torsion: bool = True
+    #: viscous damping ratio of the *tangential* contact mode (Cundall-Strack
+    #: shear dashpot).  ``0.0`` (default) keeps the historical undamped
+    #: tangential spring, bit for bit.  A value > 0 dissipates the tangential
+    #: contact oscillation, which otherwise never decays and aliases against
+    #: the traction sampling (see ``tensordem.shear_cell``).
+    tangential_damping_ratio: float = 0.0
+    #: use the *normal* dashpot's damping ratio for the tangential mode as
+    #: well (Cundall-Strack viscous damping with one coefficient ratio for
+    #: both directions).  Takes precedence over ``tangential_damping_ratio``.
+    tangential_damping_match_normal: bool = False
 
     @property
     def diameter(self) -> float:
@@ -112,6 +122,18 @@ class Material3D:
     def gamma_wall(self) -> float:
         """Rigid-counterpart dashpot (full mass)."""
         return 2.0 * self.zeta * math.sqrt(self.kn * self.mass)
+
+    @property
+    def gamma_t_pair(self) -> float:
+        """Tangential (shear) dashpot of a pair contact, ``2 zeta_t sqrt(k_t m_eff)``.
+
+        ``m_eff = m/2`` for two equal spheres, ``k_t = kt``.  Zero when the
+        tangential mode is left undamped (historical behaviour).
+        """
+        zeta_t = self.zeta if self.tangential_damping_match_normal else self.tangential_damping_ratio
+        if zeta_t <= 0.0:
+            return 0.0
+        return 2.0 * zeta_t * math.sqrt(self.kt * 0.5 * self.mass)
 
     @property
     def timestep(self) -> float:
@@ -350,6 +372,18 @@ def contact_forces(pos: np.ndarray, vel: np.ndarray, omega: np.ndarray,
         scale = np.where(tnorm > cap, cap / np.maximum(tnorm, 1e-30), 1.0)
         tang = tang * scale[:, None]
         f_t = -kt * tang
+        if mat.gamma_t_pair > 0.0:
+            # Cundall-Strack shear dashpot: the viscous part opposes the
+            # tangential slip velocity and is *not* stored in the spring
+            # history.  Without it the tangential spring is a lossless
+            # oscillator (period ~ 0.7 ms here) that never decays.
+            f_t = f_t - mat.gamma_t_pair * v_t_surf
+            # LIGGGHTS convention: the *total* tangential force is limited to
+            # the Coulomb cone mu * f_n.
+            ft_mag = np.linalg.norm(f_t, axis=1)
+            ft_max = mu * f_n
+            sc = np.where(ft_mag > ft_max, ft_max / np.maximum(ft_mag, 1e-30), 1.0)
+            f_t = f_t * sc[:, None]
         for k, key in enumerate(keys):
             state.tang[key] = tang[k]
     else:
