@@ -1,0 +1,183 @@
+{
+  "title": "TensorDEM Granular Verification: Haff / Bagnold / mu(I)",
+  "mission_id": "m30390",
+  "generated_at": "2026-12-06 02:39:11",
+  "reference_anchors": {
+    "Haff Cooling": {
+      "quantity": "cooling_exponent",
+      "value": -2.0,
+      "source": "Haff (1983) JFM 132:401; Jenkins & Savage (1983) JFM 130:187",
+      "tolerance_rel": 0.05
+    },
+    "Bagnold Shear": {
+      "quantity": "bagnold_exponent_p",
+      "value": 1.5,
+      "source": "Silbert et al. (2001) PRE 64:051302, Sec. IV",
+      "tolerance_rel": 0.15
+    },
+    "mu(I) Direct Shear": {
+      "quantity": "mu_s (static friction)",
+      "value": 0.38,
+      "source": "GDR MiDi (2004) JFM 504:275; Jop et al. (2006) Nature 441:727",
+      "tolerance_rel": 0.1
+    }
+  },
+  "results": [
+    {
+      "benchmark": "Haff Cooling",
+      "n_particles": 20,
+      "exponent_loglog": -0.41942323604690024,
+      "exponent_fit_params": -0.6383,
+      "r2": 0.9645079073372446,
+      "K_meas": 0.02894177029131591,
+      "K_theory": 0.021439,
+      "K_ratio": 1.3499,
+      "cooling_ratio": 2.129351070947187,
+      "steps_run": 25,
+      "max_overlap": 0.1589494550022117,
+      "total_impacts": 55,
+      "reference": {
+        "quantity": "cooling_exponent",
+        "value": -2.0,
+        "source": "Haff (1983) JFM 132:401; Jenkins & Savage (1983) JFM 130:187"
+      }
+    },
+    {
+      "benchmark": "Haff Cooling",
+      "n_particles": 50,
+      "exponent_loglog": -0.527295053878019,
+      "exponent_fit_params": -0.5255,
+      "r2": 0.9819240252925481,
+      "K_meas": 0.021267418345570603,
+      "K_theory": 0.021439,
+      "K_ratio": 0.992,
+      "cooling_ratio": 1.8992376329850336,
+      "steps_run": 25,
+      "max_overlap": 0.19349609604280715,
+      "total_impacts": 168,
+      "reference": {
+        "quantity": "cooling_exponent",
+        "value": -2.0,
+        "source": "Haff (1983) JFM 132:401; Jenkins & Savage (1983) JFM 130:187"
+      }
+    },
+    {
+      "benchmark": "Haff Cooling",
+      "n_particles": 100,
+      "exponent_loglog": -0.42585260889357957,
+      "exponent_fit_params": -0.5267,
+      "r2": 0.9963450391454156,
+      "K_meas": 0.021406094565159652,
+      "K_theory": 0.021439,
+      "K_ratio": 0.9985,
+      "cooling_ratio": 1.9761863955178611,
+      "steps_run": 25,
+      "max_overlap": 0.18791516784412365,
+      "total_impacts": 338,
+      "reference": {
+        "quantity": "cooling_exponent",
+        "value": -2.0,
+        "source": "Haff (1983) JFM 132:401; Jenkins & Savage (1983) JFM 130:187"
+      }
+    },
+    {
+      "benchmark": "Bagnold Shear",
+      "n_particles": 20,
+      "bagnold_p": null,
+      "bagnold_r2": null,
+      "vx_mean_over_vref": 0.757,
+      "vx_max_over_vref": 0.9086,
+      "ke_steady": 0.416906,
+      "flowing": true,
+      "height_d": 0.16,
+      "reference": {
+        "quantity": "bagnold_exponent_p",
+        "value": 1.5,
+        "source": "Silbert et al. (2001) PRE 64:051302, Sec. IV"
+      }
+    },
+    {
+      "benchmark": "Bagnold Shear",
+      "n_particles": 50,
+      "bagnold_p": null,
+      "bagnold_r2": null,
+      "vx_mean_over_vref": 0.775,
+      "vx_max_over_vref": 0.9495,
+      "ke_steady": 0.424025,
+      "flowing": true,
+      "height_d": 0.39,
+      "reference": {
+        "quantity": "bagnold_exponent_p",
+        "value": 1.5,
+        "source": "Silbert et al. (2001) PRE 64:051302, Sec. IV"
+      }
+    },
+    {
+      "benchmark": "Bagnold Shear",
+      "n_particles": 100,
+      "bagnold_p": null,
+      "bagnold_r2": null,
+      "vx_mean_over_vref": 0.7431,
+      "vx_max_over_vref": 1.0094,
+      "ke_steady": 0.387104,
+      "flowing": true,
+      "height_d": 0.78,
+      "reference": {
+        "quantity": "bagnold_exponent_p",
+        "value": 1.5,
+        "source": "Silbert et al. (2001) PRE 64:051302, Sec. IV"
+      }
+    },
+    {
+      "benchmark": "mu(I) Direct Shear",
+      "n_particles": 20,
+      "mu_eff": null,
+      "I": null,
+      "tau": null,
+      "P": null,
+      "gamma_dot": null,
+      "mu_s_measured": null,
+      "reference": {
+        "quantity": "mu_s (static friction)",
+        "value": 0.38,
+        "source": "GDR MiDi (2004) JFM 504:275; Jop et al. (2006) Nature 441:727"
+      }
+    },
+    {
+      "benchmark": "mu(I) Direct Shear",
+      "n_particles": 50,
+      "mu_eff": null,
+      "I": null,
+      "tau": null,
+      "P": null,
+      "gamma_dot": null,
+      "mu_s_measured": null,
+      "reference": {
+        "quantity": "mu_s (static friction)",
+        "value": 0.38,
+        "source": "GDR MiDi (2004) JFM 504:275; Jop et al. (2006) Nature 441:727"
+      }
+    },
+    {
+      "benchmark": "mu(I) Direct Shear",
+      "n_particles": 100,
+      "mu_eff": null,
+      "I": null,
+      "tau": null,
+      "P": null,
+      "gamma_dot": null,
+      "mu_s_measured": null,
+      "reference": {
+        "quantity": "mu_s (static friction)",
+        "value": 0.38,
+        "source": "GDR MiDi (2004) JFM 504:275; Jop et al. (2006) Nature 441:727"
+      }
+    }
+  ],
+  "summary": {
+    "n_benchmarks": 3,
+    "n_levels_per_benchmark": 3,
+    "total_runs": 9,
+    "run_script": "papers/tensordem-granular-verification/unified_verification.py"
+  }
+}
