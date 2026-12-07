@@ -269,11 +269,17 @@ def _lattice_packing(case: PlaneShear2DCase, y_lo: float, y_hi: float
     pos += rng.uniform(-0.05, 0.05, size=pos.shape) * case.diameter
     pos[:, 1] = np.clip(pos[:, 1], y_lo, y_hi)
     rad = _draw_radii(case, len(pos), stream=1)
-    if case.polydispersity > 0.0:
-        # variable radii overlap on a mean-diameter lattice: make the seeded state
-        # admissible before the protocol starts (positional projection, no dynamics)
-        pos = _relax_overlaps(pos, rad, case.width, y_lo, y_hi,
-                              iters=_relax_iters(case))
+    # Round 35 (m30633): the monodisperse branch used to skip the overlap
+    # projection, so a 5 %-of-diameter jitter on a lattice whose gap is only
+    # 0.1 % of a diameter left ~150 overlapping pairs in the *seeded* state.
+    # That seed is not a static packing: the first settle step reads a 20x-P
+    # spike and the servo spends the whole compaction phase chasing it.  The
+    # random branch (round 25) already projected every seed; the lattice branch
+    # now does the same for w = 0 (bit-comparable for w > 0, which already
+    # projected).  Positional projection, no dynamics - the protocol still
+    # starts from a contact-free configuration.
+    pos = _relax_overlaps(pos, rad, case.width, y_lo, y_hi,
+                          iters=_relax_iters(case))
     return pos, rad
 
 

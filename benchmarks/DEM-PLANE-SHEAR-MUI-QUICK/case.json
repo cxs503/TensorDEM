@@ -1,0 +1,31 @@
+{
+  "code": "DEM-PLANE-SHEAR-MUI-QUICK",
+  "title": "Plane-Shear mu(I) Quick: 2-D Disk Bulk Friction vs da Cruz Linear Law",
+  "physics": "Quick (coarse-grid) 2-D disk plane-shear cell: measure bulk friction mu_bulk and gap fraction phi_gap against the da Cruz et al. 2005 linear law mu*(I) = 0.22 + 1.0*I and nu(I) = 0.81 - 0.3*I (Eqs. 13-14), the dimension-matched reference for the 2-D device.",
+  "params": {
+    "law": "mu*(I) = 0.22 + 1.0*I (Eq.14); nu(I) = 0.81 - 0.3*I (Eq.13)",
+    "cell": "W x h periodic in x, rough pinned-row walls",
+    "mu_p": 0.4,
+    "seed": 20261112,
+    "I_range": [0.01, 0.05, 0.1, 0.2],
+    "diameter": 0.01,
+    "dt_factor": 0.004,
+    "n_particles": 200,
+    "shear_rates": [0.5, 1.0, 2.0, 4.0],
+    "strain_total": 1.0,
+    "particle_type": "disk",
+    "dimensionality": "2-D",
+    "saturation_flag": "I >= 0.2 flagged (paper: 'tends to saturate')",
+    "confining_stress_Pa": 1000.0
+  },
+  "ref": {
+    "mu_min_2d": 0.22,
+    "b_2d": 1.0,
+    "nu_max_2d": 0.81,
+    "a_dilatancy_2d": 0.3
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_bulk"
+  }
+}
