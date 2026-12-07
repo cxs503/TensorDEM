@@ -268,6 +268,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=str,
                         default="artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE")
+    parser.add_argument("--mission", type=str, default="m30628")
     args = parser.parse_args()
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -310,7 +311,7 @@ def main() -> int:
 
     results = {
         "code": "DEM-ICE-FLOE-DRAFT-INVARIANCE",
-        "mission_id": "m30564",
+        "mission_id": args.mission,
         "round": 2,
         "verdict": verdict,
         "gates": gates,
@@ -325,16 +326,62 @@ def main() -> int:
 
     with open(out_dir / "results.json", "w") as f:
         json.dump(results, f, indent=2, default=float)
+    # ---- full verdict (ref / got / rel_error / tolerance) -------------
+    f_mean = float(np.mean(f_subs))
+    ratios = [r["period_ratio"] for r in heave_results.values()
+              if r["period_ratio"] is not None]
+    ratio_mean = float(np.mean(ratios)) if ratios else None
+    got = {
+        "draft_fraction": f_mean,
+        "freeboard_fraction": 1.0 - f_mean,
+        "density_ratio_ice_water": DENSITY_RATIO,
+        "heave_period_ratio": ratio_mean,
+    }
+    ref = {
+        "draft_fraction": DENSITY_RATIO,
+        "freeboard_fraction": 1.0 - DENSITY_RATIO,
+        "density_ratio_ice_water": DENSITY_RATIO,
+        "heave_period_ratio": 1.0,
+    }
+    rel_error = {k: abs(got[k] - ref[k]) / abs(ref[k]) for k in ref}
+    verdict_doc = {
+        "mission_id": args.mission,
+        "round": 2,
+        "verdict": verdict,
+        "gates": gates,
+        "ref": ref,
+        "got": got,
+        "rel_error": rel_error,
+        "tolerance": {
+            "rel_tol": 0.05,
+            "quantity": "draft_fraction",
+            "gate_tols": {
+                "G1_Fnet_norm": 1e-6,
+                "G2_draft_rel": 0.05,
+                "G3_spread_rel": 0.01,
+                "G4_period_rel": 0.10,
+                "G5_energy_norm": 0.01,
+            },
+        },
+        "repro_cmd": ("PYTHONPATH=src python "
+                      "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py "
+                      f"--out {args.out} --mission {args.mission}"),
+        "artifacts": [
+            f"{args.out}/results.json",
+            f"{args.out}/verdict.json",
+            "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/artifacts/fig1_draft_invariance.png",
+            "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/artifacts/fig2_heave_decay.png",
+        ],
+        "notes": ("R2 independent re-run of the m30564 delivery. Refs are analytic "
+                  "(Archimedes f_sub=rho_i/rho_w=0.9; linear waterplane-stiffness "
+                  "heave period ratio 1, T=2*pi*sqrt(m/(rho_w*g*A_wp)) re-derived in "
+                  "run.py). got.draft_fraction = mean per-particle submerged fraction "
+                  "over 3 shapes x 4 orientations; got.heave_period_ratio = mean "
+                  "measured/analytic over 3 shapes. Channel clearing is an "
+                  "observation only (no validated reference in repo)."),
+    }
     with open(out_dir / "verdict.json", "w") as f:
-        json.dump({
-            "mission_id": "m30564",
-            "round": 2,
-            "verdict": verdict,
-            "gates": gates,
-            "repro_cmd": ("PYTHONPATH=src python "
-                          "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py "
-                          f"--out {args.out}"),
-        }, f, indent=2)
+        json.dump(verdict_doc, f, indent=2, default=float)
 
     print(f"Verdict: {verdict}")
     print(f"Gates: {gates}")

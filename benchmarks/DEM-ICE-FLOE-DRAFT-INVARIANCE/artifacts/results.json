@@ -1,6 +1,6 @@
 {
   "code": "DEM-ICE-FLOE-DRAFT-INVARIANCE",
-  "mission_id": "m30564",
+  "mission_id": "m30628",
   "round": 2,
   "verdict": "PASS",
   "gates": {
@@ -246,5 +246,5 @@
   "draft_spread": 4.842195479026756e-07,
   "draft_mean": 0.9000001472090906,
   "draft_spread_rel": 5.380216318900005e-07,
-  "wall_time_s": 699.0500798225403
+  "wall_time_s": 654.3057873249054
 }
