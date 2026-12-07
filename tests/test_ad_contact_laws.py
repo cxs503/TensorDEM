@@ -476,3 +476,103 @@ def test_field_without_contact_returns_connected_zeros(count):
     assert not bool(hull["active"].any()) and hull["force"].requires_grad
     (grad_hull,) = torch.autograd.grad(hull["force"].sum() + hull["potential"], far)
     assert bool(grad_hull.abs().max() == 0.0)
+
+
+# --------------------------------------------------------------------------
+# contact moments: the torque is the moment of the contact force about the
+# floe centre.  It is carried entirely by the tangential (friction) branch --
+# the normal force is applied along the line through the centre, so its
+# moment vanishes by construction -- and must be differentiable in the same
+# geometry (bow angle, floe radius) as the force itself.
+# --------------------------------------------------------------------------
+def hull_torque(theta, centre, radius, thickness=None, *, sigma_c=SIGMA_C,
+                modulus=MODULUS, friction=FRICTION, zeta_n=ZETA_N, zeta_t=ZETA_T,
+                speed=SPEED):
+    """z-component of the hull-contact moment on one floe [N m]."""
+    thickness = torch.tensor(THICKNESS, dtype=DT) if thickness is None else thickness
+    points, normals = bow_outline(theta)
+    pos = centre.reshape(1, 2)
+    signed, normal = polygon_distance(pos, points, normals)
+    out = hull_contacts(
+        pos, torch.zeros_like(pos), torch.zeros(1, dtype=DT),
+        radius.reshape(1), thickness.reshape(1), torch.tensor([floe_mass(5.0)], dtype=DT),
+        CrushingLaw(sigma_c=sigma_c, modulus=modulus),
+        friction, zeta_n, zeta_t, signed, normal,
+        torch.stack((torch.as_tensor(speed, dtype=DT),) * 2) * torch.tensor([1.0, 0.0], dtype=DT))
+    return out["torque"][0]
+
+
+def floe_floe_torque(pos, vel, radius, thickness, mass, *, sigma_c=SIGMA_C,
+                     modulus=MODULUS, friction=FRICTION, zeta_n=ZETA_N, zeta_t=ZETA_T):
+    """z-component of the floe-floe contact moment on floe 0 [N m]."""
+    return floe_floe_contacts(
+        pos, vel, torch.zeros(2, dtype=DT), radius, thickness, mass,
+        CrushingLaw(sigma_c=sigma_c, modulus=modulus), friction, zeta_n, zeta_t)["torque"][0]
+
+
+def test_hull_torque_gradient_in_bow_angle_and_radius():
+    """The contact moment is differentiable in the hull geometry and the floe size."""
+    theta = torch.tensor(ENTRY_ANGLE, dtype=DT)
+    centre, radius = floe_on_bow(), torch.tensor(5.0, dtype=DT)
+    sweeps = {
+        "dT/dtheta [N m/rad]": check_gradient(lambda t: hull_torque(t, centre, radius), theta),
+        "dT/dr [N m/m]": check_gradient(lambda r: hull_torque(theta, centre, r), radius),
+        "dT/dh [N m/m]": check_gradient(lambda h: hull_torque(theta, centre, radius, h),
+                                        torch.tensor(THICKNESS, dtype=DT)),
+    }
+    for label, sweep in sweeps.items():
+        print(f"\n{label}: " + format_sweep(sweep))
+    assert all(min(s.values()) < 1e-6 for s in sweeps.values())
+
+
+def test_hull_torque_passes_torch_gradcheck():
+    def objective(theta, centre, radius, thickness):
+        return hull_torque(theta, centre, radius, thickness)
+
+    theta = torch.tensor(ENTRY_ANGLE, dtype=DT, requires_grad=True)
+    centre = floe_on_bow().requires_grad_(True)
+    radius = torch.tensor(5.0, dtype=DT, requires_grad=True)
+    thickness = torch.tensor(THICKNESS, dtype=DT, requires_grad=True)
+    assert torch.autograd.gradcheck(objective, (theta, centre, radius, thickness),
+                                    eps=1e-6, atol=1e-6, rtol=1e-5)
+
+
+def test_floe_floe_torque_gradient_in_geometry():
+    radius, pos, vel, thickness, mass = two_floes()
+    sweeps = {
+        "dT/dpos": check_gradient(lambda p: floe_floe_torque(p, vel, radius, thickness, mass), pos),
+        "dT/dr": check_gradient(lambda r: floe_floe_torque(pos, vel, r, thickness, mass), radius),
+        "dT/dh": check_gradient(lambda h: floe_floe_torque(pos, vel, radius, h, mass), thickness),
+    }
+    for name, sweep in sweeps.items():
+        assert min(sweep.values()) < 1e-6, f"{name}: {format_sweep(sweep)}"
+
+
+def test_torque_is_carried_by_the_tangential_branch_only():
+    """The normal force is applied along the line through the floe centre, so its
+    moment about the centre is zero by construction; the whole torque is the
+    moment of the tangential (friction) force.  This pins the sign convention
+    of the moment against the closed-form ``T = -arm * f_t``."""
+    theta = torch.tensor(ENTRY_ANGLE, dtype=DT)
+    centre, radius = floe_on_bow(), torch.tensor(5.0, dtype=DT)
+    points, normals = bow_outline(theta)
+    pos = centre.reshape(1, 2)
+    signed, normal = polygon_distance(pos, points, normals)
+    law = CrushingLaw(sigma_c=SIGMA_C, modulus=MODULUS)
+    out = hull_contacts(
+        pos, torch.zeros_like(pos), torch.zeros(1, dtype=DT),
+        radius.reshape(1), torch.tensor([THICKNESS], dtype=DT),
+        torch.tensor([floe_mass(5.0)], dtype=DT), law, FRICTION, ZETA_N, ZETA_T,
+        signed, normal, HULL_VELOCITY)
+    pen = out["pen"]
+    arm = -(radius - 0.5 * pen)
+    tangent = torch.stack((-normal[:, 1], normal[:, 0]), dim=1)
+    # the normal branch of the force has zero moment: normal x (normal * f_n) = 0
+    f_n = (out["force"] * normal).sum(dim=1)
+    normal_force = normal * f_n[:, None]
+    normal_moment = arm * (normal[:, 0] * normal_force[:, 1]
+                           - normal[:, 1] * normal_force[:, 0])
+    assert bool(normal_moment.abs().max() < 1e-9 * out["torque"].abs().max())
+    # the whole torque equals the moment of the tangential branch, -arm * f_t
+    f_t = -(out["force"] * tangent).sum(dim=1)
+    assert rel_error(out["torque"], -arm * f_t) < 1e-12
