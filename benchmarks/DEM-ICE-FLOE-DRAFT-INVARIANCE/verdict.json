@@ -1,0 +1,13 @@
+{
+  "mission_id": "m30564",
+  "round": 2,
+  "verdict": "PASS",
+  "gates": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE"
+}
