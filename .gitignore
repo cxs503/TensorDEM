@@ -22,3 +22,6 @@ runs/*_fetch/
 
 # m28483 exp-2: intermediate DEM sweep output (regenerable via scripts/run_threefield_coupling.py --stage dem); the deliverable comparison.json is self-contained
 artifacts/threefield/
+
+# m30700: S2 gradcheck evidence (local, regenerable via tests/test_ad_contact_laws.py)
+artifacts/m30700_gradcheck_evidence.json
