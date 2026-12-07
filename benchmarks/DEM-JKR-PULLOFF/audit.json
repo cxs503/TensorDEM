@@ -1,0 +1,41 @@
+{
+  "mission_id": 30652,
+  "round": 1,
+  "anchor": "BENCH-DEM-JKR-PULLOFF",
+  "case_code": "DEM-JKR-PULLOFF",
+  "verdict": "PASS",
+  "repro_cmd": "python benchmarks/DEM-JKR-PULLOFF/run.py --out artifacts/DEM-JKR-PULLOFF/results.json",
+  "rerun_got": {
+    "pull_off_force_magnitude": 2.356194490192345e-05,
+    "zero_load_contact_radius": 3.881447348059859e-05,
+    "pull_off_radius_ratio": 1.5874010519681994,
+    "strain_energy_release_rate_at_a_c": 0.009999999999999998,
+    "kernel_force_at_pull_off_approach": -2.3561944901923446e-05,
+    "kernel_force_at_zero_load_approach": 8.131516293641283e-20
+  },
+  "rel_error": {
+    "pull_off_force_magnitude": 2.0804413592044484e-07,
+    "zero_load_contact_radius": 8.967270697535937e-08,
+    "pull_off_radius_ratio": 3.273791518300898e-08
+  },
+  "tolerance": {
+    "quantity": "pull_off_force_magnitude",
+    "rel_tol": 0.02,
+    "all_probes_within_tol": true
+  },
+  "ref_check": "PASS. Reference values independently re-derived from scratch in /tmp/jkr_independent_ref.py (pure closed form, zero repo imports): R* = R1*R2/(R1+R2) = 5e-4 m; E* = E/(2(1-nu^2)) = 604395.6043956043 Pa; K = 4E*/3 = 805860.8058608058 Pa; F_c = 1.5*pi*gamma*R* = 2.356194490192345e-05 N; a_c = (6*pi*gamma*R*^2/K)^(1/3) = 3.881447348059859e-05 m; a_c/a_p = 4^(1/3) = 1.5874010519681994. Case-spec refs (2.356194e-05 N, 3.881447e-05 m, 1.587401) agree with the independent derivation to rel_diff <= 2.08e-07 (refs are 7-significant-figure roundings of the exact values). Sources cross-checked: (1) JKR 1971 closed forms as cited in case.json (Johnson, Kendall & Roberts, Proc. R. Soc. Lond. A 324, 301-313); (2) in-repo docs/adhesion-contact-verification/README.md (anchors F_c = 1.5*pi*gamma*R*, a_c = (6*pi*gamma*R*^2/K)^(1/3), G = gamma); (3) in-repo tests/test_adhesion_jkr.py C1/C2 pin the same closed forms and all 19 tests pass (pytest, 8.77 s). Knowledge-base pre-check (knowledge_base.db / knowledge.db, keywords=TensorDEM): both databases empty, no prior entries, no negative knowledge.",
+  "tamper_check": "PASS. git diff origin/main...HEAD (m30629 branch, fast-forward merged) shows 6 files, all pure additions (566 insertions, 0 deletions): benchmarks/DEM-JKR-PULLOFF/{case.json,run.py,verdict.json}, artifacts/DEM-JKR-PULLOFF/results.json, post_report_m30629.py, report_m30629.json. No modification of src/tensordem/adhesion_jkr.py (kernel pre-exists on origin/main, untouched), no modification of tests/test_adhesion_jkr.py, no ref value edits, no tolerance relaxation (case.json tolerance rel_tol=0.02 unchanged from spec), no test edits to force a pass, no hardcoding of got values (run.py computes every probe from the kernel plus an in-script closed-form re-derivation; the in-script independent re-derivation agrees with the kernel to exactly 0.0 relative difference). Note: local 'main' ref has no merge base with HEAD (shallow/partial clone), so origin/main was used as the diff base; the m30629 worktree /root/tp-agent/work/m30629 was read-only consulted, never modified.",
+  "rerun_consistency": "Re-run with the exact repro_cmd from the previous verdict.json (config untouched) reproduces the previous mission's got values bit-for-bit (2.356194490192345e-05 / 3.881447348059859e-05 / 1.5874010519681994) and the same rel_errors (2.08e-07 / 8.97e-08 / 3.27e-08). The DEM-facing kernel jkr_normal_force returns exactly F_c at the pull-off approach (-2.3561944901923446e-05 N) and ~0 (8.13e-20 N) at the zero-load approach; the strain energy release rate at a_c equals gamma = 0.01 J/m^2 to 1.7e-16, an independent physics anchor.",
+  "evidence": [
+    "benchmarks/DEM-JKR-PULLOFF/case.json",
+    "benchmarks/DEM-JKR-PULLOFF/run.py",
+    "benchmarks/DEM-JKR-PULLOFF/verdict.json",
+    "artifacts/DEM-JKR-PULLOFF/results.json",
+    "benchmarks/DEM-JKR-PULLOFF/audit.json",
+    "docs/adhesion-contact-verification/README.md",
+    "tests/test_adhesion_jkr.py (19 passed)",
+    "src/tensordem/adhesion_jkr.py (read-only, unchanged on this branch)"
+  ],
+  "independence_note": "This audit was performed by an independent reviewer (m30652) who did not trust the m30629 report: the benchmark was re-executed from the merged tree, the reference values were re-derived in a standalone script with no repo imports, the reference sources were cross-checked against in-repo docs and tests, and the full branch diff was inspected for tampering.",
+  "auditor": "m30652 (independent re-review R1 of m30629)"
+}

@@ -1,0 +1,50 @@
+{
+  "code": "DEM-JKR-PULLOFF",
+  "title": "JKR Adhesive Contact: Pull-Off Force and Zero-Load Radius",
+  "physics": "Two adhesive elastic spheres in JKR contact; the pull-off force F_c = (3/2) pi gamma R* and the zero-load contact radius a_c = (6 pi gamma R*^2 / K)^(1/3) must match the JKR closed form (Johnson-Kendall-Roberts 1971).",
+  "anchor": "BENCH-DEM-JKR-PULLOFF",
+  "params": {
+    "r1": 0.001,
+    "r2": 0.001,
+    "probes": [
+      "pull_off_force",
+      "zero_load_radius",
+      "pull_off_radius_ratio",
+      "strain_energy_release_rate"
+    ],
+    "contact_law": "JKR adhesive normal (tensordem.adhesion_jkr.jkr_normal_force)",
+    "particle_type": "sphere",
+    "poisson_ratio": 0.3,
+    "young_modulus": 1100000.0,
+    "gamma_work_of_adhesion": 0.01
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 2.356194e-05,
+      "source": "JKR closed form F_c = (3/2) pi gamma R* with R* = R/2 (two identical spheres), gamma = 0.01 J/m^2, R = 1e-3 m. Johnson, Kendall & Roberts (1971), 'Surface energy and the contact of elastic solids', Proc. R. Soc. Lond. A 324, 301-313.",
+      "locator": "src/tensordem/adhesion_jkr.py (jkr_pull_off_force, docstring 'F_c = -(3/2) pi gamma R*'); tests/test_adhesion_jkr.py (C1, 'F_pull-off = 1.5 pi gamma R*')",
+      "quantity": "pull_off_force_magnitude"
+    },
+    {
+      "unit": "m",
+      "value": 3.881447e-05,
+      "source": "JKR closed form a_c = (6 pi gamma R*^2 / K)^(1/3) with K = 4 E*/3, E* = E/(2(1-nu^2)) = 6.043956e5 Pa, R* = 5e-4 m, gamma = 0.01 J/m^2. Same JKR 1971 reference.",
+      "locator": "src/tensordem/adhesion_jkr.py (jkr_zero_load_radius); tests/test_adhesion_jkr.py (C2, 'zero-load radius vs the analytic (6 pi gamma R*^2/K)^(1/3)')",
+      "quantity": "zero_load_contact_radius"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.587401,
+      "source": "JKR relation a_p = a_c / 4^(1/3) (pull-off radius = zero-load radius / 4^(1/3)); 4^(1/3) = 1.587401. Same JKR 1971 reference.",
+      "locator": "src/tensordem/adhesion_jkr.py (docstring 'a_p = (3/2 pi gamma R*^2 / K)^(1/3) = a_c / 4**(1/3)'); tests/test_adhesion_jkr.py",
+      "quantity": "pull_off_radius_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "pull_off_force_magnitude"
+  },
+  "suggested_command": "python benchmarks/DEM-JKR-PULLOFF/run.py --out artifacts/DEM-JKR-PULLOFF/results.json",
+  "compute_estimate": "~2 min CPU (single contact pair, closed-form comparison; no time integration needed)"
+}
