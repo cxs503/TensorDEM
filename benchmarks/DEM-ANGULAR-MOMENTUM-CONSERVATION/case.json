@@ -1,0 +1,51 @@
+{
+  "code": "DEM-ANGULAR-MOMENTUM-CONSERVATION",
+  "title": "Frictionless Oblique Collision: Spin and Tangential-Velocity Conservation",
+  "physics": "A spinning sphere collides obliquely with a frictionless (mu = 0) wall; the contact force is purely normal (passing through the centre of mass), so no torque is applied and the spin plus the tangential velocity component must be conserved (no spurious tangential impulse).",
+  "params": {
+    "probes": [
+      "spin_conservation_ratio",
+      "tangential_velocity_ratio",
+      "normal_velocity_restitution"
+    ],
+    "radius": 0.001,
+    "density": 2500.0,
+    "contact_law": "linear spring-dashpot with mu = 0 (no tangential force)",
+    "restitution": 1.0,
+    "initial_spin": [0.0, 0.0, 10.0],
+    "particle_type": "sphere",
+    "initial_velocity": [1.0, 0.5, 0.0],
+    "wall_friction_mu": 0.0,
+    "wall_normal": [-1.0, 0.0, 0.0],
+    "wall_offset": -0.002,
+    "initial_position": [0.0009, 0.0, 0.0],
+    "e_star": 1.0e9,
+    "g_star": 4.0e8,
+    "mu_rolling": 0.0,
+    "gravity": [0.0, 0.0, 0.0],
+    "solver": "SpherePack (array-native velocity-Verlet DEM, wall contact includes omega x r contact-point velocity)",
+    "completion_criterion": "single sphere has contacted the wall (gap < 0) and separated (gap > 0) with normal velocity pointing away from the wall"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Exact conservation law: for a frictionless (mu = 0) contact the force is purely normal and passes through the centre of mass, so the torque on the particle is zero and its angular velocity is unchanged (final spin / initial spin = 1.0). Rigid-body collision mechanics.",
+      "locator": "standard rigid-body mechanics (no tangential impulse for frictionless contact); solver wall-contact model src/tensordem/sphere_pack_dem.py (_wall_contacts) with mu = 0",
+      "quantity": "spin_conservation_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Exact conservation law: the tangential velocity component (parallel to the wall) is unchanged by a purely normal impulse (final v_t / initial v_t = 1.0).",
+      "locator": "standard rigid-body collision mechanics",
+      "quantity": "tangential_velocity_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "spin_conservation_ratio"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/run.py --out artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/results.json",
+  "compute_estimate": "~2 min CPU (single oblique collision, ~1e3 steps)"
+}

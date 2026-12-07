@@ -1,0 +1,53 @@
+{
+  "mission_id": "m30674",
+  "round": 1,
+  "reviewed_mission": "m30638",
+  "reviewed_commit": "7bf2388d376e787ed00b2bc56685ca2a2c429986",
+  "verdict": "PASS",
+  "headline": "PASS (independent re-verification): frictionless oblique wall collision conserves spin (rel_err 0) and tangential velocity (rel_err 0) exactly; normal-velocity restitution 1.000035 (rel_err 3.5e-5) < 1% tolerance. Rerun bitwise-identical to m30638 verdict; solver output matches an independent impulse-momentum analytic solution; no tampering found.",
+  "rerun_got": {
+    "spin_conservation_ratio": 1.0,
+    "tangential_velocity_ratio": 1.0,
+    "normal_velocity_restitution": 1.000034963877331,
+    "spin_error_abs_rad_s": 0.0,
+    "tangential_velocity_error_abs_m_s": 0.0,
+    "normal_velocity_error_abs_m_s": 3.4963877330929094e-05,
+    "final_velocity_m_s": [-1.000034963877331, 0.5, 0.0],
+    "final_spin_rad_s": [0.0, 0.0, 10.0],
+    "final_position_m": [0.0009854335220993648, 7.188680532649882e-05, 0.0],
+    "final_gap_m": 1.4566477900635226e-05,
+    "max_penetration_ratio": 0.004961729249993016,
+    "steps": 200,
+    "separated_at_step": 180,
+    "dt_s": 7.188680532649904e-07,
+    "bitwise_identical_to_m30638_verdict": true
+  },
+  "rel_error": {
+    "spin_conservation_ratio": 0.0,
+    "tangential_velocity_ratio": 0.0,
+    "normal_velocity_restitution": 3.4963877330929094e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "spin_conservation_ratio",
+    "all_quantities_within_tolerance": true
+  },
+  "ref_check": "Reference values (spin_conservation_ratio = 1.0, tangential_velocity_ratio = 1.0) are exact rigid-body conservation laws, verified against three independent lines: (1) independent analytic solution of the impulse-momentum equations for a frictionless (mu = 0) plane wall with restitution e = 1, derived from first principles in this audit (not from the solver): v_f = [-1, 0.5, 0] m/s, w_f = [0, 0, 10] rad/s; solver output matches to |dv| = 3.496e-05 m/s (O(dt) discretisation) and |dw| = 0.0 rad/s (machine-exact). (2) In-repo knowledge-base entry docs/DEM-ANGULAR-MOMENTUM-CONSERVATION.md documents the same laws. (3) Standard rigid-body mechanics: for a frictionless contact the force is purely normal and, for a sphere, passes through the centre of mass (r_vec = -r n parallel to F = F_n n), so tau = r_vec x F = 0 and spin is unchanged; a purely normal impulse leaves the tangential velocity component unchanged. Solver code independently inspected: src/tensordem/sphere_pack_dem.py _wall_contacts (r_vec = -r n; torque = r_vec x f_vec) and src/tensordem/superquadric_kernel.py mindlin_tangential_update (with mu = 0 the Coulomb limit is 0, so f_t is identically zero). Note: the case-spec locator 'src/tensordem/contact/friction_law.py' is the ice-steel mu(v,T,p) calibration law and is NOT imported by the DEM wall-contact model (actual model: sphere_pack_dem.py + superquadric_kernel.py); this spec inaccuracy was already disclosed in the m30638 report and does not affect the reference values, which are conservation laws. Knowledge-base API query (keywords=TensorDEM) was not executable: all attempted endpoints returned 404 (recorded as check not run, not passed).",
+  "tamper_check": "Clean. The m30638 commit 7bf2388d adds exactly 8 new files (876 insertions, 0 deletions): benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/{REPORT.md,case.json,run.py,verdict.json}, docs/DEM-ANGULAR-MOMENTUM-CONSERVATION.md, post_report_m30638.py, report_m30638.json, tests/test_dem_angular_momentum_conservation.py. No changes under src/ (solver untouched), no changes to any pre-existing test, no reference-value or tolerance modification (test REL_TOL = 0.01 matches the machine-registered spec rel_tol = 0.01). No hardcoded 'got' values in run.py or the test (grep for the result digits 1.0000349/3.4963877/0.0009854335/1.45664779 finds nothing). The regression test asserts real invariants (spin/v_t ratio == 1.0 at rel 1e-12, restitution < 1%, spin sweep 10/50/100 rad/s, dt-refinement convergence) with a was_contact guard against vacuous passes; rerun confirms contact occurred (max_penetration_ratio = 0.00496 > 0).",
+  "evidence": [
+    "artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/results.json (this audit's rerun, repro_cmd from m30638 verdict.json, config unchanged)",
+    "artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/fig_amc.png (trajectory/velocity/spin/gap panels)",
+    "benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/verdict.json (m30638, rerun bitwise-identical)",
+    "tests/test_dem_angular_momentum_conservation.py (5/5 passed in this audit, 5.9 s)",
+    "git show 7bf2388d --name-status (tamper check: 8 added files, 0 modified)",
+    "src/tensordem/sphere_pack_dem.py _wall_contacts + src/tensordem/superquadric_kernel.py mindlin_tangential_update (independent code inspection of the mu = 0 limit)"
+  ],
+  "sensitivity_confirmed": {
+    "dt_refinement": "dt = 7.189e-07 / 3.594e-07 / 1.797e-07 s -> restitution 1.000035 / 0.999999 / 0.999997 (converges to 1.0); spin and v_t machine-exact at every dt",
+    "spin_magnitude": "w0 = 10 / 50 / 100 rad/s -> spin_conservation_ratio = 1.0 exactly at all magnitudes"
+  },
+  "checks_not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions API queries (endpoints 404; not passed, recorded as unavailable)"
+  ],
+  "disposition": "approve — m30638 PASS verdict independently confirmed; no blocking findings"
+}
