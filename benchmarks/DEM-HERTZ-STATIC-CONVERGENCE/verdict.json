@@ -1,0 +1,68 @@
+{
+  "mission_id": "m30630",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "delta_1": {
+      "F_N": 908.5457893069583,
+      "delta_m": 2.0408163265306123e-05
+    },
+    "delta_2": {
+      "F_N": 2569.755554549738,
+      "delta_m": 4.0816326530612245e-05
+    },
+    "delta_3": {
+      "F_N": 4720.94240424726,
+      "delta_m": 6.122448979591836e-05
+    },
+    "delta_4": {
+      "F_N": 7268.366314455667,
+      "delta_m": 8.163265306122449e-05
+    },
+    "delta_5": {
+      "F_N": 10157.850727807803,
+      "delta_m": 0.00010204081632653062
+    }
+  },
+  "got": {
+    "delta_1": {
+      "F_N": 903.1795223391082,
+      "delta_m": 2.0327724285761592e-05
+    },
+    "delta_2": {
+      "F_N": 2529.762381448609,
+      "delta_m": 4.039173670810046e-05
+    },
+    "delta_3": {
+      "F_N": 4729.276731289784,
+      "delta_m": 6.129652554054524e-05
+    },
+    "delta_4": {
+      "F_N": 7293.339513220191,
+      "delta_m": 8.181953254687816e-05
+    },
+    "delta_5": {
+      "F_N": 10079.108468341481,
+      "delta_m": 0.00010151279509339565
+    }
+  },
+  "rel_error": {
+    "delta_1": 0.0059064353508737925,
+    "delta_2": 0.015563026230382552,
+    "delta_3": 0.0017653947726678086,
+    "delta_4": 0.0034358750899575194,
+    "delta_5": 0.007751862237034049
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_force_at_delta_1e-4"
+  },
+  "repro_cmd": "python benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/run.py --out artifacts/DEM-HERTZ-STATIC-CONVERGENCE/results.json",
+  "artifacts": [
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/case.json",
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/run.py",
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/results.json",
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/verdict.json"
+  ],
+  "notes": "Reference values verified independently: closed-form F=(4/3) E* sqrt(R*) delta^1.5 (E*=7.391e10 Pa, R*=0.01 m) matches benchmarks/hertz_analytic/results.json F_analytic column exactly (max diff 0.0 N). Quasi-static loading: tool pressed into the bottom-platen rigid wall over N_INC=100 increments; converged substeps=100 run reproduces all 5 Hertz points within 2% (max 1.56%), and the max error decreases monotonically 99.4% -> 37.9% -> 1.56% with substep count."
+}

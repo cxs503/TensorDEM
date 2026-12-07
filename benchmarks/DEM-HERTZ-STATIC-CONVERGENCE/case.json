@@ -1,0 +1,68 @@
+{
+  "code": "DEM-HERTZ-STATIC-CONVERGENCE",
+  "title": "Hertz Static Contact: Force-Displacement Curve + Quasi-Static Convergence",
+  "physics": "A sphere quasi-statically loaded against a rigid wall; the force-displacement must follow the Hertz law F = (4/3) E* sqrt(R*) delta^1.5 and converge to it as the loading rate (substep count per displacement increment) increases.",
+  "params": {
+    "radius": 0.01,
+    "contact_law": "Hertz normal (tensordem.dem3d.hertz_normal_force)",
+    "particle_type": "sphere",
+    "poisson_ratio": 0.23,
+    "young_modulus": 70000000000.0,
+    "rigid_counterpart": true,
+    "displacement_points": [
+      2.0408163265306123e-05,
+      4.0816326530612245e-05,
+      6.122448979591836e-05,
+      8.163265306122449e-05,
+      0.00010204081632653062
+    ],
+    "substeps_per_increment": [
+      1,
+      10,
+      100
+    ]
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 908.545789,
+      "source": "Hertz closed form F = (4/3) E* sqrt(R*) delta^1.5 with E* = E/(1-nu^2) = 7.391e10 Pa, R* = R = 0.01 m (sphere vs rigid wall), delta = 2.040816e-5 m. Hertz (1882), 'Ueber die Beruehrung fester elastischer Koerper', J. reine angew. Math. 92, 156-171; Johnson (1985) Contact Mechanics Sec. 4.2.",
+      "locator": "benchmarks/hertz_analytic/results.json (F_analytic column, same closed form); src/tensordem/dem3d.py (hertz_normal_force)",
+      "quantity": "hertz_force_at_delta_2e-5"
+    },
+    {
+      "unit": "N",
+      "value": 2569.755555,
+      "source": "Same Hertz closed form at delta = 4.081633e-5 m (E* = 7.391e10 Pa, R* = 0.01 m).",
+      "locator": "benchmarks/hertz_analytic/results.json (F_analytic column)",
+      "quantity": "hertz_force_at_delta_4e-5"
+    },
+    {
+      "unit": "N",
+      "value": 4720.942404,
+      "source": "Same Hertz closed form at delta = 6.122449e-5 m.",
+      "locator": "benchmarks/hertz_analytic/results.json (F_analytic column)",
+      "quantity": "hertz_force_at_delta_6e-5"
+    },
+    {
+      "unit": "N",
+      "value": 7268.366314,
+      "source": "Same Hertz closed form at delta = 8.163265e-5 m.",
+      "locator": "benchmarks/hertz_analytic/results.json (F_analytic column)",
+      "quantity": "hertz_force_at_delta_8e-5"
+    },
+    {
+      "unit": "N",
+      "value": 10157.850728,
+      "source": "Same Hertz closed form at delta = 1.020408e-4 m.",
+      "locator": "benchmarks/hertz_analytic/results.json (F_analytic column)",
+      "quantity": "hertz_force_at_delta_1e-4"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "hertz_force_at_delta_1e-4"
+  },
+  "suggested_command": "python benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/run.py --out artifacts/DEM-HERTZ-STATIC-CONVERGENCE/results.json",
+  "compute_estimate": "~5 min CPU (5 displacement points x 3 substep counts; quasi-static loading, no dynamics)"
+}
