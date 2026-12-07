@@ -71,20 +71,24 @@ def buoyancy_potential(radius: float, h: float, water_density: float, gravity: f
                        thickness: float, n_slices: int = 2048) -> float:
     """Potential energy of the buoyancy force for one disk, ``U_b(h) = -int F_b dh``.
 
-    Reference: ``U_b = 0`` with the disk fully above water.  The integral
-    ``-rho_w g t * int_{-R}^{h} A_sub(xi) dxi`` is evaluated with Simpson
-    quadrature on a vectorised sample of the production submerged-fraction
-    kernel (no scalar python loop, so it is cheap enough for energy audits).
+    Reference: ``U_b = 0`` with the disk fully above water (``h = R``).  The
+    integral ``-rho_w g t * int_{R}^{h} A_sub(xi) dxi`` is evaluated with
+    Simpson quadrature on a vectorised sample of the production
+    submerged-fraction kernel.  For ``h <= -R`` (fully submerged) the closed
+    form ``U_b = -rho_w g t pi R^2 h`` is used so that ``dU_b/dh = -F_b``
+    holds on the whole domain -- the previous code pinned ``U_b = 0`` for
+    fully-submerged disks, which broke the energy ledger for lattice floes
+    whose deep particles sit below ``-R``.
     """
-    lo = -radius
-    hi = min(max(h, lo), radius)
-    if hi <= lo:
+    if h >= radius:
         return 0.0
+    if h <= -radius:
+        return -water_density * gravity * thickness * math.pi * radius ** 2 * h
     n = n_slices if n_slices % 2 == 0 else n_slices + 1
-    dx = (hi - lo) / n
-    xs = torch.linspace(lo, hi, n + 1, dtype=torch.float64)
+    dx = (radius - h) / n
+    xs = torch.linspace(h, radius, n + 1, dtype=torch.float64)
     areas = math.pi * radius ** 2 * submerged_fraction_tensor(xs, radius, 0.0)
-    return -water_density * gravity * thickness * _simpson(xs, areas, dx)
+    return water_density * gravity * thickness * _simpson(xs, areas, dx)
 
 
 def equilibrium_center_height(rho_ice: float, rho_water: float, radius: float,

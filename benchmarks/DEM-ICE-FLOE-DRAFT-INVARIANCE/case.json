@@ -1,0 +1,78 @@
+{
+ "code": "DEM-ICE-FLOE-DRAFT-INVARIANCE",
+ "title": "Floating Ice Floe: Archimedes Draft + Shape/Orientation Invariance + Free-Decay Heave",
+ "physics": "A rigid ice floe at ice/water density ratio 0.9 must float with a submerged volume fraction equal to rho_i/rho_w independently of the floe shape and of its orientation, and its free-decay heave period must match the analytic linear waterplane-stiffness period T = 2*pi*sqrt(m/(rho_w*g*A_wp)).",
+ "params": {
+  "gates": [
+   "G1 static equilibrium: |net vertical force| / (m*g) <= 1e-6 at the settled state",
+   "G2 draft within 5 % of the Archimedes value (registry tolerance for this anchor)",
+   "G3 shape/orientation invariance: spread of the draft over the 3 shapes x 4 orientations <= 1 % of the draft",
+   "G4 heave period within 10 % of the analytic waterplane-stiffness period",
+   "G5 normalised energy ledger: residual per unit submerged weight <= 1 % (fixes the red test of m14948, which asserted a raw residual < 1 while the run produced 212.08)"
+  ],
+  "device": "tensordem.floe_buoyancy.RigidHeaveFloe (per-particle submerged fraction) + tensordem.ice_channel for the clearing observation",
+  "pass_rule": "G1..G5 all true; the channel-clearing rate is reported as an observation only",
+  "floe_shapes": [
+   "hex_lattice",
+   "slab_lattice",
+   "irregular_convex_hull"
+  ],
+  "density_ratio": 0.9,
+  "static_settle": {
+   "dt_s": 0.0002,
+   "note": "restart conditions published with the m14948 board audit",
+   "kn_max": 50000.0,
+   "n_steps": 12000
+  },
+  "heave_free_decay": {
+   "dt_s": 0.001,
+   "n_cycles": 5,
+   "initial_offset_m": 0.02
+  },
+  "orientations_deg": [
+   0,
+   15,
+   30,
+   45
+  ],
+  "density_ice_kg_m3": 900.0,
+  "density_water_kg_m3": 1000.0,
+  "secondary_observation": "channel clearing: t50 and the concentration time history are reported honestly (as in the m14948 delivery, C3 is a demo-level observation - no validated reference exists in this repository)"
+ },
+ "ref": [
+  {
+   "unit": "fraction",
+   "value": 0.9,
+   "source": "Archimedes: V_sub/V = rho_i/rho_w (shape independent). The m14948 board audit measured 0.894634 against the analytic 0.894555 (0.0088 % on the submerged volume, 0.0033 % on the draft), i.e. the analytic leg is already machine-clean.",
+   "locator": "tensor_benchmark_cases#9 (anchor_slug=H1-BROKEN-ICE-DEM) + docs/AUDIT_M14948_H1_BROKEN_ICE_DEM.md (section 2)",
+   "quantity": "draft_fraction"
+  },
+  {
+   "unit": "fraction",
+   "value": 0.1,
+   "source": "1 - rho_i/rho_w for the registered density ratio (Archimedes).",
+   "locator": "tensor_benchmark_cases#9 (anchor_slug=H1-BROKEN-ICE-DEM)",
+   "quantity": "freeboard_fraction"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.9,
+   "source": "Registered density ratio of the H1-BROKEN-ICE-DEM criterion (ref_source: \"阿基米德浮态解析（密度比 0.9 干舷/吃水）+冰区航道清空实测统计\").",
+   "locator": "tensor_benchmark_cases#9 (anchor_slug=H1-BROKEN-ICE-DEM)",
+   "quantity": "density_ratio_ice_water"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 1.0,
+   "source": "Analytic linear heave period T = 2*pi*sqrt(m/(rho_w*g*A_wp)) with the waterplane area of the floe; the measured/analytic ratio must be 1 (the formula is re-derived in run.py, no table value is transcribed).",
+   "locator": "src/tensordem/floe_buoyancy.py (analytic_heave_period, analytic_damping_ratio)",
+   "quantity": "heave_period_ratio"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_fraction"
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE",
+ "compute_estimate": "~12 min CPU (3 shapes x 4 orientations static + 3 free-decay runs at dt=2e-4, n_steps=12000)"
+}
