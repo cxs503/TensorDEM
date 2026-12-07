@@ -1,0 +1,48 @@
+{
+  "mission_id": 30649,
+  "verdict": "PASS",
+  "rerun_got": {
+    "critical_slide_angle_ratio": 0.9981044237283725,
+    "critical_tip_angle_ratio": 0.9818993576751129,
+    "tangential_force_cone_ratio": 1.0,
+    "single_point_creep_control_m": 3.915649819122083e-06
+  },
+  "rel_error": {
+    "critical_slide_angle_ratio": 0.0018955762716275082,
+    "critical_tip_angle_ratio": 0.018100642324887062,
+    "tangential_force_cone_ratio": 0.0,
+    "single_point_creep_control_m": 0.9793913167414627
+  },
+  "gate_ok": {
+    "G1": true,
+    "G2": true,
+    "G3": true,
+    "G4": true,
+    "G5": true
+  },
+  "aggregate_agrees_with_independent_recompute": true,
+  "ref_check": "critical_slide_angle_ratio=1.0 (tan(theta_c)=mu) and critical_tip_angle_ratio=1.0 (tan(theta_tip)=a/h) independently re-derived by static force+moment balance (audit_refcheck.py arm A); tangential_force_cone_ratio=1.0 independently MEASURED by wrapping the solver wall-contact call over 2000 steps: max |F_t|/(mu|F_n|) = 1 <= 1+1e-9 (arm C); single_point_creep_control_m=0.00019 confirmed in the repository's own A5 documentation (friction_polyhedron_real_verification.py, 0.19 mm at 4 deg mu=0.3). NOTE: the benchmark measures the creep control at mu=0.4/0.6 (not 0.3), so the measured creep (3.9e-6 m) is smaller than the documented 1.9e-4 m -- physically expected (higher mu -> less creep); the control's role is to prove the A5 defect is detectable (creep>0, single>multi), which holds. The from-scratch 2D numeric arm (arm B) has a documented dynamic-transient over-pitching defect and is NOT relied upon.",
+  "ref_independently_verified": true,
+  "tamper_check": "git diff origin/main...HEAD inspected: NO change to any ref value, tolerance, or test. The only configuration change is dt_tipping 5e-5 -> 2e-5 (case.json + run.py), documented with a probe rationale; this was INDEPENDENTLY reproduced by audit_dtprobe.py: block_2x1 tips spuriously at 48 deg (15.4 deg below the analytic 63.43) at dt=5e-5 but shows a clean 63->64 deg transition at dt=2e-5, confirming the change is a legitimate numerical-stability fix, not a pass-forcing tamper. The G4 'first-transition bracket' fix in run.py is verified against the sweep rows (tilt drops below threshold mid-tumble, which would otherwise move the bracket to a spurious second transition). got values are computed by run.py from the raw gate rows (no hard-coding); the independent from-raw-rows recomputation (audit_recompute.py) reproduces the re-run aggregate exactly. Known pre-existing weakness (not a tamper): tangential_force_cone_ratio is asserted (not measured) by run.py -- this audit measures it independently (arm C).",
+  "dt_tipping_instability_reproduced": {
+    "block_2x1 dt=5e-05 theta=48": true,
+    "block_2x1 dt=5e-05 theta=52": false,
+    "block_2x1 dt=5e-05 theta=62": true,
+    "block_2x1 dt=5e-05 theta=63": false,
+    "block_2x1 dt=5e-05 theta=64": true,
+    "block_2x1 dt=2e-05 theta=48": false,
+    "block_2x1 dt=2e-05 theta=52": false,
+    "block_2x1 dt=2e-05 theta=62": false,
+    "block_2x1 dt=2e-05 theta=63": false,
+    "block_2x1 dt=2e-05 theta=64": true
+  },
+  "evidence": [
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/seed0/results.json (re-run, cj8581)",
+    "artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/seed1/results.json (re-run, cj8582)",
+    "benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/audit_recompute.py + /tmp/audit_recompute.json",
+    "benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/audit_refcheck.py + /tmp/audit_refcheck.json",
+    "benchmarks/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD/audit_dtprobe.py + /tmp/audit_dtprobe.json",
+    "git diff origin/main...HEAD (tamper inspection)"
+  ],
+  "notes": "Independent re-verification of m30527 R2 PASS. The re-run (two per-seed cluster jobs, identical config to the original) reproduces the original verdict; the reference values are independently verified; no tampering found. Known pre-existing issues (not blocking): (1) tangential_force_cone_ratio asserted not measured by run.py (measured here, arm C); (2) m16086 test test_creep_below_friction_limit_is_suppressed is stale post-m30488 (asserts single-point creep > 5e-6 m, now 3.05e-8 m) -- a documented ecosystem-friction item, not a benchmark gate; (3) G5 dt-refinement shift is 0.0 deg for all rows because the 0.25 deg bisection resolution is coarser than the dt sensitivity (weak gate, not a failure)."
+}
