@@ -1,6 +1,6 @@
 """Regression test for the DEM-BINDING-CONTRACT-FREEZE-AUDIT benchmark (R2).
 
-Anchor: ``BENCH-DEM-BINDING-CONTRACT-FREEZE-AUDIT`` (mission 30561, round 2).
+Anchor: ``BENCH-DEM-BINDING-CONTRACT-FREEZE-AUDIT`` (mission 30590, round 3).
 
 What this guards against (the round-2 defect):
 
@@ -30,7 +30,7 @@ import pytest
 from tensordem import binding_contract as bc
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACTS = ROOT / "artifacts" / "xval_library_binding_contract"
+ARTIFACTS = ROOT / "tests" / "fixtures" / "binding_contract_lineage"
 CASE_DIR = ROOT / "benchmarks" / "DEM-BINDING-CONTRACT-FREEZE-AUDIT"
 
 #: The two recorded baseline manifests the lineage suite depends on.
@@ -102,9 +102,9 @@ def test_benchmark_case_verdict_is_reproducible_pass():
 
 
 def test_benchmark_case_verdict_document_carries_current_mission():
-    """The case's verdict.json must be the R2 document (mission 30561)."""
+    """The case's verdict.json must be the current-round document (mission 30590, R3)."""
     verdict = json.loads((CASE_DIR / "verdict.json").read_text(encoding="utf-8"))
-    assert verdict["mission_id"] == 30561
-    assert verdict["round"] == 2
+    assert verdict["mission_id"] == 30590
+    assert verdict["round"] == 3
     assert verdict["verdict"] == "PASS"
     assert all(verdict["gates"].values())

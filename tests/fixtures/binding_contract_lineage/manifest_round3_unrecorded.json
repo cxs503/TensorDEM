@@ -1,0 +1,435 @@
+{
+  "_provenance": "git 60c06be6 (round 3 re-freeze: payload moved, CONTRACT_VERSION stayed 1.0.0, no history entry)",
+  "contract_version": "1.0.0",
+  "fingerprint": "sha256:048e4cf9b3a1257eca0fa5178b64102bc3c291899566e6c9b90020b3e05195cd",
+  "payload": {
+    "contract_version": "1.0.0",
+    "entries": {
+      "IceDEM": {
+        "capabilities": {
+          "exchange": "exchange_state() (tensordem.exchange/1)",
+          "fracture_events": "fracture_events()",
+          "fragments": "fragments()",
+          "restart": "snapshot()/from_snapshot() full JSON restart (tensordem.restart/1)",
+          "substep_load_stamp": "step(load_time=...)"
+        },
+        "clock": {
+          "global_step_rule": "global dt must be an integer multiple of native dt (rel_tol 1e-9 in the binder; the native solver itself only advances by its own dt)",
+          "load_time_guard_rel_tol": 1e-12,
+          "native_dt_source": "config.dt if not None else config.recommended_dt",
+          "time_match_abs_tol_recommended": 1e-10
+        },
+        "explicitly_absent": [
+          "restore"
+        ],
+        "methods": {
+          "diagnostics": {
+            "params": {
+              "external_forces": {
+                "kind": "positional_or_keyword",
+                "required": false
+              }
+            },
+            "returns": "dict of SI scalars (time, energies, impulses, broken_bonds)"
+          },
+          "exchange_state": {
+            "params": {},
+            "returns": "dict with schema tensordem.exchange/1"
+          },
+          "forces": {
+            "note": "sign convention: returned reaction is ice acting on tool",
+            "params": {
+              "external_forces": {
+                "annotation_tokens": [
+                  "Tensor"
+                ],
+                "kind": "positional_or_keyword",
+                "required": false,
+                "shape": "(N, 2)",
+                "units": "N"
+              }
+            },
+            "returns": "(total_force (N,2) [N], ice_on_tool reaction (2,) [N])"
+          },
+          "fracture_events": {
+            "params": {},
+            "returns": "list[dict] (per-bond failures)"
+          },
+          "fragments": {
+            "params": {},
+            "returns": "list[dict] (connected components)"
+          },
+          "from_snapshot": {
+            "kind_classmethod": true,
+            "params": {
+              "device": {
+                "kind": "keyword_only",
+                "required": false
+              },
+              "state": {
+                "kind": "positional_or_keyword",
+                "required": true
+              }
+            },
+            "returns": "IceDEM"
+          },
+          "mechanical_energy": {
+            "params": {},
+            "returns": "dict[str, float] (SI J, current potential)"
+          },
+          "snapshot": {
+            "params": {},
+            "returns": "dict with schema tensordem.restart/1"
+          },
+          "step": {
+            "params": {
+              "external_forces": {
+                "annotation_tokens": [
+                  "Tensor"
+                ],
+                "kind": "positional_or_keyword",
+                "required": false,
+                "semantics": "instantaneous nodal load, additive to internal bond/contact forces, NOT accumulated across calls; held constant over [t, t+dt]",
+                "shape": "(N, 2)",
+                "units": "N"
+              },
+              "load_time": {
+                "annotation_tokens": [
+                  "float"
+                ],
+                "kind": "keyword_only",
+                "required": false,
+                "semantics": "physical time stamped on the load; must match the native clock within 1e-12*max(1,|t|)"
+              }
+            },
+            "post": [
+              "time += dt",
+              "step_count += 1"
+            ],
+            "returns": "None"
+          }
+        },
+        "module": "tensordem.dem",
+        "properties": {
+          "broken_bonds": {
+            "returns": "int",
+            "units": "1"
+          },
+          "tool_position": {
+            "returns": "torch.Tensor",
+            "shape": "(2,)",
+            "units": "m"
+          }
+        },
+        "role": "2-D stateful bonded-disk solver stepped by external binders",
+        "state": {
+          "accounting": {
+            "note": "per-channel cumulative ledgers",
+            "type": "dict[str, list[float]]",
+            "units": "J / N*s"
+          },
+          "config": {
+            "type": "DEMConfig",
+            "units": "SI"
+          },
+          "dt": {
+            "note": "config.dt or config.recommended_dt; capped by recommended_dt",
+            "type": "float",
+            "units": "s"
+          },
+          "fixed": {
+            "dtype": "bool",
+            "shape": "(N,)",
+            "type": "torch.Tensor"
+          },
+          "initial_positions": {
+            "shape": "(N, 2)",
+            "type": "torch.Tensor",
+            "units": "m"
+          },
+          "last_step": {
+            "type": "dict[str, float]",
+            "units": "s"
+          },
+          "positions": {
+            "shape": "(N, 2)",
+            "type": "torch.Tensor",
+            "units": "m"
+          },
+          "step_count": {
+            "note": "native step counter",
+            "type": "int",
+            "units": "1"
+          },
+          "time": {
+            "note": "native clock",
+            "type": "float",
+            "units": "s"
+          },
+          "velocities": {
+            "shape": "(N, 2)",
+            "type": "torch.Tensor",
+            "units": "m/s"
+          }
+        },
+        "surface_ledger": {
+          "broken_bonds": {
+            "disposition": "frozen"
+          },
+          "diagnostics": {
+            "disposition": "frozen"
+          },
+          "exchange_state": {
+            "disposition": "frozen"
+          },
+          "forces": {
+            "disposition": "frozen"
+          },
+          "fracture_events": {
+            "disposition": "frozen"
+          },
+          "fragments": {
+            "disposition": "frozen"
+          },
+          "from_snapshot": {
+            "disposition": "frozen"
+          },
+          "mechanical_energy": {
+            "disposition": "frozen"
+          },
+          "snapshot": {
+            "disposition": "frozen"
+          },
+          "step": {
+            "disposition": "frozen"
+          },
+          "tool_position": {
+            "disposition": "frozen"
+          }
+        }
+      },
+      "IceDEM3D": {
+        "capabilities": {
+          "exchange": null,
+          "fracture_events": "diagnostics()/forces() only",
+          "fragments": null,
+          "restart": "state_dict()/load_state_dict() (different names from IceDEM)",
+          "substep_load_stamp": null
+        },
+        "clock": {
+          "global_step_rule": "integer-multiple substepping, same rule as IceDEM",
+          "load_time_guard_rel_tol": null,
+          "native_dt_source": "config.dt if not None else config.recommended_dt",
+          "time_match_abs_tol_recommended": 1e-10
+        },
+        "explicitly_absent": [
+          "restore",
+          "exchange_state",
+          "snapshot",
+          "from_snapshot"
+        ],
+        "methods": {
+          "diagnostics": {
+            "params": {
+              "external_forces": {
+                "kind": "positional_or_keyword",
+                "required": false
+              }
+            },
+            "returns": "dict of SI scalars"
+          },
+          "energy": {
+            "params": {},
+            "returns": "dict[str, float] (SI J)"
+          },
+          "forces": {
+            "params": {
+              "external_forces": {
+                "annotation_tokens": [
+                  "Tensor"
+                ],
+                "kind": "positional_or_keyword",
+                "required": false,
+                "shape": "(N, 3)",
+                "units": "N"
+              },
+              "update_fracture": {
+                "kind": "keyword_only",
+                "required": false
+              },
+              "update_history": {
+                "kind": "keyword_only",
+                "required": false
+              }
+            },
+            "returns": "(total_force (N,3) [N], tool reaction (3,) [N])"
+          },
+          "load_state_dict": {
+            "params": {
+              "state": {
+                "kind": "positional_or_keyword",
+                "required": true
+              }
+            },
+            "returns": "None"
+          },
+          "state_dict": {
+            "params": {},
+            "returns": "dict (checkpoint payload)"
+          },
+          "step": {
+            "params": {
+              "external_forces": {
+                "annotation_tokens": [
+                  "Tensor"
+                ],
+                "kind": "positional_or_keyword",
+                "required": false,
+                "semantics": "instantaneous nodal load, additive, NOT accumulated; no load_time stamp on the 3-D surface",
+                "shape": "(N, 3)",
+                "units": "N"
+              }
+            },
+            "post": [
+              "time += dt",
+              "step_count += 1"
+            ],
+            "returns": "None"
+          }
+        },
+        "module": "tensordem.dem3d",
+        "properties": {
+          "broken_bonds": {
+            "returns": "int",
+            "units": "1"
+          },
+          "tool_position": {
+            "returns": "torch.Tensor",
+            "shape": "(3,)",
+            "units": "m"
+          }
+        },
+        "role": "3-D stateful bonded-sphere solver stepped by external binders",
+        "state": {
+          "config": {
+            "type": "DEM3DConfig",
+            "units": "SI"
+          },
+          "dt": {
+            "type": "float",
+            "units": "s"
+          },
+          "fixed": {
+            "dtype": "bool",
+            "shape": "(N,)",
+            "type": "torch.Tensor"
+          },
+          "initial_positions": {
+            "shape": "(N, 3)",
+            "type": "torch.Tensor",
+            "units": "m"
+          },
+          "positions": {
+            "shape": "(N, 3)",
+            "type": "torch.Tensor",
+            "units": "m"
+          },
+          "step_count": {
+            "type": "int",
+            "units": "1"
+          },
+          "time": {
+            "type": "float",
+            "units": "s"
+          },
+          "velocities": {
+            "shape": "(N, 3)",
+            "type": "torch.Tensor",
+            "units": "m/s"
+          }
+        },
+        "surface_ledger": {
+          "body_force_ledger": {
+            "disposition": "excluded",
+            "reason": "per-channel cumulative body-force impulse ledger (diagnostic)"
+          },
+          "body_forces": {
+            "disposition": "excluded",
+            "reason": "nodal body/external force read-out; binders must use forces() instead"
+          },
+          "bond_creep_reference_force": {
+            "disposition": "excluded",
+            "reason": "creep reference force used by the bond law (diagnostic)"
+          },
+          "bond_law_report": {
+            "disposition": "excluded",
+            "reason": "bond-law calibration report (diagnostic)"
+          },
+          "bond_stored_energy": {
+            "disposition": "excluded",
+            "reason": "derived bond energy scalar (diagnostic)"
+          },
+          "broken_bonds": {
+            "disposition": "frozen"
+          },
+          "buoyancy_active": {
+            "disposition": "excluded",
+            "reason": "buoyancy configuration probe (diagnostic)"
+          },
+          "diagnostics": {
+            "disposition": "frozen"
+          },
+          "energy": {
+            "disposition": "frozen"
+          },
+          "forces": {
+            "disposition": "frozen"
+          },
+          "friction_coefficient_pair": {
+            "disposition": "excluded",
+            "reason": "per-contact friction lookup (diagnostic)"
+          },
+          "friction_cone_limit": {
+            "disposition": "excluded",
+            "reason": "friction-cone bound helper (diagnostic)"
+          },
+          "lateral_platen_energy": {
+            "disposition": "excluded",
+            "reason": "lateral platen energy term, ice-structure case diagnostic"
+          },
+          "load_state_dict": {
+            "disposition": "frozen"
+          },
+          "platen_friction_k": {
+            "disposition": "excluded",
+            "reason": "platen friction stiffness, ice-structure case diagnostic"
+          },
+          "state_dict": {
+            "disposition": "frozen"
+          },
+          "step": {
+            "disposition": "frozen"
+          },
+          "submerged_fraction": {
+            "disposition": "excluded",
+            "reason": "derived submerged-volume fraction (diagnostic)"
+          },
+          "tool_position": {
+            "disposition": "frozen"
+          },
+          "unrelaxed_bond_stiffness": {
+            "disposition": "excluded",
+            "reason": "unrelaxed bond stiffness reference (diagnostic)"
+          }
+        }
+      }
+    },
+    "frozen_entries": [
+      "IceDEM",
+      "IceDEM3D"
+    ],
+    "schema": "tensordem.binding-contract/1",
+    "units": "SI: m, s, kg, N, N*s, J; global x/y(2-D) / x/y/z(3-D) frame"
+  },
+  "schema": "tensordem.binding-contract.manifest/1"
+}

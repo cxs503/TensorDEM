@@ -22,7 +22,7 @@ import pytest
 
 from tensordem import binding_contract as bc
 
-ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts" / "xval_library_binding_contract"
+ARTIFACTS = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "binding_contract_lineage"
 BASELINE_1_0_0 = ARTIFACTS / "manifest_v1.0.0.json"
 ROUND3_UNRECORDED = ARTIFACTS / "manifest_round3_unrecorded.json"
 
