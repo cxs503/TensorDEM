@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """DEM-BINDING-CONTRACT-FREEZE-AUDIT: verify the frozen DEM solver binding contract.
 
-Anchor: ``BENCH-DEM-BINDING-CONTRACT-FREEZE-AUDIT`` (mission 30503, round 1).
+Anchor: ``BENCH-DEM-BINDING-CONTRACT-FREEZE-AUDIT`` (mission 30561, round 2).
 
 What is verified (all on the *frozen* TensorDEM solver surface):
 
@@ -193,8 +193,8 @@ def main() -> None:
 
     results = {
         "schema": "tensordem.benchmark.DEM-BINDING-CONTRACT-FREEZE-AUDIT/1",
-        "mission_id": 30503,
-        "round": 1,
+        "mission_id": 30561,
+        "round": 2,
         "case": CASE["code"],
         "params": {"rel_tol": REL_TOL, "contract_tol": CONTRACT_TOL},
         "fingerprint_lineage": lineage,
@@ -247,8 +247,8 @@ def main() -> None:
 
     # --- 6. verdict.json (machine-readable, zero hand transcription) ---------
     verdict_doc = {
-        "mission_id": 30503,
-        "round": 1,
+        "mission_id": 30561,
+        "round": 2,
         "verdict": verdict,
         "ref": {
             "semantic_probe_pass_rate": 1.0,
