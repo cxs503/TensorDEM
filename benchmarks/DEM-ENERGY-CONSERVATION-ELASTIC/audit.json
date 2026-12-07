@@ -1,0 +1,68 @@
+{
+  "mission_id": "m30676",
+  "round": "R2-independent-review",
+  "reviewed_mission": "m30641",
+  "verdict": "PASS",
+  "headline": "PASS: independent re-run of DEM-ENERGY-CONSERVATION-ELASTIC (m30641) reproduces the reported results bit-for-bit; undamped elastic (Hertz, e=1) head-on collision conserves total mechanical energy to 0.1246% worst-case drift (rel_err 1.9e-08 on the conservation ratio), post-separation KE ratio 1.00000002, monotonic O(dt) dt-convergence; no tampering found",
+  "rerun_got": {
+    "energy_conservation_ratio": 1.0000000188313498,
+    "post_separation_kinetic_energy_ratio": 1.0000000188313498,
+    "energy_drift_max": 0.001246377489134336,
+    "energy_error_final": 1.8831349757129225e-08,
+    "kinetic_error_final": 1.8831349757129225e-08,
+    "restitution_measured": 1.000000009415675,
+    "contact_time_s": 5.225743094998238e-06,
+    "peak_overlap_m": 3.5509875320935934e-06,
+    "v_final_x": [
+      -1.000000009415675,
+      1.000000009415675
+    ],
+    "steps": 1649,
+    "contact_steps": 1384,
+    "dt_s": 3.775825935692369e-09,
+    "dt_scan_drift_seq": [
+      0.0049917817694776975,
+      0.0024938003891846177,
+      0.001246377489134336
+    ]
+  },
+  "rel_error": {
+    "energy_conservation_ratio": 1.883134981284229e-08,
+    "post_separation_kinetic_energy_ratio": 1.883134981284229e-08,
+    "energy_drift_max": 0.001246377489134336,
+    "contact_time": 4.3513827102096505e-06,
+    "peak_overlap": 1.7360582988651423e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "energy_conservation_ratio",
+    "all_probes_within": true,
+    "energy_conservation_ratio_pass": true,
+    "post_separation_kinetic_energy_ratio_pass": true,
+    "energy_drift_max_pass": true,
+    "dt_monotonic_pass": true
+  },
+  "ref_check": "ref=1.0 for both probes is the exact conservation law for a conservative (undamped, e=1) mechanical system: E=KE+U_hertz is constant (max_t|E(t)-E0|/E0 -> 0) and post-separation KE equals pre-collision value (e=1 => |e^2-1|=0). This is a mathematical identity, not a design value. Independently verified: (a) the Hertz force F=(4/3)E*sqrt(R*)delta^(3/2) is exactly the gradient of the stored potential U=(8/15)E*sqrt(R*)delta^(5/2) (numerical dU/ddelta matches F to 2.2e-12), so the continuous system is conservative; (b) first-principles recomputation of E* = E/(2(1-nu^2)) = 3.695491500370e10 Pa, R* = R/2 = 5e-4 m, m = 1.047197551197e-05 kg, m_eff = 5.235987755983e-06 kg, delta_max = (15 m_eff v_rel^2/(16 E* sqrt(R*)))^(2/5) = 3.550986915622e-06 m, t_c = 2.9432751843*delta_max/v_rel = 5.225765834305e-06 s, KE0 = 1.047197551197e-05 J all match the benchmark's analytic references to <1e-12 relative; (c) the solver's measured contact time (5.225743094998238e-06 s) and peak overlap (3.5509875320935934e-06 m) match the Goldsmith (1960) closed forms to 4.4e-6 and 1.7e-7 relative error, anchoring the energy result to a solver that does real Hertz trajectory physics. No correction required.",
+  "tamper_check": "git diff origin/main...HEAD shows ONLY 5 new files added (benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/{case.json,gen_figures.py,run.py,verdict.json} + post_report_m30641.py), 775 insertions, 0 deletions. No modification to src/tensordem/dem3d.py, dem3d_energy.py, or any existing test/benchmark; no change to ref values or tolerance (case.json rel_tol=0.02 matches the task spec); no loosening of pass criteria. The got values are computed by run.py from the live IceDEM3D trajectory (verified by reading the code: energy_conservation_ratio = E_final/E0, post_separation_kinetic_energy_ratio = KE_final/KE0, energy_drift_max = max_t|E(t)-E0|/E0, all computed from sim.energy() at every step; no hardcoded constants). Independent re-run (PYTHONPATH=src python benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py --out artifacts/.../results.json) reproduces every physics value bit-for-bit (only wall_time_s and generated_by path differ, both non-physical).",
+  "evidence": [
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/case.json (spec: ref=1.0, rel_tol=0.02)",
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py (solver driver: IceDEM3D hertz, undamped, e=1; energy ledger from sim.energy())",
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/verdict.json (m30641 R1 report: PASS, got=1.0000000188313498)",
+    "artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/results.json (m30676 independent re-run: bit-for-bit identical physics values)",
+    "artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/energy_trajectory.png (E(t)/E0 conservation curve)",
+    "artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/energy_drift_vs_dt.png (3-point dt-scan convergence)",
+    "src/tensordem/dem3d.py (hertz_normal_force / hertz_contact_potential / hertz_secant_stiffness: F=(4/3)E*sqrt(R*)delta^(3/2), U=(8/15)E*sqrt(R*)delta^(5/2), k_s=F/delta)",
+    "src/tensordem/dem3d_energy.py (mechanical-energy ledger)",
+    "independent first-principles recomputation (E*, R*, m, m_eff, delta_max, t_c, KE0, dU/ddelta=F) \u2014 see audit trail in this worktree"
+  ],
+  "independent_verification_notes": {
+    "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py --out artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/results.json",
+    "repro_result": "bit-for-bit identical to m30641 (all physics values match to 0 ulp; only wall_time_s and generated_by differ)",
+    "energy_identity_check": "max |E(t)-(KE+U)| over the full trajectory = 0.0 J (mechanical energy is exactly KE + Hertz potential; no bonds/tool/platen terms)",
+    "peak_energy_check": "at peak compression U_peak = 1.047198e-05 J ~= E0 = 1.047197551197e-05 J (all KE converted to potential at max overlap, as expected for e=1); peak total E = E0*(1+0.001246) is where the O(dt) drift peaks",
+    "dt_convergence": "drift 0.4992% -> 0.2494% -> 0.1246% as dt halves (0.4->0.2->0.1 x recommended), ratio ~2.0 per halving = O(dt) first-order symplectic-Euler discretisation, monotonic",
+    "three_checks": "knowledge_base.db empty (no tables); no negative_knowledge_ledger entry for this benchmark; no relevant OSS solution (reference is an exact conservation law, no external comparison needed)"
+  },
+  "disposition": "approve",
+  "remediation": "none required"
+}

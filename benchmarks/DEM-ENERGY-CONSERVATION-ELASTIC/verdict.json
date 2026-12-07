@@ -1,0 +1,54 @@
+{
+  "mission_id": "m30641",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: undamped elastic (Hertz, e=1) head-on collision conserves total mechanical energy to 0.12% worst-case drift (rel_err 1.9e-8 on the conservation ratio), with post-separation KE ratio 1.00000002 and monotonic dt-convergence",
+  "ref": {
+    "energy_conservation_ratio": 1.0,
+    "post_separation_kinetic_energy_ratio": 1.0,
+    "source": "Exact conservation law: for a conservative (undamped, e=1) mechanical system E = KE + U_hertz is constant; post-separation KE equals pre-collision value (e=1 => |e^2-1|=0).",
+    "locator": "src/tensordem/dem3d_energy.py; benchmarks/hertz/dt_scan.py (energy error over the contact)"
+  },
+  "got": {
+    "energy_conservation_ratio": 1.0000000188313498,
+    "post_separation_kinetic_energy_ratio": 1.0000000188313498,
+    "energy_drift_max": 0.001246377489134336,
+    "energy_error_final": 1.8831349757129225e-08,
+    "kinetic_error_final": 1.8831349757129225e-08,
+    "restitution_measured": 1.000000009415675,
+    "contact_time_s": 5.225743094998238e-06,
+    "contact_time_rel_error": 4.3513827102096505e-06,
+    "peak_overlap_m": 3.5509875320935934e-06,
+    "peak_overlap_rel_error": 1.7360582988651423e-07,
+    "v_final_x": [-1.000000009415675, 1.000000009415675],
+    "steps": 1649,
+    "contact_steps": 1384,
+    "dt_s": 3.775825935692369e-09,
+    "wall_time_s": 7.873094391077757
+  },
+  "rel_error": {
+    "energy_conservation_ratio": 1.883134981284229e-08,
+    "post_separation_kinetic_energy_ratio": 1.883134981284229e-08,
+    "energy_drift_max": 0.001246377489134336,
+    "contact_time": 4.3513827102096505e-06,
+    "peak_overlap": 1.7360582988651423e-07
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "energy_conservation_ratio",
+    "all_probes_within": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py --out artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/results.json",
+  "artifacts": [
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/case.json",
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py",
+    "benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/verdict.json",
+    "artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/results.json",
+    "artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/energy_trajectory.png"
+  ],
+  "notes": "PASS: two identical spheres (r=0.001 m, rho=2500 kg/m^3, E=70 GPa, nu=0.23) collide head-on at +-1.0 m/s along x through the shipped IceDEM3D Hertz contact (F=(4/3)E*sqrt(R*)delta^(3/2), no dashpot, no drag, no gravity, no friction). Total mechanical energy E=KE+U_hertz is conserved: energy_conservation_ratio=E_final/E0=1.00000002 (rel_err 1.9e-8 << 2%), post_separation_kinetic_energy_ratio=1.00000002 (e=1 => |e^2-1|=0), and the worst-case trajectory drift max_t|E(t)-E0|/E0=0.1246% < 2%. The 3-point dt scan (dt=1.51e-8/7.55e-9/3.78e-9 s) shows the drift decreasing monotonically 0.4992% -> 0.2494% -> 0.1246% (O(dt) explicit-Euler discretisation, as expected). Independent cross-check: the solver reproduces the Goldsmith (1960) Hertz trajectory to 4.4e-6 (contact time) and 1.7e-7 (peak overlap) relative error, and the measured restitution is 1.0000000094 -- so the energy-conservation result is anchored to a solver that demonstrably does real Hertz physics, not just bookkeeping. Reference values (1.0) confirmed against the exact conservation law and the existing dem3d_energy.py / hertz dt_scan infrastructure; no correction needed. Solver: shipped IceDEM3D (explicit Euler, 2x2x2 lattice, free pair, no new kernel).",
+  "ref_verification": {
+    "status": "confirmed",
+    "detail": "ref=1.0 for both probes is the exact conservation law for a conservative (undamped, e=1) system; cross-checked against src/tensordem/dem3d_energy.py (mechanical-energy ledger) and benchmarks/hertz/dt_scan.py (energy error over the contact, post-separation |e^2-1|). No design-value correction required."
+  }
+}

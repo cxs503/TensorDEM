@@ -1,0 +1,47 @@
+{
+  "code": "DEM-ENERGY-CONSERVATION-ELASTIC",
+  "title": "Undamped Elastic Collision: Total Mechanical Energy Conservation",
+  "physics": "Two spheres collide head-on with restitution e = 1 (no viscous damping); the total mechanical energy (kinetic + elastic potential) must be conserved throughout the collision, i.e. max_t |E(t) - E0| / E0 stays below the predeclared tolerance.",
+  "params": {
+    "probes": [
+      "energy_conservation_ratio",
+      "post_separation_kinetic_energy_ratio",
+      "energy_drift_vs_dt"
+    ],
+    "radius": 0.001,
+    "damping": 0.0,
+    "density": 2500.0,
+    "contact_law": "Hertz normal, undamped (no viscous dashpot)",
+    "restitution": 1.0,
+    "particle_type": "sphere",
+    "poisson_ratio": 0.23,
+    "young_modulus": 70000000000.0,
+    "initial_velocity": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Exact conservation law: for a conservative (undamped, e = 1) mechanical system the total energy E = KE + U_hertz is constant; the ratio max_t |E(t) - E0| / E0 must be small (reference = 0, i.e. ratio of conserved to initial energy = 1.0).",
+      "locator": "conservation of mechanical energy for a conservative system; solver energy audit src/tensordem/dem3d_energy.py; benchmarks/hertz/dt_scan.py (energy error over the contact)",
+      "quantity": "energy_conservation_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "For an undamped elastic collision the post-separation kinetic energy equals the pre-collision value (e = 1 => |e^2 - 1| = 0); the ratio E_kin_final / E_kin_initial = 1.0.",
+      "locator": "benchmarks/hertz/dt_scan.py (post-separation kinetic-energy error |e^2 - 1|)",
+      "quantity": "post_separation_kinetic_energy_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "energy_conservation_ratio"
+  },
+  "suggested_command": "python benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py --out artifacts/DEM-ENERGY-CONSERVATION-ELASTIC/results.json",
+  "compute_estimate": "~2 min CPU (single head-on collision, ~1e3 steps; plus a 3-point dt scan for the energy-drift axis)"
+}
