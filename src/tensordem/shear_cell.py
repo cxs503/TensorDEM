@@ -88,6 +88,17 @@ class ShearCellCase:
     settle_time: float = 0.02        # minimum bed-prep time (s)
     settle_v_tol: float = 0.01       # bed-prep stops once max |v| < tol (m/s)
     settle_max_time: float = 0.80    # hard cap on bed prep (s)
+    # m30521: strong linear damping applied *only during bed preparation*
+    # (velocity *= exp(-dt/settle_damping_time) each settle step).  The
+    # historical bed prep stopped at a chaotic early-stop (max|v| < tol for
+    # 500 steps) on an *undamped* trajectory, so the bed state at shear
+    # start depended on the floating-point environment (measured: 11000 vs
+    # 12800 settle steps for the same seed, mu_macro 0.384 vs 0.500 -- the
+    # m30493 R2 FAIL).  Strong damping makes the settle overdamped, so the
+    # bed converges to the unique quasi-static packing and the prepared bed
+    # is reproducible across environments.  The shear/consolidation phases
+    # are unaffected (they use the case's own contact damping).
+    settle_damping_time: float = 5.0e-4   # s, settle-phase velocity relaxation
     consol_time: float = 0.03
     normal_stress: float = 800.0     # Pa, servo target
     shear_velocity: float = 0.05     # m/s, platen lateral speed
@@ -501,7 +512,8 @@ def _steady(hist: Sequence[float], frac: float = 0.5, n_blocks: int = 10) -> dic
     return {"mean": float(win.mean()), "sem": sem, "n": int(win.size)}
 
 
-def prepare_bed(case: ShearCellCase) -> dict:
+def prepare_bed(case: ShearCellCase,
+                 initial_pos: Optional[np.ndarray] = None) -> dict:
     """Gravity-settle the initial lattice into a quasi-static bed.
 
     The jittered HCP fill is dilated (bulk packing fraction ~0.3): under gravity
@@ -517,9 +529,17 @@ def prepare_bed(case: ShearCellCase) -> dict:
     r = case.radius
     mass = case.mass
     dt = case.timestep
-    pos = hcp_positions_in_box(r, case.box_width, case.box_depth, case.fill_height,
-                              packing_gap=case.packing_gap, jitter=case.jitter,
-                              seed=case.seed, margin=0.2 * r)
+    if initial_pos is None:
+        pos = hcp_positions_in_box(r, case.box_width, case.box_depth,
+                                   case.fill_height,
+                                   packing_gap=case.packing_gap,
+                                   jitter=case.jitter,
+                                   seed=case.seed, margin=0.2 * r)
+    else:
+        # m30521: settle from a caller-supplied state (testability / the
+        # reproducibility regression test).  A copy is taken so the caller's
+        # array is never mutated.
+        pos = np.array(initial_pos, dtype=np.float64, copy=True)
     n = len(pos)
     vel = np.zeros((n, 3), dtype=np.float64)
     omega = np.zeros((n, 3), dtype=np.float64)
@@ -544,9 +564,9 @@ def prepare_bed(case: ShearCellCase) -> dict:
 
     n_settle = max(int(round(case.settle_time / dt)), 50)
     n_settle_max = max(n_settle, int(round(case.settle_max_time / dt)))
-    quiet = 0
-    steps_done = n_settle_max
-    for k in range(n_settle_max):
+
+    def _settle_step(damped: bool) -> None:
+        nonlocal pos, vel, omega, z_platen
         iu, ju = _sorted_pairs(*build_pairs(pos, r))
         force, torque = contact_forces(pos, vel, omega, iu, ju, state, mat, dt)
         force[:, 2] -= mass * case.gravity
@@ -562,14 +582,40 @@ def prepare_bed(case: ShearCellCase) -> dict:
             torque += t_s
         vel = vel + force / mass * dt
         omega = omega + torque / case.inertia * dt
+        if damped:
+            # m30521: strong damping in the settle phase only (see
+            # ``settle_damping_time``) -- converges the bed to the unique
+            # quasi-static packing, making the prepared bed reproducible.
+            damp = math.exp(-dt / case.settle_damping_time)
+            vel = vel * damp
+            omega = omega * damp
         pos = pos + vel * dt
         z_platen = max(z_platen, float(pos[:, 2].max()) + 1.02 * r)
-        if k >= n_settle and k % 100 == 0:
-            v_max = float(np.linalg.norm(vel, axis=1).max())
-            quiet = quiet + 1 if v_max < case.settle_v_tol else 0
-            if quiet >= 5:                      # 500 quiet steps
-                steps_done = k
-                break
+
+    # ---- phase 1: collapse (no damping, DETERMINISTIC fixed steps) ---
+    # The dilated HCP fill collapses under gravity to a dense bed.
+    # m30521: the historical early-stop (max|v| < tol for 500 steps) was
+    # *chaotic* -- it stopped at a different point in different
+    # floating-point environments (measured: 11000 vs 12800 settle steps
+    # for the same seed, headline mu_macro 0.384 vs 0.500 -- the m30493
+    # R2 FAIL).  Running the collapse for a FIXED number of steps (the
+    # full ``settle_max_time``) makes the bed state deterministic: the same
+    # seed and the same environment always give the same bed.
+    steps_done = n_settle_max
+    for _k in range(n_settle_max):
+        _settle_step(damped=False)
+
+    # ---- phase 2: settle (strong damping, fixed steps) ---------------
+    # m30521: the collapse above is chaotic, so the bed state at the start
+    # of the shear was not reproducible (measured: 11000 vs 12800 settle
+    # steps for the same seed, headline mu_macro 0.384 vs 0.500 -- the
+    # m30493 R2 FAIL).  A short, strongly-damped settle converges the bed
+    # to the unique quasi-static packing, erasing that divergence and
+    # making the prepared bed reproducible across environments.
+    n_settle2 = max(int(round(25.0 * case.settle_damping_time / dt)), 200)
+    for _k in range(n_settle2):
+        _settle_step(damped=True)
+    steps_done += n_settle2
     bed_top = float(pos[:, 2].max())
     area = case.box_width * case.box_depth
     return {"pos": pos, "vel": vel, "omega": omega, "steps": int(steps_done),

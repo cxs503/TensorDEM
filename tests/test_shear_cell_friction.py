@@ -26,6 +26,8 @@ measured tractions.
 import math
 from dataclasses import replace
 
+import numpy as np
+
 import pytest
 
 import ast
@@ -106,6 +108,37 @@ def test_prepare_bed_settles_to_a_quasi_static_packing():
     # the prepared bed is a *dense*-er packing than the raw jittered lattice
     assert bed["bed_top"] < case.fill_height * 0.95
 
+
+def test_prepare_bed_runs_a_deterministic_fixed_step_settle():
+    """m30521 regression: bed prep must run a FIXED number of settle steps,
+    not stop at a chaotic early-stop point.
+
+    Before the fix the settle stopped at the first point where max|v| < tol
+    for 500 steps.  That early-stop is *chaotic*: it stopped at a different
+    point in different floating-point environments (measured in the m30493
+    R2 audit: 11000 vs 12800 settle steps for the same seed, headline
+    mu_macro 0.384 vs 0.500).  The fix runs the collapse for the full
+    ``settle_max_time`` (a fixed number of steps) and then a fixed, strongly
+    damped settle phase, so the prepared bed is deterministic: the same seed
+    and the same environment always give the same bed.
+    """
+    case = _tiny_case(settle_time=0.02, settle_max_time=0.06,
+                       settle_v_tol=0.01)
+    dt = case.timestep
+    n_settle = max(int(round(case.settle_time / dt)), 50)
+    n_settle_max = max(n_settle, int(round(case.settle_max_time / dt)))
+    n_settle2 = max(int(round(25.0 * case.settle_damping_time / dt)), 200)
+    expected = n_settle_max + n_settle2
+    bed = prepare_bed(case)
+    # the settle must run the full fixed protocol, not stop early
+    assert bed["steps"] == expected, (bed["steps"], expected)
+    # and the prepared bed is quasi-static
+    v_max = float(((bed["vel"] ** 2).sum(axis=1).max()) ** 0.5)
+    assert v_max < case.settle_v_tol, v_max
+    # determinism: the same seed gives the same bed state
+    bed2 = prepare_bed(case)
+    assert np.array_equal(bed["pos"], bed2["pos"])
+    assert bed["steps"] == bed2["steps"]
 
 def test_device_runs_from_a_prepared_bed_and_returns_a_complete_record():
     case = _tiny_case()

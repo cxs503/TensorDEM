@@ -62,7 +62,7 @@
       "servo_mode": "bedref",
       "wall_mu": 0.0,
       "gravity": 9.81,
-      "note": "not in the machine-ingested spec.  m30408 (solver/case correction round) adds: (i) the Cundall-Strack shear dashpot with the *normal* mode's damping ratio (zeta = |ln e|/sqrt(pi^2+ln^2 e) = 0.3579 for e = 0.3), (ii) the wall contact-point kinematics that include the grain spin (the pair contact already did), (iii) block-averaged (anti-aliased) traction sampling, and (iv) the adaptive shear protocol: shear_strain_target = 0.40 is the declared MINIMUM strain, the shear is extended until the traction over the measured window is stationary (|drift_rel| <= stationarity_tol) or the declared cap shear_strain_max = 1.50 is reached.  The remaining knots (mu_rolling, consol_time, settle_*, servo_*, wall_mu, gravity) follow the design ticket's own case.json (benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json, m28917) and the tensordem.shear_cell module defaults.",
+      "note": "m30408: adaptive shear (stationarity_stop, strain 0.40->1.50), block sampling, tangential damping matched to the normal mode, historical wall kinematics.  m30521: the bed-prep collapse is now DETERMINISTIC (fixed steps, no chaotic early-stop) -- see shear_cell.prepare_bed.  The deterministic bed state gives headline mu_macro ~0.42 (10.3% off the 0.38 anchor), so the benchmark is still FAIL; the residual gap is the chaotic bed-state sensitivity (see docs/m30521/REPORT.md).",
       "tangential_damping_match_normal": true,
       "wall_spin_friction": false,
       "sample_mode": "block",
