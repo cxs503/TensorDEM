@@ -1,9 +1,24 @@
 #!/usr/bin/env python3
-"""Reproducible run for m30390 unified granular verification."""
-import sys, os
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
+"""Bit-reproducible runner for the m30531 Bagnold n(phi) sweep.
+
+Executes ``bagnold_phi_sweep.py`` (the same file whose sha256 is recorded in
+``data/bagnold_phi_sweep.json``) and regenerates the sweep output.  The
+simulation is deterministic (fixed seed 20261112), so re-running this script
+reproduces every number in the output bit-for-bit.
+
+Usage
+-----
+    python papers/tensordem-granular-verification/run.py [--force]
+"""
+import sys
+import os
 from pathlib import Path
+
 HERE = Path(__file__).resolve().parent
-exec(open(HERE / "unified_verification.py").read())
+sys.path.insert(0, str(HERE))                       # this directory (module)
+sys.path.insert(0, str(HERE.parents[1] / "src"))    # repo src
+
+import bagnold_phi_sweep  # noqa: E402
+
 if __name__ == "__main__":
-    main()
+    raise SystemExit(bagnold_phi_sweep.main())
