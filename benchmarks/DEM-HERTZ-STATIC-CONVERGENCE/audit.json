@@ -1,0 +1,40 @@
+{
+  "mission_id": "m30672",
+  "verdict": "PASS",
+  "rerun_got": {
+    "delta_1": {
+      "F_N": 903.1795223391082,
+      "delta_m": 2.0327724285761592e-05
+    },
+    "delta_2": {
+      "F_N": 2529.762381448609,
+      "delta_m": 4.039173670810046e-05
+    },
+    "delta_3": {
+      "F_N": 4729.276731289784,
+      "delta_m": 6.129652554054524e-05
+    },
+    "delta_4": {
+      "F_N": 7293.339513220191,
+      "delta_m": 8.181953254687816e-05
+    },
+    "delta_5": {
+      "F_N": 10079.108468341481,
+      "delta_m": 0.00010151279509339565
+    }
+  },
+  "rel_error": {
+    "delta_1": 0.0059064353508737925,
+    "delta_2": 0.015563026230382552,
+    "delta_3": 0.0017653947726678086,
+    "delta_4": 0.0034358750899575194,
+    "delta_5": 0.007751862237034049
+  },
+  "ref_check": "Reference values verified independently: closed-form F=(4/3) E* sqrt(R*) delta^1.5 (E*=7.391e10 Pa, R*=0.01 m) matches benchmarks/hertz_analytic/results.json F_analytic column exactly (max diff 0.0 N). Parameters E=70 GPa, nu=0.23, R=0.01 m confirmed in case.json and run.py.",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows no modifications to reference values, tolerances, or test logic in the benchmark directory. The verdict.json is generated dynamically by run.py.",
+  "evidence": [
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/results.json",
+    "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/verdict.json",
+    "artifacts/DEM-HERTZ-STATIC-CONVERGENCE/results.json"
+  ]
+}
