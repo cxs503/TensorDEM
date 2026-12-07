@@ -59,9 +59,10 @@
       5e-06
     ],
     "t_tipping_s": 0.2,
-    "dt_tipping": 5e-05,
+    "dt_tipping": 2e-05,
     "tilt_tip_tol_deg": 3.0,
-    "seed_perturbation": "each seed applies a deterministic initial jitter (position 1e-8 m, orientation 1e-5 rad about the wall-normal-parallel axis) so the result is not an artifact of a perfectly symmetric start; the jitter is 100x below the G2 creep threshold."
+    "seed_perturbation": "each seed applies a deterministic initial jitter (position 1e-8 m, orientation 1e-5 rad about the wall-normal-parallel axis) so the result is not an artifact of a perfectly symmetric start; the jitter is 100x below the G2 creep threshold.",
+    "dt_tipping_rationale": "m30527: was 5e-5 (m30455 design).  The flat block_2x1 (a/h=2) is numerically unstable at dt=5e-5 -- it tips spuriously ~15 deg below the analytic arctan(a/h)=63.4 (48-52 deg, both contact laws, seed-dependent), while it is stable at dt<=2e-5 (probe: stable at 62.4, tips at 63.4).  The cube is unaffected (tips at 44-45 deg at both dt).  The G4 gate now uses dt=2e-5."
   },
   "ref": [
     {

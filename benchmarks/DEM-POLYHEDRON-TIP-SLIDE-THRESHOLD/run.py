@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD -- R1 verification runner (m30455).
+"""DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD -- R2 verification runner (m30527).
 
 Differential test of the polyhedral wall contact law on an incline:
 
@@ -282,7 +282,13 @@ def gate_g4(shape, seed, p) -> Dict[str, Any]:
         rows.append({"theta_deg": float(th), "tilt_deg": r["tilt_deg"],
                      "slide_m": r["slide_m"], "tipped": bool(tipped)})
         if tipped and not prev:
-            bracket = (float(th - step), float(th))
+            # keep the FIRST tipping transition (the physically correct one);
+            # a later re-tip after the block has tumbled/slid must not
+            # overwrite it (m30527: the tilt diagnostic can drop below the
+            # threshold mid-tumble, which previously moved the bracket to a
+            # spurious second transition).
+            if bracket is None:
+                bracket = (float(th - step), float(th))
         prev = tipped
     if bracket is None:
         # the block never tipped within the sweep: report the last state
@@ -345,7 +351,11 @@ def _params(case: Dict[str, Any], quick: bool) -> Dict[str, Any]:
     p.setdefault("dt_sweep", 1.0e-5)
     p.setdefault("dt_refinement_levels", [1.0e-5, 5.0e-6])
     p.setdefault("t_tipping_s", 0.2)
-    p.setdefault("dt_tipping", 5.0e-5)
+    # dt_tipping=2e-5 (was 5e-5): the flat block_2x1 is numerically
+    # unstable at 5e-5 -- it tips spuriously ~15 deg below the analytic
+    # arctan(a/h) (48-52 deg vs 63.4); verified stable at dt<=2e-5
+    # (probe, m30527).  The cube is unaffected (tips at 44-45 deg).
+    p.setdefault("dt_tipping", 2.0e-5)
     p.setdefault("tilt_tip_tol_deg", 3.0)
     p.setdefault("hold_window_s", 0.5)
     if quick:
@@ -363,10 +373,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                     default=Path("artifacts/DEM-POLYHEDRON-TIP-SLIDE-THRESHOLD"))
     ap.add_argument("--quick", action="store_true",
                     help="reduced subset for local validation")
+    ap.add_argument("--seeds", type=str, default=None,
+                    help="comma-separated seed list to run (e.g. '0' or '0,1'); "
+                         "default = full case.json seed list")
     args = ap.parse_args(argv)
 
     case = json.loads((HERE / "case.json").read_text())
     p = _params(case, args.quick)
+    if args.seeds is not None:
+        p["seeds"] = [int(x) for x in args.seeds.split(",") if x.strip()]
     args.out.mkdir(parents=True, exist_ok=True)
 
     t_start = time.perf_counter()
@@ -455,8 +470,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     (args.out / "results.json").write_text(json.dumps(results, indent=2))
 
     verdict_doc = {
-        "mission_id": 30455,
-        "round": 1,
+        "mission_id": 30527,
+        "round": 2,
         "verdict": verdict,
         "ref": ref,
         "got": got,
