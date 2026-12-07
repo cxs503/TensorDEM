@@ -1,0 +1,1097 @@
+{
+  "title": "TensorDEM Bagnold exponent n(phi) sweep on DEM-SHEAR-CAMPBELL series (R1B/R2/R4)",
+  "mission_id": "m30531",
+  "generated_at": "2026-12-07 05:02:03",
+  "apparatus": {
+    "kernel": "tensordem.elastic_limit_shear (Lees-Edwards SLLOD, 2-D disks)",
+    "kn": 10000.0,
+    "n_particles": 400,
+    "seed": 20261112,
+    "dt_factor": 0.004,
+    "strain_total": 1.4,
+    "strain_average_from": 0.7,
+    "size_ratio": 1.4,
+    "restitution": 0.7,
+    "friction": 0.5,
+    "allow_dilute": 1
+  },
+  "phi_levels": [
+    0.4,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "rate_ladder": [
+    0.5,
+    1.0,
+    2.0,
+    4.0,
+    8.0,
+    16.0
+  ],
+  "sweep": {
+    "phi0.40": {
+      "phi": 0.4,
+      "points": [
+        {
+          "gamma_dot": 0.5,
+          "phi": 0.4,
+          "kappa": 23148.14814814815,
+          "tau": 0.12276775243205287,
+          "pressure": 0.1510359352058296,
+          "tau_star": 0.3410215345334802,
+          "mu_eff": 0.8128380326492946,
+          "I": 1.5438713424877981,
+          "coordination": 0.03521428571428572,
+          "kinetic_stress_share": 0.2890116922745588,
+          "kinetic_stress_fraction": 0.3655368439633209,
+          "tau_kinetic": 0.03548836882677578,
+          "tau_contact": 0.08727938360527712,
+          "max_overlap_ratio": 0.014150962822099267,
+          "mean_overlap_ratio": 0.0024603278412781994,
+          "steady_drift_tau": 0.13267206003008347,
+          "energy_defect": 0.08254762387015285,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 40.524383783340454
+        },
+        {
+          "gamma_dot": 1.0,
+          "phi": 0.4,
+          "kappa": 5787.037037037037,
+          "tau": 0.48076151883487755,
+          "pressure": 0.5953183394767699,
+          "tau_star": 0.33386216585755385,
+          "mu_eff": 0.8075704828065984,
+          "I": 1.5552729377288368,
+          "coordination": 0.06735714285714285,
+          "kinetic_stress_share": 0.28511628993602134,
+          "kinetic_stress_fraction": 0.30876925182660375,
+          "tau_kinetic": 0.1370729405942069,
+          "tau_contact": 0.3436885782406706,
+          "max_overlap_ratio": 0.027464351697767952,
+          "mean_overlap_ratio": 0.0051145912713594826,
+          "steady_drift_tau": 0.10395813030141021,
+          "energy_defect": 0.06583608831483301,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 18.34060788154602
+        },
+        {
+          "gamma_dot": 2.0,
+          "phi": 0.4,
+          "kappa": 1446.7592592592594,
+          "tau": 1.8694197354596205,
+          "pressure": 2.2908034365129573,
+          "tau_star": 0.3245520374061841,
+          "mu_eff": 0.8160541867814012,
+          "I": 1.5856864998897013,
+          "coordination": 0.13185714285714287,
+          "kinetic_stress_share": 0.2850357807925972,
+          "kinetic_stress_fraction": 0.2942398732273234,
+          "tau_kinetic": 0.5328515139258234,
+          "tau_contact": 1.3365682215337968,
+          "max_overlap_ratio": 0.06110097229400058,
+          "mean_overlap_ratio": 0.01024519652504173,
+          "steady_drift_tau": 0.10371076554491232,
+          "energy_defect": 0.06341545111266295,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 9.650798797607422
+        },
+        {
+          "gamma_dot": 4.0,
+          "phi": 0.4,
+          "kappa": 361.68981481481484,
+          "tau": 6.486232389563433,
+          "pressure": 8.028035582344602,
+          "tau_star": 0.28152050301924625,
+          "mu_eff": 0.8079476383771979,
+          "I": 1.6940904452129872,
+          "coordination": 0.22464285714285714,
+          "kinetic_stress_share": 0.3119595146629844,
+          "kinetic_stress_fraction": 0.3147252964221192,
+          "tau_kinetic": 2.0234419082395374,
+          "tau_contact": 4.4627904813238946,
+          "max_overlap_ratio": 0.12059225091107606,
+          "mean_overlap_ratio": 0.021077414100725927,
+          "steady_drift_tau": 0.19099240989427405,
+          "energy_defect": 0.061113238834837526,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 5.897552251815796
+        },
+        {
+          "gamma_dot": 8.0,
+          "phi": 0.4,
+          "kappa": 90.42245370370371,
+          "tau": 17.803164073808322,
+          "pressure": 22.671693328324945,
+          "tau_star": 0.19317669350920488,
+          "mu_eff": 0.7852595664553158,
+          "I": 2.016179774858653,
+          "coordination": 0.35400000000000004,
+          "kinetic_stress_share": 0.334599667033395,
+          "kinetic_stress_fraction": 0.34021463606180485,
+          "tau_kinetic": 5.956932771237166,
+          "tau_contact": 11.846231302571159,
+          "max_overlap_ratio": 0.17774916349551356,
+          "mean_overlap_ratio": 0.037670722456401254,
+          "steady_drift_tau": 0.3281758175723872,
+          "energy_defect": 0.020100517350287506,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 3.6516098976135254
+        },
+        {
+          "gamma_dot": 16.0,
+          "phi": 0.4,
+          "kappa": 22.605613425925927,
+          "tau": 36.29260949300358,
+          "pressure": 48.53260277760626,
+          "tau_star": 0.09845000405003142,
+          "mu_eff": 0.7477985398662688,
+          "I": 2.756033151355391,
+          "coordination": 0.5032307692307691,
+          "kinetic_stress_share": 0.37595810446094113,
+          "kinetic_stress_fraction": 0.38406406491684136,
+          "tau_kinetic": 13.644500670930784,
+          "tau_contact": 22.6481088220728,
+          "max_overlap_ratio": 0.2862692502322743,
+          "mean_overlap_ratio": 0.05656183170185059,
+          "steady_drift_tau": 0.4271003385659269,
+          "energy_defect": 0.008364521066157662,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 2.1519670486450195
+        }
+      ],
+      "n_gated_points": 6,
+      "n_total_points": 6,
+      "fit": {
+        "n": 1.6704227747131193,
+        "n_gated": 6,
+        "n_points": 6,
+        "r2": 0.9883478689249944,
+        "intercept": -0.7140306872075685
+      },
+      "local_n_crossing_kappa_1": null,
+      "local_n_segments": [
+        {
+          "k_mid": 11574.074074074075,
+          "n_local": 1.9693897684643071,
+          "pair": "0.5->1"
+        },
+        {
+          "k_mid": 2893.5185185185187,
+          "n_local": 1.9591972002078164,
+          "pair": "1->2"
+        },
+        {
+          "k_mid": 723.3796296296297,
+          "n_local": 1.7947901841427132,
+          "pair": "2->4"
+        },
+        {
+          "k_mid": 180.84490740740742,
+          "n_local": 1.456681048585048,
+          "pair": "4->8"
+        },
+        {
+          "k_mid": 45.211226851851855,
+          "n_local": 1.0275421250020607,
+          "pair": "8->16"
+        }
+      ],
+      "kinetic_share_range": [
+        0.2850357807925972,
+        0.37595810446094113
+      ],
+      "max_overlap_range": [
+        0.014150962822099267,
+        0.2862692502322743
+      ],
+      "mean_overlap_range": [
+        0.0024603278412781994,
+        0.05656183170185059
+      ],
+      "rejected": []
+    },
+    "phi0.50": {
+      "phi": 0.5,
+      "points": [
+        {
+          "gamma_dot": 0.5,
+          "phi": 0.5,
+          "kappa": 23148.14814814815,
+          "tau": 0.33279797164287306,
+          "pressure": 0.4223533523907355,
+          "tau_star": 0.9244388101190919,
+          "mu_eff": 0.7879610041191024,
+          "I": 0.9232371624532998,
+          "coordination": 0.09314285714285717,
+          "kinetic_stress_share": 0.1919776693891465,
+          "kinetic_stress_fraction": 0.22043926881776182,
+          "tau_kinetic": 0.06388977897343404,
+          "tau_contact": 0.26890819266943905,
+          "max_overlap_ratio": 0.01677686273549972,
+          "mean_overlap_ratio": 0.0024511194255325292,
+          "steady_drift_tau": 0.04638441613529726,
+          "energy_defect": 0.0407737170031798,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 36.69423317909241
+        },
+        {
+          "gamma_dot": 1.0,
+          "phi": 0.5,
+          "kappa": 5787.037037037037,
+          "tau": 1.2522513147193481,
+          "pressure": 1.6337128612212943,
+          "tau_star": 0.8696189685551029,
+          "mu_eff": 0.7665063699034714,
+          "I": 0.9388438852923835,
+          "coordination": 0.17764285714285713,
+          "kinetic_stress_share": 0.1896476753563348,
+          "kinetic_stress_fraction": 0.20499456637681102,
+          "tau_kinetic": 0.2374865507984384,
+          "tau_contact": 1.0147647639209096,
+          "max_overlap_ratio": 0.0317898646551934,
+          "mean_overlap_ratio": 0.004996211452219817,
+          "steady_drift_tau": 0.17629900965381184,
+          "energy_defect": 0.05106727201760603,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 18.933551788330078
+        },
+        {
+          "gamma_dot": 2.0,
+          "phi": 0.5,
+          "kappa": 1446.7592592592594,
+          "tau": 4.743573662198849,
+          "pressure": 6.125081713169189,
+          "tau_star": 0.8235370941317447,
+          "mu_eff": 0.7744506741844703,
+          "I": 0.9697399741772817,
+          "coordination": 0.2979285714285715,
+          "kinetic_stress_share": 0.20542595705988612,
+          "kinetic_stress_fraction": 0.21091686083926997,
+          "tau_kinetic": 0.9744531594412673,
+          "tau_contact": 3.7691205027575805,
+          "max_overlap_ratio": 0.06246946785055618,
+          "mean_overlap_ratio": 0.010952480615195903,
+          "steady_drift_tau": 0.147916072962513,
+          "energy_defect": 0.05958509065121176,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 10.602094888687134
+        },
+        {
+          "gamma_dot": 4.0,
+          "phi": 0.5,
+          "kappa": 361.68981481481484,
+          "tau": 16.505827688579103,
+          "pressure": 21.02557909643946,
+          "tau_star": 0.7163987712056903,
+          "mu_eff": 0.7850355803695439,
+          "I": 1.0468085334274309,
+          "coordination": 0.4711428571428571,
+          "kinetic_stress_share": 0.2189746232534368,
+          "kinetic_stress_fraction": 0.21830608160790577,
+          "tau_kinetic": 3.614357399592755,
+          "tau_contact": 12.89147028898635,
+          "max_overlap_ratio": 0.13910791086811658,
+          "mean_overlap_ratio": 0.023421495244219142,
+          "steady_drift_tau": 0.20792059923466202,
+          "energy_defect": 0.09258412692454307,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 6.073098421096802
+        },
+        {
+          "gamma_dot": 8.0,
+          "phi": 0.5,
+          "kappa": 90.42245370370371,
+          "tau": 42.569500611273966,
+          "pressure": 56.540587503115106,
+          "tau_star": 0.4619086437855248,
+          "mu_eff": 0.7529016321050537,
+          "I": 1.2767065150926695,
+          "coordination": 0.683142857142857,
+          "kinetic_stress_share": 0.2395090022152956,
+          "kinetic_stress_fraction": 0.24055142929598244,
+          "tau_kinetic": 10.195778616209644,
+          "tau_contact": 32.37372199506432,
+          "max_overlap_ratio": 0.23976656017469344,
+          "mean_overlap_ratio": 0.044747243077140696,
+          "steady_drift_tau": 0.3010871973092381,
+          "energy_defect": 0.09262577036596695,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 3.3658382892608643
+        },
+        {
+          "gamma_dot": 16.0,
+          "phi": 0.5,
+          "kappa": 22.605613425925927,
+          "tau": 73.81463855683153,
+          "pressure": 103.48047342709162,
+          "tau_star": 0.20023502212682165,
+          "mu_eff": 0.7133194902595656,
+          "I": 1.887435091330416,
+          "coordination": 0.8623076923076922,
+          "kinetic_stress_share": 0.29858522496059575,
+          "kinetic_stress_fraction": 0.30174625960487755,
+          "tau_kinetic": 22.039960458876607,
+          "tau_contact": 51.77467809795492,
+          "max_overlap_ratio": 0.3270785823596076,
+          "mean_overlap_ratio": 0.06364670174426984,
+          "steady_drift_tau": 0.34475460839987077,
+          "energy_defect": 0.041852963640157635,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 2.1213247776031494
+        }
+      ],
+      "n_gated_points": 6,
+      "n_total_points": 6,
+      "fit": {
+        "n": 1.6007481183643997,
+        "n_gated": 6,
+        "n_points": 6,
+        "r2": 0.9822996905208239,
+        "intercept": 0.25865605478809883
+      },
+      "local_n_crossing_kappa_1": 74.42073491524998,
+      "local_n_segments": [
+        {
+          "k_mid": 11574.074074074075,
+          "n_local": 1.9118055806661014,
+          "pair": "0.5->1"
+        },
+        {
+          "k_mid": 2893.5185185185187,
+          "n_local": 1.921450224460625,
+          "pair": "1->2"
+        },
+        {
+          "k_mid": 723.3796296296297,
+          "n_local": 1.7989292288205234,
+          "pair": "2->4"
+        },
+        {
+          "k_mid": 180.84490740740742,
+          "n_local": 1.3668446811092514,
+          "pair": "4->8"
+        },
+        {
+          "k_mid": 45.211226851851855,
+          "n_local": 0.7940867870959505,
+          "pair": "8->16"
+        }
+      ],
+      "kinetic_share_range": [
+        0.1896476753563348,
+        0.29858522496059575
+      ],
+      "max_overlap_range": [
+        0.01677686273549972,
+        0.3270785823596076
+      ],
+      "mean_overlap_range": [
+        0.0024511194255325292,
+        0.06364670174426984
+      ],
+      "rejected": []
+    },
+    "phi0.55": {
+      "phi": 0.55,
+      "points": [
+        {
+          "gamma_dot": 0.5,
+          "phi": 0.55,
+          "kappa": 23148.14814814815,
+          "tau": 0.4518245888690135,
+          "pressure": 0.5897767613557522,
+          "tau_star": 1.2550683024139264,
+          "mu_eff": 0.7660942554440082,
+          "I": 0.7812812867972074,
+          "coordination": 0.1337857142857143,
+          "kinetic_stress_share": 0.14572467134314931,
+          "kinetic_stress_fraction": 0.16137421188868772,
+          "tau_kinetic": 0.06584198971769056,
+          "tau_contact": 0.38598259915132305,
+          "max_overlap_ratio": 0.015199972534435576,
+          "mean_overlap_ratio": 0.0022936088430520135,
+          "steady_drift_tau": 0.04289484527213614,
+          "energy_defect": 0.08229874473933901,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 33.94599151611328
+        },
+        {
+          "gamma_dot": 1.0,
+          "phi": 0.55,
+          "kappa": 5787.037037037037,
+          "tau": 1.7936351016924814,
+          "pressure": 2.331529043287923,
+          "tau_star": 1.24557993173089,
+          "mu_eff": 0.7692956289161624,
+          "I": 0.7858883144251557,
+          "coordination": 0.24021428571428574,
+          "kinetic_stress_share": 0.13766373463006665,
+          "kinetic_stress_fraction": 0.1449466726314403,
+          "tau_kinetic": 0.24691850666256632,
+          "tau_contact": 1.5467165950299149,
+          "max_overlap_ratio": 0.036127624975571315,
+          "mean_overlap_ratio": 0.005058941780563077,
+          "steady_drift_tau": 0.20512225306343493,
+          "energy_defect": 0.10575487138159602,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 17.933382034301758
+        },
+        {
+          "gamma_dot": 2.0,
+          "phi": 0.55,
+          "kappa": 1446.7592592592594,
+          "tau": 6.643350630743414,
+          "pressure": 8.690927157420996,
+          "tau_star": 1.153359484504065,
+          "mu_eff": 0.7644006802048502,
+          "I": 0.8141008098152387,
+          "coordination": 0.3900714285714286,
+          "kinetic_stress_share": 0.1624018038500282,
+          "kinetic_stress_fraction": 0.16449870894643773,
+          "tau_kinetic": 1.0788921260409532,
+          "tau_contact": 5.564458504702461,
+          "max_overlap_ratio": 0.0726479161925988,
+          "mean_overlap_ratio": 0.011418463979572796,
+          "steady_drift_tau": 0.16427825970290447,
+          "energy_defect": 0.08253620806976253,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 9.707199811935425
+        },
+        {
+          "gamma_dot": 4.0,
+          "phi": 0.55,
+          "kappa": 361.68981481481484,
+          "tau": 20.729743540686194,
+          "pressure": 27.908691328280252,
+          "tau_star": 0.8997284522867272,
+          "mu_eff": 0.7427701749555152,
+          "I": 0.9085974239785333,
+          "coordination": 0.6019285714285714,
+          "kinetic_stress_share": 0.1878061966079829,
+          "kinetic_stress_fraction": 0.1871548392683973,
+          "tau_kinetic": 3.8931742910351748,
+          "tau_contact": 16.83656924965102,
+          "max_overlap_ratio": 0.13113659923025167,
+          "mean_overlap_ratio": 0.02345274416047889,
+          "steady_drift_tau": 0.14986877702359025,
+          "energy_defect": 0.09789306177502413,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 5.468835830688477
+        },
+        {
+          "gamma_dot": 8.0,
+          "phi": 0.55,
+          "kappa": 90.42245370370371,
+          "tau": 50.11091519312578,
+          "pressure": 71.34781070655681,
+          "tau_star": 0.5437382290920766,
+          "mu_eff": 0.7023469213263557,
+          "I": 1.1365300089598598,
+          "coordination": 0.8626428571428573,
+          "kinetic_stress_share": 0.2197332776965731,
+          "kinetic_stress_fraction": 0.218926536503838,
+          "tau_kinetic": 11.011035643760534,
+          "tau_contact": 39.099879549365255,
+          "max_overlap_ratio": 0.2079699794382074,
+          "mean_overlap_ratio": 0.041976037432400574,
+          "steady_drift_tau": 0.16819444743190906,
+          "energy_defect": 0.1250020129581596,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 3.120312213897705
+        },
+        {
+          "gamma_dot": 16.0,
+          "phi": 0.55,
+          "kappa": 22.605613425925927,
+          "tau": 94.17101306526794,
+          "pressure": 140.8369419992483,
+          "tau_star": 0.25545522207375204,
+          "mu_eff": 0.6686527819225908,
+          "I": 1.6178674421488908,
+          "coordination": 1.098923076923077,
+          "kinetic_stress_share": 0.2522929036967397,
+          "kinetic_stress_fraction": 0.25363435378675037,
+          "tau_kinetic": 23.758678330300057,
+          "tau_contact": 70.41233473496789,
+          "max_overlap_ratio": 0.3577852162551247,
+          "mean_overlap_ratio": 0.06654379410495077,
+          "steady_drift_tau": 0.3135222921598113,
+          "energy_defect": 0.06061183743059455,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 1.887190580368042
+        }
+      ],
+      "n_gated_points": 6,
+      "n_total_points": 6,
+      "fit": {
+        "n": 1.5591743217632292,
+        "n_gated": 6,
+        "n_points": 6,
+        "r2": 0.9826439421962988,
+        "intercept": 0.5746141332190452
+      },
+      "local_n_crossing_kappa_1": 63.701045763966455,
+      "local_n_segments": [
+        {
+          "k_mid": 11574.074074074075,
+          "n_local": 1.9890517259982603,
+          "pair": "0.5->1"
+        },
+        {
+          "k_mid": 2893.5185185185187,
+          "n_local": 1.889024643440646,
+          "pair": "1->2"
+        },
+        {
+          "k_mid": 723.3796296296297,
+          "n_local": 1.6417193023347278,
+          "pair": "2->4"
+        },
+        {
+          "k_mid": 180.84490740740742,
+          "n_local": 1.2734226182847812,
+          "pair": "4->8"
+        },
+        {
+          "k_mid": 45.211226851851855,
+          "n_local": 0.9101581633811537,
+          "pair": "8->16"
+        }
+      ],
+      "kinetic_share_range": [
+        0.13766373463006665,
+        0.2522929036967397
+      ],
+      "max_overlap_range": [
+        0.015199972534435576,
+        0.3577852162551247
+      ],
+      "mean_overlap_range": [
+        0.0022936088430520135,
+        0.06654379410495077
+      ],
+      "rejected": []
+    },
+    "phi0.60": {
+      "phi": 0.6,
+      "points": [
+        {
+          "gamma_dot": 0.5,
+          "phi": 0.6,
+          "kappa": 23148.14814814815,
+          "tau": 1.029841872379094,
+          "pressure": 1.3456439678292136,
+          "tau_star": 2.860671867719706,
+          "mu_eff": 0.765315266890714,
+          "I": 0.5172329290192784,
+          "coordination": 0.2702857142857142,
+          "kinetic_stress_share": 0.08928731153219731,
+          "kinetic_stress_fraction": 0.09272362833331378,
+          "tau_kinetic": 0.09195181208801356,
+          "tau_contact": 0.9378900602910806,
+          "max_overlap_ratio": 0.015803113465292284,
+          "mean_overlap_ratio": 0.0025320010141488066,
+          "steady_drift_tau": 0.33525267360457733,
+          "energy_defect": 0.0551777537235697,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 35.78305196762085
+        },
+        {
+          "gamma_dot": 1.0,
+          "phi": 0.6,
+          "kappa": 5787.037037037037,
+          "tau": 3.964114200477367,
+          "pressure": 5.334108125355264,
+          "tau_star": 2.7528570836648383,
+          "mu_eff": 0.7431634506309053,
+          "I": 0.5195775032189593,
+          "coordination": 0.41814285714285715,
+          "kinetic_stress_share": 0.10133963633536926,
+          "kinetic_stress_fraction": 0.10553903687036462,
+          "tau_kinetic": 0.4017218914682495,
+          "tau_contact": 3.562392309009118,
+          "max_overlap_ratio": 0.04175630532190426,
+          "mean_overlap_ratio": 0.006203454804148956,
+          "steady_drift_tau": 0.22913279036707285,
+          "energy_defect": 0.07709660238691723,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 18.7203369140625
+        },
+        {
+          "gamma_dot": 2.0,
+          "phi": 0.6,
+          "kappa": 1446.7592592592594,
+          "tau": 14.824338606153395,
+          "pressure": 20.17963443358076,
+          "tau_star": 2.5736698969016314,
+          "mu_eff": 0.7346187888064185,
+          "I": 0.534262379996959,
+          "coordination": 0.6882857142857143,
+          "kinetic_stress_share": 0.1016080976820412,
+          "kinetic_stress_fraction": 0.10181827152121371,
+          "tau_kinetic": 1.5062728451656884,
+          "tau_contact": 13.318065760987706,
+          "max_overlap_ratio": 0.08606024433531516,
+          "mean_overlap_ratio": 0.014115545557942389,
+          "steady_drift_tau": 0.3689126186722973,
+          "energy_defect": 0.12872452273350787,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 10.388071537017822
+        },
+        {
+          "gamma_dot": 4.0,
+          "phi": 0.6,
+          "kappa": 361.68981481481484,
+          "tau": 38.33791926382249,
+          "pressure": 53.73807755986127,
+          "tau_star": 1.6639721902700735,
+          "mu_eff": 0.7134218603394614,
+          "I": 0.6547871900221576,
+          "coordination": 0.9261428571428572,
+          "kinetic_stress_share": 0.12638892151094075,
+          "kinetic_stress_fraction": 0.1277271376689321,
+          "tau_kinetic": 4.845488268728044,
+          "tau_contact": 33.492430995094445,
+          "max_overlap_ratio": 0.14673725608235844,
+          "mean_overlap_ratio": 0.02813173354410911,
+          "steady_drift_tau": 0.08403854523990587,
+          "energy_defect": 0.1420049332050889,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 5.919713735580444
+        },
+        {
+          "gamma_dot": 8.0,
+          "phi": 0.6,
+          "kappa": 90.42245370370371,
+          "tau": 71.16951671722312,
+          "pressure": 106.17829270906914,
+          "tau_star": 0.7722386796573689,
+          "mu_eff": 0.6702831143859994,
+          "I": 0.9316512352534964,
+          "coordination": 1.126071428571429,
+          "kinetic_stress_share": 0.17541327802735157,
+          "kinetic_stress_fraction": 0.17532669163246997,
+          "tau_kinetic": 12.484078222990505,
+          "tau_contact": 58.68543849423261,
+          "max_overlap_ratio": 0.20463836031889437,
+          "mean_overlap_ratio": 0.04485881597851971,
+          "steady_drift_tau": 0.23123429267650009,
+          "energy_defect": 0.1384950892367558,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 3.29441499710083
+        },
+        {
+          "gamma_dot": 16.0,
+          "phi": 0.6,
+          "kappa": 22.605613425925927,
+          "tau": 111.96724390167837,
+          "pressure": 178.08707986172726,
+          "tau_star": 0.30373058784092444,
+          "mu_eff": 0.6287218813886637,
+          "I": 1.4387489587674094,
+          "coordination": 1.268153846153846,
+          "kinetic_stress_share": 0.2262506437454776,
+          "kinetic_stress_fraction": 0.22573166733016184,
+          "tau_kinetic": 25.332661011161637,
+          "tau_contact": 86.63458289051675,
+          "max_overlap_ratio": 0.3265269646419766,
+          "mean_overlap_ratio": 0.06770063908956364,
+          "steady_drift_tau": 0.2063108409988182,
+          "energy_defect": 0.09716517132868721,
+          "gates": {
+            "energy": 1,
+            "overlap": 1,
+            "steady": 1,
+            "coordination": 1,
+            "pressure_positive": 1,
+            "finite": 1,
+            "all": 1
+          },
+          "runtime_s": 1.9825325012207031
+        }
+      ],
+      "n_gated_points": 6,
+      "n_total_points": 6,
+      "fit": {
+        "n": 1.362626336073505,
+        "n_gated": 6,
+        "n_points": 6,
+        "r2": 0.9605425857128314,
+        "intercept": 1.3720271694971962
+      },
+      "local_n_crossing_kappa_1": 246.96360559258733,
+      "local_n_segments": [
+        {
+          "k_mid": 11574.074074074075,
+          "n_local": 1.9445756900779472,
+          "pair": "0.5->1"
+        },
+        {
+          "k_mid": 2893.5185185185187,
+          "n_local": 1.90289730956332,
+          "pair": "1->2"
+        },
+        {
+          "k_mid": 723.3796296296297,
+          "n_local": 1.3708042991183165,
+          "pair": "2->4"
+        },
+        {
+          "k_mid": 180.84490740740742,
+          "n_local": 0.8924874003509279,
+          "pair": "4->8"
+        },
+        {
+          "k_mid": 45.211226851851855,
+          "n_local": 0.6537453881608232,
+          "pair": "8->16"
+        }
+      ],
+      "kinetic_share_range": [
+        0.08928731153219731,
+        0.2262506437454776
+      ],
+      "max_overlap_range": [
+        0.015803113465292284,
+        0.3265269646419766
+      ],
+      "mean_overlap_range": [
+        0.0025320010141488066,
+        0.06770063908956364
+      ],
+      "rejected": []
+    }
+  },
+  "n_phi_curve": [
+    {
+      "phi": 0.4,
+      "n": 1.6704227747131193,
+      "n_gated": 6,
+      "r2": 0.9883478689249944
+    },
+    {
+      "phi": 0.5,
+      "n": 1.6007481183643997,
+      "n_gated": 6,
+      "r2": 0.9822996905208239
+    },
+    {
+      "phi": 0.55,
+      "n": 1.5591743217632292,
+      "n_gated": 6,
+      "r2": 0.9826439421962988
+    },
+    {
+      "phi": 0.6,
+      "n": 1.362626336073505,
+      "n_gated": 6,
+      "r2": 0.9605425857128314
+    }
+  ],
+  "r4_fail_attribution": {
+    "available": 1,
+    "source": "benchmarks/case_dem_shear_campbell_elastic_limit/runs/inertial_branch/analysis.json",
+    "n_deepest_local": 0.21689816627420533,
+    "gmid_deepest": 9.531363510827726,
+    "pair_deepest": "kn1e3_g8.0->kn1e4_g24.0",
+    "wall": {
+      "tag": "kn1e4_g32.0",
+      "kappa": 5.651403356481482,
+      "failing_gates": [
+        "overlap"
+      ],
+      "mean_overlap_ratio": 0.13299732953351245,
+      "max_overlap_ratio": 0.4514048440568247
+    },
+    "kappa_min_gated": 9.042245370370372,
+    "attribution": "R4 (phi=0.80, fixed concentration) measured the deepest local exponent n=0.217 at kappa~9.5, but the inertial branch (n=2) is unreachable at that concentration: the next point kappa=5.65 fails the mean-overlap gate (0.133 > 0.12) -- the coincidence/overlap wall.  n=0.217 is the elastic-branch value, not a Bagnold-inertial measurement."
+  },
+  "kappa_c": {
+    "definition": "two order parameters: (a) the local rate exponent crossing n=1 (the elastic/inertial branch switch, this sweep's data); (b) the kinetic-stress-share crossing 0.5 (the R2 regime-boundary definition)",
+    "n1_branch_switch": {
+      "crossing_threshold": 1.0,
+      "per_phi": [
+        {
+          "phi": 0.4,
+          "kappa_c_n1": null
+        },
+        {
+          "phi": 0.5,
+          "kappa_c_n1": 74.42073491524998
+        },
+        {
+          "phi": 0.55,
+          "kappa_c_n1": 63.701045763966455
+        },
+        {
+          "phi": 0.6,
+          "kappa_c_n1": 246.96360559258733
+        }
+      ],
+      "note": "The local n crosses 1 at kappa~63-247 (phi=0.5-0.6); at phi=0.4 the local n stays above 1 across the whole ladder (kappa 22.6..23148) -- the system is inertial-like at every reachable kappa.  This is the elastic/inertial branch switch: below kappa~60-250 the rate exponent drops below 1 (contact/elastic dominated), above it the exponent is >1 (collision/inertial dominated)."
+    },
+    "kinetic_share_crossing": {
+      "crossing_threshold": 0.5,
+      "committed_r2_value": 5787.037037037037,
+      "committed_r2_source": "benchmarks/DEM-SHEAR-CAMPBELL-R2/verdict.json (m30285, PASS: kappa_c=5787 in the dilute branch at phi~0.22)",
+      "max_share_in_this_sweep": 0.37595810446094113,
+      "max_share_phi_in_this_sweep": 0.4,
+      "note": "At the task's phi levels {0.4,0.5,0.55,0.6} the kinetic share at kappa=5787 (gdot=1) is 0.10-0.29 and rises to 0.29-0.38 at kappa=22.6 (gdot=16) -- it does NOT cross 0.5 in this range.  The order-parameter crossing (kappa_c=5787) lives in the dilute branch at phi~0.22 (committed R2)."
+    }
+  },
+  "reference_anchors": {
+    "bagnold_inertial_branch": {
+      "quantity": "bagnold_exponent_n",
+      "value": 2.0,
+      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract (inertial branch): tau ~ rho d^2 gdot^2 => n = 2"
+    },
+    "haff_cooling": {
+      "quantity": "cooling_exponent",
+      "value": -2.0,
+      "source": "Haff (1983) JFM 132:401; Jenkins & Savage (1983) JFM 130:187"
+    },
+    "mu_i": {
+      "quantity": "mu_s",
+      "value": 0.38,
+      "source": "GDR MiDi (2004) JFM 504:275; Jop et al. (2006) Nature 441:727"
+    }
+  },
+  "error_judgment": {
+    "vs_bagnold_inertial_n2": [
+      {
+        "phi": 0.4,
+        "n": 1.6704227747131193,
+        "rel_error_vs_2": 0.16478861264344036,
+        "within_3pct": 0
+      },
+      {
+        "phi": 0.5,
+        "n": 1.6007481183643997,
+        "rel_error_vs_2": 0.19962594081780016,
+        "within_3pct": 0
+      },
+      {
+        "phi": 0.55,
+        "n": 1.5591743217632292,
+        "rel_error_vs_2": 0.22041283911838538,
+        "within_3pct": 0
+      },
+      {
+        "phi": 0.6,
+        "n": 1.362626336073505,
+        "rel_error_vs_2": 0.31868683196324754,
+        "within_3pct": 0
+      }
+    ],
+    "vs_r4_elastic_n0.217": [
+      {
+        "phi": 0.4,
+        "n": 1.6704227747131193,
+        "rel_error_vs_r4_0.217": 6.697800805129582
+      },
+      {
+        "phi": 0.5,
+        "n": 1.6007481183643997,
+        "rel_error_vs_r4_0.217": 6.376719439467279
+      },
+      {
+        "phi": 0.55,
+        "n": 1.5591743217632292,
+        "rel_error_vs_r4_0.217": 6.185135123332853
+      },
+      {
+        "phi": 0.6,
+        "n": 1.362626336073505,
+        "rel_error_vs_r4_0.217": 5.279384037205092
+      }
+    ],
+    "summary": "The sweep's n(phi) rises from 1.36 (phi=0.6) to 1.67 (phi=0.4), i.e. the rate exponent moves from the elastic branch (R4's n=0.217 at phi=0.80) toward the Bagnold inertial branch (n=2) as the concentration falls.  None of the four levels reaches n=2 within 3% -- the inertial branch is only reached at phi<=0.05 (R1B, n=1.70, 15% band). The honest-FAIL boundary is the coincidence/overlap wall: at every phi the high-gamma_dot rung (kappa<~23) approaches the mean-overlap gate (0.12), and at phi=0.80 (R4) it blocks the inertial branch outright."
+  },
+  "run_script_sha256": "949158c18560c742f4b46af10c8af697e5c78c589a60ba6f7850b305d1ba2f4c",
+  "run_script": "papers/tensordem-granular-verification/bagnold_phi_sweep.py"
+}
