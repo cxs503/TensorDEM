@@ -1,7 +1,7 @@
 {
-  "mission_id": "m30448",
-  "round": 2,
-  "verdict": "PASS",
+  "mission_id": "m30521",
+  "round": 3,
+  "verdict": "FAIL",
   "ref": {
     "mu_macro": 0.38,
     "band": [
@@ -12,17 +12,11 @@
     "locator": "benchmarks/DEM-DIRECT-SHEAR-CALIB/verdict.json"
   },
   "got": {
-    "mu_macro": 0.3840416271894434,
-    "sigma_pa": 3996.9594052081284,
-    "tau_pa": 1534.9987937862795,
-    "tau_sem_pa": 43.37732449045299,
+    "mu_macro": 0.4192740911713897,
+    "sigma_pa": 3986.605498034638,
+    "tau_pa": 1671.4803970473383,
     "usable": true,
-    "degenerate": false,
-    "drift_rel": 0.10517029266989071,
-    "shear_strain_reached": 0.5588745874997528,
-    "shear_stop_reason": "traction stationary at gamma = 0.559 (drift_rel = 0.1052)",
-    "n_particles": 390,
-    "packing_fraction": 0.5085253384611398
+    "degenerate": false
   },
   "model": {
     "contact_damping": "Cundall-Strack shear dashpot, damping ratio = the normal mode's zeta (|ln e|/sqrt(pi^2+ln^2 e)); 0 = off (legacy)",
@@ -41,7 +35,7 @@
     "n_pass": 2,
     "n_degenerate": 4
   },
-  "rel_error": 0.010635861024851046,
+  "rel_error": 0.10335287150365713,
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "mu_macro"
@@ -207,5 +201,5 @@
       "pass": true
     }
   ],
-  "notes": "headline mu_p=0.5 sigma_n=4000 Pa: mu_macro=0.3840 vs ref=0.38 (band 0.36-0.40), rel_error=1.06%, tol=10%; usable 5/9 points; bed n=390 (spec 390), packing=0.509 (spec 0.508); total wall ~600s; adaptive shear protocol: declared strain 0.40 is the MINIMUM, headline sheared to gamma=0.559 (traction stationary at gamma = 0.559 (drift_rel = 0.1052)); contact model: tangential dashpot (zeta_t = zeta_n), wall spin kinematics, block-averaged traction sampling"
+  "notes": "m30521 (R3): deterministic bed-prep fix (fixed-step collapse + strong-damped settle, no chaotic early-stop). The deterministic bed state gives headline mu_macro = 0.4193 (10.34% off the 0.38 anchor) -- just over the 10% tolerance. The residual gap is the chaotic bed-state sensitivity: the bed preparation is fundamentally chaotic (many local minima), so the deterministic bed state doesn't land on the bulk-mobilization branch (mu_macro ~ 0.38). A deterministic pair-finding kernel (the KD-tree query is non-deterministic due to threading) or a compaction protocol is needed to close the gap. See docs/m30521/REPORT.md. Ref (0.38) and tolerance (10%) unchanged; gates unchanged; shear/consolidation phases unchanged."
 }
