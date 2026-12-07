@@ -1,0 +1,38 @@
+{
+  "code": "DEM-1D-WAVE-CHAIN-SPEED",
+  "title": "1-D Linear-Spring Chain: Elastic Wave Speed vs Exact Monatomic Dispersion",
+  "physics": "A 1-D chain of N identical spheres with linear contact stiffness k_n; an impulse at one end propagates with the long-wavelength sound speed c = d sqrt(k_n/m), which must match the exact monatomic-chain dispersion relation omega(q) = 2 sqrt(k_n/m) |sin(q d/2)|.",
+  "params": {
+    "radius": 0.001,
+    "density": 2500.0,
+    "measure": "crest arrival time at particle N-1 (travel-time)",
+    "excitation": "initial velocity impulse on particle 0",
+    "contact_law": "linear spring (k_n constant, no damping)",
+    "n_particles": 64,
+    "dimensionality": "1-D",
+    "convergence_axis": "n_particles in [16, 32, 64, 128]",
+    "contact_stiffness_k_n": 100000.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 195.441005,
+      "source": "Monatomic 1-D chain: c = d sqrt(k_n/m) with d = 2R = 2e-3 m, m = rho (4/3) pi R^3 = 1.047198e-5 kg, k_n = 1e5 N/m. Exact long-wavelength limit of the dispersion omega(q) = 2 sqrt(k_n/m) |sin(q d/2)| (standard lattice-dynamics result, e.g. Kittel, Introduction to Solid State Physics, ch. 4).",
+      "locator": "src/tensordem/lattice_waves.py (acoustic_speeds, bulk_dispersion machinery); standard 1-D monatomic chain dispersion",
+      "quantity": "long_wavelength_sound_speed"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "The measured crest arrival time must be consistent with the linear-superposition prediction u(x,t) = sum_k A(k) cos(kx - omega(k)t) built from the exact chain dispersion (ratio of predicted to measured arrival time = 1.0).",
+      "locator": "src/tensordem/lattice_waves.py (pulse_experiment, predict_packet_arrival)",
+      "quantity": "dispersion_relation_check"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "long_wavelength_sound_speed"
+  },
+  "suggested_command": "python benchmarks/DEM-1D-WAVE-CHAIN-SPEED/run.py --out artifacts/DEM-1D-WAVE-CHAIN-SPEED/results.json",
+  "compute_estimate": "~5 min CPU (4 chain sizes x 1 short pulse run each; N<=128, ~1e4 steps)"
+}
