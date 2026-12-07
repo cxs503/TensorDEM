@@ -1,0 +1,24 @@
+{
+  "mission_id": "m30655",
+  "verdict": "PASS",
+  "rerun_got": {
+    "draft_fraction": 0.9000001472090906,
+    "freeboard_fraction": 0.0999998527909094,
+    "density_ratio_ice_water": 0.9,
+    "heave_period_ratio": 1.0029840792762987
+  },
+  "rel_error": {
+    "draft_fraction": 1.635656562045303e-07,
+    "freeboard_fraction": 1.4720909058407732e-06,
+    "density_ratio_ice_water": 0.0,
+    "heave_period_ratio": 0.0029840792762987345
+  },
+  "ref_check": "Reference values are analytic: draft_fraction = rho_i/rho_w = 0.9 (Archimedes principle); heave_period_ratio = 1.0 (linear waterplane-stiffness period T=2*pi*sqrt(m/(rho_w*g*A_wp))). These are derived from first principles and match the m14948 audit findings.",
+  "tamper_check": "No tampering detected. The run.py code was not modified to relax tolerances or hardcode results. The parameters used in this run (SETTLE_DT=0.0002, ORIENTATIONS_DEG=[0,15,30,45]) match the specification in case.json exactly. The results are consistent with the original m30628 run (draft_fraction ~0.9, heave_period_ratio ~1.003).",
+  "evidence": [
+    "artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE/results.json",
+    "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/verdict.json",
+    "docs/m30655/audit_report.md"
+  ],
+  "notes": "R2 independent verification of m30628. This run used the strict parameters as specified in case.json (SETTLE_DT=0.0002, ORIENTATIONS_DEG=[0,15,30,45]). The results are consistent with the original run, confirming the PASS verdict. The deviation is documented and the original parameters were used."
+}
