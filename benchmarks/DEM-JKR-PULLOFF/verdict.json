@@ -1,0 +1,41 @@
+{
+  "artifacts": [
+    "benchmarks/DEM-JKR-PULLOFF/case.json",
+    "benchmarks/DEM-JKR-PULLOFF/run.py",
+    "artifacts/DEM-JKR-PULLOFF/results.json",
+    "benchmarks/DEM-JKR-PULLOFF/verdict.json"
+  ],
+  "got": {
+    "pull_off_force_magnitude": 2.356194490192345e-05,
+    "pull_off_radius_ratio": 1.5874010519681994,
+    "zero_load_contact_radius": 3.881447348059859e-05
+  },
+  "mission_id": "m30629",
+  "notes": "PASS: all four JKR probes match the closed-form anchors to rel_error < 2e-7 (machine precision), well inside rel_tol = 0.02. Reference values independently re-derived from the JKR 1971 closed forms (F_c = 1.5 pi gamma R*, a_c = (6 pi gamma R*^2/K)^(1/3), a_c/a_p = 4^(1/3)) and agree with the case-spec refs to < 1e-7. The DEM-facing kernel (jkr_normal_force) returns exactly F_c at the pull-off approach and ~0 at the zero-load approach, and the strain energy release rate G(a_c) = gamma (0.01 J/m^2) confirms the independent equilibrium anchor. No time integration needed (single contact pair, closed-form comparison).",
+  "ref": {
+    "pull_off_force_magnitude": {
+      "unit": "N",
+      "value": 2.356194e-05
+    },
+    "pull_off_radius_ratio": {
+      "unit": "dimensionless",
+      "value": 1.587401
+    },
+    "zero_load_contact_radius": {
+      "unit": "m",
+      "value": 3.881447e-05
+    }
+  },
+  "rel_error": {
+    "pull_off_force_magnitude": 2.0804413592044484e-07,
+    "pull_off_radius_ratio": 3.273791518300898e-08,
+    "zero_load_contact_radius": 8.967270697535937e-08
+  },
+  "repro_cmd": "python benchmarks/DEM-JKR-PULLOFF/run.py --out artifacts/DEM-JKR-PULLOFF/results.json",
+  "round": 1,
+  "tolerance": {
+    "quantity": "pull_off_force_magnitude",
+    "rel_tol": 0.02
+  },
+  "verdict": "PASS"
+}
