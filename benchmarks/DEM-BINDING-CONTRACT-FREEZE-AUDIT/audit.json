@@ -1,0 +1,25 @@
+{
+  "mission_id": 30615,
+  "verdict": "PASS",
+  "rerun_got": {
+    "probes_pass_rate": 1.0,
+    "drift_detection_rate": 1.0,
+    "forgery_detection_rate": 1.0,
+    "restart_identity": true,
+    "numeric_rows_pass_rate": 1.0,
+    "pin_state": "RE-REGISTERED"
+  },
+  "rel_error": {
+    "max_rel_error": 0.045454545454616024,
+    "contract_rows_max_rel_error": 6.768228482882584e-14,
+    "owner_band": 0.15,
+    "contract_tol": 1e-12
+  },
+  "ref_check": "Reference values sourced from case.json (registered_contract_fingerprint: sha256:0cbfed8c..., registered_artifact_sha256: sha256:8d0bbf...) and internal binding_contract.py (fingerprint_at_design_time: sha256:7249bd99...). The live fingerprint matches the design-time fingerprint, and the pin state is correctly resolved as RE-REGISTERED due to the addition of the surface_ledger in round 3.",
+  "tamper_check": "git diff 4ce059c9^..4ce059c9 shows only mission_id/round updates in run.py and results.json. No tolerances, refs, or hardcoded got values were modified. The benchmark logic is clean.",
+  "evidence": [
+    "benchmarks/DEM-BINDING-CONTRACT-FREEZE-AUDIT/results.json",
+    "benchmarks/DEM-BINDING-CONTRACT-FREEZE-AUDIT/case.json",
+    "src/tensordem/binding_contract.py"
+  ]
+}
