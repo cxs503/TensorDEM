@@ -130,6 +130,7 @@ def measure(sim: IceDEM3D) -> dict:
     F_tool = float((4.0 / 3.0) * E_STAR * math.sqrt(R_EFF) * max(ov_tool, 0.0) ** 1.5)
     return {
         "delta_m": delta,
+        "tool_reaction_N": float(sim.last_reaction[2]),
         "F_wall_N": F_bottom,
         "F_tool_N": F_tool,  # Reconstructed diagnostic at the post-step position.
 
