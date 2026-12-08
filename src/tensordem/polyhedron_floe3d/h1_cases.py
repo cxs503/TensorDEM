@@ -106,17 +106,20 @@ def buoyancy_equilibrium_case(*, footprint_area: float = 0.36,
                          record=False)
     system.record_initial_energy()
 
+    if min(max_steps, settle_window, windows) < 1:
+        raise ValueError("max_steps, settle_window and windows must be positive")
     history: List[Dict[str, float]] = []
     quiet = 0
     steps = 0
     for steps in range(1, int(max_steps) + 1):
         system.step()
-        if steps % max(1, settle_window // 20) == 0:
+        if steps % max(1, settle_window // 20) == 0 or steps == max_steps:
             history.append({
                 "t": float(system.time),
                 "z": float(body.position[2]),
                 "vz": float(body.velocity[2]),
                 "submerged_fraction": _submerged_fraction(system, body),
+                "draft_m": -float(body.world_vertices()[:, 2].min()),
             })
         if abs(float(body.velocity[2])) < settle_tol:
             quiet += 1
@@ -135,8 +138,8 @@ def buoyancy_equilibrium_case(*, footprint_area: float = 0.36,
     analytic_fraction = rho_ice / rho_water
     analytic_draft = analytic_fraction * thickness
     # geometric draft measured from the body: distance from the bottom face to z = 0
-    bottom = float(body.world_vertices()[:, 2].min())
-    draft = -bottom
+    draft = float(np.mean([h["draft_m"] for h in tail]))
+    settled = quiet >= settle_window
     rel_err_fraction = abs(fraction - analytic_fraction) / analytic_fraction
     rel_err_draft = abs(draft - analytic_draft) / analytic_draft
 
@@ -161,6 +164,11 @@ def buoyancy_equilibrium_case(*, footprint_area: float = 0.36,
             "submerged_fraction": fraction,
             "submerged_fraction_std_settled": v_drag,
             "draft_m": draft,
+            "draft_final_m": -float(body.world_vertices()[:, 2].min()),
+            "settled": settled,
+            "sample_count": len(tail),
+            "sample_start_s": tail[0]["t"],
+            "sample_end_s": tail[-1]["t"],
             "z_centroid_settled_m": z_settled,
             "steps": steps,
             "sim_time_s": float(system.time),
@@ -171,7 +179,7 @@ def buoyancy_equilibrium_case(*, footprint_area: float = 0.36,
             "rel_err_draft": rel_err_draft,
         },
         "tolerance": tolerance,
-        "passed": bool(rel_err_fraction <= tolerance and rel_err_draft <= tolerance),
+        "passed": bool(settled and rel_err_fraction <= tolerance and rel_err_draft <= tolerance),
         "history": history,
     }
 

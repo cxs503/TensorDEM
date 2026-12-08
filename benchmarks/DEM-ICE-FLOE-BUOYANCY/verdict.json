@@ -1,25 +1,25 @@
 {
  "mission_id": 29767,
  "round": 1,
- "verdict": "PASS",
+ "verdict": "FAIL",
  "ref": {
   "freeboard_fraction": 0.1,
   "draft_fraction": 0.9
  },
  "got": {
   "freeboard_fraction": 0.10007184922803813,
-  "draft_fraction": 0.9000302868305324,
+  "draft_fraction": 0.8999281507719614,
   "submerged_fraction": 0.8999281507719619,
-  "draft_m": 0.10800363441966389,
-  "z_centroid_settled_m": -0.04799137809263535,
+  "draft_m": 0.10799137809263537,
+  "z_centroid_settled_m": -0.047991378092635296,
   "steps": 2927,
   "sim_time_s": 1.4634999999998943,
   "settled": true,
-  "settle_std": 0.000136256610849505
+  "settle_std": 0.00013625661084950194
  },
  "rel_error": {
   "freeboard_fraction": 0.0007184922803812888,
-  "draft_fraction": 3.365203392490122e-05
+  "draft_fraction": 7.983247559844525e-05
  },
  "tolerance": {
   "rel_tol": 0.05,
@@ -30,5 +30,5 @@
   "benchmarks/DEM-ICE-FLOE-BUOYANCY/artifacts/results.json",
   "benchmarks/DEM-ICE-FLOE-BUOYANCY/artifacts/relaxation.png"
  ],
- "notes": "Ref checked: Archimedes, ratio 0.9 -> draft 0.9 / freeboard 0.1 (docs/H1_BROKEN_ICE_DEM.md); spec values confirmed correct. Spec density_ratio=0.9 enforced exactly (rho 922.5/1025); the suggested_command's repo defaults (917/1025=0.8946) would give a 5.4% freeboard error vs the spec ref and were therefore not used. Spec dt/steps (1e-4/1000 = 0.1 s) < one heave period (~0.65 s): fixed-budget run does not settle (see sensitivity); verdict is on the settle-criterion run, which is the suggested_command mechanism."
+ "notes": "Ref checked: Archimedes, ratio 0.9 -> draft 0.9 / freeboard 0.1 (docs/H1_BROKEN_ICE_DEM.md); spec values confirmed correct. Spec density_ratio=0.9 enforced exactly (rho 922.5/1025); the suggested_command's repo defaults (917/1025=0.8946) would give a 5.4% freeboard error vs the spec ref and were therefore not used. Spec dt/steps (1e-4/1000 = 0.1 s) < one heave period (~0.65 s): the registered budget must also reach equilibrium for an overall PASS."
 }
