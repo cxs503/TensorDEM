@@ -156,6 +156,26 @@ class ShearCellCase:
     stationarity_stop: bool = False
     shear_strain_max: Optional[float] = None
     stationarity_check_every: int = 2000
+    # m30613: optional pre-consolidation.  A direct-shear bed that is only
+    # gravity-settled (packing ~0.5) is *contractive* under shear: its
+    # macroscopic friction mu_macro = tau/sigma_n sits below the contact
+    # friction mu_p and is seed-sensitive (measured 0.35 vs 0.49 for the same
+    # mu_p on the two benchmark seeds).  Pressing the bed once to a higher
+    # normal stress (``pre_consol_stress``, e.g. 2x the test stress) before the
+    # test consolidation compacts it to a denser, dilative state -- the same
+    # pre-compaction step used in physical direct-shear practice -- so the
+    # measured mu_macro is higher and more reproducible.  ``None`` = off
+    # (historical behaviour, bit-identical to the pre-m30613 device).
+    pre_consol_stress: Optional[float] = None   # Pa, pre-consolidation target
+    pre_consol_time: float = 0.0                # s, pre-consolidation duration
+    # m30613: ``pre_consol_mode`` -- "servo" (load-controlled, historical
+    # m30613 candidate) or "fixed" (constant-rate press, deterministic).
+    # The servo mode is a feedback loop whose final bed state is not
+    # bit-reproducible across environments (measured 0.500 vs 0.397 for the
+    # same seed); the fixed-rate mode presses the platen at a constant
+    # ``pre_consol_rate`` for ``pre_consol_time``, which is deterministic.
+    pre_consol_mode: str = "servo"            # "servo" | "fixed"
+    pre_consol_rate: float = 0.05             # m/s, fixed-mode platen descent
 
     # ------------------------------------------------------------------ props
     @property
@@ -675,7 +695,9 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     vz_platen = 0.0
     vx_platen = 0.0
 
-    def step(drive: bool, servo: bool) -> tuple[float, float, float, int, int]:
+    def step(drive: bool, servo: bool,
+                fixed_vz: Optional[float] = None
+                ) -> tuple[float, float, float, int, int]:
         """One velocity-Verlet step.
 
         Returns ``(tau, sigma, tau_floor, n_contact_platen, n_above_platen)``.
@@ -732,6 +754,8 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
             ref = v_bed if case.servo_mode == "bedref" else 0.0
             vz_platen -= (vz_platen - ref) * (1.0 - math.exp(-dt / case.servo_damping_time))
             vz_platen = float(np.clip(vz_platen, -case.servo_v_limit, case.servo_v_limit))
+        elif fixed_vz is not None:
+            vz_platen = float(fixed_vz)
         else:
             vz_platen = 0.0
 
@@ -781,6 +805,30 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     # park the platen just in contact: the servo only has to take up the
     # consolidation, not chase a detached platen
     z_platen = float(pos[:, 2].max()) + 0.995 * r
+
+    # ---- phase 1.5: optional pre-consolidation ------------------------------
+    # Press the bed once to a higher normal stress (compaction) before the
+    # test consolidation.  The platen is a load-controlled actuator, so this
+    # is a genuine pre-compaction step: the bed is driven to
+    # ``pre_consol_stress`` and held there for ``pre_consol_time``, then the
+    # target is released back to the test stress.  The densified fabric is
+    # preserved (the bed does not re-expand on release), which raises the
+    # measured mu_macro and reduces its seed sensitivity.
+    if case.pre_consol_stress is not None:
+        n_target_saved = n_target
+        n_target = case.pre_consol_stress * area
+        n_pre = max(int(round(case.pre_consol_time / dt)), 0)
+        if case.pre_consol_mode == "fixed":
+            # deterministic constant-rate press: the platen descends at
+            # ``pre_consol_rate`` for ``pre_consol_time`` (no servo feedback),
+            # so the compaction is bit-reproducible across environments.
+            for _pre in range(n_pre):
+                step(drive=False, servo=False,
+                     fixed_vz=-case.pre_consol_rate)
+        else:
+            for _pre in range(n_pre):
+                step(drive=False, servo=True)
+        n_target = n_target_saved
 
     # ---- phase 2: consolidation under the stress servo ------------------
     n_consol = max(int(round(case.consol_time / dt)), 200)

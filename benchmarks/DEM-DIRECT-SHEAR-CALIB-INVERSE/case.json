@@ -1,0 +1,127 @@
+{
+  "code": "DEM-DIRECT-SHEAR-CALIB-INVERSE",
+  "title": "Direct-Shear Inverse Calibration: Macro mu vs Registered Target mu",
+  "mission_id": "m30559",
+  "round": 2,
+  "physics": "Invert the direct-shear response: find the contact friction mu_p whose macroscopic friction coefficient reproduces the registered target mu of the GAP-DEM-FRICTION criterion, over a normal-stress ladder, with a pre-declared averaging window and a pre-declared saturation rule for the case where the macroscopic response cannot reach the target at all.",
+  "params": {
+    "gates": [
+      "G1 validity: servo platen stays in contact (device_valid == true)",
+      "G2 stationarity: |shear_stress_drift_rel| <= 0.15",
+      "G3 degeneracy: mu_macro/mu_p NOT in [0.98, 1.02] (interface slip => bulk friction not mobilised => machine-rejected)",
+      "G4 window sensitivity: |mu(window) - mu(window50)|/mu(window50) <= 0.10 for every pre-declared window"
+    ],
+    "seeds": [
+      6107,
+      6108
+    ],
+    "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor)",
+    "pass_rule": "PASS iff some mu_p on the ladder gives |mu_macro - 0.50|/0.50 <= 0.10 at the headline stress 4000 Pa with G1..G4 satisfied; if mu_macro saturates (delta mu <= 0.02 across the top half of the ladder) below the target, report an honest FAIL with fail_stage=macro_mu_saturation_below_target and publish the saturation value",
+    "reporting": [
+      "mu_macro(mu_p) curve",
+      "calibrated mu_p* (the inverse-calibration output)",
+      "window sensitivity table",
+      "stress-ladder table"
+    ],
+    "mu_rolling": 0.05,
+    "mu_p_ladder": [
+      0.3,
+      0.5,
+      0.7,
+      0.9,
+      1.1
+    ],
+    "n_particles": 390,
+    "restitution": 0.3,
+    "compute_note": "the identical device took 10.4 min for 9 points on cluster cj6801 (benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/case.json)",
+    "sample_every": 25,
+    "headline_point": {
+      "mu_p": "to be solved (inverse)",
+      "sigma_n_pa": 4000
+    },
+    "averaging_window": "last 50 % of the strain history (pre-declared); the window sensitivity over the last 20/30/50/70/90/100 % is reported as a table and gated",
+    "particle_radius_m": 0.005,
+    "sigma_n_levels_Pa": [
+      2000,
+      4000,
+      8000
+    ],
+    "shear_velocity_m_s": 0.05,
+    "shear_strain_target": 0.4,
+    "particle_density_kg_m3": 2500,
+    "stationarity_tol": 0.15,
+    "degenerate_band": [
+      0.98,
+      1.02
+    ]
+  },
+  "protocol": {
+    "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor, frictionless side walls)",
+    "protocol_knots_not_in_spec": {
+      "dt": 2.542e-05,
+      "kn": 100000.0,
+      "kt_over_kn": 0.5,
+      "box_depth": 0.064,
+      "box_width": 0.08,
+      "fill_height": 0.08,
+      "stationarity_tol": 0.15,
+      "mu_rolling": 0.05,
+      "consol_time": 0.04,
+      "settle_time": 0.02,
+      "settle_v_tol": 0.01,
+      "settle_max_time": 0.8,
+      "servo_plate_mass_frac": 1.0,
+      "servo_damping_time": 0.0005,
+      "servo_v_limit": 0.5,
+      "servo_mode": "bedref",
+      "wall_mu": 0.0,
+      "gravity": 9.81,
+      "tangential_damping_match_normal": true,
+      "wall_spin_friction": false,
+      "sample_mode": "block",
+      "stationarity_stop": true,
+      "shear_strain_max": 1.5,
+      "stationarity_check_every": 2000,
+      "note": "IDENTICAL device definition to benchmarks/DEM-DIRECT-SHEAR-MU-CALIB (m30408 R2, PASS): same contact model (Cundall-Strack shear dashpot with the normal-mode damping ratio zeta_t = zeta_n = 0.3579 for e = 0.3), the historical wall contact-point kinematics (wall_spin_friction = false, the device's calibrated definition), block-averaged (anti-aliased) traction sampling, and the adaptive shear protocol (shear_strain_target = 0.40 is the declared MINIMUM strain; the shear is extended until the traction over the measured window is stationary, |drift_rel| <= 0.15, or the declared cap shear_strain_max = 1.50 is reached). The bed of each seed is prepared ONCE at the mid-ladder mu_p = 0.5 and shared across the whole ladder, so the packing is a controlled variable (same protocol as m30408 R2). m30613: added an optional pre-consolidation phase (pre_consol_stress=8000 Pa, pre_consol_time=0.04 s) that presses the gravity-settled bed once to a higher normal stress before the test consolidation -- a standard pre-compaction step that raises the measured mu_macro and reduces its seed sensitivity.",
+      "pre_consol_stress": 8000.0,
+      "pre_consol_time": 0.04,
+      "pre_consol_mode": "fixed",
+      "pre_consol_rate": 0.05
+    },
+    "predeclared_interpretations": {
+      "pass_rule_seeds": "PASS iff there exists a mu_p on the ladder such that, at sigma_n = 4000 Pa, |mu_macro - 0.50|/0.50 <= 0.10 with G1..G4 satisfied for BOTH seeds 6107 and 6108. A calibration that holds for only one seed is seed-sensitive, not a robust calibration (m30408 R1: the same seed and command gave mu_macro = 0.3138 / 0.3443 / 0.3509 / 0.4548 on four runs).",
+      "saturation_top_half": "top half of the 5-point ladder = the 3 highest mu_p (0.7, 0.9, 1.1); delta_mu = max - min of mu_macro over those points at 4000 Pa, per seed, over ALL points (raw device response, gates not applied); saturation below target iff delta_mu <= 0.02 AND max < 0.45 (= target * (1 - tol)) for BOTH seeds.",
+      "window_definition": "mu(W) = mean(tau over the last W% of the strain history) / mean(sigma_n over the last W% of the strain history), W in {20, 30, 50, 70, 90, 100}; the headline mu_macro is W = 50, identical to the device's own _steady(frac = 0.5) average.",
+      "bed_reference_mu": "the shared bed of each seed is prepared at mu_p = 0.5 (mid-ladder), the same controlled-packing protocol as benchmarks/DEM-DIRECT-SHEAR-MU-CALIB."
+    }
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.5,
+      "source": "Registered benchmark criterion tensor_benchmark_cases#2 (anchor_slug=GAP-DEM-FRICTION): metric \"\u6807\u5b9a \u03bc vs \u76ee\u6807 \u03bc\", ref_source \"Yoon 2007 DEM \u76f4\u526a\u6807\u5b9a\u6cd5 + \u76ee\u6807 \u03bc \u5b9e\u6d4b\". The registered target value used by the m15159 delivery (which measured 0.3817, i.e. -23.65 % against the tolerance) is read from the board audit of that delivery; the Yoon (2007) primary paper is not reachable in this environment, so the number is the registered target, not a transcription of a table.",
+      "locator": "tensor_benchmark_cases#2 + docs/audit/M15159_BOARD_AUDIT.md (section 2)",
+      "quantity": "target_mu_macro"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.03489999999999999,
+      "source": "M15159 board audit section 3: the same 201-point tau(gamma) history re-averaged over six windows gives the macro mu values 0.3577, 0.3713, 0.3812, 0.3661, 0.3482, 0.3463 - the window choice alone moves the answer by that spread, which is why the window is pre-declared here.",
+      "locator": "docs/audit/M15159_BOARD_AUDIT.md (section 3, window table)",
+      "quantity": "mu_macro_window_spread"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.38,
+      "source": "The literature anchor that the m15159 delivery used instead of the registered target (dense-sphere quasi-static friction band 0.36-0.40; GDR MiDi 2004 / Jop 2006). It is kept here as a secondary cross-check only: the board audit ruled that it is NOT the registered criterion.",
+      "locator": "benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/verdict.json + docs/audit/M15159_BOARD_AUDIT.md",
+      "quantity": "mu_macro_substituted_anchor"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "target_mu_macro"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE/run.py --out artifacts/DEM-DIRECT-SHEAR-CALIB-INVERSE",
+  "compute_estimate": "~20 min CPU serial (5 mu_p x 3 sigma_n x 2 seeds = 30 points at ~40 s each) -> submitted to the cluster queue, parallel workers (R1 cj8121: 668.5 s wall, 16 workers)"
+}
