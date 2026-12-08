@@ -1,0 +1,67 @@
+{
+  "tag": "quick",
+  "case": {
+    "seed": 6107,
+    "mu_p": 0.5,
+    "mu_rolling": 0.05,
+    "sigma_target_pa": 4000.0,
+    "kn": 100000.0,
+    "kt_ratio": 0.5,
+    "restitution": 0.3,
+    "shear_velocity": 0.05,
+    "timestep_s": 2.542e-05,
+    "shear_strain_target": 0.4,
+    "shear_strain_reached": 0.4317745875000393,
+    "shear_stop_reason": "traction stationary at gamma = 0.432 (drift_rel = 0.0009)",
+    "tangential_damping_ratio": 0.0,
+    "tangential_damping_match_normal": true,
+    "wall_spin_friction": false,
+    "sample_mode": "block",
+    "box_width": 0.08,
+    "box_depth": 0.064,
+    "fill_height": 0.08,
+    "radius": 0.005,
+    "density": 2500
+  },
+  "bed": {
+    "n_particles": 390,
+    "steps": 31963,
+    "packing_fraction": 0.5073061075109501,
+    "bed_top_m": 0.07361821471204305
+  },
+  "level": {
+    "sigma_target_pa": 4000.0,
+    "sigma_pa": 3983.3459036946965,
+    "sigma_rel_err": -0.00416352407632592,
+    "tau_pa": 1505.46635739684,
+    "tau_sem_pa": 79.25422063508975,
+    "mu_macro": 0.3779401522726073,
+    "mu_over_mu_p": 0.7558803045452146,
+    "drift_rel": 0.0009131962362476213,
+    "tau_floor_pa": -398.49423219002733,
+    "tau_platen_vs_floor_rel": 1.2646981981577317,
+    "n_particles": 390,
+    "total_steps": 58714,
+    "window_table": {
+      "20": 0.384884679954673,
+      "30": 0.3588832514850891,
+      "50": 0.3779401522726073,
+      "70": 0.3828206502480705,
+      "90": 0.3737253936302337,
+      "100": 0.36493883180961556
+    },
+    "g1_platen_contact": true,
+    "g2_stationarity": true,
+    "g3_degeneracy": true,
+    "g4_window": true,
+    "device_valid": true,
+    "device_invalid_reason": "",
+    "usable": true,
+    "reject_reasons": []
+  },
+  "secs": {
+    "bed": 131.4553587436676,
+    "shear": 136.94482898712158,
+    "total": 268.4007189273834
+  }
+}
