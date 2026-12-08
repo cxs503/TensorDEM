@@ -1,0 +1,86 @@
+{
+  "case": "DEM-1D-WAVE-CHAIN-SPEED",
+  "params": {
+    "radius": 0.001,
+    "density": 2500.0,
+    "measure": "crest arrival time at particle N-1 (travel-time)",
+    "excitation": "initial velocity impulse on particle 0",
+    "contact_law": "linear spring (k_n constant, no damping)",
+    "n_particles": 64,
+    "dimensionality": "1-D",
+    "convergence_axis": "n_particles in [16, 32, 64, 128]",
+    "contact_stiffness_k_n": 100000.0
+  },
+  "derived": {
+    "mass_kg": 1.0471975511965977e-05,
+    "spacing_m": 0.002,
+    "dt_s": 6.864684246478267e-07,
+    "v_imp_m_per_s": 1.0,
+    "packet_width_particles": 3.0,
+    "c_ref_computed_m_per_s": 195.441004761168
+  },
+  "ref": {
+    "long_wavelength_sound_speed_m_per_s": 195.441005,
+    "dispersion_relation_check": 1.0
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "long_wavelength_sound_speed"
+  },
+  "sizes": {
+    "16": {
+      "n_particles": 16,
+      "travel_time_s": 0.00015349900619197326,
+      "t_end_s": 0.00024559840990715724,
+      "steps": 358,
+      "crest_arrival_s": 0.00016596823946802205,
+      "measured_speed_m_per_s": 180.75747562400488,
+      "rel_error_speed": 0.0751302376648473,
+      "predicted_arrival_s": 0.00016563961565852685,
+      "arrival_ratio_pred_over_meas": 0.9980199596588568,
+      "rel_error_arrival_ratio": 0.0019800403411431855
+    },
+    "32": {
+      "n_particles": 32,
+      "travel_time_s": 0.0003172312794634114,
+      "t_end_s": 0.0005075700471414583,
+      "steps": 739,
+      "crest_arrival_s": 0.000333029363805928,
+      "measured_speed_m_per_s": 186.16976981083965,
+      "rel_error_speed": 0.0474375117015896,
+      "predicted_arrival_s": 0.00033271160425826053,
+      "arrival_ratio_pred_over_meas": 0.9990458512605733,
+      "rel_error_arrival_ratio": 0.0009541487394266746
+    },
+    "64": {
+      "n_particles": 64,
+      "travel_time_s": 0.0006446958260062877,
+      "t_end_s": 0.0010315133216100604,
+      "steps": 1503,
+      "crest_arrival_s": 0.0006655092715822147,
+      "measured_speed_m_per_s": 189.32869214645405,
+      "rel_error_speed": 0.03127446372977506,
+      "predicted_arrival_s": 0.0006652023351545131,
+      "arrival_ratio_pred_over_meas": 0.9995387946632631,
+      "rel_error_arrival_ratio": 0.0004612053367368807
+    },
+    "128": {
+      "n_particles": 128,
+      "travel_time_s": 0.0012996249190920402,
+      "t_end_s": 0.0020793998705472645,
+      "steps": 3029,
+      "crest_arrival_s": 0.0013270727229535578,
+      "measured_speed_m_per_s": 191.39870453722602,
+      "rel_error_speed": 0.020682968903489418,
+      "predicted_arrival_s": 0.0013267776617295428,
+      "arrival_ratio_pred_over_meas": 0.9997776600943479,
+      "rel_error_arrival_ratio": 0.0002223399056521247
+    }
+  },
+  "verdict": "PASS",
+  "headline_size": "128",
+  "pass": {
+    "long_wavelength_sound_speed": true,
+    "dispersion_relation_check": true
+  }
+}

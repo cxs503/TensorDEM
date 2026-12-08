@@ -5,7 +5,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-def check(run):
+def check(run, *, force_limit=.10, time_limit=.05):
     parameters = {"part2_n_particles": 64, "radius": .001, "density": 2500.,
                   "young_modulus": 2e11, "poisson_ratio": .30, "impact_velocity": 1.}
     if any(run["params"][k] != v for k, v in parameters.items()):
@@ -28,14 +28,17 @@ def check(run):
             raise ValueError("Unexpected contact index.")
         force_error = abs(observed["first_peak_force_N"]/target["force_N"] - 1)
         time_error = abs(observed["t_arrival_s"]/target["time_s"] - 1)
-        results.append(dict(e=e, force_error=force_error, time_error=time_error,
-                            passed=force_error <= .10 and time_error <= .05))
+        results.append(dict(e=e, reference_force_N=target["force_N"],
+                            reference_time_s=target["time_s"], force_error=force_error, time_error=time_error,
+                            passed=force_error <= force_limit and time_error <= time_limit))
     return results
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     args = parser.parse_args()
-    results = check(json.loads(args.run.read_text()))
+    run = json.loads(args.run.read_text())
+    limits = json.loads((HERE.parent / "case.json").read_text())["tolerance"]
+    results = check(run, force_limit=limits["peak_stress_rel"], time_limit=limits["wave_arrival_time_rel"])
     print(json.dumps(results, indent=2, allow_nan=False))
     raise SystemExit(0 if all(row["passed"] for row in results) else 1)
