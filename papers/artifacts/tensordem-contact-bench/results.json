@@ -1,0 +1,225 @@
+{
+  "case": "DEM-1D-WAVE-CHAIN-CONVERGENCE",
+  "title": "1-D Elastic Wave Chain: Convergence Study (R2 close-out) + Restitution Sweep e=0.5/0.7/0.9",
+  "params": {
+    "radius": 0.001,
+    "density": 2500.0,
+    "contact_stiffness_k_n": 100000.0,
+    "young_modulus": 200000000000.0,
+    "poisson_ratio": 0.3,
+    "impact_velocity": 1.0,
+    "dimensionality": "1-D",
+    "part1_convergence_axis_n": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "part1_convergence_axis_dt": [
+      1.0,
+      0.5,
+      0.25,
+      0.1
+    ],
+    "part2_restitution_axis": [
+      0.5,
+      0.7,
+      0.9
+    ],
+    "part2_n_particles": 64
+  },
+  "tolerance": {
+    "wave_arrival_time_rel": 0.05,
+    "peak_stress_rel": 0.1,
+    "energy_conservation_rel": 0.02
+  },
+  "part1_convergence": {
+    "c_ref_m_per_s": 195.441004761168,
+    "dt_base_s": 6.864684246478267e-07,
+    "mass_kg": 1.0471975511965977e-05,
+    "spacing_m": 0.002,
+    "n_sweep": {
+      "32": {
+        "n_particles": 32,
+        "travel_time_s": 0.0003172312794634114,
+        "t_end_s": 0.0005075700471414583,
+        "steps": 739,
+        "t_arrival_s": 0.000333029363805928,
+        "t_arrival_ref_s": 0.0003327116047479731,
+        "rel_err_t_arrival": 0.000955058535441378,
+        "measured_speed_m_per_s": 186.16976981083965,
+        "rel_err_speed": 0.0474375117015896,
+        "peak_force_N": 0.27530726323127946,
+        "peak_force_ref_N": 0.2754440977038367,
+        "rel_err_peak_force": 0.0004967776536071322,
+        "energy_rel_drift": 0.006752762563867223,
+        "arrival_ratio_ref_over_meas": 0.999045852731052
+      },
+      "64": {
+        "n_particles": 64,
+        "travel_time_s": 0.0006446958260062877,
+        "t_end_s": 0.0010315133216100604,
+        "steps": 1503,
+        "t_arrival_s": 0.0006655092715822147,
+        "t_arrival_ref_s": 0.0006652023420384896,
+        "rel_err_t_arrival": 0.0004614077917774003,
+        "measured_speed_m_per_s": 189.32869214645405,
+        "rel_err_speed": 0.03127446372977506,
+        "peak_force_N": 0.29350919365529055,
+        "peak_force_ref_N": 0.2935031873741966,
+        "rel_err_peak_force": 2.0464108576344543e-05,
+        "energy_rel_drift": 0.007017139899941898,
+        "arrival_ratio_ref_over_meas": 0.9995388050071858
+      },
+      "128": {
+        "n_particles": 128,
+        "travel_time_s": 0.0012996249190920402,
+        "t_end_s": 0.0020793998705472645,
+        "steps": 3029,
+        "t_arrival_s": 0.0013270727229535578,
+        "t_arrival_ref_s": 0.0013267776670032824,
+        "rel_err_t_arrival": 0.00022238537594761797,
+        "measured_speed_m_per_s": 191.39870453722602,
+        "rel_err_speed": 0.020682968903489418,
+        "peak_force_N": 0.28233992683274894,
+        "peak_force_ref_N": 0.28214422628663516,
+        "rel_err_peak_force": 0.0006936188228603715,
+        "energy_rel_drift": 0.006886810566946332,
+        "arrival_ratio_ref_over_meas": 0.9997776640683121
+      },
+      "256": {
+        "n_particles": 256,
+        "travel_time_s": 0.0026094831052635454,
+        "t_end_s": 0.004175172968421673,
+        "steps": 6082,
+        "t_arrival_s": 0.0026451485299100307,
+        "t_arrival_ref_s": 0.0026448644103629513,
+        "rel_err_t_arrival": 0.00010742310492975804,
+        "measured_speed_m_per_s": 192.80580815525948,
+        "rel_err_speed": 0.013483335337580548,
+        "peak_force_N": 0.24261405384713025,
+        "peak_force_ref_N": 0.24228653066052244,
+        "rel_err_peak_force": 0.0013518010502478774,
+        "energy_rel_drift": 0.006161359001506732,
+        "arrival_ratio_ref_over_meas": 0.9998925884335542
+      }
+    },
+    "dt_sweep": {
+      "dt_x1.0": {
+        "dt_s": 6.864684246478267e-07,
+        "steps": 3029,
+        "t_arrival_s": 0.0013270727229535578,
+        "t_arrival_ref_s": 0.0013267776670032824,
+        "rel_err_t_arrival": 0.00022238537594761797,
+        "measured_speed_m_per_s": 191.39870453722602,
+        "rel_err_speed": 0.020682968903489418,
+        "peak_force_N": 0.28233992683274894,
+        "peak_force_ref_N": 0.28214422628663516,
+        "rel_err_peak_force": 0.0006936188228603715,
+        "energy_rel_drift": 0.006886810566946332
+      },
+      "dt_x0.5": {
+        "dt_s": 3.4323421232391336e-07,
+        "steps": 6058,
+        "t_arrival_s": 0.0013269372163843619,
+        "t_arrival_ref_s": 0.0013267776670032824,
+        "rel_err_t_arrival": 0.00012025329114850814,
+        "measured_speed_m_per_s": 191.41825013552574,
+        "rel_err_speed": 0.02058296123967496,
+        "peak_force_N": 0.2821862083170548,
+        "peak_force_ref_N": 0.28214422628663516,
+        "rel_err_peak_force": 0.00014879634778353567,
+        "energy_rel_drift": 0.0034179360186035617
+      },
+      "dt_x0.25": {
+        "dt_s": 1.7161710616195668e-07,
+        "steps": 12117,
+        "t_arrival_s": 0.0013268605366885914,
+        "t_arrival_ref_s": 0.0013267776670032824,
+        "rel_err_t_arrival": 6.24593610293235e-05,
+        "measured_speed_m_per_s": 191.42931225756453,
+        "rel_err_speed": 0.020526360415030653,
+        "peak_force_N": 0.2821566027213021,
+        "peak_force_ref_N": 0.28214422628663516,
+        "rel_err_peak_force": 4.3865631524127935e-05,
+        "energy_rel_drift": 0.0017027706959047248
+      },
+      "dt_x0.1": {
+        "dt_s": 6.864684246478268e-08,
+        "steps": 30291,
+        "t_arrival_s": 0.0013268115144835387,
+        "t_arrival_ref_s": 0.0013267776670032824,
+        "rel_err_t_arrival": 2.5511041599573077e-05,
+        "measured_speed_m_per_s": 191.43638506850726,
+        "rel_err_speed": 0.02049017143334089,
+        "peak_force_N": 0.28214584945635696,
+        "peak_force_ref_N": 0.28214422628663516,
+        "rel_err_peak_force": 5.7529786916472896e-06,
+        "energy_rel_drift": 0.0006796536426328784
+      }
+    }
+  },
+  "part2_restitution": {
+    "n_particles": 64,
+    "hertz_k": 3276290076.9227686,
+    "spacing_m": 0.002,
+    "mass_kg": 1.0471975511965977e-05,
+    "nesterenko": {
+      "peak_force_N": 7.5217018947675935,
+      "wave_speed_m_per_s": 1172.9293814367159,
+      "t_arrival_ref_s": 0.00010742334704384604
+    },
+    "sweep": {
+      "e_0.5": {
+        "restitution": 0.5,
+        "dt_s": 7.98549323567524e-08,
+        "n_steps": 2734,
+        "t_arrival_s": 0.00012569002108785298,
+        "t_arrival_ref_s": 0.00010742334704384604,
+        "rel_err_t_arrival": 0.17004379910589815,
+        "peak_force_N": 2.3675237057732206,
+        "peak_force_ref_N": 7.5217018947675935,
+        "rel_err_peak_force": 0.6852409549200338,
+        "energy_loss_frac": 0.7349371959219683,
+        "n_restitution_events": 188
+      },
+      "e_0.7": {
+        "restitution": 0.7,
+        "dt_s": 7.98549323567524e-08,
+        "n_steps": 2734,
+        "t_arrival_s": 0.0001206973251383715,
+        "t_arrival_ref_s": 0.00010742334704384604,
+        "rel_err_t_arrival": 0.1235669755207639,
+        "peak_force_N": 3.829321896587221,
+        "peak_force_ref_N": 7.5217018947675935,
+        "rel_err_peak_force": 0.49089688076430477,
+        "energy_loss_frac": 0.28927860169724035,
+        "n_restitution_events": 83
+      },
+      "e_0.9": {
+        "restitution": 0.9,
+        "dt_s": 7.98549323567524e-08,
+        "n_steps": 2734,
+        "t_arrival_s": 0.00011974983910599107,
+        "t_arrival_ref_s": 0.00010742334704384604,
+        "rel_err_t_arrival": 0.1147468627756853,
+        "peak_force_N": 4.053768760295085,
+        "peak_force_ref_N": 7.5217018947675935,
+        "rel_err_peak_force": 0.4610569765979353,
+        "energy_loss_frac": 0.09268944629617917,
+        "n_restitution_events": 60
+      }
+    }
+  },
+  "verdict_detail": {
+    "part1_headline_N": 256,
+    "part1_t_ok": true,
+    "part1_f_ok": true,
+    "part1_e_ok": true,
+    "part1_convergence_monotonic": true,
+    "part1_dt_converged": true,
+    "part2_all_ok": false
+  },
+  "verdict": "FAIL",
+  "sha256": "3812b0f1595c72cb68dd13043ed5a6c52d9211f11a52f961f675ff045828ee1d"
+}
