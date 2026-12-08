@@ -1,0 +1,48 @@
+{
+  "code": "DEM-1D-WAVE-CHAIN-CONVERGENCE",
+  "title": "1-D Elastic Wave Chain: Convergence Study (R2 close-out) + Restitution Sweep e=0.5/0.7/0.9",
+  "physics": "Two-part validation of the TensorDEM 1-D wave-chain capability. Part 1 (convergence study, closes out the R2 item of DEM-1D-WAVE-CHAIN-SPEED): a bilateral linear-spring chain (N identical spheres, stiffness k_n, spacing d=2R) excited by a long-wavelength velocity impulse at particle 0; the elastic wave propagates at the long-wavelength sound speed c = d sqrt(k_n/m) (q->0 group velocity of the exact monatomic dispersion omega(q)=2 sqrt(k_n/m)|sin(qd/2)|). Wave arrival time (far-end velocity crest) and peak contact force (far-end contact) are measured and compared against the exact finite-chain normal-mode expansion; the N-axis and dt-axis convergence are both demonstrated. Part 2 (restitution sweep): a unilateral Hertzian chain (F=k delta^{3/2}, restitution e applied at contact opening) excited by an impact velocity v0 at particle 0; the Nesterenko solitary wave (speed v_s, peak force F_m from the impact energy balance) is the analytic reference. The wave arrival time and peak force are compared against the Nesterenko solution for e in {0.5, 0.7, 0.9}; the energy loss is checked for consistency with e.",
+  "params": {
+    "radius": 0.001,
+    "density": 2500.0,
+    "contact_stiffness_k_n": 100000.0,
+    "young_modulus": 200.0e9,
+    "poisson_ratio": 0.30,
+    "impact_velocity": 1.0,
+    "dimensionality": "1-D",
+    "part1_convergence_axis_n": [32, 64, 128, 256],
+    "part1_convergence_axis_dt": [1.0, 0.5, 0.25, 0.1],
+    "part2_restitution_axis": [0.5, 0.7, 0.9],
+    "part2_n_particles": 64
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 195.441005,
+      "source": "Monatomic 1-D chain: c = d sqrt(k_n/m) with d = 2R = 2e-3 m, m = rho (4/3) pi R^3 = 1.047198e-5 kg, k_n = 1e5 N/m. Exact long-wavelength limit of the dispersion omega(q) = 2 sqrt(k_n/m) |sin(q d/2)| (Kittel, Introduction to Solid State Physics, ch. 4). Independently recomputed in run.py (zero hand-copy).",
+      "locator": "src/tensordem/chain_waves.py (long_wavelength_speed); standard 1-D monatomic chain dispersion",
+      "quantity": "long_wavelength_sound_speed"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Part 1: the measured far-end velocity crest arrival time must match the finite-chain normal-mode prediction v_{N-1}(t) = sum_m A_m phi_m(N-1) cos(omega_m t) with q_m = m pi/(N d), omega_m = 2 sqrt(k_n/m)|sin(q_m d/2)|, phi_m(n)=cos(q_m(n+1/2)d), A_m=(2/N) sum_n v0(n) phi_m(n) (m=0 rigid mode excluded). Ratio predicted/measured = 1.0.",
+      "locator": "src/tensordem/chain_waves.py (finite_chain_modes, far_end_velocity, crest_arrival_time)",
+      "quantity": "normal_mode_arrival_ratio"
+    },
+    {
+      "unit": "N",
+      "value": null,
+      "source": "Part 2: Nesterenko solitary-wave peak force F_m from the impact energy balance (2/5) k delta^{5/2} = m v0^2 / 2 (delta = (1.25 m v0^2 / k)^{2/5}, F_m = k delta^{3/2}); wave speed v_s = sqrt(5/6) sqrt(k a^{5/2}/m) (F_m/(k a^{3/2}))^{1/6}. Computed independently in run.py from the case params (zero hand-copy); the numeric value is written to results.json at run time.",
+      "locator": "src/tensordem/granular_chain/nlsm.py (impact_peak_force, nesterenko_speed); Nesterenko, Dynamics of Heterogeneous Materials, Springer 2001, Ch.1; Coste, Falcon, Fauve, PRB 56 (1997) 6104",
+      "quantity": "nesterenko_peak_force"
+    }
+  ],
+  "tolerance": {
+    "wave_arrival_time_rel": 0.05,
+    "peak_stress_rel": 0.10,
+    "energy_conservation_rel": 0.02
+  },
+  "suggested_command": "python benchmarks/DEM-1D-WAVE-CHAIN-CONVERGENCE/run.py --out papers/artifacts/tensordem-contact-bench/results.json",
+  "compute_estimate": "~10-20 min CPU (Part 1: 4 N-sizes x 1 run + 4 dt-runs at N=128; Part 2: 3 e-runs at N=64; all short pulse runs, N<=256, ~1e5 steps max)"
+}
