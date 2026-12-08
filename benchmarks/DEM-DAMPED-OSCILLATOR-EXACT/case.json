@@ -1,0 +1,42 @@
+{
+  "code": "DEM-DAMPED-OSCILLATOR-EXACT",
+  "title": "Linear Spring-Dashpot Contact: Damped-Oscillator Duration and Restitution vs Exact Solution",
+  "physics": "A single sphere collides with a rigid wall via the linear spring-dashpot contact (F = kn*delta + c*delta_dot, damping ratio zeta = 0.1); the contact phase is a damped harmonic oscillator, so the contact duration T_c = pi/(wn*sqrt(1-zeta^2)) and the restitution e = exp(-zeta*pi/sqrt(1-zeta^2)) must match the exact analytic values.",
+  "params": {
+    "dt": 1e-06,
+    "kn": 1000000.0,
+    "zeta": 0.1,
+    "steps": 1000,
+    "probes": [
+      "contact_duration_s",
+      "restitution_coefficient"
+    ],
+    "radius": 0.01,
+    "density": 7800.0,
+    "contact_law": "linear spring-dashpot (restitution-coefficient parameterization)",
+    "particle_type": "sphere",
+    "impact_velocity": 1.0
+  },
+  "ref": [
+    {
+      "unit": "s",
+      "value": 0.00057072,
+      "source": "Exact damped-oscillator solution: T_c = pi/(wn*sqrt(1-zeta^2)) with wn = sqrt(kn/m) = 5532 rad/s (m = 0.03267 kg, kn = 1e6 N/m), zeta = 0.1 => T_c = 5.707e-4 s. Standard linear spring-dashpot contact model (Schwager & Poeschel 2007; dem3d.py linear-spring-dashpot convention). Value independently recomputed 2026-12-08.",
+      "locator": "src/tensordem/dem3d.py (linear spring-dashpot normal contact, restitution-coefficient parameterization); src/tensordem/contact/clump_contact.py (ContactParams zeta)",
+      "quantity": "contact_duration_s"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.7292,
+      "source": "Exact linear spring-dashpot restitution: e = exp(-zeta*pi/sqrt(1-zeta^2)) = exp(-0.1*pi/0.995) = 0.729 for zeta = 0.1 (Schwager & Poeschel 2007; standard linear-spring-dashpot result). Value independently recomputed 2026-12-08.",
+      "locator": "src/tensordem/dem3d.py (restitution_coefficient parameterization, inverse mapping zeta = |ln e|/sqrt(pi^2 + ln^2 e))",
+      "quantity": "restitution_coefficient"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "restitution_coefficient"
+  },
+  "suggested_command": "python benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/run.py --out artifacts/DEM-DAMPED-OSCILLATOR-EXACT/results.json",
+  "compute_estimate": "~2 min CPU (single SDOF collision, ~1000 steps; plus a 3-point zeta scan for the damping-ratio axis)"
+}
