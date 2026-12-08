@@ -58,8 +58,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 from tensordem.dem3d import (
     DEM3DConfig,
     IceDEM3D,
-    hertz_effective_radius,
-    hertz_reduced_modulus,
 )
 
 # ---------------------------------------------------------------------------
@@ -87,8 +85,8 @@ DELTAS = [
 # ---------------------------------------------------------------------------
 # Reference (Hertz closed form, independent of the solver)
 # ---------------------------------------------------------------------------
-E_STAR = hertz_reduced_modulus(YOUNG_MODULUS, POISSON_RATIO, rigid_counterpart=True)
-R_EFF = hertz_effective_radius(RADIUS, rigid_counterpart=True)
+E_STAR = YOUNG_MODULUS / (1 - POISSON_RATIO ** 2)
+R_EFF = RADIUS
 F_REF = [(4.0 / 3.0) * E_STAR * math.sqrt(R_EFF) * d ** 1.5 for d in DELTAS]
 DS_TOTAL = 2.0 * DELTAS[-1]   # total tool displacement = 2 * delta_max
 DS = DS_TOTAL / N_INC         # tool displacement per increment
@@ -126,16 +124,15 @@ def measure(sim: IceDEM3D) -> dict:
     """Snapshot: sphere displacement, bottom-platen (wall) force, tool force, velocity."""
     z = float(sim.positions[0, 2])
     delta = -z  # sphere downward displacement = indentation into the bottom wall
-    bottom_z = float(sim.bottom_platen_start_z)
-    ov_bottom = (bottom_z + RADIUS - z)
-    F_bottom = float((4.0 / 3.0) * E_STAR * math.sqrt(R_EFF) * max(ov_bottom, 0.0) ** 1.5)
+    F_bottom = -float(sim.last_bottom_platen_reaction_z)
     tool_z = float(sim.tool_position[2])
     ov_tool = (RADIUS + TOOL_RADIUS - abs(z - tool_z))
     F_tool = float((4.0 / 3.0) * E_STAR * math.sqrt(R_EFF) * max(ov_tool, 0.0) ** 1.5)
     return {
         "delta_m": delta,
         "F_wall_N": F_bottom,
-        "F_tool_N": F_tool,
+        "F_tool_N": F_tool,  # Reconstructed diagnostic at the post-step position.
+
         "vz_m_s": float(sim.velocities[0, 2]),
         "tool_z_m": tool_z,
     }
@@ -269,14 +266,10 @@ if __name__ == "__main__":
             "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/results.json",
             "benchmarks/DEM-HERTZ-STATIC-CONVERGENCE/verdict.json",
         ],
-        "notes": ("Reference values verified independently: closed-form "
-                  "F=(4/3) E* sqrt(R*) delta^1.5 (E*=7.391e10 Pa, R*=0.01 m) matches "
-                  "benchmarks/hertz_analytic/results.json F_analytic column exactly "
-                  "(max diff 0.0 N). Quasi-static loading: tool pressed into the "
-                  "bottom-platen rigid wall over N_INC=100 increments; converged "
-                  "substeps=100 run reproduces all 5 Hertz points within 2% "
-                  "(max 1.56%), and the max error decreases monotonically "
-                  "99.4% -> 37.9% -> 1.56% with substep count."),
+        "notes": ("Wall forces use the last computed bottom-platen reaction. "
+                  "The spherical loading tool uses the solver's rigid-wall effective radius. "
+                  "Tool forces are reconstructed diagnostics. "
+                  "Errors compare the reaction with the static target at the prescribed displacement."),
     }
     verdict_path = (pathlib.Path(args.verdict_out) if args.verdict_out
                     else bench_dir / "verdict.json")
