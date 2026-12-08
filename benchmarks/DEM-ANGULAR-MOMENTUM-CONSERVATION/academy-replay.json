@@ -1,0 +1,193 @@
+{
+  "case": "DEM-ANGULAR-MOMENTUM-CONSERVATION",
+  "params": {
+    "radius_m": 0.001,
+    "density_kg_m3": 2500.0,
+    "restitution": 1.0,
+    "wall_friction_mu": 0.0,
+    "initial_velocity_m_s": [
+      1.0,
+      0.5,
+      0.0
+    ],
+    "initial_spin_rad_s": [
+      0.0,
+      0.0,
+      10.0
+    ],
+    "e_star_Pa": 1000000000.0,
+    "g_star_Pa": 400000000.0,
+    "wall_normal": [
+      -1.0,
+      0.0,
+      0.0
+    ],
+    "wall_offset_m": -0.002,
+    "initial_position_m": [
+      0.0009,
+      0.0,
+      0.0
+    ],
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "primary": {
+    "dt_s": 7.188680532649904e-07,
+    "steps": 200,
+    "separated_at_step": 180,
+    "wall_time_s": 0.01777177501935512,
+    "spin_conservation_ratio": 1.0,
+    "tangential_velocity_ratio": 1.0,
+    "normal_velocity_restitution": 1.000034963877331,
+    "spin_error_abs_rad_s": 0.0,
+    "tangential_velocity_error_abs_m_s": 0.0,
+    "normal_velocity_error_abs_m_s": 3.4963877330929094e-05,
+    "final_velocity_m_s": [
+      -1.000034963877331,
+      0.5,
+      0.0
+    ],
+    "final_spin_rad_s": [
+      0.0,
+      0.0,
+      10.0
+    ],
+    "final_position_m": [
+      0.0009854335220993648,
+      7.188680532649882e-05,
+      0.0
+    ],
+    "final_gap_m": 1.4566477900635226e-05,
+    "max_penetration_ratio": 0.004961729249993016
+  },
+  "sensitivity_dt_sweep": [
+    {
+      "dt_s": 7.188680532649904e-07,
+      "steps": 200,
+      "separated_at_step": 180,
+      "wall_time_s": 0.01661586301634088,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 1.000034963877331,
+      "spin_error_abs_rad_s": 0.0,
+      "tangential_velocity_error_abs_m_s": 0.0,
+      "normal_velocity_error_abs_m_s": 3.4963877330929094e-05,
+      "final_velocity_m_s": [
+        -1.000034963877331,
+        0.5,
+        0.0
+      ],
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        10.0
+      ],
+      "final_position_m": [
+        0.0009854335220993648,
+        7.188680532649882e-05,
+        0.0
+      ],
+      "final_gap_m": 1.4566477900635226e-05,
+      "max_penetration_ratio": 0.004961729249993016
+    },
+    {
+      "dt_s": 3.594340266324952e-07,
+      "steps": 380,
+      "separated_at_step": 360,
+      "wall_time_s": 0.03223816002719104,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 0.9999993699572756,
+      "spin_error_abs_rad_s": 0.0,
+      "tangential_velocity_error_abs_m_s": 0.0,
+      "normal_velocity_error_abs_m_s": -6.300427244365636e-07,
+      "final_velocity_m_s": [
+        -0.9999993699572756,
+        0.5,
+        0.0
+      ],
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        10.0
+      ],
+      "final_position_m": [
+        0.0009926295273854687,
+        6.829246506017378e-05,
+        0.0
+      ],
+      "final_gap_m": 7.370472614531311e-06,
+      "max_penetration_ratio": 0.004963524472803267
+    },
+    {
+      "dt_s": 1.797170133162476e-07,
+      "steps": 739,
+      "separated_at_step": 719,
+      "wall_time_s": 0.0626807440421544,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 0.9999974414004734,
+      "spin_error_abs_rad_s": 0.0,
+      "tangential_velocity_error_abs_m_s": 0.0,
+      "normal_velocity_error_abs_m_s": -2.5585995265808847e-06,
+      "final_velocity_m_s": [
+        -0.9999974414004734,
+        0.5,
+        0.0
+      ],
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        10.0
+      ],
+      "final_position_m": [
+        0.0009964052565274064,
+        6.640543642035354e-05,
+        0.0
+      ],
+      "final_gap_m": 3.5947434725935954e-06,
+      "max_penetration_ratio": 0.004963290395715802
+    }
+  ],
+  "sensitivity_spin_sweep": [
+    {
+      "initial_spin_rad_s": 10.0,
+      "steps": 180,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 1.000034963877331,
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        10.0
+      ]
+    },
+    {
+      "initial_spin_rad_s": 50.0,
+      "steps": 180,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 1.000034963877331,
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        50.0
+      ]
+    },
+    {
+      "initial_spin_rad_s": 100.0,
+      "steps": 180,
+      "spin_conservation_ratio": 1.0,
+      "tangential_velocity_ratio": 1.0,
+      "normal_velocity_restitution": 1.000034963877331,
+      "final_spin_rad_s": [
+        0.0,
+        0.0,
+        100.0
+      ]
+    }
+  ]
+}
