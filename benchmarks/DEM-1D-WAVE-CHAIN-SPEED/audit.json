@@ -1,0 +1,28 @@
+{
+  "mission_id": 30730,
+  "verdict": "PASS",
+  "rerun_got": {
+    "long_wavelength_sound_speed_m_per_s": 191.39870453722602,
+    "dispersion_relation_check": 0.9997776600943481,
+    "c_ref_computed_m_per_s": 195.441004761168,
+    "c_meas_N16_m_per_s": 180.75747562400488,
+    "c_meas_N32_m_per_s": 186.16976981083965,
+    "c_meas_N64_m_per_s": 189.32869214645405,
+    "c_meas_N128_m_per_s": 191.39870453722602
+  },
+  "rel_error": {
+    "long_wavelength_sound_speed": 0.020682968903489418,
+    "dispersion_relation_check": 0.00022233990565190265
+  },
+  "ref_check": "PASS. Reference c = d sqrt(k_n/m) = 195.441004761168 m/s independently recomputed from first principles (d = 2R = 2e-3 m, m = rho (4/3) pi R^3 = 1.0471975511965977e-5 kg, k_n = 1e5 N/m); spec value 195.441005 is the 6-dp rounding, consistent. Group velocity v_g(q->0) = d omega/dq = d sqrt(k/m) = c verified from the exact monatomic dispersion omega(q) = 2 sqrt(k/m) |sin(q d/2)| (standard lattice-dynamics result, Kittel ch. 4). Repo-internal independent source: docs/lattice-waves/lattice_waves_report.json validates the same dispersion machinery (closed-form vs assembled dynamical matrix, rel_err ~1e-16).",
+  "tamper_check": "PASS. git diff origin/main...HEAD touches only 3 files from the m30704 verification commit: gen_plot.py (new plotting script), verdict.json (mission_id 30659->30704 + artifacts list only; ref/got/tolerance values byte-identical), post_report.py (report-posting script). No change to case.json (ref 195.441005/1.0, rel_tol 0.05), run.py, src/tensordem/chain_waves.py, or tests/test_dem_1d_wave_chain_speed.py. Got values are NOT hardcoded: an independent fresh symplectic-Euler integrator (independent_check.py, no reuse of run_chain_1d/crest_arrival_time/far_end_velocity) reproduces the reported got bit-identically (191.39870453722602, 0.9997776600943481).",
+  "evidence": [
+    "benchmarks/DEM-1D-WAVE-CHAIN-SPEED/run.py --out artifacts/DEM-1D-WAVE-CHAIN-SPEED/results.json -> PASS, c_meas_N128=191.39870453722602, rel_err=0.020682968903489418 (2.07% < 5% tol), arrival_ratio=0.9997776600943481",
+    "benchmarks/DEM-1D-WAVE-CHAIN-SPEED/independent_check.py -> fresh integrator, bit-identical got (191.39870453722602 / 0.9997776600943481), monotone convergence N=16..128 (180.76/186.17/189.33/191.40 m/s)",
+    "python -m pytest tests/test_dem_1d_wave_chain_speed.py -q -> 4 passed",
+    "artifacts/DEM-1D-WAVE-CHAIN-SPEED/results.json (machine-written, zero hand-copy)",
+    "artifacts/DEM-1D-WAVE-CHAIN-SPEED/independent_check.json (machine-written)",
+    "docs/lattice-waves/lattice_waves_report.json (independent dispersion-machinery validation, PASS)"
+  ],
+  "notes": "Independent review R2 of m30704 PASS claim. Both quantities verified: (1) long_wavelength_sound_speed rel_err 2.07% < 5% tol at N=128, converging monotonically toward c_ref; (2) dispersion_relation_check ratio 0.99978 vs 1.0 (0.02%), the finite-chain normal-mode prediction reproduces the solver crest. Minor observation: case.json locator cites src/tensordem/lattice_waves.py while the benchmark implementation lives in src/tensordem/chain_waves.py (same monatomic-chain dispersion physics; locator is descriptive, not a correctness defect)."
+}
