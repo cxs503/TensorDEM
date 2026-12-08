@@ -314,6 +314,11 @@ def part2_restitution(case: dict[str, Any], args: argparse.Namespace) -> dict[st
         "hertz_k": k,
         "spacing_m": a,
         "mass_kg": mass,
+        "reference_scope": (
+            "Assigning all incident kinetic energy to one elastic contact gives "
+            "an upper bound on contact force in a passive chain. Terminal force "
+            "and arrival time require an independent propagation reference."
+        ),
         "nesterenko": {
             "peak_force_N": f_m,
             "wave_speed_m_per_s": v_s,
@@ -358,6 +363,7 @@ def part2_restitution(case: dict[str, Any], args: argparse.Namespace) -> dict[st
             "rel_err_t_arrival": abs(t_arr - t_arr_ref) / abs(t_arr_ref),
             "peak_force_N": f_peak,
             "peak_force_ref_N": f_m,
+            "peak_contact_energy_over_initial": (f_peak / f_m) ** (5.0 / 3.0),
             "rel_err_peak_force": abs(f_peak - f_m) / abs(f_m),
             "energy_loss_frac": e_loss_frac,
             "n_restitution_events": int(rec["n_restitution_events"]),
@@ -375,6 +381,8 @@ def main() -> int:
     ap.add_argument("--out", default=os.path.join(
         os.path.dirname(here), "..", "papers", "artifacts",
         "tensordem-contact-bench", "results.json"))
+    ap.add_argument("--require-pass", action="store_true",
+                    help="Return exit status 1 after saving a failed benchmark.")
     args = ap.parse_args()
 
     with open(args.case, "r", encoding="utf-8") as fh:
@@ -464,7 +472,7 @@ def main() -> int:
     print(f"\nverdict = {verdict}")
     print(f"out = {args.out}")
     print(f"sha256 = {results['sha256']}")
-    return 0
+    return int(args.require_pass and verdict != "PASS")
 
 
 if __name__ == "__main__":
