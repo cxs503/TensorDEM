@@ -1,0 +1,156 @@
+{
+  "case": "DEM-ENERGY-CONSERVATION-ELASTIC",
+  "mission_id": "m30641",
+  "physics": {
+    "contact_model": "hertz (undamped, e=1)",
+    "radius_m": 0.001,
+    "density_kg_m3": 2500.0,
+    "young_modulus_Pa": 70000000000.0,
+    "poisson_ratio": 0.23,
+    "per_sphere_speed_m_s": 1.0,
+    "relative_speed_m_s": 2.0,
+    "particle_mass_kg": 1.0471975511965977e-05,
+    "effective_mass_kg": 5.235987755982989e-06,
+    "reduced_modulus_e_star_Pa": 36954915003.69549,
+    "effective_radius_r_star_m": 0.0005,
+    "analytic_peak_overlap_m": 3.550986915621563e-06,
+    "analytic_contact_time_s": 5.225765834305337e-06,
+    "initial_mechanical_energy_J": 1.0471975511965977e-05
+  },
+  "primary": {
+    "dt_factor": 0.1,
+    "dt_s": 3.775825935692369e-09,
+    "steps": 1649,
+    "contact_start_step": 265,
+    "rebound_step": 1649,
+    "contact_steps": 1384,
+    "contact_time_s": 5.225743094998238e-06,
+    "peak_overlap_m": 3.5509875320935934e-06,
+    "wall_time_s": 1.917256042943336,
+    "energy_conservation_ratio": 1.0000000188313498,
+    "post_separation_kinetic_energy_ratio": 1.0000000188313498,
+    "energy_drift_max": 0.001246377489134336,
+    "energy_error_final": 1.8831349757129225e-08,
+    "kinetic_error_final": 1.8831349757129225e-08,
+    "restitution_measured": 1.000000009415675,
+    "v0_m_s": 1.0,
+    "v_final_x": [
+      -1.000000009415675,
+      1.000000009415675
+    ]
+  },
+  "dt_scan": [
+    {
+      "dt_factor": 0.4,
+      "dt_s": 1.5103303742769475e-08,
+      "steps": 413,
+      "contact_start_step": 67,
+      "rebound_step": 413,
+      "contact_steps": 346,
+      "contact_time_s": 5.225743094998238e-06,
+      "peak_overlap_m": 3.550992754555813e-06,
+      "wall_time_s": 0.49149575899355114,
+      "energy_conservation_ratio": 0.9999993701430866,
+      "post_separation_kinetic_energy_ratio": 0.9999993701430866,
+      "energy_drift_max": 0.0049917817694776975,
+      "energy_error_final": 6.298569134337868e-07,
+      "kinetic_error_final": 6.298569134337868e-07,
+      "restitution_measured": 0.9999996850714937,
+      "v0_m_s": 1.0,
+      "v_final_x": [
+        -0.9999996850714937,
+        0.9999996850714937
+      ]
+    },
+    {
+      "dt_factor": 0.2,
+      "dt_s": 7.551651871384737e-09,
+      "steps": 825,
+      "contact_start_step": 133,
+      "rebound_step": 825,
+      "contact_steps": 692,
+      "contact_time_s": 5.225743094998238e-06,
+      "peak_overlap_m": 3.5509830019495384e-06,
+      "wall_time_s": 0.93894481100142,
+      "energy_conservation_ratio": 0.9999999592999794,
+      "post_separation_kinetic_energy_ratio": 0.9999999592999794,
+      "energy_drift_max": 0.0024938003891846177,
+      "energy_error_final": 4.070002052469102e-08,
+      "kinetic_error_final": 4.070002052469102e-08,
+      "restitution_measured": 0.9999999796499895,
+      "v0_m_s": 1.0,
+      "v_final_x": [
+        -0.9999999796499895,
+        0.9999999796499895
+      ]
+    },
+    {
+      "dt_factor": 0.1,
+      "dt_s": 3.775825935692369e-09,
+      "steps": 1649,
+      "contact_start_step": 265,
+      "rebound_step": 1649,
+      "contact_steps": 1384,
+      "contact_time_s": 5.225743094998238e-06,
+      "peak_overlap_m": 3.5509875320935934e-06,
+      "wall_time_s": 1.8782179469708353,
+      "energy_conservation_ratio": 1.0000000188313498,
+      "post_separation_kinetic_energy_ratio": 1.0000000188313498,
+      "energy_drift_max": 0.001246377489134336,
+      "energy_error_final": 1.8831349757129225e-08,
+      "kinetic_error_final": 1.8831349757129225e-08,
+      "restitution_measured": 1.000000009415675,
+      "v0_m_s": 1.0,
+      "v_final_x": [
+        -1.000000009415675,
+        1.000000009415675
+      ]
+    }
+  ],
+  "criteria": {
+    "energy_conservation_ratio": {
+      "ref": 1.0,
+      "got": 1.0000000188313498,
+      "rel_error": 1.883134981284229e-08,
+      "pass": true
+    },
+    "post_separation_kinetic_energy_ratio": {
+      "ref": 1.0,
+      "got": 1.0000000188313498,
+      "rel_error": 1.883134981284229e-08,
+      "pass": true
+    },
+    "energy_drift_max": {
+      "ref": 0.0,
+      "got": 0.001246377489134336,
+      "pass": true,
+      "note": "max_t |E(t)-E0|/E0 over the trajectory (the 'stays below tolerance' clause)"
+    },
+    "energy_drift_monotonic_vs_dt": {
+      "monotonic_decreasing": true,
+      "drift_sequence": [
+        0.0049917817694776975,
+        0.0024938003891846177,
+        0.001246377489134336
+      ],
+      "dt_factors": [
+        0.4,
+        0.2,
+        0.1
+      ]
+    },
+    "hertz_trajectory_crosscheck": {
+      "contact_time_rel_error": 4.3513827102096505e-06,
+      "peak_overlap_rel_error": 1.7360582988651423e-07,
+      "note": "solver reproduces the Goldsmith Hertz trajectory (contact time / peak overlap)"
+    }
+  },
+  "verdict": "PASS",
+  "reproducibility": {
+    "deterministic": true,
+    "no_random_seed": true,
+    "solver": "tensordem.dem3d.IceDEM3D (contact_model='hertz', explicit Euler)",
+    "integration": "explicit Euler (single step)",
+    "generated_by": "/workspace/scratch/dem-elastic-audit/benchmarks/DEM-ENERGY-CONSERVATION-ELASTIC/run.py"
+  }
+}
