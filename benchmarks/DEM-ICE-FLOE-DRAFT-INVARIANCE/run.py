@@ -69,8 +69,9 @@ N_PARTICLES = 100
 GRAVITY = 9.81
 DENSITY_RATIO = DENSITY_ICE / DENSITY_WATER  # 0.9
 
-SETTLE_DT = 0.0002          # spec static_settle.dt_s
-SETTLE_MAX_STEPS = 150000   # 30 s of simulation (spec n_steps=12000 is a floor)
+STATIC_SPEC = json.loads(Path(__file__).with_name("case.json").read_text())["params"]["static_settle"]
+SETTLE_DT = float(STATIC_SPEC["dt_s"])
+SETTLE_MAX_STEPS = int(STATIC_SPEC["n_steps"])
 SETTLE_TOL = 1e-6           # G1 threshold on |F_net|/(m g)
 FREE_DECAY_DT = 0.001       # spec heave_free_decay.dt_s
 FREE_DECAY_CYCLES = 5       # spec heave_free_decay.n_cycles
@@ -170,7 +171,7 @@ def settle(floe: RigidHeaveFloe, max_steps: int = SETTLE_MAX_STEPS,
     mass = floe.mass
     for k in range(max_steps):
         floe.step()
-        if k % 200 == 0:
+        if k % 200 == 0 or k + 1 == max_steps:
             net = abs(floe.buoyancy_force(floe.y) - mass * GRAVITY) / (mass * GRAVITY)
             if net < tol and abs(floe.v) < tol:
                 return k + 1, True
@@ -206,6 +207,8 @@ def run_static(offsets: torch.Tensor, orient: float) -> dict:
         "draft_fraction": f_sub,          # V_sub/V = rho_i/rho_w (Archimedes)
         "freeboard_fraction": 1.0 - f_sub,
         "draft_m": draft_m,
+        "geometric_draft_fraction": draft_m / float(off[:, 1].max() - off[:, 1].min() + 2 * PARTICLE_RADIUS),
+        "submerged_volume_fraction": f_sub,
         "F_net_norm": abs(f_net) / (mass * GRAVITY),
         "n_steps": n_steps,
         "converged": bool(converged),
@@ -226,7 +229,7 @@ def run_free_decay(offsets: torch.Tensor) -> dict:
     # settle
     floe = RigidHeaveFloe(off, PARTICLE_RADIUS, THICKNESS, DENSITY_ICE,
                           make_cfg(c_drag), SETTLE_DT, y0=0.0)
-    n_settle, _ = settle(floe)
+    n_settle, settled = settle(floe)
     y_eq = floe.y
     # analytic period at the settled waterplane
     k = discrete_stiffness(off, PARTICLE_RADIUS, THICKNESS, DENSITY_ICE,
@@ -250,6 +253,7 @@ def run_free_decay(offsets: torch.Tensor) -> dict:
         "shape": None,
         "n_particles": int(len(off)),
         "y_eq_settled": y_eq,
+        "initial_equilibrium_converged": settled,
         "n_settle_steps": n_settle,
         "t_analytic": t_analytic,
         "t_measured": t_meas,
@@ -295,14 +299,14 @@ def main() -> int:
         heave_results[shape_name] = res
 
     # ---- gates ---------------------------------------------------------
-    g1 = all(r["F_net_norm"] <= SETTLE_TOL for r in static_results.values())
+    g1 = all(r["converged"] and r["F_net_norm"] <= SETTLE_TOL for r in static_results.values())
     g2 = all(abs(r["draft_fraction"] - DENSITY_RATIO) / DENSITY_RATIO <= 0.05
              for r in static_results.values())
     f_subs = [r["draft_fraction"] for r in static_results.values()]
     f_mean = float(np.mean(f_subs))
     f_spread = float(np.max(f_subs) - np.min(f_subs))
     g3 = f_spread / f_mean <= 0.01
-    g4 = all(r["period_ratio"] is not None and abs(r["period_ratio"] - 1.0) <= 0.10
+    g4 = all(r["initial_equilibrium_converged"] and r["period_ratio"] is not None and abs(r["period_ratio"] - 1.0) <= 0.10
              for r in heave_results.values())
     g5 = all(r["energy_drift_norm"] <= 0.01 for r in heave_results.values())
 
@@ -390,8 +394,8 @@ def main() -> int:
         print(f"  {name}: T_meas={r['t_measured']:.4f} T_an={r['t_analytic']:.4f} "
               f"ratio={r['period_ratio']:.4f} energy_norm={r['energy_drift_norm']:.2e}")
     print(f"wall time: {time.time() - t0:.1f}s")
-    return 0
+    return 0 if verdict == "PASS" else 1
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
