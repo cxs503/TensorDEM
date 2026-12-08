@@ -348,6 +348,8 @@ def part2_restitution(case: dict[str, Any], args: argparse.Namespace) -> dict[st
         t_mon = np.asarray([row[0] for row in mon], dtype=float)
         f_mon = np.asarray([row[1] for row in mon], dtype=float)
         t_arr = first_peak_time(t_mon, f_mon)
+        peak_index = int(np.argmin(np.abs(t_mon - t_arr)))
+        first_peak_force = float(f_mon[peak_index])
         # energy loss from the ledger
         e_hist = np.asarray(rec["energy"]["total"], dtype=float)
         e0 = float(rec["energy"]["e0"])
@@ -362,6 +364,8 @@ def part2_restitution(case: dict[str, Any], args: argparse.Namespace) -> dict[st
             "t_arrival_ref_s": t_arr_ref,
             "rel_err_t_arrival": abs(t_arr - t_arr_ref) / abs(t_arr_ref),
             "peak_force_N": f_peak,
+            "first_peak_force_N": first_peak_force,
+            "terminal_contact_index": n - 2,
             "peak_force_ref_N": f_m,
             "peak_contact_energy_over_initial": (f_peak / f_m) ** (5.0 / 3.0),
             "rel_err_peak_force": abs(f_peak - f_m) / abs(f_m),
