@@ -1,0 +1,90 @@
+{
+  "reference_runs": [
+    {
+      "tolerance": 1e-07,
+      "max_relative_energy_drift": 3.4737983430899178e-06,
+      "peaks": [
+        {
+          "contact": 31,
+          "force_N": 4.207721682205532,
+          "time_s": 6.088632380182022e-05
+        },
+        {
+          "contact": 56,
+          "force_N": 4.20772000977419,
+          "time_s": 0.00010822938821925662
+        },
+        {
+          "contact": 62,
+          "force_N": 4.106588113006561,
+          "time_s": 0.00011952737532420421
+        }
+      ]
+    },
+    {
+      "tolerance": 1e-09,
+      "max_relative_energy_drift": 3.7696239352236205e-08,
+      "peaks": [
+        {
+          "contact": 31,
+          "force_N": 4.207726288793971,
+          "time_s": 6.088631595139006e-05
+        },
+        {
+          "contact": 56,
+          "force_N": 4.207726286664897,
+          "time_s": 0.00010822936967996264
+        },
+        {
+          "contact": 62,
+          "force_N": 4.1065950647433045,
+          "time_s": 0.00011952735383863229
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "dt_factor": 0.01,
+      "contact": 31,
+      "force_error": 0.00026712029173681096,
+      "time_error": 0.0006053494117488345,
+      "passed": true
+    },
+    {
+      "dt_factor": 0.01,
+      "contact": 56,
+      "force_error": 0.00053230725812492,
+      "time_error": 0.00023964231372530787,
+      "passed": true
+    },
+    {
+      "dt_factor": 0.01,
+      "contact": 62,
+      "force_error": 0.0003899258628428104,
+      "time_error": 0.00012950926234811533,
+      "passed": true
+    },
+    {
+      "dt_factor": 0.005,
+      "contact": 31,
+      "force_error": 0.00013999872826908621,
+      "time_error": 5.042135635369149e-05,
+      "passed": true
+    },
+    {
+      "dt_factor": 0.005,
+      "contact": 56,
+      "force_error": 3.693130741155848e-05,
+      "time_error": 0.00012927294741360562,
+      "passed": true
+    },
+    {
+      "dt_factor": 0.005,
+      "contact": 62,
+      "force_error": 3.277993862838002e-05,
+      "time_error": 0.00012950926234811533,
+      "passed": true
+    }
+  ]
+}
