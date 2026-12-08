@@ -1,0 +1,122 @@
+[
+  {
+    "pose": "hex_lattice_o0",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9009932539546149,
+    "measured_draft_m": 1.8455406642953143,
+    "reference_draft_m": 1.84329451714521,
+    "relative_draft_error": 0.001218550334312729,
+    "passed": false
+  },
+  {
+    "pose": "hex_lattice_o15",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.8994975996046362,
+    "measured_draft_m": 1.8650583039270354,
+    "reference_draft_m": 1.8661126128312093,
+    "relative_draft_error": 0.0005649760346319033,
+    "passed": false
+  },
+  {
+    "pose": "hex_lattice_o30",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9104805679760359,
+    "measured_draft_m": 1.8303570893975973,
+    "reference_draft_m": 1.7999999999999996,
+    "relative_draft_error": 0.016865049665331977,
+    "passed": false
+  },
+  {
+    "pose": "hex_lattice_o45",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.8994975996046362,
+    "measured_draft_m": 1.8650583039270354,
+    "reference_draft_m": 1.8661126128312095,
+    "relative_draft_error": 0.0005649760346320143,
+    "passed": false
+  },
+  {
+    "pose": "slab_lattice_o0",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.8995743016603435,
+    "measured_draft_m": 1.1067668915091093,
+    "reference_draft_m": 1.1072613335622759,
+    "relative_draft_error": 0.00044654503700203296,
+    "passed": false
+  },
+  {
+    "pose": "slab_lattice_o15",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9027394972643209,
+    "measured_draft_m": 1.418236447271715,
+    "reference_draft_m": 1.4126307024768259,
+    "relative_draft_error": 0.003968301683561215,
+    "passed": false
+  },
+  {
+    "pose": "slab_lattice_o30",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9004092272916812,
+    "measured_draft_m": 1.7455985548942345,
+    "reference_draft_m": 1.744710092794966,
+    "relative_draft_error": 0.0005092319365478382,
+    "passed": false
+  },
+  {
+    "pose": "slab_lattice_o45",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9045832822890838,
+    "measured_draft_m": 2.0294954092345394,
+    "reference_draft_m": 2.016587994299255,
+    "relative_draft_error": 0.006400620737489593,
+    "passed": false
+  },
+  {
+    "pose": "irregular_convex_hull_o0",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.9011653313451796,
+    "measured_draft_m": 1.856344513155482,
+    "reference_draft_m": 1.8537066034499303,
+    "relative_draft_error": 0.0014230459667361472,
+    "passed": false
+  },
+  {
+    "pose": "irregular_convex_hull_o15",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.898726476028674,
+    "measured_draft_m": 1.8748263324140255,
+    "reference_draft_m": 1.87741905617125,
+    "relative_draft_error": 0.0013810042828221736,
+    "passed": false
+  },
+  {
+    "pose": "irregular_convex_hull_o30",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.90609219748124,
+    "measured_draft_m": 1.8278625453449928,
+    "reference_draft_m": 1.8099650029346563,
+    "relative_draft_error": 0.009888336172974466,
+    "passed": false
+  },
+  {
+    "pose": "irregular_convex_hull_o45",
+    "settled": false,
+    "steps": 12000,
+    "displacement_fraction": 0.8993878454176482,
+    "measured_draft_m": 1.861350154676417,
+    "reference_draft_m": 1.862628150106382,
+    "relative_draft_error": 0.0006861248338224657,
+    "passed": false
+  }
+]

@@ -1,12 +1,12 @@
 {
   "mission_id": "m30628",
   "round": 2,
-  "verdict": "PASS",
+  "verdict": "FAIL",
   "gates": {
-    "G1": true,
+    "G1": false,
     "G2": true,
-    "G3": true,
-    "G4": true,
+    "G3": false,
+    "G4": false,
     "G5": true
   },
   "ref": {
@@ -16,16 +16,16 @@
     "heave_period_ratio": 1.0
   },
   "got": {
-    "draft_fraction": 0.9000001472090906,
-    "freeboard_fraction": 0.0999998527909094,
+    "draft_fraction": 0.9019289316598408,
+    "freeboard_fraction": 0.09807106834015922,
     "density_ratio_ice_water": 0.9,
-    "heave_period_ratio": 1.0029840792762987
+    "heave_period_ratio": 1.0013011515015722
   },
   "rel_error": {
-    "draft_fraction": 1.635656562045303e-07,
-    "freeboard_fraction": 1.4720909058407732e-06,
+    "draft_fraction": 0.002143257399823067,
+    "freeboard_fraction": 0.019289316598407606,
     "density_ratio_ice_water": 0.0,
-    "heave_period_ratio": 0.0029840792762987345
+    "heave_period_ratio": 0.001301151501572173
   },
   "tolerance": {
     "rel_tol": 0.05,
@@ -38,10 +38,10 @@
       "G5_energy_norm": 0.01
     }
   },
-  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE --mission m30628",
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out registered-final --mission m30628",
   "artifacts": [
-    "artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE/results.json",
-    "artifacts/DEM-ICE-FLOE-DRAFT-INVARIANCE/verdict.json",
+    "registered-final/results.json",
+    "registered-final/verdict.json",
     "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/artifacts/fig1_draft_invariance.png",
     "benchmarks/DEM-ICE-FLOE-DRAFT-INVARIANCE/artifacts/fig2_heave_decay.png"
   ],
