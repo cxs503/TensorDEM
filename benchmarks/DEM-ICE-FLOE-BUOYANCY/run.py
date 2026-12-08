@@ -70,7 +70,7 @@ def run_case(dt: float, max_steps: int, label: str) -> dict:
         "z_centroid_settled_m": float(res["got"]["z_centroid_settled_m"]),
         "steps": int(res["got"]["steps"]),
         "sim_time_s": float(res["got"]["sim_time_s"]),
-        "settled": bool(res["got"]["steps"] < max_steps),
+        "settled": res["got"]["settled"],
         "settle_std": float(res["got"]["submerged_fraction_std_settled"]),
     }
     rel_err = {
@@ -79,7 +79,8 @@ def run_case(dt: float, max_steps: int, label: str) -> dict:
         "draft_fraction": abs(got["draft_fraction"] - REF["draft_fraction"])
                           / abs(REF["draft_fraction"]),
     }
-    return {"case": res, "got": got, "rel_error": rel_err}
+    return {"case": res, "got": got, "rel_error": rel_err,
+            "passed": got["settled"] and all(v <= REL_TOL for v in rel_err.values())}
 
 
 def main() -> int:
@@ -93,7 +94,7 @@ def main() -> int:
                            max_steps=int(SPEC["params"]["steps"]),
                            label="spec_budget")
 
-    ok = all(v <= REL_TOL for v in primary["rel_error"].values())
+    ok = all(profile["passed"] for profile in (primary, fine, spec_budget))
     verdict = "PASS" if ok else "FAIL"
 
     results = {
@@ -104,10 +105,10 @@ def main() -> int:
         "ref": REF,
         "tolerance": {"rel_tol": REL_TOL, "quantity": "freeboard_fraction"},
         "density_ratio_used": RHO_ICE / RHO_WATER,
-        "primary": {k: primary[k] for k in ("got", "rel_error")},
+        "primary": {k: primary[k] for k in ("got", "rel_error", "passed")},
         "sensitivity": {
-            "dt_fine": {k: fine[k] for k in ("got", "rel_error")},
-            "spec_budget_dt1e-4_steps1000": {k: spec_budget[k] for k in ("got", "rel_error")},
+            "dt_fine": {k: fine[k] for k in ("got", "rel_error", "passed")},
+            "spec_budget_dt1e-4_steps1000": {k: spec_budget[k] for k in ("got", "rel_error", "passed")},
         },
         "verdict": verdict,
         "full_case_trees": {
@@ -141,8 +142,7 @@ def main() -> int:
             "suggested_command's repo defaults (917/1025=0.8946) would give a "
             "5.4% freeboard error vs the spec ref and were therefore not used. "
             "Spec dt/steps (1e-4/1000 = 0.1 s) < one heave period (~0.65 s): "
-            "fixed-budget run does not settle (see sensitivity); verdict is on "
-            "the settle-criterion run, which is the suggested_command mechanism."
+            "the registered budget must also reach equilibrium for an overall PASS."
         ),
     }
     with open(os.path.join(HERE, "verdict.json"), "w") as fh:
