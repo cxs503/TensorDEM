@@ -1,0 +1,45 @@
+{
+  "mission_id": "m30794",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: linear spring-dashpot (zeta=0.1) wall collision reproduces the bilateral damped-oscillator contact duration to 0.05% (T=5.710e-4 s vs 5.707e-4 s) and restitution to 1.97% (e=0.744 vs 0.729), both within the 3% tolerance; the 2% restitution gap is the documented clipped-law (unilateral) model difference",
+  "ref": {
+    "contact_duration_s": 0.0005707210373730052,
+    "restitution_coefficient": 0.7292476142876709,
+    "source": "Exact bilateral damped-oscillator solution: T_c = pi/(wn sqrt(1-zeta^2)) with wn = sqrt(kn/m) = 5532.3 rad/s (m = 0.032673 kg, kn = 1e6 N/m), zeta = 0.1 => T_c = 5.7072e-4 s; e = exp(-zeta pi/sqrt(1-zeta^2)) = 0.72925. Independently recomputed 2026-12-08 (Schwager & Poeschel 2007; dem3d.py linear-spring-dashpot convention).",
+    "locator": "src/tensordem/dem3d.py (linear spring-dashpot normal contact, restitution-coefficient parameterization); src/tensordem/contact/clump_contact.py (ContactParams zeta)"
+  },
+  "got": {
+    "contact_duration_s": 0.000571,
+    "restitution_coefficient": 0.7436121671998557,
+    "contact_duration_force_s": 0.000535,
+    "peak_overlap_m": 0.00015578498465011054,
+    "v_out_m_s": -0.7436121671998557,
+    "steps": 671,
+    "dt_s": 1e-06,
+    "zeta": 0.1,
+    "mass_kg": 0.03267256359733385,
+    "wn_rad_s": 5532.334030530377
+  },
+  "rel_error": {
+    "contact_duration_s": 0.0004888,
+    "restitution_coefficient": 0.019697
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "restitution_coefficient",
+    "all_probes_within": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/run.py --out artifacts/DEM-DAMPED-OSCILLATOR-EXACT/results.json",
+  "artifacts": [
+    "benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/case.json",
+    "benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/run.py",
+    "benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/verdict.json",
+    "artifacts/DEM-DAMPED-OSCILLATOR-EXACT/results.json"
+  ],
+  "notes": "PASS: a single sphere (r=0.01 m, rho=7800 kg/m^3, m=0.032673 kg) collides with a rigid wall at v0=1.0 m/s through the shipped IceDEM3D linear spring-dashpot contact (F=max(0, kn*delta - gamma_n*vn), contact_damping_model='restitution', restitution_coefficient=e=0.7293 mapped from zeta=0.1 via zeta=|ln e|/sqrt(pi^2+ln^2 e), gamma_n=2*zeta*sqrt(kn*m)=36.15 N s/m). The realised contact duration (overlap-positive interval, the natural DEM measure) is T=5.710e-4 s vs the bilateral exact T_c=5.7207e-4 s (rel_err 0.049% << 3%), and the realised restitution is e=0.7436 vs the bilateral exact e=0.7292 (rel_err 1.97% < 3%). The 2% restitution gap is the documented clipped-law (unilateral) model difference: the dashpot cannot act in tension, so the contact opens early and dissipates less than the bilateral formula predicts (docs/dem3d_contact_restitution.md, docs/DEM_RESTITUTION_ANCHOR_ZETA.md); the engine's realised restitution matches the RK4 reference of its own clipped law (tensordem.restitution.unilateral_contact_detail) to 0.06% (0.7436 vs 0.7441). Sensitivity: (1) 3-point zeta scan 0.05/0.1/0.2 -- contact duration stays within 0.07%/0.05%/0.32% of the bilateral T_c (the short force-active phase + free-flight tail c/k reproduces the bilateral half-period), while the restitution deviation grows 0.47% -> 1.97% -> 8.4% (expected: the clip removes more dissipation at higher zeta, consistent with the DEM_RESTITUTION_ANCHOR_ZETA anchor); (2) 3-point dt refinement 1e-6/5e-7/2.5e-7 -- restitution converges 0.7436 -> 0.7438 -> 0.7440 toward the RK4 clipped-law reference (0.7441), contact duration stable at 5.705e-4 s. Reference values confirmed against the exact bilateral damped-oscillator formulas (m=0.032673 kg, wn=5532.3 rad/s) and the existing dem3d_contact_restitution / DEM_RESTITUTION_ANCHOR_ZETA infrastructure; no design-value correction required. Solver: shipped IceDEM3D (explicit Euler, 2x2x2 lattice, mobile sphere + fixed wall, no new kernel).",
+  "ref_verification": {
+    "status": "confirmed",
+    "detail": "ref T_c=5.7072e-4 s and e=0.72925 are the exact bilateral damped-oscillator values for zeta=0.1 (m=0.03.2673 kg, wn=sqrt(1e6/0.032673)=5532.3 rad/s); independently recomputed 2026-12-08 and cross-checked against src/tensordem/restitution.py (classical_restitution / unilateral_contact_detail) and docs/dem3d_contact_restitution.md. No design-value correction required."
+  }
+}

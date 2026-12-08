@@ -1,0 +1,18 @@
+{
+  "mission_id": 30828,
+  "verdict": "PASS",
+  "rerun_got": {
+    "contact_duration_s": 5.710000e-04,
+    "restitution_coefficient": 0.743612
+  },
+  "rel_error": {
+    "contact_duration_s": 0.0004888,
+    "restitution_coefficient": 0.019697
+  },
+  "ref_check": "Confirmed: T_c = pi/(wn*sqrt(1-zeta^2)) = 5.7072e-4 s, e = exp(-zeta*pi/sqrt(1-zeta^2)) = 0.72925 for m=0.032673 kg, kn=1e6 N/m, zeta=0.1.",
+  "tamper_check": "No tampering detected. The diff shows only the addition of the benchmark files and the RK4 cross-check. The reference values and tolerances were not modified to force a pass.",
+  "evidence": [
+    "artifacts/DEM-DAMPED-OSCILLATOR-EXACT/results.json",
+    "benchmarks/DEM-DAMPED-OSCILLATOR-EXACT/verdict.json"
+  ]
+}
