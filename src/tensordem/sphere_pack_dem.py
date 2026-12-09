@@ -369,6 +369,86 @@ class SpherePack:
         self.n_contacts = n_contacts
         return force, torque
 
+    # -- diagnostics (DEM-VIRIAL-PRESSURE-IDENTITY) -------------------------
+    def pressure_diagnostics(self) -> dict:
+        """Contact-virial and wall momentum-flux pressure of the current state.
+
+        Returns a dict with the raw (unnormalised) sums so the caller can
+        normalise with its own box volume / area convention:
+
+        * ``contact_virial``  = sum_{i<j} F_ij . r_ij.  The tangential force is
+          perpendicular to r_ij, so this is exactly sum f_n * |r_ij| over the
+          active particle-particle contacts (normal force magnitude times
+          centre distance).
+        * ``wall_pressure_sum`` = sum_{i,w} F_iw . n_w where n_w is the wall
+          normal pointing into the free half-space: the tangential force is
+          perpendicular to n_w, so this is exactly sum f_n over the active
+          wall contacts.
+        * ``wall_virial_normal`` = sum_{i,w} (f_n n_w) . r_i, the normal-force
+          part of the wall virial (the tangential part is a separate, smaller
+          correction; see the benchmark report).
+        * ``n_contacts`` / ``n_wall_contacts``: active contact counts.
+
+        The force evaluation is *read-only* with respect to the tangential
+        history: it re-evaluates the normal force from the current overlap and
+        normal approach velocity but does not advance the Mindlin state.
+        """
+        mat = self.material
+        if self._neighbour_refresh_due():
+            self._build_neighbour_list()
+        contact_virial = 0.0
+        n_pp = 0
+        if len(self._candidate_keys):
+            i = self._candidate_i
+            j = self._candidate_j
+            d = self.pos[j] - self.pos[i]
+            dist = np.sqrt(np.einsum("ij,ij->i", d, d))
+            r_sum = self.rad[i] + self.rad[j]
+            delta_all = r_sum - dist
+            act = np.nonzero(delta_all > 0.0)[0]
+            if len(act):
+                ii, jj = i[act], j[act]
+                dist_a = dist[act]
+                normal = d[act] / dist_a[:, None]
+                delta = delta_all[act]
+                r_eff = self.rad[ii] * self.rad[jj] / r_sum[act]
+                v_rel = self.vel[jj] - self.vel[ii]
+                v_n = np.einsum("ij,ij->i", v_rel, normal)
+                m_eff = (self.mass[ii] * self.mass[jj]
+                         / (self.mass[ii] + self.mass[jj]))
+                f_n, _, _ = normal_force(delta, r_eff, np.zeros_like(delta),
+                                         v_n, m_eff, mat)
+                contact_virial += float(np.sum(f_n * dist_a))
+                n_pp = int(len(act))
+        wall_pressure_sum = 0.0
+        wall_virial_normal = 0.0
+        n_wall = 0
+        for wall in self.walls:
+            if not wall.active:
+                continue
+            nrm = wall.normal
+            gap = self.pos @ nrm - wall.offset - self.rad
+            sel = np.nonzero((gap < 0.0) & self.moving)[0]
+            if len(sel) == 0:
+                continue
+            delta = -gap[sel]
+            r_s = self.rad[sel]
+            r_vec = -r_s[:, None] * nrm
+            v_contact = self.vel[sel] + np.cross(self.omega[sel], r_vec)
+            v_n = (v_contact - wall.velocity) @ nrm
+            f_n, _, _ = normal_force(delta, r_s, np.zeros(len(sel)), v_n,
+                                     self.mass[sel], mat)
+            wall_pressure_sum += float(np.sum(f_n))
+            wall_virial_normal += float(np.sum(f_n * (self.pos[sel] @ nrm)))
+            n_wall += int(len(sel))
+        return {
+            "contact_virial": contact_virial,
+            "wall_pressure_sum": wall_pressure_sum,
+            "wall_virial_normal": wall_virial_normal,
+            "n_contacts": n_pp,
+            "n_wall_contacts": n_wall,
+        }
+
     # -- integration --------------------------------------------------------
     def _angular_accel(self, torque: np.ndarray) -> np.ndarray:
         alpha = torque / self.inertia[:, None]

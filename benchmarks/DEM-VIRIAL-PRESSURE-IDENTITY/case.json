@@ -1,0 +1,31 @@
+{
+  "code": "DEM-VIRIAL-PRESSURE-IDENTITY",
+  "title": "Granular Equation of State: Contact-Virial Pressure = Wall Momentum-Flux Pressure",
+  "physics": "In a consolidated granular packing the pressure computed from the contact virial, P_vir = (1/dV) * sum_{i<j} F_ij . r_ij, must equal the pressure computed from the wall momentum flux, P_wall = (1/A) * sum_{wall} F_wall . n_wall (virial theorem / mechanical equilibrium). Any mismatch is a force-balance or bookkeeping defect.",
+  "params": {
+    "box": "cubic 0.10 x 0.10 x 0.10 m, rigid walls",
+    "radius": 0.001,
+    "solver": "SpherePack (array-native velocity-Verlet, src/tensordem/sphere_pack_dem.py)",
+    "density": 2500.0,
+    "gravity": [0.0, 0.0, -9.81],
+    "contact_law": "Hertz + dashpot",
+    "n_particles": 1000,
+    "consolidation_steps": 5000,
+    "completion_criterion": "packing consolidated: wall pressure std over last 1000 steps < 5% of mean",
+    "measure_window_steps": 1000
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Virial theorem / mechanical equilibrium of a static granular packing: the stress transmitted through contacts (contact virial) equals the stress transmitted to the walls (momentum flux). |P_vir - P_wall| / P_wall must be small (consolidation noise level).",
+      "locator": "virial theorem (standard statistical mechanics); granular equation of state P V = N kT + (1/d) sum F_ij.r_ij (contact-virial form, standard DEM literature)",
+      "quantity": "virial_vs_wall_pressure_rel_diff"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "virial_vs_wall_pressure_rel_diff"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-VIRIAL-PRESSURE-IDENTITY/run.py --out artifacts/DEM-VIRIAL-PRESSURE-IDENTITY/results.json"
+}
