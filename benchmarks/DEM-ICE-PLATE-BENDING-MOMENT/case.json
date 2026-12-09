@@ -1,0 +1,45 @@
+{
+ "code": "DEM-ICE-PLATE-BENDING-MOMENT",
+ "title": "Ice Plate Bending: Bonded-Particle Beam Deflection vs Euler-Bernoulli",
+ "physics": "A beam made of bonded spherical particles (simulating an ice plate) under uniform distributed load; the maximum deflection at midspan must match the Euler-Bernoulli beam theory, testing the bending stiffness of bonded particle assemblies.",
+ "method": "Rate-free static equilibrium of the solver's own live bond network (assembled translational stiffness, PCG), cross-checked against the solver's own IceDEM3D.forces residual. NOT explicit time integration: at the ice modulus the stable explicit step is ~3e-8 s while the first bending period is ~7e-3 s, so a short explicit run (round 1) left the beam far from equilibrium (reaction 236 N against a 1000 N load) and produced the 18x deflection error. The lattice must be fine (h/d >= 20) for the bonded-particle beam's bending stiffness to converge to the continuum E*I; the round-1 lattice (h/d = 2) is ~2.3x too stiff in bending.",
+ "params": {
+  "E_ice": 9000000000.0,
+  "nu_ice": 0.3,
+  "probes": [
+   "deflection_midspan",
+   "bending_moment_midspan",
+   "strain_energy"
+  ],
+  "rho_ice": 917.0,
+  "beam_width": 0.1,
+  "beam_length": 1.0,
+  "n_particles": 345441,
+  "beam_thickness": 0.05,
+  "load_per_length": 1000.0,
+  "particle_radius": 0.00125,
+  "h_over_d": 20.0
+ },
+ "ref": [
+  {
+   "unit": "m",
+   "value": 0.001389,
+   "source": "Euler-Bernoulli simply-supported beam under UDL: w_max = 5*w*L^4/(384*E*I), I = b*h^3/12 = 1.0417e-06 m^4. w_max = 5*1000*1^4/(384*9e9*1.0417e-06) = 1.3889e-03 m. Timoshenko & Goodier (1970) Theory of Elasticity 3rd ed., Sec. 27.",
+   "locator": "Timoshenko & Goodier (1970) Theory of Elasticity, 3rd ed., Sec. 27, Eq. (27.12)",
+   "quantity": "deflection_midspan"
+  },
+  {
+   "unit": "N*m/m",
+   "value": 125.0,
+   "source": "Simply supported beam, uniform load: M_max = w*L^2/8 = 1000*1^2/8 = 125 N*m/m (per unit width).",
+   "locator": "Gere & Timoshenko, Mechanics of Materials, Sec. 5.2",
+   "quantity": "bending_moment_midspan"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "deflection_midspan"
+ },
+ "suggested_command": "python benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/run.py",
+ "compute_estimate": "~10-20 min CPU (3.4e5 particles, one sparse solve)"
+}
