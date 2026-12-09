@@ -1,0 +1,78 @@
+{
+  "case": "DEM-TAYLOR-COUETTE-GRANULAR",
+  "mission_id": "m30920",
+  "round": 1,
+  "params": {
+    "Ri": 0.05,
+    "Ro": 0.055,
+    "Omega": 1.0,
+    "rp": 0.001,
+    "n_particles_requested": 300,
+    "n_particles": 300,
+    "packing_fraction": 0.5714285714285721,
+    "dt": 1e-05,
+    "n_steps": 100000,
+    "kn": 5000.0,
+    "mu": 0.5,
+    "zeta": 0.2,
+    "mu_rolling": 0.05,
+    "density": 2500.0,
+    "seed": 20261202,
+    "nseg": 128,
+    "settle_steps": 20000,
+    "sample_every": 500,
+    "wall_time_s": 1033.558604001999
+  },
+  "ref": {
+    "velocity_mid_gap": 0.025,
+    "velocity_mid_gap_exact_newtonian": 0.02437641723356007,
+    "velocity_profile_linearity": 1.0,
+    "linearity_threshold": 0.99
+  },
+  "got": {
+    "velocity_mid_gap": 0.023461334964332593,
+    "velocity_mid_gap_std_err": 6.042064491786875e-05,
+    "velocity_profile_linearity_R2": 0.7099328232038002,
+    "shear_rate_local_fit_slope_1_s": -1.0823473999195259,
+    "profile_r": [
+      0.051176044459839753,
+      0.05180626071862747,
+      0.052197141299842376,
+      0.052796993519410036,
+      0.05321472519039378,
+      0.05391332230353763
+    ],
+    "profile_vtheta": [
+      0.02352562700282803,
+      0.02392410540984861,
+      0.023874322480000557,
+      0.022759036805218607,
+      0.020993869728336795,
+      0.021411628215703263
+    ],
+    "profile_n": [
+      4428,
+      3009,
+      2561,
+      1506,
+      1704,
+      8799
+    ],
+    "v_mid_early_window": 0.02335990483467211,
+    "v_mid_late_window": 0.02334897073968119,
+    "n_snapshots": 160,
+    "n_snapshots_in_window": 80
+  },
+  "rel_error": {
+    "velocity_mid_gap": 0.061546601426696324
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_mid_gap"
+  },
+  "pass": {
+    "velocity_mid_gap": false,
+    "velocity_profile_linearity": false
+  },
+  "verdict": "FAIL"
+}

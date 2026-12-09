@@ -1,0 +1,55 @@
+{
+  "code": "DEM-TAYLOR-COUETTE-GRANULAR",
+  "title": "Granular Taylor-Couette Flow: Velocity Profile in Annular Shear Cell",
+  "physics": "Granular material between two concentric cylinders (inner rotating, outer stationary); in the narrow-gap limit the velocity profile approaches the Newtonian Couette solution, testing curved-wall shear flow and wall-particle coupling.",
+  "params": {
+    "dt": 1e-05,
+    "probes": [
+      "velocity_profile_r",
+      "velocity_mid_gap",
+      "shear_rate_local"
+    ],
+    "density": 2500.0,
+    "n_steps": 100000,
+    "geometry": "annulus, R_i = 0.05 m, R_o = 0.055 m (gap ratio b = 1.1)",
+    "Omega_inner": 1.0,
+    "Omega_outer": 0.0,
+    "mu_particle": 0.5,
+    "n_particles": 300,
+    "particle_radius": 0.001,
+    "contact_stiffness_kn": 5000.0,
+    "damping_ratio_zeta": 0.2,
+    "rolling_resistance": 0.05,
+    "gravity": [0.0, 0.0],
+    "wall_discretization": "128-segment polyline per cylinder",
+    "seed": 20261202
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.025,
+      "source": "Narrow-gap Couette flow: v(r) = Omega*R_i*(r-R_i)/(R_o-R_i); at mid-gap r=(R_i+R_o)/2, v = Omega*R_i/2 = 1.0*0.05/2 = 0.025 m/s. Landau & Lifshitz, Fluid Mechanics, 2nd ed., Sec. 29 (Couette flow).",
+      "locator": "Landau & Lifshitz (2004) Fluid Mechanics, Sec. 29, Eq. (29.3)",
+      "quantity": "velocity_mid_gap"
+    },
+    {
+      "unit": "dimensionless (R^2 of linear fit)",
+      "value": 1.0,
+      "source": "In the narrow-gap limit (b = R_o/R_i -> 1), the Couette profile is linear in r. R^2 > 0.99 expected for b = 1.1.",
+      "locator": "Batchelor, An Introduction to Fluid Dynamics, Sec. 4.3 (Couette flow)",
+      "quantity": "velocity_profile_linearity"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_mid_gap"
+  },
+  "suggested_command": "python benchmarks/DEM-TAYLOR-COUETTE-GRANULAR/run.py --Ri 0.05 --Ro 0.055 --Omega 1.0 --np 300 --steps 100000",
+  "compute_estimate": "~10 min CPU",
+  "spec_deviations": [
+    "n_particles: spec value 5000 is infeasible (packing fraction 9.52 in the annulus; geometric maximum ~329 at touching). Runner uses 300 (phi = 0.571).",
+    "contact_stiffness kn: engine default 3e4 N/m is unstable at spec dt=1e-5 s (recommended_dt = 4.43e-6 s); kn = 5e3 N/m used (recommended_dt = 1.085e-5 s >= dt).",
+    "gravity = 0 (horizontal cell; spec silent on gravity).",
+    "Reference check: exact Newtonian Couette solution v(r)=Omega*Ri^2*(Ro^2-r^2)/(r*(Ro^2-Ri^2)) gives v(mid-gap) = 0.024376 m/s, i.e. 2.49% below the spec narrow-gap reference 0.025 m/s (inside the 5% tolerance); spec reference retained."
+  ]
+}

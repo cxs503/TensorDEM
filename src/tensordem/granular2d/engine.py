@@ -418,7 +418,7 @@ class DiskSystem:
         n_pair = len(i)
 
         wd, wp, wn, wo, wseg = self._segment_contacts(self.walls)
-        hd, hp, hn, ho, _hseg = self._segment_contacts(self.hull)
+        hd, hp, hn, ho, hseg = self._segment_contacts(self.hull)
         n_w, n_h = len(wd), len(hd)
 
         disk_idx = np.concatenate([i, wd, hd]).astype(np.int64)
@@ -449,10 +449,21 @@ class DiskSystem:
                 self._state_roll = np.zeros(0)
             return force, torque, ext
 
-        # stable ascending contact keys --------------------------------
+        # stable contact keys ------------------------------------------
+        # particle pairs are keyed by (i, j); wall/hull contacts are keyed
+        # by physical identity (disk, segment) so the Cundall-Strack
+        # tangential-spring history survives contact-list shuffles (e.g. a
+        # rotating wall whose segment contacts change every step).
         keys = np.empty(m_all, dtype=np.int64)
         keys[:n_pair] = i * n + j
-        keys[n_pair:] = n * n + np.arange(n_w + n_h, dtype=np.int64)
+        # segment counts are fixed for the system (unlike the contact
+        # counts n_w/n_h), so these keys are stable physical identities
+        n_wall_seg, n_hull_seg = len(self.walls), len(self.hull)
+        n_seg_total = n_wall_seg + n_hull_seg
+        if n_w:
+            keys[n_pair:n_pair + n_w] = n * n + wd * n_seg_total + wseg
+        if n_h:
+            keys[n_pair + n_w:] = n * n + hd * n_seg_total + (n_wall_seg + hseg)
         xi, roll = self._load_state(keys)
 
         m_eff = np.empty(m_all)
@@ -587,9 +598,10 @@ class DiskSystem:
             led["friction"] -= sliding_loss
             led["rolling"] -= rolling_loss
         if advance_history:
-            self._state_keys = keys
-            self._state_xi = xi
-            self._state_roll = roll
+            order = np.argsort(keys, kind="stable")
+            self._state_keys = keys[order]
+            self._state_xi = xi[order]
+            self._state_roll = roll[order]
         self._contact_force = force
         self._contact_torque = torque
         self._external_force = ext
