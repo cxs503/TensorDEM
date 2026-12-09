@@ -1,0 +1,33 @@
+{
+  "code": "DEM-LINEAR-MOMENTUM-CONSERVATION",
+  "title": "Closed-System Elastic Collisions: Total Linear Momentum Conservation",
+  "physics": "A closed system of mutually colliding spheres with no external force (gravity off, no walls) must conserve total linear momentum exactly: internal contact forces are equal and opposite (Newton's third law), so the vector sum of m_i v_i is invariant. Any drift is a spurious net force from the integrator or contact model.",
+  "params": {
+    "steps": 2000,
+    "walls": "none (free space; initial positions/velocities chosen so all particles remain in domain)",
+    "radius": 0.001,
+    "solver": "SpherePack (array-native velocity-Verlet, src/tensordem/sphere_pack_dem.py)",
+    "density": 2500.0,
+    "gravity": [0.0, 0.0, 0.0],
+    "contact_law": "Hertz + dashpot, restitution = 1.0 (no dissipation)",
+    "n_particles": 16,
+    "restitution": 1.0,
+    "initial_velocity": "random, fixed seed = 42, |v| ~ 0.1 m/s",
+    "completion_criterion": ">= 50 pairwise collisions have occurred and separated (contact count logged)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Exact conservation law: in a closed system with no external force the total linear momentum P = sum_i m_i v_i is constant (Newton's third law, internal contact forces equal and opposite). |P_final - P_initial| / |P_initial| must be at integrator round-off level.",
+      "locator": "standard classical mechanics (conservation of linear momentum); solver src/tensordem/sphere_pack_dem.py velocity-Verlet with no external force",
+      "quantity": "total_linear_momentum_rel_change"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "total_linear_momentum_rel_change"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/run.py --out artifacts/DEM-LINEAR-MOMENTUM-CONSERVATION/results.json",
+  "compute_estimate": "~2 min CPU (16 spheres, 2000 steps, no neighbour-list rebuild cost dominates)"
+}
