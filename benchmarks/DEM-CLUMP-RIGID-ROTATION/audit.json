@@ -1,0 +1,21 @@
+{
+  "mission_id": 31114,
+  "verdict": "PASS",
+  "rerun_got": {
+    "angular_acceleration": {
+      "value": 3.4104630662555304,
+      "unit": "rad/s^2"
+    }
+  },
+  "rel_error": {
+    "angular_acceleration": 0.0001357965558739811
+  },
+  "ref_check": "Reference value 3.41 rad/s^2 is a rounded value of the exact closed-form alpha = tau/I = 3.4104630662549007 rad/s^2. The error 0.0136% is due to reference rounding, not solver inaccuracy. The solver matches the closed-form to 1.8e-13 (machine precision).",
+  "tamper_check": "No tampering detected. case.json and verdict.json were added in the initial commit d125e64a (m31087) and match the spec. Tolerance 0.01 (1%) was not relaxed. Reference value 3.41 was not modified.",
+  "evidence": [
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/run.py",
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/case.json",
+    "artifacts/DEM-CLUMP-RIGID-ROTATION/results.json",
+    "artifacts/DEM-CLUMP-RIGID-ROTATION/fig_omega_alpha.png"
+  ]
+}
