@@ -1,0 +1,36 @@
+{
+  "mission_id": 31087,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "angular_acceleration": {
+      "value": 3.41,
+      "unit": "rad/s^2",
+      "source": "Newton second law for rotation alpha = tau / I; touching 2-sphere dumbbell (R=1e-3 m, rho=2500 kg/m^3), analytic union I = (14/5) m R^2 = (56/15) pi rho R^5 = 2.932153143350473e-11 kg.m^2, tau = 1e-10 N.m"
+    }
+  },
+  "got": {
+    "angular_acceleration": {
+      "value": 3.4104630662555304,
+      "unit": "rad/s^2",
+      "method": "linear least-squares slope of omega_z(t) from ClumpBody velocity-Verlet/quaternion integration, dt=1e-4 s, 10000 steps, analytic union inertia from tensordem.clump_inertia"
+    }
+  },
+  "rel_error": {
+    "angular_acceleration": 0.0001357965558739811
+  },
+  "tolerance": {
+    "quantity": "angular_acceleration",
+    "rel_tol": 0.01
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CLUMP-RIGID-ROTATION/run.py --out artifacts/DEM-CLUMP-RIGID-ROTATION/results.json",
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/case.json",
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/run.py",
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/gen_fig.py",
+    "benchmarks/DEM-CLUMP-RIGID-ROTATION/REPORT.md",
+    "artifacts/DEM-CLUMP-RIGID-ROTATION/results.json",
+    "artifacts/DEM-CLUMP-RIGID-ROTATION/fig_omega_alpha.png"
+  ],
+  "notes": "PASS: rel_error 0.0136% << 1% tolerance. Step-0 ref check: design ref 3.41 rad/s^2 is a rounded value; exact closed form is alpha = tau/I = 3.4104630662549007 rad/s^2 with I = 2.932153143350473e-11 kg.m^2 (I = (14/5) m R^2, m = (4/3) pi R^3 rho, R = 1e-3 m, rho = 2500 kg/m^3); ref-vs-exact difference 0.0136%, so the design value is confirmed correct, no correction applied. Measured alpha matches the closed form to 1.8e-13 (machine precision): for a constant torque about a principal axis with the body starting from rest, omega(t) = alpha t is exactly linear and the velocity-Verlet midpoint update is exact for this problem class. Cross-checks: (a) analytic union inertia (tensordem.clump_inertia, inclusion-exclusion, exact=True, zero lens volume for touching spheres) vs production Clump union inertia (tensordem.clump) agree to 2.2e-16; (b) dt sweep 1e-2..1e-4 s: alpha flat at machine precision, translation and omega_xy identically zero, work-energy and angular-momentum balances at 1e-13..1e-16; (c) rotation-angle residual grows with step count (1.7e-12 at 100 steps to 1.7e-8 at 10000 steps) -- accumulated quaternion-renormalization roundoff, not integrator order error. Friction: the shipped ClumpBody has no external-torque hook (net_force = gravity + contacts only); a minimal net_force override (TorqueClumpBody in run.py) was required to inject the constant torque. Pre-work knowledge-base probe (keywords=TensorDEM) was blocked by the local security policy (curl rejected), so the three-check step could not be completed; no same-domain prior benchmark for rigid clump rotation exists in benchmarks/."
+}
