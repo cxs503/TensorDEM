@@ -109,6 +109,8 @@ __all__ = [
     "beam_model",
     "StaticBeamSolution",
     "static_solution",
+    "static_solution_udl",
+    "udl_load_vector",
     "bond_strain_state",
     "node_virial_stress",
     "deflection_profile",
@@ -710,6 +712,115 @@ def static_solution(model: BeamModel, load_N: float, *,
     )
 
 
+
+
+# --------------------------------------------------------------------------
+# Uniform-distributed-load (UDL) rate-free equilibrium
+# --------------------------------------------------------------------------
+def udl_load_vector(model: BeamModel, w_N_m: float) -> np.ndarray:
+    """Uniform distributed load (N/m) on the top surface, downward (-z).
+
+    The total load is ``w_N_m * span``.  It is distributed over the top-surface
+    nodes (the ``nz - 1`` layer) with each node carrying ``w * dx / ny``, where
+    ``dx = span / (nx - 1)`` is the node spacing along the span and ``ny`` the
+    width count, so the discrete resultant equals the continuum UDL resultant.
+    """
+    nx, ny, nz = model.spec.counts()
+    idx = model.node_indices
+    top = idx[:, 2] == nz - 1
+    dx = model.span_m / (nx - 1)
+    f = np.zeros((model.particle_count, 3), dtype=float)
+    # Trapezoidal weights along the span: end nodes carry half the interior
+    # weight, so the discrete resultant is exactly ``w * span`` (the continuum
+    # UDL resultant) rather than ``nx / (nx - 1) * w * span``.
+    weight = np.where(idx[:, 0] == 0, 0.5, 1.0)
+    weight = np.where(idx[:, 0] == nx - 1, 0.5, weight)
+    f[top, 2] = -float(w_N_m) * dx * weight[top] / ny
+    return f
+
+
+def _solver_force_vec(model: BeamModel, displacement: np.ndarray,
+                      load_vec: np.ndarray) -> np.ndarray:
+    """Net force on every particle from ``IceDEM3D.forces`` for an arbitrary
+    external load vector (independent code path, used for the residual check)."""
+    sim = model.sim
+    saved = sim.positions.clone()
+    initial = sim.initial_positions.cpu().numpy()
+    sim.positions = torch.as_tensor(initial + displacement, dtype=saved.dtype)
+    loads = torch.as_tensor(load_vec, dtype=saved.dtype)
+    force, _ = sim.forces(loads, update_fracture=False)
+    sim.positions = saved
+    return force.cpu().numpy().astype(float)
+
+
+def static_solution_udl(model: BeamModel, w_N_m: float, *,
+                        stiffness: "sparse.csr_matrix | None" = None,
+                        x0: np.ndarray | None = None,
+                        solver: str = "cg",
+                        rtol: float = 1e-11,
+                        maxiter: int = 4000,
+                        verify: bool = True) -> StaticBeamSolution:
+    """Rate-free equilibrium of the beam bond network under a UDL ``w_N_m``.
+
+    Mirrors :func:`static_solution` (central point load) but distributes the
+    load over the whole top surface, so the discrete problem is the 3-D beam of
+    the Euler-Bernoulli UDL reference.  The equilibrium is solved on the
+    assembled translational stiffness of the solver's own live bond list and
+    re-checked against the solver's own ``IceDEM3D.forces`` residual.
+    """
+    load_vec = udl_load_vector(model, w_N_m)
+    total_load = float(w_N_m) * model.span_m
+    K, free_block, free = _system(model, stiffness)
+    rhs = load_vec.ravel()[free]
+    u = np.zeros(3 * model.particle_count, dtype=float)
+    if solver == "splu":
+        factor = sparse_linalg.splu(free_block.tocsc())
+        u[free] = factor.solve(rhs)
+        info = {"solver": "splu", "iterations": 0, "relative_residual": float("nan")}
+    else:
+        x0v = np.zeros_like(rhs) if x0 is None else np.asarray(x0, dtype=float)[free]
+        solution, iterations, residual = _pcg(free_block, rhs, x0v, rtol=rtol,
+                                              maxiter=maxiter)
+        u[free] = solution
+        if not np.isfinite(residual) or residual > 1e-7:
+            raise FloatingPointError(
+                f"PCG did not converge (relative residual {residual:.2e}); "
+                "the network is numerically singular")
+        info = {"solver": "cg", "iterations": int(iterations),
+                "relative_residual": float(residual)}
+    if not np.all(np.isfinite(u)):
+        raise FloatingPointError("non-finite static displacement")
+    displacement = u.reshape(-1, 3)
+    state = bond_strain_state(model, displacement)
+    live = state["alive"]
+    strain = np.where(live, state["strain"], -np.inf)
+    extremal = int(np.argmax(strain))
+    free_res = fixed_sum = rel = float("nan")
+    reactions = np.zeros(3)
+    if verify:
+        residual = _solver_force_vec(model, displacement, load_vec)
+        fixed_mask = np.zeros(model.particle_count, dtype=bool)
+        fixed_mask[np.asarray(model.support_nodes, dtype=np.int64)] = True
+        free_res = float(np.abs(residual[~fixed_mask]).max())
+        fixed_sum = float(np.abs(residual[fixed_mask]).sum())
+        reactions = (-residual[fixed_mask].sum(axis=0)).astype(float)
+        rel = abs(float(reactions[2]) - total_load) / total_load
+    return StaticBeamSolution(
+        load_N=total_load,
+        displacement=displacement,
+        reactions_N=reactions,
+        max_extension=float(state["extension"][extremal]),
+        max_strain=float(state["strain"][extremal]),
+        extremal_bond=extremal,
+        residual_free_dof_N=free_res,
+        residual_fixed_node_N=fixed_sum,
+        load_dof_residual_N=rel,
+        state=state,
+        stiffness_nnz=int(K.nnz),
+        solver=str(info["solver"]),
+        iterations=int(info["iterations"]),
+        pcg_relative_residual=float(info["relative_residual"]),
+    )
 def deflection_profile(model: BeamModel, displacement: np.ndarray) -> dict[str, np.ndarray]:
     """Neutral-layer and top-surface deflection profiles ``w(x)`` (down positive)."""
     idx = model.node_indices
