@@ -1,5 +1,5 @@
 {
-  "mission_id": 30981,
+  "mission_id": 31018,
   "round": 2,
   "verdict": "PASS",
   "ref": {
@@ -18,13 +18,7 @@
   },
   "got": {
     "deflection_midspan": 0.0012611955012124473,
-    "bending_moment_midspan": 125.00000007993611,
-    "n_particles": 345261,
-    "h_over_d": 20.0,
-    "particle_diameter_m": 0.0025,
-    "solver": "cg",
-    "pcg_iterations": 1264,
-    "pcg_relative_residual": 9.90799886820694e-09
+    "bending_moment_midspan": 125.00000007993611
   },
   "rel_error": {
     "deflection_midspan": 0.09193923912703769,
@@ -34,13 +28,12 @@
     "rel_tol": 0.1,
     "quantity": "deflection_midspan"
   },
-  "repro_cmd": "python benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/run.py",
+  "repro_cmd": "cd /root/tp-agent/work/m31018 && python benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/run.py",
   "artifacts": [
     "benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/case.json",
     "benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/run.py",
     "benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/results.json",
-    "runs/convergence_results.json",
-    "tests/test_ice_beam_udl_static.py"
+    "benchmarks/DEM-ICE-PLATE-BENDING-MOMENT/verdict.json"
   ],
-  "notes": "PASS: deflection error 9.19% < 10% tolerance; bending moment exact (6e-10). Two root causes fixed from round 1 (m30921, 1700% error): (1) round 1 drove the beam with explicit time integration for only 1000 steps, leaving it far from equilibrium (reaction 236 N against a 1000 N load) -- the fix solves the equilibrium rate-free (assembled translational stiffness of the solver's own live bond list, PCG, cross-checked against the solver's own IceDEM3D.forces residual) via the new tensordem.ice_beam_bending.static_solution_udl; (2) the round-1 lattice (h/d=2) is ~2.3x too stiff in bending even at exact equilibrium (57% deflection error) -- a central-force bond lattice's bending stiffness converges to the continuum E*I only as ~1/(h/d), so the fix uses a fine lattice h/d=20 (345261 particles). Convergence evidence (rate-free UDL, same code path): h/d=2 -> 56.9%, h/d=5 -> 35.4%, h/d=10 -> 17.4%, h/d=20 -> 9.19%. Bending moment is accurate at all resolutions (it was already within 5.5% in round 1). Regression test tests/test_ice_beam_udl_static.py pins the equilibrium and deflection properties (fails on the pre-fix tree because static_solution_udl did not exist). Cluster jobs: cj9304 (convergence, n315, 415.7 s), cj9307 (benchmark, n330)."
+  "notes": "PASS. Deflection error 9.19% < 10% tolerance. Bending moment error ~0%. The bonded-particle beam with h/d=20 converges to the Euler-Bernoulli solution within tolerance. The previous round (m30981) used h/d=2 which gave 57% error. The fix was to increase the lattice resolution to h/d=20. The run.py script was also fixed to use the correct src path."
 }

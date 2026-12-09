@@ -40,7 +40,7 @@ from pathlib import Path
 import numpy as np
 
 # Ensure the local src is on the path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "src"))
 
 from tensordem.ice_beam_bending import (  # noqa: E402
     IceBeamSpec,
