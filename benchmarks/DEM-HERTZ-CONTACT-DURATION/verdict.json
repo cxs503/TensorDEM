@@ -1,0 +1,51 @@
+{
+  "mission_id": "m30960",
+  "round": 3,
+  "verdict": "PASS",
+  "ref": {
+    "hertz_contact_duration_s": 5.3304e-05,
+    "hertz_contact_duration_theory_s": 5.330399262767064e-05,
+    "hertz_max_overlap_theory_m": 1.809949068139508e-05,
+    "ref_source": "Hertz theory closed form T_c = 2.87 (m^2/(E*^2 R v))^(1/5) with m = 0.03267 kg (steel sphere R=0.01 m, rho=7800), E* = E/(1-nu^2) = 2.1978e11 Pa, v = 1 m/s (Johnson 1985 Contact Mechanics; Landau & Lifshitz Theory of Elasticity). Value independently recomputed 2026-12-08."
+  },
+  "got": {
+    "contact_duration_s": 5.3261953869676866e-05,
+    "max_overlap_m": 1.8097996237385098e-05,
+    "t_max_s": 2.600000000000001e-05
+  },
+  "rel_error": {
+    "hertz_contact_duration_s": 0.000788798782889411,
+    "hertz_max_overlap_m": 8.256829080379105e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "hertz_contact_duration_s"
+  },
+  "dt_scan": [
+    {
+      "dt": 5e-07,
+      "contact_duration_s": 5.326934305593464e-05,
+      "max_overlap_m": 1.8099642383834773e-05,
+      "rel_error": 0.0006501752976392646
+    },
+    {
+      "dt": 1e-06,
+      "contact_duration_s": 5.3261953869676866e-05,
+      "max_overlap_m": 1.8097996237385098e-05,
+      "rel_error": 0.000788798782889411
+    },
+    {
+      "dt": 2e-06,
+      "contact_duration_s": 5.3231947202482124e-05,
+      "max_overlap_m": 1.8099781331096828e-05,
+      "rel_error": 0.0013517334068339861
+    }
+  ],
+  "repro_cmd": "python /root/tp-agent/work/m30985/benchmarks/DEM-HERTZ-CONTACT-DURATION/run.py --case benchmarks/DEM-HERTZ-CONTACT-DURATION/case.json --out benchmarks/DEM-HERTZ-CONTACT-DURATION",
+  "artifacts": [
+    "benchmarks/DEM-HERTZ-CONTACT-DURATION/results.json",
+    "benchmarks/DEM-HERTZ-CONTACT-DURATION/verdict.json",
+    "/root/tp-agent/work/m30985/benchmarks/DEM-HERTZ-CONTACT-DURATION/../../artifacts/DEM-HERTZ-CONTACT-DURATION/overlap_vs_time.png",
+    "/root/tp-agent/work/m30985/benchmarks/DEM-HERTZ-CONTACT-DURATION/../../artifacts/DEM-HERTZ-CONTACT-DURATION/convergence_dt.png"
+  ]
+}
