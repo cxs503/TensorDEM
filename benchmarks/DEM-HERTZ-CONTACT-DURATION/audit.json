@@ -1,0 +1,48 @@
+{
+  "mission_id": "m30985",
+  "audited_mission": "m30960",
+  "anchor": "BENCH-DEM-HERTZ-CONTACT-DURATION",
+  "verdict": "PASS",
+  "rerun_got": {
+    "contact_duration_s": 5.3261953869676866e-05,
+    "max_overlap_m": 1.8097996237385098e-05,
+    "t_max_s": 2.600000000000001e-05,
+    "dt_scan": [
+      {
+        "dt": 5e-07,
+        "contact_duration_s": 5.326934305593464e-05,
+        "rel_error": 0.0006501752976392646
+      },
+      {
+        "dt": 1e-06,
+        "contact_duration_s": 5.3261953869676866e-05,
+        "rel_error": 0.000788798782889411
+      },
+      {
+        "dt": 2e-06,
+        "contact_duration_s": 5.3231947202482124e-05,
+        "rel_error": 0.0013517334068339861
+      }
+    ],
+    "determinism": "rerun in m30985 worktree: all numeric fields byte-identical to m30960 results.json/verdict.json; both PNGs md5-identical (only worktree path strings differ)"
+  },
+  "rel_error": {
+    "hertz_contact_duration_s": 0.000788798782889411,
+    "hertz_max_overlap_m": 8.256829080379105e-05,
+    "tolerance": 0.05,
+    "pass": true
+  },
+  "ref_check": "PASS. Independent first-principles recomputation (docs/m30985/independent_ref.py, no import of run.py/tensordem): m = (4/3) pi R^3 rho = 0.03267256359733385 kg; E* = E/(1-nu^2) = 2.1978021978e11 Pa; R* = R = 0.01 m (rigid plane). Closed form T_c = 2.87 (m^2/(E*^2 R* v))^(1/5) = 5.330399262767064e-05 s, matching case.json ref 5.3304e-05 to rel 1.4e-07 (5-sig-fig rounding only). Max overlap (15 m v^2/(16 E* sqrt(R*)))^(2/5) = 1.809949068139508e-05 m, matching m30960 theory value exactly. Sources: Johnson (1985) Contact Mechanics Ch.3/13 (2.87 rounded constant); exact constant independently derived here from energy conservation + beta-function integral = 2.8682656991953315, giving exact T_c = 5.327178177146638e-05 s; simulation sits 0.018% below exact (integrator error), i.e. the result is consistent with genuine integration, not with the rounded ref.",
+  "tamper_check": "PASS. git diff origin/main...HEAD: case.json has 0 changed lines (ref value and 5% tolerance untouched); src/tensordem/dem3d.py untouched (genuine Hertz law F=(4/3)E*sqrt(R*)delta^1.5, E*=E/(1-nu^2), R*=R vs rigid plane); run.py diff is refactoring only (argparse, dt scan, trace, max-overlap theory, figures) with no hardcoded got values (grep for 5.32/5.33/0.00078 in run.py: no hits); results.json/verdict.json are new artifacts, not edits of prior numbers.",
+  "evidence": [
+    "benchmarks/DEM-HERTZ-CONTACT-DURATION/results.json (rerun, m30985 worktree)",
+    "benchmarks/DEM-HERTZ-CONTACT-DURATION/verdict.json (rerun, m30985 worktree)",
+    "artifacts/DEM-HERTZ-CONTACT-DURATION/overlap_vs_time.png (md5 cabffb14df9c505a3da4d1ff8107dde4, identical to m30960)",
+    "artifacts/DEM-HERTZ-CONTACT-DURATION/convergence_dt.png (md5 0466e2f61eacc55bc625303764923382, identical to m30960)",
+    "docs/m30985/independent_ref.py (independent reference recomputation)",
+    "docs/m30985/audit_ref_comparison.png (rerun vs rounded-ref vs exact Hertz time)",
+    "published report id 29692 (tensor/reports, mission 30985)",
+    "git diff origin/main...HEAD (tamper check, 11 files, case.json untouched)"
+  ],
+  "notes": "O(dt^2) signature confirmed: integrator error vs exact T_c is -0.0046% (dt=5e-7), -0.018% (dt=1e-6), -0.075% (dt=2e-6), i.e. ~4x per dt doubling, as expected for Velocity-Verlet. Three-checks (knowledge_base/negative_knowledge_ledger/oss_solutions, keywords=TensorDEM) not_run: API endpoints 404 and psql permission denied for root/kb roles from this worktree; recorded as ecosystem friction."
+}
