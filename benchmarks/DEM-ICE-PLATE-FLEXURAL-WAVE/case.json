@@ -1,0 +1,39 @@
+{
+  "code": "DEM-ICE-PLATE-FLEXURAL-WAVE",
+  "title": "Floating Ice Plate Flexural Wave: Phase Speed vs Dispersion Relation",
+  "physics": "Flexural (bending) wave propagation in a floating ice plate (bonded particles on a fluid); the phase speed must match the linear dispersion relation for an elastic plate on a fluid, testing the coupled ice-fluid dynamics.",
+  "params": {
+    "dt": 1e-05,
+    "E_ice": 9000000000.0,
+    "k_wave": 0.1,
+    "nu_ice": 0.3,
+    "probes": [
+      "wave_phase_speed",
+      "wave_amplitude_decay",
+      "surface_elevation"
+    ],
+    "n_steps": 100000,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "n_particles": 5000,
+    "water_depth": 10.0,
+    "plate_length": 10.0,
+    "particle_radius": 0.01,
+    "plate_thickness": 0.1
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 10.3,
+      "source": "Deep-water flexural wave dispersion: omega^2 = g*k + D*k^4/rho_w, D = E*h^3/(12*(1-nu^2)) = 824176 N*m. omega = 1.0302 rad/s, c = omega/k = 10.30 m/s. Squire (1993) Phil. Trans. R. Soc. A 346:433-451, Eq. (2.1).",
+      "locator": "Squire, V.A. (1993) Phil. Trans. R. Soc. A 346:433-451, Eq. (2.1) (dispersion relation)",
+      "quantity": "phase_speed_k0.1"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "phase_speed_k0.1"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py --L 10.0 --h 0.1 --k 0.1 --np 5000 --steps 100000",
+  "compute_estimate": "~10 min CPU"
+}

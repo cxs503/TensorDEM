@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+results/
+.scratch/
+artifacts/ridge_freeze_bond_age_quick/
+artifacts/tutorial_first_verified_run/
+
+# local evidence scratch used by tests when the system temp dir is unusable
+.pytest_tmp/
+tests/.pytest_evidence/
+
+# m20707: the Beverloo verification note is rendered from these artefacts, so they
+# must survive the commit filter (the note cites them by path and fingerprint).
+!benchmarks/m20707_beverloo/results/
+
+# cluster fetch artifacts (local evidence, not part of deliverables)
+runs/*_fetch/
+
+# m28483 exp-2: intermediate DEM sweep output (regenerable via scripts/run_threefield_coupling.py --stage dem); the deliverable comparison.json is self-contained
+artifacts/threefield/
+
+# m30700: S2 gradcheck evidence (local, regenerable via tests/test_ad_contact_laws.py)
+artifacts/m30700_gradcheck_evidence.json
+tmp/
