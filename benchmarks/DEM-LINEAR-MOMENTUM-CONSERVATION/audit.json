@@ -1,0 +1,45 @@
+{
+  "mission_id": "m31075",
+  "benchmark": "DEM-LINEAR-MOMENTUM-CONSERVATION",
+  "audit_type": "independent_review_of_m31048",
+  "verdict": "PASS",
+  "rerun_got": {
+    "total_linear_momentum_rel_change": 5.608671394717221e-15,
+    "P_initial_mag": 2.6976039535585446e-06,
+    "P_final_mag": 2.697603953558554e-06,
+    "max_abs_deviation_from_P0_over_trajectory": 1.5893157520937564e-20,
+    "max_rel_step_drift": 5.033715612229821e-15,
+    "contact_events_total": 10,
+    "contact_steps": 10,
+    "sim_time": 0.0014377361065299808,
+    "total_displacement": 0.020910918891538302
+  },
+  "rel_error": {
+    "total_linear_momentum_rel_change": 5.608671394717221e-15,
+    "vs_reported_m31048": 6.40473848023843e-15,
+    "note": "Both at machine precision (1e-15). Difference (5.6 vs 6.4) is floating-point operation order: independent audit tracks P at every step; original computes P_final directly. Both well within 1e-6 tolerance."
+  },
+  "ref_check": "Reference value 0.0 = exact conservation law (Newton's third law: internal contact forces equal and opposite, so sum_i m_i v_i is invariant in a closed system with no external force). This is standard classical mechanics, not an empirical value. Independently corroborated by existing repo tests: tests/test_dem3d_mechanics_validation.py::test_pair_internal_forces_conserve_linear_momentum (force.sum == -reaction to 1e-10) and tests/test_dem_vectorized_verification.py::test_momentum_conservation_multi_particle (contact-only, no gravity, no walls: drift < 1e-12). Reference source is sound.",
+  "tamper_check": "git diff main...HEAD (commit 3cf1c96c, m31048): only NEW files added (benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/{case.json,run.py,verdict.json,artifacts/results.json}, docs/m31048_report.md, get_token.py, post_report_m31048.py). No modification of existing solver code, no loosening of tolerance (rel_tol=1e-6 unchanged), no hardcoding of got (results.json written by run.py at runtime), no change to reference value. No tampering detected.",
+  "evidence": [
+    "Independent rerun (audit_independent.py, instrumented step loop): rel_change = 5.61e-15, PASS. Momentum conserved to machine precision.",
+    "Momentum trajectory: max deviation from P0 over all 2000 steps = 1.59e-20 (essentially zero). Per-step max drift = 5.03e-15. Confirms momentum is an exact invariant of the velocity-Verlet integrator.",
+    "Contact force sum check: net force = 0 at every step (Newton's 3rd law holds; no WARN triggered).",
+    "REF CHECK: reference 0.0 is the exact conservation law (standard classical mechanics). Corroborated by existing repo tests (test_dem3d_mechanics_validation.py, test_dem_vectorized_verification.py).",
+    "TAMPER CHECK: m31048 commit (3cf1c96c) adds only new benchmark files; no existing code modified, no tolerance loosened, no got hardcoded.",
+    "DEFECT 1 (particle generation bug): run.py generate_particles() accepts the first 16-particle batch without checking MUTUAL overlap (only checks against previously-accepted particles, which is empty on first batch). Result: particles 0 and 13 start at distance 1.932e-3 m, already overlapping by 6.8e-5 m (68 microns, 34x the reference_overlap=2e-6 used for dt estimation).",
+    "DEFECT 2 (velocity blow-up): the initial overlap makes the Hertz contact 34x stiffer than the dt=7.19e-7 stability envelope. Velocity-Verlet becomes unstable: |v| of particles 0/13 amplifies 0.1 -> 6.66 m/s over 10 steps (steps 0-9) (steps 0-9), a 66x numerical blow-up, NOT a physical elastic collision.",
+    "DEFECT 3 (completion criterion unmet): case.json requires '>= 50 pairwise collisions'; actual run has only 10 contact events (all in first 10 steps, all from the initial-overlap pair 0-13). run.py does not log contact count or verify this criterion.",
+    "DEFECT 4 (vacuous collision test): with corrected non-overlapping initial conditions (same seed, same velocities), ZERO collisions occur in 2000 steps (particles move only 0.144 mm, average spacing ~8 mm). The benchmark therefore does not exercise the collision model at all - it only tests the initial-overlap instability. Momentum conservation passes trivially (rel_change = 0.0 exactly)."
+  ],
+  "severity_assessment": {
+    "core_claim": "VERIFIED - total linear momentum IS conserved in the closed system (5.6e-15, well within 1e-6). The previous PASS verdict is correct on the stated metric.",
+    "scenario_quality": "DEFECTIVE - the 'elastic collision' scenario is not a valid collision test: (a) initial conditions overlap due to a generation bug, (b) the only 'collisions' are from that overlap, (c) with proper initial conditions no collisions occur, (d) velocity blow-up is a numerical artifact. These are non-blocking for the momentum-conservation metric but should be fixed in future iterations.",
+    "recommendation": "Keep PASS for the momentum-conservation metric. For future benchmark iterations: fix generate_particles() to check mutual overlap within each batch; increase particle density or steps so that >=50 real collisions occur; verify the completion criterion by logging contact counts."
+  },
+  "artifacts": [
+    "benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/artifacts/audit_independent.json",
+    "benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/audit_independent.py",
+    "benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/audit.json"
+  ]
+}

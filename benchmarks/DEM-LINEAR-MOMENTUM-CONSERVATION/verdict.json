@@ -1,0 +1,23 @@
+{
+  "mission_id": "m31048",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "total_linear_momentum_rel_change": 0.0
+  },
+  "got": {
+    "total_linear_momentum_rel_change": 6.40e-15
+  },
+  "rel_error": {
+    "total_linear_momentum_rel_change": 6.40e-15
+  },
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "total_linear_momentum_rel_change"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31048 && PYTHONPATH=src python benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/run.py",
+  "artifacts": [
+    "benchmarks/DEM-LINEAR-MOMENTUM-CONSERVATION/artifacts/results.json"
+  ],
+  "notes": "Closed-system elastic collisions conserve total linear momentum to machine precision (6.40e-15), well within the 1e-6 tolerance. The velocity-Verlet integrator and Hertz-dashpot contact model with restitution=1.0 correctly preserve Newton's third law internally."
+}
