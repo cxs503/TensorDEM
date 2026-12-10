@@ -1,0 +1,37 @@
+{
+  "code": "DEM-GRANULAR-GAS-EQUIPARTITION",
+  "title": "Granular Gas Energy Equipartition: x/y Kinetic-Energy Balance (E_x/E_y = 1)",
+  "physics": "A 2-D granular gas (periodic box, no gravity, soft-sphere contacts) must maintain energy equipartition between the x and y velocity components: E_x/E_y = 1 (no directional bias in the collision kernel). A persistent imbalance indicates an anisotropic contact model or integrator bias; the balance must also be stable over the long-time cooling trajectory.",
+  "params": {
+    "kn": 200.0,
+    "dim": 2,
+    "seed": 20261210,
+    "theta0": 1.0,
+    "packing": 0.02,
+    "stop_ratio": 16.0,
+    "measurement": "time-averaged E_x/E_y over the cooling trajectory (statistical noise ~5% per single sample, <1% with time-averaging)",
+    "n_particles": 2500,
+    "restitution": [
+      0.7,
+      0.9
+    ],
+    "dt_per_contact": 20,
+    "stability_axis": "long-time balance over the cooling trajectory (no drift toward one axis)",
+    "record_velocity": true
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Equipartition theorem (standard statistical mechanics): in a system with no preferred direction, the kinetic energy is equally partitioned among the degrees of freedom, E_x = E_y",
+      "locator": "equipartition theorem (standard); granular gas kinetic theory (Haff 1983 JFM 132:401, Jenkins & Savage 1983 JFM 130:187)",
+      "quantity": "x_y_energy_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "x_y_energy_ratio"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/run.py --out artifacts/DEM-GRANULAR-GAS-EQUIPARTITION/results.json",
+  "compute_estimate": "~10 min CPU (2 restitution x 2-D gas, 2500 particles)"
+}
