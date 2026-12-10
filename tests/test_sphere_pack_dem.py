@@ -207,3 +207,77 @@ def test_velocity_verlet_conserves_energy_better_than_euler():
         drift[name] = worst
     assert drift["velocity_verlet"] < drift["euler"]
     assert drift["velocity_verlet"] < 1e-2
+
+
+# ---------------------------------------------------------------------------
+# Inertia override: isolating the Coulomb *sliding* cone from the rolling mode
+# (DEM-COULOMB-INCIPIENT-SLIDE, m31115)
+# ---------------------------------------------------------------------------
+
+def _incline_pack(theta_deg: float, mu: float, inertia, radius: float = 1e-3,
+                  density: float = 2500.0):
+    """One sphere exactly in contact with a rough inclined plane (wall mu)."""
+    import math as _m
+    th = _m.radians(theta_deg)
+    nrm = np.array([_m.sin(th), 0.0, _m.cos(th)])
+    downslope = np.array([_m.cos(th), 0.0, -_m.sin(th)])
+    mat = ContactMaterial(e_star=1e9, g_star=4e8, mu=mu, mu_rolling=0.05,
+                          restitution=0.4, normal_law="auto")
+    wall = SphereWall(normal=nrm, offset=0.0, mu=mu, label="inclined_plane")
+    cfg = SpherePackConfig(material=mat,
+                           gravity=np.array([0.0, 0.0, -9.81]),
+                           safety_factor=0.2)
+    pack = SpherePack(positions=(radius * nrm)[None, :], radii=radius,
+                      density=density, walls=[wall], config=cfg,
+                      inertia=inertia)
+    return pack, downslope
+
+
+def test_inertia_override_defaults_to_sphere_value():
+    """inertia=None must reproduce the exact 2/5 m R^2 sphere limit."""
+    radius = 1e-3
+    density = 2500.0
+    pack, _ = _incline_pack(10.0, 0.5, None, radius=radius, density=density)
+    m = density * 4.0 / 3.0 * np.pi * radius ** 3
+    assert pack.inertia[0] == pytest.approx(0.4 * m * radius ** 2, rel=1e-14)
+
+
+def test_inertia_override_suppresses_rolling_on_incline():
+    """Regression (m31115): a free DEM sphere on an incline *rolls* below
+    arctan(mu) -- friction spins it up and, with no rolling resistance at the
+    wall, it accelerates at the pure-rolling (5/7) g sin(theta), so the
+    measured transition is the rolling angle, not the Coulomb sliding angle.
+
+    The Coulomb sliding cone (reference arctan(mu)) is only measurable with a
+    non-rotating particle.  The `inertia` override (very large) freezes the
+    rotational degree of freedom; the particle is then held at rest below
+    arctan(mu) and slides above it.  Before the fix this test fails: the
+    constructor has no `inertia` argument and the free sphere rolls at
+    arctan(mu) - 2 deg.
+    """
+    import math as _m
+    mu = 0.5
+    theta_c = _m.degrees(_m.atan(mu))          # 26.565 deg
+    n_steps = 4000                              # ~0.0115 s, past the contact transient
+
+    # (a) control: the free sphere (default inertia) rolls below theta_c
+    pack_free, ds = _incline_pack(theta_c - 2.0, mu, None)
+    pack_free.run(n_steps)
+    s_free = float(pack_free.pos[0] @ ds)
+    assert s_free > 1e-5, (
+        f"free sphere should roll downslope below theta_c: s={s_free:.3e} m")
+
+    # (b) non-rotating particle: held at rest below theta_c
+    pack_hold, ds = _incline_pack(theta_c - 2.0, mu, 1.0)
+    pack_hold.run(n_steps)
+    s_hold = float(pack_hold.pos[0] @ ds)
+    assert abs(s_hold) < 1e-7, (
+        f"non-rotating particle must rest below theta_c: s={s_hold:.3e} m")
+    assert float(np.abs(pack_hold.omega[0]).max()) < 1e-3, "rotation not suppressed"
+
+    # (c) non-rotating particle: slides above theta_c
+    pack_slide, ds = _incline_pack(theta_c + 2.0, mu, 1.0)
+    pack_slide.run(n_steps)
+    s_slide = float(pack_slide.pos[0] @ ds)
+    assert s_slide > 1e-7, (
+        f"non-rotating particle must slide above theta_c: s={s_slide:.3e} m")
