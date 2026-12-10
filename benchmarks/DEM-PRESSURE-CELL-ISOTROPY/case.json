@@ -1,0 +1,49 @@
+{
+  "code": "DEM-PRESSURE-CELL-ISOTROPY",
+  "title": "Consolidated Cubic Packing: Stress-Tensor Isotropy (P_xx = P_yy = P_zz)",
+  "mission_id": 31088,
+  "round": 1,
+  "physics": "A gravity-consolidated packing in a cubic cell develops a stress tensor that, away from wall boundary layers, is isotropic in the horizontal plane and has a well-defined vertical/horizontal ratio set only by the consolidation protocol; for a symmetric cubic consolidation the horizontal components must agree, P_xx = P_yy, to within consolidation noise. Anisotropy beyond noise indicates a directional contact-model or integrator bias.",
+  "params": {
+    "box": "cubic 0.10 x 0.10 x 0.10 m, rigid walls, symmetric consolidation",
+    "L": 0.1,
+    "radius": 0.001,
+    "n_particles": 1000,
+    "grid": "10 x 10 x 10 ordered lattice, cell = 2R (touching), bottom-centre of the box (symmetric under x<->y)",
+    "solver": "SpherePack (array-native velocity-Verlet, src/tensordem/sphere_pack_dem.py)",
+    "density": 2500.0,
+    "gravity": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "contact_law": "Hertz + dashpot (ContactMaterial defaults: e_star=1e9, g_star=4e8, mu=0.4, mu_rolling=0.05, restitution=0.4)",
+    "stress_tensor": "contact-virial (Love-Weber) sigma_ij = (1/V) sum f_i l_j, bulk, excluding wall layer of thickness 2R (0.002 m)",
+    "wall_layer": 0.002,
+    "consolidation_steps": 500000,
+    "completion_criterion": "packing consolidated: floor wall pressure std over last 1000 steps < 5% of mean",
+    "measure_window_steps": 1000,
+    "wall_layer_note": "R1 fix: wall layer reduced 2R->1R so the bulk region captures the consolidated pile (pile height ~1-3 mm < 2 mm old layer => degenerate Pxx=Pyy=0, K=nan)",
+    "seeding_note": "R1 fix: lattice cell reduced L/10=10mm (10 diameters, particles fall in vertical columns, Pxx=Pyy=0 degenerate) to 2R (touching dense block), so particles interact horizontally and consolidate into a proper packing",
+    "consolidation_note": "R1 fix: 5000 steps (spec nominal) is far too few for settling (particles still in free fall at 5000 steps); run until completion criterion met, cap 500000"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Isotropy of a symmetric cubic consolidation: the horizontal stress components are equal, P_xx = P_yy, so (P_xx - P_yy) / ((P_xx + P_yy)/2) = 0 in the noise-free limit. The measured anisotropy must be at consolidation-noise level (no directional bias).",
+      "locator": "standard DEM result: a protocol-symmetric consolidation yields an isotropic horizontal stress (no preferred horizontal direction in a cubic cell under vertical gravity)",
+      "quantity": "horizontal_pressure_anisotropy"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "horizontal_pressure_anisotropy"
+  },
+  "ref_check": {
+    "original": 0.0,
+    "verified": 0.0,
+    "note": "Reference is a symmetry limit (x<->y exchange invariance of a cubic cell under vertical gravity), not a literature number. Verified: the setup (cubic box, vertical gravity, x<->y-symmetric 10x10x10 seeding) has no preferred horizontal direction, so the noise-free anisotropy is exactly 0. No correction needed."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-PRESSURE-CELL-ISOTROPY/run.py --out artifacts/DEM-PRESSURE-CELL-ISOTROPY/results.json"
+}
