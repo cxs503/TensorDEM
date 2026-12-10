@@ -1,0 +1,48 @@
+{
+  "code": "DEM-GRANULAR-GAS-MAXWELLIAN",
+  "anchor": "BENCH-DEM-GRANULAR-GAS-MAXWELLIAN",
+  "title": "Granular Gas Velocity Distribution: Maxwellian Shape (Excess Kurtosis = 0, Mean-Speed Ratio = sqrt(pi/2))",
+  "physics": "A dilute 2-D granular gas (periodic box, no gravity, soft-sphere contacts) must relax to the Maxwell-Boltzmann velocity distribution: per-component velocities are Gaussian (excess kurtosis = 0) and the mean speed obeys <|v|>/sqrt(theta) = sqrt(pi/2) ~ 1.2533 (2-D Rayleigh distribution). This verifies that the collision kernel produces the correct statistical equilibrium, not just the correct cooling rate.",
+  "params": {
+    "kn": 200.0,
+    "dim": 2,
+    "seed": 20261210,
+    "theta0": 1.0,
+    "packing": 0.02,
+    "stop_ratio": 16.0,
+    "n_particles": [500, 1000, 2500],
+    "restitution": 0.9,
+    "dt_per_contact": 20,
+    "record_velocity": true,
+    "convergence_axis": "n_particles (statistical convergence of the distribution shape)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.2533,
+      "source": "2-D Maxwell-Boltzmann speed distribution (Rayleigh): <|v|> = sqrt(pi*theta/2), so <|v|>/sqrt(theta) = sqrt(pi/2) = 1.2533",
+      "locator": "src/tensordem/granular_gas.py::mean_relative_speed_factor (2*gamma(1.5)/gamma(1) = sqrt(pi)); standard kinetic theory",
+      "quantity": "mean_speed_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Maxwell-Boltzmann distribution: per-component velocity is Gaussian, excess kurtosis = 0 (standard kinetic theory)",
+      "locator": "src/tensordem/granular_gas.py::maxwell_kurtosis (unbiased estimator, -6/(n+1) bias subtracted); tests/test_granular_gas_cooling.py::test_maxwell_kurtosis_estimator",
+      "quantity": "excess_kurtosis"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "mean_speed_ratio",
+    "abs_tol_excess_kurtosis": 0.15,
+    "note": "Spec rel_tol 0.05 applies to mean_speed_ratio. For excess_kurtosis the reference is 0 so a relative error is undefined; the absolute threshold 0.15 is the pre-registered A6_kurtosis_abs from prereg/CASE_GRANULAR_GAS_COOLING.json (same kernel, same estimator)."
+  },
+  "decision_rule": {
+    "predeclared": true,
+    "text": "PASS iff, at the converged end of the N-ladder (n=2500, the statistically converged estimate), BOTH quantities are within tolerance: |mean_speed_ratio - sqrt(pi/2)|/sqrt(pi/2) <= 0.05 AND |excess_kurtosis| <= 0.15. The full ladder (500/1000/2500) is reported as statistical-convergence evidence; per-N errors are reported in units of the analytic standard error (Rayleigh: SE_rel(ratio) = sqrt((4-pi)/2 / n)/sqrt(pi/2); Gaussian kurtosis: SE = sqrt(24/(n*dim))). A small-N excursion beyond tolerance is recorded as statistical scatter, not as the decision point.",
+    "rationale": "At n=2500 (5000 velocity components) the 5% band is ~6.8 SE for the ratio and the 0.15 band is ~2.2 SE for the kurtosis; at n=500 the kurtosis band is only ~1 SE, so the decision must be taken at the converged end."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/run.py --out artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/results.json",
+  "compute_estimate": "~10 min CPU (3 N-ladder x 2-D gas, 500-2500 particles)"
+}

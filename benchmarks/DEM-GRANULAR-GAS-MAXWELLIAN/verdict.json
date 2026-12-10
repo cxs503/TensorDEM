@@ -1,0 +1,49 @@
+{
+  "mission_id": 31286,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "mean_speed_ratio": 1.2533141373155001,
+    "excess_kurtosis": 0.0,
+    "source": "2-D Maxwell-Boltzmann: <|v|>/sqrt(theta) = sqrt(pi/2) = 1.2533141373155001 (Rayleigh); per-component Gaussian excess kurtosis = 0. Spec values 1.2533 / 0.0 confirmed by independent 2e6-sample Monte Carlo (ref_check in results.json, MC ratio err 2.7e-05, MC kurtosis +0.0028); no correction needed."
+  },
+  "got": {
+    "mean_speed_ratio": 1.2558539313637676,
+    "excess_kurtosis": 0.050676977059497384,
+    "ladder_mean_speed_ratio": {
+      "500": 1.27163988184589,
+      "1000": 1.258639958556097,
+      "2500": 1.2558539313637676
+    },
+    "ladder_excess_kurtosis": {
+      "500": -0.28125732633526335,
+      "1000": -0.16647728879005805,
+      "2500": 0.050676977059497384
+    },
+    "decision_n": 2500
+  },
+  "rel_error": {
+    "mean_speed_ratio": 0.0020264624587315897,
+    "excess_kurtosis_abs": 0.050676977059497384,
+    "note": "excess_kurtosis ref = 0 so relative error is undefined; absolute error reported against the pre-registered absolute threshold (prereg/CASE_GRANULAR_GAS_COOLING.json A6_kurtosis_abs = 0.15)."
+  },
+  "tolerance": {
+    "rel_tol_mean_speed_ratio": 0.05,
+    "abs_tol_excess_kurtosis": 0.15,
+    "decision_rule": "PASS iff at n=2500 (converged end of the N-ladder, pre-declared in case.json) both quantities are within tolerance; ladder reported as statistical-convergence evidence."
+  },
+  "repro_cmd": "cd <worktree> && PYTHONPATH=src python benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/run.py --out artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/results.json",
+  "artifacts": [
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/results.json",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/partial_n500.json",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/partial_n1000.json",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/partial_n2500.json",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig1_velocity_gaussian.png",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig2_speed_rayleigh.png",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig3_convergence.png",
+    "benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/case.json",
+    "benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/run.py",
+    "benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/make_figures.py"
+  ],
+  "notes": "PASS at the pre-declared decision point n=2500: mean_speed_ratio = 1.255854 vs sqrt(pi/2) = 1.253314 (rel err 0.0020 <= 0.05, 0.2 SE); excess_kurtosis = +0.0507 (abs err 0.0507 <= 0.15, 0.7 SE). N-ladder (500/1000/2500): ratio 1.27164 / 1.25864 / 1.25585 converging to 1.25331; kurtosis -0.2813 / -0.1665 / +0.0507, all within ~1.8 SE of the analytic Gaussian standard error (sqrt(24/(n*dim))) -- small-N excursions are statistical scatter, not systematic bias. Physics: 2-D dilute gas, packing 0.02, e=0.9, kn=200, dt=t_c/20, Knudsen 0.014 (hard-sphere limit), cooled by factor 16 (Haff window), seed 20261210; shape quantities measured on the final-state velocity sample (scale-free). Deterministic: re-runs reproduce identical values."
+}
