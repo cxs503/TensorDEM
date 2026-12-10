@@ -1,0 +1,40 @@
+{
+  "code": "DEM-BINDING-IMPULSE-MOMENTUM",
+  "title": "DEM Solver Binding Contract: Impulse-Momentum Identity",
+  "physics": "A free-flying particle under constant external force F_ext for N substeps; the impulse-momentum identity sum(F_ext * dt) = m * (v_N - v_0) must hold exactly for the semi-implicit Euler integrator used in the DEM solver.",
+  "params": {
+    "dt": 1e-06,
+    "mass": 1.047198e-05,
+    "seed": 0,
+    "radius": 0.001,
+    "density": 2500.0,
+    "gravity": [0.0, 0.0, 0.0],
+    "n_substeps": [16, 32, 64, 128],
+    "contact_model": "none (free flight)",
+    "particle_type": "sphere",
+    "external_force": [0.0, -0.001, 0.0],
+    "initial_velocity": [0.0, 0.0, 0.0]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Analytic impulse-momentum identity: sum(F_ext * dt) = m * sum(v_n - v_0) for semi-implicit Euler. For constant force F and N substeps: impulse = N * dt * F, delta_v = N * dt * F / m, so impulse / (m * delta_v) = 1.0 exactly. This is a discrete conservation law of the integrator.",
+      "locator": "src/tensordem/sphere_pack_dem.py (_step_euler)",
+      "quantity": "impulse_momentum_rel_err"
+    },
+    {
+      "unit": "m/s",
+      "value": 0.0122230996,
+      "source": "Analytic: v_N = v_0 + N * dt * F_ext / m. For N=128, dt=1e-6, F_ext=0.001, m=1.047198e-5: v_128 = 128 * 1e-6 * 0.001 / 1.047198e-5 = 0.0122230996 m/s.",
+      "locator": "src/tensordem/sphere_pack_dem.py (_step_euler); analytic free-flight solution",
+      "quantity": "velocity_after_N_steps"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "impulse_momentum_rel_err"
+  },
+  "suggested_command": "python3 benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/run.py --out artifacts/DEM-BINDING-IMPULSE-MOMENTUM/results.json",
+  "compute_estimate": "~3 min CPU (4 substep counts x 1 free-flight run each; N<=128, ~1e4 steps)"
+}

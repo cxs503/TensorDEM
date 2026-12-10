@@ -1,0 +1,48 @@
+{
+  "mission_id": 31187,
+  "verdict": "PASS",
+  "rerun_got": {
+    "n=16": {
+      "v_N": [0.0, -0.0015278874536821948, 0.0],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=32": {
+      "v_N": [0.0, -0.0030557749073643896, 0.0],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=64": {
+      "v_N": [0.0, -0.006111549814728779, 0.0],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=128": {
+      "v_N": [0.0, -0.012223099629457598, 0.0],
+      "impulse_momentum_rel_err": 2.895132143935597e-15
+    }
+  },
+  "rel_error": {
+    "n=16": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=32": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=64": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=128": {
+      "impulse_momentum_rel_err": 2.895132143935597e-15,
+      "velocity": 2.8384346500721285e-15
+    }
+  },
+  "ref_check": "Reference value 0.0122230996 m/s in case.json is calculated using rounded mass 1.047198e-5 kg. Simulation uses precise mass 1.0471975511965977e-5 kg. Analytic expected velocity using precise mass is 0.012223099629457564 m/s. The simulation result 0.012223099629457598 m/s matches analytic to machine precision (rel_err ~2.8e-15). The reference value is consistent with the rounded mass parameter.",
+  "tamper_check": "git diff HEAD~1 shows only addition of 4 benchmark files (case.json, run.py, results.json, verdict.json). No modifications to existing source code, reference values, or tolerances. No hardcoding of results. The benchmark is a clean addition.",
+  "evidence": [
+    "Independent run of run.py yields worst_rel_err=2.895e-15 <= rel_tol=0.01.",
+    "Analytic calculation: v_128 = 128 * 1e-6 * 0.001 / 1.0471975511965977e-5 = 0.012223099629457564 m/s.",
+    "Simulation v_128 = -0.012223099629457598 m/s (sign matches F_ext direction).",
+    "Impulse-momentum identity holds to machine precision for semi-implicit Euler integrator with constant force."
+  ]
+}
