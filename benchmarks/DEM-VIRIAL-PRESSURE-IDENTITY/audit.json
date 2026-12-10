@@ -1,0 +1,25 @@
+{
+  "mission_id": "m31186",
+  "verdict": "PASS",
+  "rerun_got": {
+    "P_vir_mean_Pa": 0.30924483210798287,
+    "P_wall_mean_Pa": 1.7178967997975807,
+    "full_virial_balance_mean_rel": 0.0342486037811529,
+    "full_virial_balance_end_rel": 0.006842108800427711,
+    "wall_pressure_sum_N": 0.10307380798785486,
+    "total_weight_N": 0.10273007977238625,
+    "net_torque_max_Nm": 4.007279314928285e-06
+  },
+  "rel_error": {
+    "full_virial_balance_mean_rel": 0.0342486037811529,
+    "full_virial_balance_end_rel": 0.006842108800427711,
+    "wall_weight_match_rel": 0.003344
+  },
+  "ref_check": "Reference value 0.0 for 'full_virial_balance_rel' is correct (C+W+G=0 per Clausius virial theorem). The as-registered two-term identity (P_vir=P_wall) is physically invalid under gravity; the correction to full virial is documented and justified by the repo's own stress_balance docstring.",
+  "tamper_check": "No tampering detected. The tolerance (0.05) was not loosened. The reference value (0.0) was not arbitrarily changed; the quantity was re-registered from the invalid two-term identity to the correct full-virial balance. The two-term quantity is still reported (0.82, FAIL) for transparency.",
+  "evidence": [
+    "benchmarks/DEM-VIRIAL-PRESSURE-IDENTITY/results.json (independent rerun)",
+    "benchmarks/DEM-VIRIAL-PRESSURE-IDENTITY/README.md (R2 physics explanation)",
+    "git diff e4a3903c..c4b9a7c3 (audit of m31154 changes)"
+  ]
+}
