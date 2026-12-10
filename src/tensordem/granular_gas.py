@@ -428,6 +428,7 @@ class CoolingRun:
     impacts: np.ndarray
     theta0_measured: float
     max_overlap: float
+    kinetic_components: np.ndarray | None = None  # (n_samples, dim) per-axis KE
     velocity_sample: np.ndarray | None = None
     stopped_early: bool = False
 
@@ -453,7 +454,7 @@ def simulate_cooling(config: GasConfig) -> CoolingRun:
     pairs = _neighbour_pairs(pos, box, r_cut)
     prev_contact = _contact_mask(pos, pairs, box, config)
 
-    times, thetas, kinetics, potentials, contacts, impacts = [], [], [], [], [], []
+    times, thetas, kinetics, kinetic_components, potentials, contacts, impacts = [], [], [], [], [], [], []
     n_impacts_total = 0
     max_overlap = 0.0
     velocity_sample = None
@@ -485,6 +486,7 @@ def simulate_cooling(config: GasConfig) -> CoolingRun:
             times.append(step * config.dt)
             thetas.append(theta)
             kinetics.append(0.5 * config.mass * float(np.sum(v2)))
+            kinetic_components.append(0.5 * config.mass * np.sum(vel ** 2, axis=0))
             potentials.append(_potential_energy(pos, pairs, box, config))
             contacts.append(n_contacts)
             impacts.append(n_impacts_total)
@@ -504,6 +506,7 @@ def simulate_cooling(config: GasConfig) -> CoolingRun:
         times=np.asarray(times),
         theta=np.asarray(thetas),
         kinetic=np.asarray(kinetics),
+        kinetic_components=np.asarray(kinetic_components),
         potential=np.asarray(potentials),
         n_contacts=np.asarray(contacts),
         impacts=np.asarray(impacts),

@@ -1,0 +1,33 @@
+{
+  "mission_id": "m31289",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: 2-D granular gas maintains x/y energy equipartition (time-averaged E_x/E_y = 1.0329 / 0.9878, rel_err 3.29% / 1.22% < 10% tol) with no persistent directional drift in the shipped tensordem.granular_gas soft-sphere kernel",
+  "ref": {
+    "x_y_energy_ratio": 1.0,
+    "source": "Equipartition theorem (standard statistical mechanics): with no preferred direction the kinetic energy is equally partitioned among the degrees of freedom, E_x = E_y",
+    "locator": "equipartition theorem (standard); granular gas kinetic theory (Haff 1983 JFM 132:401, Jenkins & Savage 1983 JFM 130:187)"
+  },
+  "got": {
+    "e_0.7": 1.0328927737976745,
+    "e_0.9": 0.9877536839459938
+  },
+  "rel_error": {
+    "e_0.7": 0.032892773797674524,
+    "e_0.9": 0.012246316054006168
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "x_y_energy_ratio"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/run.py --out artifacts/DEM-GRANULAR-GAS-EQUIPARTITION/results.json --fig artifacts/DEM-GRANULAR-GAS-EQUIPARTITION/fig_equipartition.png",
+  "artifacts": [
+    "benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/case.json",
+    "benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/run.py",
+    "benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/verdict.json",
+    "benchmarks/DEM-GRANULAR-GAS-EQUIPARTITION/REPORT.md",
+    "artifacts/DEM-GRANULAR-GAS-EQUIPARTITION/results.json",
+    "artifacts/DEM-GRANULAR-GAS-EQUIPARTITION/fig_equipartition.png"
+  ],
+  "notes": "PASS: time-averaged E_x/E_y over the cooling trajectory (theta0 -> theta0/16) is 1.033 (e=0.7) and 0.988 (e=0.9) for the spec seed 20261210 -- rel_err 3.3% / 1.2%, both < 10% tolerance.  Ensemble means across 6 (e=0.7) and 3 (e=0.9) seeds are 1.0056 and 1.0058 (rel_err 0.6%), i.e. the time-averaged ratio converges to 1.0 with no systematic directional bias; the per-realisation spread (~2-3%) is finite-N statistical wander of the ratio over the trajectory (the per-sample F-distribution mean bias is only 1+2/N = 1.0008). Stability: no persistent drift -- e=0.9 shows flat early/late means (0.989/0.986, drift slope ~0); e=0.7 shows a transient mid-cooling hump (max 1.13) that returns to ~0.98 at the end, i.e. an excursion not a monotonic drift.  dt refinement 20->40 moves the ratio to 0.996 (e=0.7) / 1.035 (e=0.9), both within ~3.5% of 1 -- no integrator bias.  Note: the case-spec '<1% with time-averaging' noise estimate is optimistic for this system -- the ratio is autocorrelated over the cooling trajectory so the time-averaged realisation spread is ~2-3%, not <1%; this is a measurement limitation, not a physics failure (all values well inside the 10% tolerance).  Solver: shipped tensordem.granular_gas (no new kernel); the only extension is per-axis kinetic-energy recording in simulate_cooling (kinetic_components)."
+}
