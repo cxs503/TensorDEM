@@ -1,0 +1,73 @@
+{
+  "mission_id": 31163,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "impulse_momentum_rel_err": 0.0,
+    "velocity_after_N_steps": 0.0122230996
+  },
+  "got": {
+    "n=16": {
+      "v_N": [
+        0.0,
+        -0.0015278874536821948,
+        0.0
+      ],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=32": {
+      "v_N": [
+        0.0,
+        -0.0030557749073643896,
+        0.0
+      ],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=64": {
+      "v_N": [
+        0.0,
+        -0.006111549814728779,
+        0.0
+      ],
+      "impulse_momentum_rel_err": 4.135903062765138e-16
+    },
+    "n=128": {
+      "v_N": [
+        0.0,
+        -0.012223099629457598,
+        0.0
+      ],
+      "impulse_momentum_rel_err": 2.895132143935597e-15
+    }
+  },
+  "rel_error": {
+    "n=16": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=32": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=64": {
+      "impulse_momentum_rel_err": 4.135903062765138e-16,
+      "velocity": 4.2576519751081927e-16
+    },
+    "n=128": {
+      "impulse_momentum_rel_err": 2.895132143935597e-15,
+      "velocity": 2.8384346500721285e-15
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "impulse_momentum_rel_err"
+  },
+  "repro_cmd": "python3 benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/run.py --out artifacts/DEM-BINDING-IMPULSE-MOMENTUM/results.json",
+  "artifacts": [
+    "benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/case.json",
+    "benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/run.py",
+    "benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/results.json",
+    "benchmarks/DEM-BINDING-IMPULSE-MOMENTUM/verdict.json"
+  ],
+  "notes": "PASS: impulse-momentum identity sum(F*dt)=m*(v_N-v_0) holds to worst rel_error 2.895e-15 <= rel_tol 0.01 over n=[16, 32, 64, 128] substeps (SpherePack semi-implicit Euler, dt=1e-06 s, mass=1.047198e-05 kg, F_ext=[0.0, -0.001, 0.0]); velocity after N=128: -0.0122230996 m/s (ref=0.0122230996 m/s, rel_err=2.838e-15). This is a discrete conservation law of the semi-implicit Euler integrator: for constant force F, v_N = v_0 + N*dt*F/m exactly, so m*(v_N-v_0) = N*dt*F = sum(F*dt) to machine precision."
+}
