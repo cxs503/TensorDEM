@@ -8,23 +8,38 @@ virial,
 
     P_vir  = (1/dV) * sum_{i<j} F_ij . r_ij          (d = 3)
 
-must (per the benchmark spec) equal the pressure computed from the wall
+must (per the benchmark spec) equal the pressure calculated from the wall
 momentum flux,
 
     P_wall = (1/A) * sum_{wall} F_wall . n_wall .
 
 Any mismatch is flagged as a force-balance / bookkeeping defect.
 
-This driver consolidates N = 1000 monodisperse spheres (r = 1 mm, rho = 2500
-kg/m^3) in a 0.10 m cubic box under gravity (Hertz + dashpot contact law,
-array-native ``tensordem.sphere_pack_dem.SpherePack`` engine), then measures
-both pressures over the last 1000 steps and reports the relative difference.
+R2 reference correction (m31154)
+--------------------------------
+The two-term identity ``P_vir = P_wall`` is **not** a valid consequence of the
+virial theorem for a *body-force-loaded* (gravity) packing: the contact virial
+C = sum_{i<j} F_ij.r_ij excludes the wall contacts that carry the weight, so
+the two pressures differ by the hydrostatic (gravity) contribution.  The
+correct static identity is the **full** virial (Clausius / standard DEM
+literature; the repo's own ``granular2d.stress.stress_balance`` implements the
+same form with ``W_ext = boundary + body``):
 
-It also records the *full* virial balance (contact + wall + gravity virials)
-and the net force / net torque on the system, which are the actual
-machine-precision invariants of a static packing and let us distinguish a
-genuine solver force-balance defect from a mismatch that is a consequence of
-the physics (body forces).
+    C + W + G = 0,
+
+with C = contact virial, W = sum_{i,w} F_iw.r_i (wall virial, weighted by
+particle position) and G = sum_i m_i g.r_i (gravity virial).  ``stress_balance``
+docstring: ``boundary_traction_rel`` (the two-term identity) *equals*
+``virial_identity_static_rel`` (the full virial) *when gravity/drag are zero* --
+i.e. the two-term identity is the gravity-free special case, not the general
+statement.
+
+This driver therefore reports BOTH quantities:
+
+* ``benchmark``  -- the as-registered two-term identity (kept for transparency;
+  it is expected to FAIL under gravity by the hydrostatic contribution);
+* ``corrected_benchmark`` -- the full virial balance ``|C + W + G| / scale``
+  (the physically-correct statement), which is the basis of the R2 verdict.
 
 Usage:
     PYTHONPATH=src python benchmarks/DEM-VIRIAL-PRESSURE-IDENTITY/run.py
@@ -154,7 +169,8 @@ def main() -> int:
     P_vir_hist = []
     P_wall_hist = []
     step_hist = []
-    full_virial_hist = []
+    full_virial_hist = []      # C + W_n + G  (N m)
+    full_virial_scale_hist = []  # max(|C|, |W_n + G|)  (N m) -- stress_balance norm
     net_force_hist = []
     net_torque_hist = []
     wall_force_hist = []
@@ -170,6 +186,10 @@ def main() -> int:
             full_virial = (diag["contact_virial"]
                            + diag["wall_virial_normal"]
                            + gravity_virial)
+            # stress_balance-style scale: max(|internal|, |external|) where
+            # external = wall virial + body (gravity) virial.
+            w_ext = diag["wall_virial_normal"] + gravity_virial
+            scale = max(abs(diag["contact_virial"]), abs(w_ext), 1e-30)
             # net force / net torque on the system (force-balance invariants).
             # For a static packing both must be at the machine-noise level:
             # the contact forces cancel in pairs (Newton III) and the wall
@@ -182,6 +202,7 @@ def main() -> int:
             P_wall_hist.append(P_wall)
             step_hist.append(step)
             full_virial_hist.append(full_virial)
+            full_virial_scale_hist.append(scale)
             net_force_hist.append(net_force)
             net_torque_hist.append(net_torque)
             wall_force_hist.append(diag["wall_pressure_sum"])
@@ -190,6 +211,7 @@ def main() -> int:
     P_vir_hist = np.asarray(P_vir_hist)
     P_wall_hist = np.asarray(P_wall_hist)
     full_virial_hist = np.asarray(full_virial_hist)
+    full_virial_scale_hist = np.asarray(full_virial_scale_hist)
     net_force_hist = np.asarray(net_force_hist)
     net_torque_hist = np.asarray(net_torque_hist)
     wall_force_hist = np.asarray(wall_force_hist)
@@ -201,15 +223,18 @@ def main() -> int:
     P_wall_mean_abs = float(np.mean(np.abs(P_wall_hist)))
     consolidated = bool(P_wall_std < 0.05 * P_wall_mean_abs) if P_wall_mean_abs > 0 else False
 
-    # the benchmark quantity: relative difference
+    # the as-registered benchmark quantity: two-term relative difference
     if abs(P_wall_mean) > 1e-30:
         rel_diff = abs(P_vir_mean - P_wall_mean) / abs(P_wall_mean)
     else:
         rel_diff = float("nan")
 
-    # normalise the full virial by the contact-virial magnitude (a scale)
-    scale = max(abs(P_vir_mean) * 3.0 * V_BOX, 1e-30)
-    full_virial_rel = float(np.max(np.abs(full_virial_hist))) / scale
+    # the corrected benchmark quantity: full virial balance |C + W + G| / scale
+    # (mean over the window = consolidation noise level; max = transient peak)
+    full_virial_rel = np.abs(full_virial_hist) / full_virial_scale_hist
+    full_virial_mean_rel = float(np.mean(full_virial_rel))
+    full_virial_max_rel = float(np.max(full_virial_rel))
+    full_virial_end_rel = float(full_virial_rel[-1]) if len(full_virial_rel) else float("nan")
 
     total_weight = float(np.sum(pack.mass) * args.gravity)
 
@@ -243,7 +268,9 @@ def main() -> int:
             "n_contacts_mean": None,  # filled below
         },
         "invariants": {
-            "full_virial_max_abs_over_contact_virial": full_virial_rel,
+            "full_virial_mean_rel": full_virial_mean_rel,
+            "full_virial_max_rel": full_virial_max_rel,
+            "full_virial_end_rel": full_virial_end_rel,
             "net_force_max_N": float(np.max(net_force_hist)),
             "net_torque_max_Nm": float(np.max(net_torque_hist)),
         },
@@ -253,6 +280,20 @@ def main() -> int:
             "rel_tol": REL_TOL,
             "got": rel_diff,
             "pass": bool(consolidated and rel_diff <= REL_TOL),
+            "note": "as-registered two-term identity; NOT a valid virial-theorem "
+                    "statement under gravity (see corrected_benchmark).",
+        },
+        "corrected_benchmark": {
+            "quantity": "full_virial_balance_rel",
+            "ref_value": 0.0,
+            "rel_tol": REL_TOL,
+            "got_mean": full_virial_mean_rel,
+            "got_max": full_virial_max_rel,
+            "got_end": full_virial_end_rel,
+            "pass": bool(consolidated and full_virial_mean_rel <= REL_TOL),
+            "note": "full virial C + W + G = 0 (Clausius; stress_balance form "
+                    "W_int = W_ext with body forces). Mean over window = "
+                    "consolidation noise level.",
         },
         "runtime_s": wall_time,
     }
@@ -263,6 +304,7 @@ def main() -> int:
         "steps": [int(x) for x in step_hist[::keep]],
         "P_vir_Pa": [float(x) for x in P_vir_hist[::keep]],
         "P_wall_Pa": [float(x) for x in P_wall_hist[::keep]],
+        "full_virial_rel": [float(x) for x in full_virial_rel[::keep]],
     }
 
     out = pathlib.Path(args.out) if args.out else \
@@ -271,6 +313,7 @@ def main() -> int:
     out.write_text(json.dumps(results, indent=2))
     print(json.dumps(results["measured"], indent=2))
     print(json.dumps(results["benchmark"], indent=2))
+    print(json.dumps(results["corrected_benchmark"], indent=2))
     print(f"[runtime {wall_time:.1f}s] wrote {out}")
     return 0
 
