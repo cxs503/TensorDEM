@@ -128,7 +128,8 @@ class SpherePack:
 
     def __init__(self, positions: np.ndarray, radii: np.ndarray, density: float,
                  walls: Sequence[SphereWall], config: Optional[SpherePackConfig] = None,
-                 fixed: Optional[np.ndarray] = None) -> None:
+                 fixed: Optional[np.ndarray] = None,
+                 inertia: Optional[np.ndarray] = None) -> None:
         pos = np.array(positions, dtype=DTYPE, order="C")
         rad = np.array(radii, dtype=DTYPE, order="C")
         if pos.ndim != 2 or pos.shape[1] != 3:
@@ -149,8 +150,21 @@ class SpherePack:
         self.moving = ~self.fixed
         self.density = float(density)
         self.mass = self.density * 4.0 / 3.0 * math.pi * rad ** 3
-        # isotropic sphere inertia 2/5 m R^2 (exact sphere limit of the kernel)
-        self.inertia = 0.4 * self.mass * rad ** 2
+        # isotropic sphere inertia 2/5 m R^2 (exact sphere limit of the kernel);
+        # an explicit `inertia` override (scalar or (N,)) suppresses rotation when
+        # set very large -- the "non-rotating grain" idealisation used to isolate
+        # the Coulomb *sliding* cone from the rolling mode (a free sphere on an
+        # incline rolls, whose repose angle is set by rolling resistance, not by
+        # the sliding friction law).  Default (None) is unchanged.
+        if inertia is None:
+            self.inertia = 0.4 * self.mass * rad ** 2
+        else:
+            inertia = np.asarray(inertia, dtype=DTYPE)
+            if inertia.shape == ():
+                inertia = np.full(len(pos), float(inertia))
+            if len(inertia) != len(pos):
+                raise ValueError("inertia must be scalar or one per body")
+            self.inertia = inertia
         self.walls: List[SphereWall] = list(walls)
         self.time = 0.0
         self.n_steps = 0

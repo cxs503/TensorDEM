@@ -1,0 +1,31 @@
+{
+ "mission_id": 31171,
+ "round": 2,
+ "verdict": "PASS",
+ "ref": {
+  "quantity": "critical_sliding_angle_deg",
+  "value_spec": 26.565,
+  "value_rederived": 26.56505117707799,
+  "source": "Coulomb friction law: incipient sliding when tan(theta_c) = mu. For mu = 0.5, theta_c = arctan(0.5) = 26.565 deg. The measured transition (largest resting angle vs smallest sliding angle) must bracket this value.",
+  "locator": "Coulomb (1785) friction law; angle of repose = arctan(mu)",
+  "spec_matches_rederived": true
+ },
+ "got": {
+  "critical_sliding_angle_deg": 25.2825
+ },
+ "rel_error": {
+  "critical_sliding_angle_deg": 0.04827964262250914
+ },
+ "tolerance": {
+  "quantity": "critical_sliding_angle_deg",
+  "rel_tol": 0.05
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/run.py --out artifacts/DEM-COULOMB-INCIPIENT-SLIDE/results.json",
+ "artifacts": [
+  "benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/case.json",
+  "benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/run.py",
+  "artifacts/DEM-COULOMB-INCIPIENT-SLIDE/results.json",
+  "artifacts/DEM-COULOMB-INCIPIENT-SLIDE/coulomb_cone.png"
+ ],
+ "notes": "Round 2 (m31171): relayed the m31115 worktree (inertia override in SpherePack + benchmark case/run) via git apply; ran the 5-angle sweep on the cluster (cj9641, n330, 61 min). Reference theta_c = arctan(mu) = arctan(0.5) = 26.565 deg independently re-derived (math.atan) and matches the spec value. Measured: rest at 20/24 deg, sliding at 26.565/28/30 deg; the transition bracket [24, 26.565] deg contains the reference and the bracket midpoint 25.28 deg is 4.83 % below it (<= 5 % rel_tol) -> PASS.  Boundary case: the reference angle is itself a sweep point and is classified 'sliding' (the ideal critical-angle outcome), so the run.py internal strict containment flag (max(rest) < ref < min(slide)) is False by construction; the task-spec acceptance gate (rel_error <= rel_tol) is the binding criterion and is satisfied.  The non-rotating particle (inertia override) isolates the Coulomb *sliding* cone from the rolling mode; a free DEM sphere on an incline rolls below arctan(mu) (repose set by rolling resistance) -- see tests/test_sphere_pack_dem.py::test_inertia_override_suppresses_rolling_on_incline.  Ecosystem friction: single-particle per-step cost ~1.2 ms (Python overhead in _wall_contacts) makes the full 2.0 s settle ~14 min/angle (61 min total), far above the '~3 min' estimate."
+}

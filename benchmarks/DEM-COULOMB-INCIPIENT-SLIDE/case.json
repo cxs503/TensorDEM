@@ -1,0 +1,65 @@
+{
+ "code": "DEM-COULOMB-INCIPIENT-SLIDE",
+ "title": "Coulomb Friction Cone: Incipient Sliding Angle on an Inclined Plane",
+ "mission_id": 31079,
+ "round": 1,
+ "physics": "A single sphere resting on a rough inclined plane is held by static friction until the plane angle exceeds the friction angle theta_c = arctan(mu); below theta_c the sphere stays at rest, above it the sphere accelerates downslope. The transition angle is the Coulomb friction cone.",
+ "solver": "SpherePack (velocity-Verlet, wall contact with Mindlin tangential), src/tensordem/sphere_pack_dem.py",
+ "params": {
+  "radius": 0.001,
+  "density": 2500.0,
+  "gravity": [
+   0.0,
+   0.0,
+   -9.81
+  ],
+  "settle_time_s": 2.0,
+  "wall_friction_mu": 0.5,
+  "inclination_angles_deg": [
+   20.0,
+   24.0,
+   26.565,
+   28.0,
+   30.0
+  ],
+  "slide_indicator": "downslope displacement over the last 0.25 s of the settle window > 1e-4 * radius",
+  "slide_threshold_m": 1e-07,
+  "completion_criterion": "for each angle the sphere is either at rest (displacement < threshold) or sliding (displacement > threshold)",
+  "safety_factor": 0.2,
+  "dt_note": "safety_factor=0.2 -> dt=2.88e-6 s (4x coarser than the engine default 0.05). Stability limit for velocity-Verlet on the stiffest (flat-punch, k=2e6 N/m) contact is dt<2*sqrt(m/k)=4.58e-6 s, so 0.2 is safely inside. The problem is quasi-static; the rest/slide classification is a quasi-static property (tangential drive vs Coulomb cap) and is unchanged by the coarser dt."
+ },
+ "material": {
+  "e_star": 1000000000.0,
+  "g_star": 400000000.0,
+  "mu": 0.5,
+  "mu_rolling": 0.05,
+  "restitution": 0.4,
+  "normal_law": "auto"
+ },
+ "geometry": {
+  "wall_normal": "[sin(theta), 0, cos(theta)]",
+  "downslope": "[cos(theta), 0, -sin(theta)]",
+  "sphere_center": "-R * wall_normal (exactly in contact at t=0)",
+  "wall_offset": 0.0
+ },
+ "ref": [
+  {
+   "quantity": "critical_sliding_angle_deg",
+   "value": 26.565,
+   "unit": "deg",
+   "source": "Coulomb friction law: incipient sliding when tan(theta_c) = mu. For mu = 0.5, theta_c = arctan(0.5) = 26.565 deg. The measured transition (largest resting angle vs smallest sliding angle) must bracket this value.",
+   "locator": "Coulomb (1785) friction law; angle of repose = arctan(mu)"
+  }
+ ],
+ "tolerance": {
+  "quantity": "critical_sliding_angle_deg",
+  "rel_tol": 0.05
+ },
+ "measurement_protocol": {
+  "note": "The sphere is released exactly in contact (zero gap) so the only transient is the contact settling (a few contact periods, ~microseconds). The slide indicator is the downslope displacement over the LAST 0.25 s of the 2.0 s settle window, which excludes the initial contact-settling transient and robustly separates rest (nm-scale creep) from slide (m-scale travel).",
+  "window_s": 0.25,
+  "downslope_coordinate": "s(t) = pos(t) . downslope_dir",
+  "slide_disp": "s(t_end) - s(t_end - window)"
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/run.py --out artifacts/DEM-COULOMB-INCIPIENT-SLIDE/results.json"
+}
