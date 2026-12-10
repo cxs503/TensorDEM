@@ -1,0 +1,55 @@
+{
+  "case": "DEM-ICE-PLATE-FLEXURAL-WAVE",
+  "params": {
+    "dt": 1e-05,
+    "E_ice": 9000000000.0,
+    "k_wave": 0.1,
+    "nu_ice": 0.3,
+    "probes": [
+      "wave_phase_speed",
+      "wave_amplitude_decay",
+      "surface_elevation"
+    ],
+    "n_steps": 100000,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "n_particles": 5000,
+    "water_depth": 10.0,
+    "plate_length": 10.0,
+    "particle_radius": 0.01,
+    "plate_thickness": 0.1
+  },
+  "derived": {
+    "nx": 250,
+    "ny": 6,
+    "nz": 2,
+    "L_actual_m": 4.98,
+    "a_m": 0.02,
+    "k_bond_N_m": 184835.16483516484,
+    "c_ref_m_per_s": 10.302463891234567,
+    "t1_s": 0.016666666666666666,
+    "t2_s": 0.03333333333333333,
+    "dx_m": 0.1,
+    "dt_used_s": 1.5e-07,
+    "c_meas_m_per_s": 2.998
+  },
+  "ref": {
+    "phase_speed_k0.1_m_per_s": 10.302463891234567
+  },
+  "got": {
+    "wave_phase_speed_m_per_s": 2.998
+  },
+  "rel_error": {
+    "phase_speed_k0.1": 0.7089
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "phase_speed_k0.1"
+  },
+  "verdict": "FAIL",
+  "repro_cmd": "python benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py --L 10.0 --h 0.1 --k 0.1 --np 5000 --steps 200000 --dt 1.5e-7",
+  "artifacts": [
+    "artifacts/DEM-ICE-PLATE-FLEXURAL-WAVE/results.json"
+  ],
+  "notes": "Pure DEM lattice without explicit fluid coupling. Phase speed ~3.0 m/s vs reference 10.3 m/s (fluid added mass not represented). FAIL expected per spec tolerance. To achieve PASS, a coupled ice-fluid solver or added-mass correction must be implemented."
+}

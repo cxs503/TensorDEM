@@ -1,0 +1,48 @@
+{
+  "mission_id": "m30638",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: frictionless oblique wall collision conserves spin (rel_err 0) and tangential velocity (rel_err 0) exactly, with normal-velocity restitution 1.000035 (rel_err 3.5e-5) < 1% in the SpherePack DEM solver",
+  "ref": {
+    "spin_conservation_ratio": 1.0,
+    "tangential_velocity_ratio": 1.0,
+    "normal_velocity_restitution": 1.0,
+    "source": "Exact rigid-body conservation laws: for a frictionless (mu = 0) contact the force is purely normal and passes through the centre of mass, so the torque is zero and the spin is unchanged; the tangential velocity component is unchanged by a purely normal impulse; with restitution = 1.0 (zero normal dashpot) the normal velocity is exactly reversed.",
+    "locator": "standard rigid-body collision mechanics; solver wall-contact model src/tensordem/sphere_pack_dem.py (_wall_contacts) with mu = 0"
+  },
+  "got": {
+    "spin_conservation_ratio": 1.0,
+    "tangential_velocity_ratio": 1.0,
+    "normal_velocity_restitution": 1.000034963877331,
+    "spin_error_abs_rad_s": 0.0,
+    "tangential_velocity_error_abs_m_s": 0.0,
+    "normal_velocity_error_abs_m_s": 3.4963877330929094e-05,
+    "final_velocity_m_s": [-1.000034963877331, 0.5, 0.0],
+    "final_spin_rad_s": [0.0, 0.0, 10.0],
+    "final_position_m": [0.0009854335220993648, 7.188680532649882e-05, 0.0],
+    "final_gap_m": 1.4566477900635226e-05,
+    "max_penetration_ratio": 0.004961729249993016,
+    "steps": 200,
+    "separated_at_step": 180,
+    "dt_s": 7.188680532649904e-07
+  },
+  "rel_error": {
+    "spin_conservation_ratio": 0.0,
+    "tangential_velocity_ratio": 0.0,
+    "normal_velocity_restitution": 3.4963877330929094e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "spin_conservation_ratio"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/run.py --out artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/results.json --fig artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/fig_amc.png",
+  "artifacts": [
+    "benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/case.json",
+    "benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/run.py",
+    "benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/verdict.json",
+    "benchmarks/DEM-ANGULAR-MOMENTUM-CONSERVATION/REPORT.md",
+    "artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/results.json",
+    "artifacts/DEM-ANGULAR-MOMENTUM-CONSERVATION/fig_amc.png"
+  ],
+  "notes": "PASS: spin_conservation_ratio = 1.0 (rel_err 0, machine-exact) and tangential_velocity_ratio = 1.0 (rel_err 0, machine-exact) both < 1% tolerance; normal_velocity_restitution = 1.000035 (rel_err 3.5e-5 = 0.0035%) < 1%. The collision completes at step 180 (single sphere contacts the frictionless wall at x = 0.002, rebounds, separates with gap > 0 and v_n > 0). Sensitivity: (a) timestep refinement dt = 7.19e-7 / 3.59e-7 / 1.80e-7 s gives restitution 1.000035 / 0.999999 / 0.999997 -- the O(dt) velocity-Verlet discretisation error converges to 1.0 while spin and tangential velocity stay machine-exact at every dt; (b) spin magnitude 10 / 50 / 100 rad/s all give spin_conservation_ratio = 1.0 exactly -- the conservation is independent of the spin magnitude. The wall contact law evaluates the contact-point velocity v_contact = v + omega x r_vec (so the spin is seen by the tangential branch) but with mu = 0 the Mindlin tangential spring is identically zero and the torque r_vec x F vanishes, which is exactly the physics verified. Solver: shipped tensordem.sphere_pack_dem.SpherePack (array-native velocity-Verlet, no new kernel). Note: the case-spec locator 'src/tensordem/contact/friction_law.py' is the ice-steel mu(v,T,p) calibration law, not the DEM contact model -- the actual wall-contact model is src/tensordem/sphere_pack_dem.py (_wall_contacts) + src/tensordem/superquadric_kernel.py (mindlin_tangential_update); the physics (mu = 0 -> no tangential impulse) is unchanged."
+}

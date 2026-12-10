@@ -1,0 +1,45 @@
+{
+  "code": "DEM-COLLISION-NEWTON",
+  "title": "1D Newton's Cradle Collision Chain",
+  "physics": "1D collision of spheres (Newton's cradle): momentum and energy conservation.",
+  "params": {
+    "dt": 1e-06,
+    "mass": 0.001,
+    "steps": 100,
+    "radius": 0.001,
+    "n_particles": 5,
+    "restitution": 1.0,
+    "particle_type": "sphere",
+    "initial_velocity": [1.0, 0.0, 0.0, 0.0, 0.0],
+    "contact_stiffness": 5.0e5,
+    "contact_damping": 0.0,
+    "drag": 0.0,
+    "gravity": 0.0,
+    "contact_model": "linear",
+    "contact_damping_model": "restitution",
+    "solver": "IceDEM3D (explicit Euler, lattice free-particle chain)",
+    "completion_criterion": "all adjacent cradle pairs separated (gap > 2r) and contact_energy == 0"
+  },
+  "ref": [
+    {
+      "unit": "ratio",
+      "value": 1.0,
+      "source": "Newton's cradle / conservation laws: total momentum should be conserved",
+      "locator": "docs/COLLISION-NEWTON.md",
+      "quantity": "momentum_conservation"
+    },
+    {
+      "unit": "ratio",
+      "value": 1.0,
+      "source": "Newton's cradle / conservation laws: total kinetic energy should be conserved (restitution=1.0)",
+      "locator": "docs/COLLISION-NEWTON.md",
+      "quantity": "energy_conservation"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "momentum_conservation"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-COLLISION-NEWTON/run.py --out artifacts/DEM-COLLISION-NEWTON/results.json",
+  "compute_estimate": "~1 min CPU"
+}

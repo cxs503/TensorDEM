@@ -1,0 +1,145 @@
+{
+  "mission_id": 30128,
+  "role": "independent-R1",
+  "analytic_identity": {
+    "worst_abs_deviation_from_1": 0.0,
+    "rows": [
+      {
+        "n": 1,
+        "dt": 1e-06,
+        "dp": [
+          7.5e-07,
+          -3.0000000000000004e-07
+        ],
+        "ref": [
+          7.5e-07,
+          -3.0000000000000004e-07
+        ],
+        "ratio": 1.0
+      },
+      {
+        "n": 2,
+        "dt": 1e-06,
+        "dp": [
+          1.5e-06,
+          -6.000000000000001e-07
+        ],
+        "ref": [
+          1.5e-06,
+          -6.000000000000001e-07
+        ],
+        "ratio": 1.0
+      },
+      {
+        "n": 16,
+        "dt": 1e-06,
+        "dp": [
+          1.2e-05,
+          -4.800000000000001e-06
+        ],
+        "ref": [
+          1.2e-05,
+          -4.800000000000001e-06
+        ],
+        "ratio": 1.0
+      },
+      {
+        "n": 128,
+        "dt": 1e-06,
+        "dp": [
+          9.6e-05,
+          -3.8400000000000005e-05
+        ],
+        "ref": [
+          9.6e-05,
+          -3.8400000000000005e-05
+        ],
+        "ratio": 1.0
+      }
+    ],
+    "note": "pure-Python derivation, no solver: ratio == 1.0 to float64"
+  },
+  "independent_solver_2d": {
+    "worst_impulse_rel": 2.1175823681357508e-16,
+    "rows": [
+      {
+        "n": 1,
+        "dt": 2e-06,
+        "impulse_ratio": 1.0,
+        "impulse_rel": 5.293955920339377e-17,
+        "sym_abs": 3.18320282238773e-18,
+        "clock": 2e-06
+      },
+      {
+        "n": 3,
+        "dt": 2e-06,
+        "impulse_ratio": 1.0,
+        "impulse_rel": 7.058607893785836e-17,
+        "sym_abs": 5.221429126511924e-18,
+        "clock": 6e-06
+      },
+      {
+        "n": 7,
+        "dt": 2e-06,
+        "impulse_ratio": 1.0,
+        "impulse_rel": 6.050235337530717e-17,
+        "sym_abs": 5.862952176738529e-18,
+        "clock": 1.3999999999999998e-05
+      },
+      {
+        "n": 64,
+        "dt": 2e-06,
+        "impulse_ratio": 0.9999999999999999,
+        "impulse_rel": 2.1175823681357508e-16,
+        "sym_abs": 3.546177879935258e-18,
+        "clock": 0.00012799999999999983
+      }
+    ],
+    "params": "nx=4 ny=2, dt=2e-6, F=(0.5,-0.2) N"
+  },
+  "independent_solver_3d": {
+    "worst_impulse_rel": 7.058607893785835e-16,
+    "rows": [
+      {
+        "n": 1,
+        "dt": 3e-06,
+        "impulse_ratio": 1.0000000000000002,
+        "impulse_rel": 1.176434648964306e-16,
+        "sym_abs": 3.1943584168121354e-18,
+        "clock": 3e-06
+      },
+      {
+        "n": 3,
+        "dt": 3e-06,
+        "impulse_ratio": 1.0000000000000004,
+        "impulse_rel": 3.137159063904816e-16,
+        "sym_abs": 5.2883626801336584e-18,
+        "clock": 9e-06
+      },
+      {
+        "n": 7,
+        "dt": 3e-06,
+        "impulse_ratio": 1.0,
+        "impulse_rel": 1.3444967416734923e-16,
+        "sym_abs": 6.175308798003656e-18,
+        "clock": 2.1000000000000002e-05
+      },
+      {
+        "n": 64,
+        "dt": 3e-06,
+        "impulse_ratio": 0.9999999999999999,
+        "impulse_rel": 7.058607893785835e-16,
+        "sym_abs": 3.744044445541618e-18,
+        "clock": 0.0001919999999999999
+      }
+    ],
+    "params": "nx=3 ny=2 nz=2, dt=3e-6, F=(0.4,-0.1,-0.3) N"
+  },
+  "worst_symplectic_abs_error_m": 6.175308798003656e-18,
+  "ref_source_check": {
+    "in_repo_doc": "src/tensordem/binding_contract.py probe_semantics 'impulse ratio 1.0'",
+    "found": true,
+    "independent_derivation": "impulse-momentum theorem (Newton 2nd law): sum(F*dt) = m*sum(v_n - v_0), exact for constant-F free flight"
+  },
+  "verdict": "PASS"
+}
