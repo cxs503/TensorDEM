@@ -1,0 +1,51 @@
+{
+  "mission_id": 31318,
+  "anchor": "BENCH-DEM-GRANULAR-GAS-MAXWELLIAN",
+  "round": 1,
+  "role": "independent re-verification (R1), does not trust m31286 report",
+  "verdict": "PASS",
+  "rerun": {
+    "method": "re-ran the unmodified repro_cmd from m31286 verdict.json on cluster job cj10007 (node n330, loongarch64, python 3.11.6, 8 cores, wall 3.1 min, rc=0); configuration untouched (same seed 20261210, N-ladder 500/1000/2500, packing 0.02, e=0.9, kn=200, dt=t_c/20, stop_ratio 16, dim 2)",
+    "determinism": "re-run is bit-identical to the m31286 reported values (ratio 1.2558539313637676, kurtosis 0.050676977059497384 at n=2500) -> previous report is reproducible",
+    "independent_recompute": "both quantities recomputed from the raw final-state velocity sample (vel_final) stored in results.json, with an independent estimator implementation (no repo code): all three ladder points match the reported values to 6 decimal places"
+  },
+  "rerun_got": {
+    "mean_speed_ratio": 1.2558539313637676,
+    "excess_kurtosis": 0.050676977059497384,
+    "decision_n": 2500,
+    "ladder_mean_speed_ratio": {"500": 1.27163988184589, "1000": 1.258639958556097, "2500": 1.2558539313637676},
+    "ladder_excess_kurtosis": {"500": -0.28125732633526335, "1000": -0.16647728879005805, "2500": 0.050676977059497384},
+    "cooling_ratio_achieved": {"500": 16.08, "1000": 16.02, "2500": 16.04},
+    "knudsen": 0.0142
+  },
+  "rel_error": {
+    "mean_speed_ratio": 0.0020264624587315897,
+    "mean_speed_ratio_tol": 0.05,
+    "mean_speed_ratio_pass": true,
+    "excess_kurtosis_abs": 0.050676977059497384,
+    "excess_kurtosis_tol": 0.15,
+    "excess_kurtosis_pass": true,
+    "note": "excess_kurtosis ref = 0 so relative error is undefined; absolute error judged against the pre-registered A6_kurtosis_abs = 0.15 (prereg/CASE_GRANULAR_GAS_COOLING.json, created 2026-11-12, merged via m16039 - genuine pre-registration, not invented by m31286). Decision at the pre-declared converged end n=2500 (case.json decision_rule, predeclared=true): 5% band = 6.8 SE for the ratio, 0.15 band = 2.2 SE for the kurtosis; ladder shows monotonic statistical convergence, not cherry-picking."
+  },
+  "ref_check": "PASS. sqrt(pi/2) = 1.2533141373155001 (mathematical identity, recomputed with the math module, independent of repo code; spec value 1.2533 matches to rel 1.1e-5). Gaussian excess kurtosis = 0 by definition (m4/m2^2 = 3). Independent Monte Carlo with a different seed (7) and size (3e6, vs the script's seed 42 / 2e6): ratio = 1.253270 (rel err 3.5e-5), excess kurtosis = -0.00065. The script's own in-run MC (seed 42, 2e6): ratio err 2.7e-5, kurtosis +0.0028. In-repo locators exist and are consistent: src/tensordem/granular_gas.py::mean_relative_speed_factor (2*gamma(1.5)/gamma(1) = sqrt(pi) for E|g|/sqrt(theta), dim=2) and tests/test_granular_gas_cooling.py::test_maxwell_kurtosis_estimator. Standard kinetic theory (2-D Maxwell-Boltzmann speed = Rayleigh, mean = sigma*sqrt(pi/2)) is the textbook result.",
+  "tamper_check": "PASS. git diff origin/main...HEAD touches ONLY the 5 new files under benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/ (case.json, run.py, make_figures.py, post_report.py, verdict.json); zero changes to src/, tests/, reference values, or tolerances. Code audit: velocity_sample = vel.copy() of the actual integrated final state (granular_gas.py simulate_cooling), maxwell_kurtosis is the standard bias-corrected estimator (m4/m2^2 - 3 + 6/(n+1)); no hardcoding of got anywhere in run.py (values are computed from the sample at run time). SE formulas in run.py verified analytically: Rayleigh Var(speed) = sigma^2(4-pi)/2 -> se_ratio correct; Gaussian excess-kurtosis asymptotic SE = sqrt(24/N) with N = n*dim -> se_kurt correct.",
+  "knowledge_checks": {
+    "knowledge_base": "332 TensorDEM entries; 2 granular-gas-related entries (lesson:m30531, lesson:m30469) are generic failure lessons (missing checks.reason), no contradiction with this case",
+    "negative_knowledge_ledger": "no entry for anchor BENCH-DEM-GRANULAR-GAS-MAXWELLIAN; other failed DEM benchmark missions concern different anchors",
+    "oss_solutions": "no existing solution for this case (DEM OSS corpus covers shear/packing/collapse cases only)"
+  },
+  "evidence": [
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/results.json (this re-run, cluster job cj10007, node n330)",
+    "benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/case.json (spec + pre-declared decision rule)",
+    "benchmarks/DEM-GRANULAR-GAS-MAXWELLIAN/verdict.json (m31286 report, re-verified)",
+    "prereg/CASE_GRANULAR_GAS_COOLING.json (A6_kurtosis_abs = 0.15 pre-registration)",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig1_velocity_gaussian.png",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig2_speed_rayleigh.png",
+    "artifacts/DEM-GRANULAR-GAS-MAXWELLIAN/fig3_convergence.png"
+  ],
+  "checks_not_run": [
+    "no independent re-implementation of the full DEM integrator (the re-run uses the repo's simulate_cooling; independence is provided by the raw-sample recompute + external MC + analytic SE verification instead)",
+    "no literature PDF cross-check (references are standard textbook identities, verified numerically two independent ways)"
+  ],
+  "disposition": "approve - m31286 PASS verdict independently confirmed"
+}
