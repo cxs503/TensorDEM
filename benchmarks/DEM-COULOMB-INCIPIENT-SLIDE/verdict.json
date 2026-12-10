@@ -1,6 +1,6 @@
 {
- "mission_id": 31171,
- "round": 2,
+ "mission_id": 31248,
+ "round": 3,
  "verdict": "PASS",
  "ref": {
   "quantity": "critical_sliding_angle_deg",
@@ -24,8 +24,9 @@
  "artifacts": [
   "benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/case.json",
   "benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/run.py",
+  "benchmarks/DEM-COULOMB-INCIPIENT-SLIDE/merge_r3.py",
   "artifacts/DEM-COULOMB-INCIPIENT-SLIDE/results.json",
   "artifacts/DEM-COULOMB-INCIPIENT-SLIDE/coulomb_cone.png"
  ],
- "notes": "Round 2 (m31171): relayed the m31115 worktree (inertia override in SpherePack + benchmark case/run) via git apply; ran the 5-angle sweep on the cluster (cj9641, n330, 61 min). Reference theta_c = arctan(mu) = arctan(0.5) = 26.565 deg independently re-derived (math.atan) and matches the spec value. Measured: rest at 20/24 deg, sliding at 26.565/28/30 deg; the transition bracket [24, 26.565] deg contains the reference and the bracket midpoint 25.28 deg is 4.83 % below it (<= 5 % rel_tol) -> PASS.  Boundary case: the reference angle is itself a sweep point and is classified 'sliding' (the ideal critical-angle outcome), so the run.py internal strict containment flag (max(rest) < ref < min(slide)) is False by construction; the task-spec acceptance gate (rel_error <= rel_tol) is the binding criterion and is satisfied.  The non-rotating particle (inertia override) isolates the Coulomb *sliding* cone from the rolling mode; a free DEM sphere on an incline rolls below arctan(mu) (repose set by rolling resistance) -- see tests/test_sphere_pack_dem.py::test_inertia_override_suppresses_rolling_on_incline.  Ecosystem friction: single-particle per-step cost ~1.2 ms (Python overhead in _wall_contacts) makes the full 2.0 s settle ~14 min/angle (61 min total), far above the '~3 min' estimate."
+ "notes": "Round 3 (m31248): independent re-run of the 5-angle sweep on the cluster (cj9801, n315, 5 angles in parallel, 14.1 min wall; per-angle files r3_angle_*.json merged by merge_r3.py, zero hand-copy). Reference theta_c = arctan(mu) = arctan(0.5) = 26.56505117707799 deg independently re-derived (math.atan) and matches the spec value 26.565 (|diff| < 5e-3). Measured: rest at 20/24 deg (late-window downslope creep 1.6e-11/2.0e-11 m, ~4 orders below the 1e-7 m threshold), sliding at 26.565/28/30 deg (1.3e-5/1.3e-1/3.1e-1 m, 2-5 orders above). R3 per-angle numbers are bit-identical to R2 (cj9641), confirming deterministic reproducibility. got = midpoint of the measured transition bracket [24, 26.565] = 25.2825 deg; rel_error = 4.83 % <= 5 % rel_tol -> PASS. Boundary note: the reference angle is itself a sweep point and is classified 'sliding' (the ideal critical-angle outcome), so the strict-containment flag (max(rest) < ref < min(slide)) is False by construction; the task-spec binding gate (rel_error <= rel_tol on the bracket midpoint) is satisfied. The non-rotating particle (inertia override) isolates the Coulomb sliding cone from the rolling mode. Ecosystem friction: single-particle per-step cost ~1.1 ms (Python overhead in _wall_contacts) makes the 2.0 s settle ~13 min/angle; parallelizing the 5 independent angles cut wall time from ~61 min (R2 sequential) to 14.1 min."
 }
