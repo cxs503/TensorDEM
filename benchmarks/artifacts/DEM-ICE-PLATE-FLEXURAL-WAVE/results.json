@@ -1,0 +1,59 @@
+{
+  "case": "DEM-ICE-PLATE-FLEXURAL-WAVE",
+  "params": {
+    "dt": 1e-05,
+    "E_ice": 9000000000.0,
+    "k_wave": 0.1,
+    "nu_ice": 0.3,
+    "probes": [
+      "wave_phase_speed",
+      "wave_amplitude_decay",
+      "surface_elevation"
+    ],
+    "n_steps": 100000,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "n_particles": 5000,
+    "water_depth": 10.0,
+    "plate_length": 10.0,
+    "particle_radius": 0.01,
+    "plate_thickness": 0.1
+  },
+  "derived": {
+    "nx": 8,
+    "ny": 6,
+    "nz": 2,
+    "a_m": 0.02,
+    "k_bond_N_m": 66666666.66666665,
+    "c_ref_m_per_s": 10.302462800129724,
+    "t1_s": 0.005001000000000339,
+    "t2_s": 0.005001000000000339,
+    "dx_m": 0.017024690376785525,
+    "p1x_m": 0.027625699004476863,
+    "p2x_m": 0.04465038938126239,
+    "dt_used_s": 1e-06,
+    "n_steps": 5000,
+    "recommended_dt_s": 1.6608837120092437e-06,
+    "rho_eff_kg_m3": 103417.0,
+    "m_added_per_area_kg_m2": 10250.0
+  },
+  "ref": {
+    "phase_speed_k0.1_m_per_s": 10.302462800129724
+  },
+  "got": {
+    "wave_phase_speed_m_per_s": NaN
+  },
+  "rel_error": {
+    "phase_speed_k0.1": NaN
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "phase_speed_k0.1"
+  },
+  "verdict": "FAIL",
+  "repro_cmd": "python benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py --nx 8 --steps 5000 --dt 1e-06 --probe1 0.03 --probe2 0.05",
+  "artifacts": [
+    "/root/tp-agent/work/m31209/benchmarks/artifacts/DEM-ICE-PLATE-FLEXURAL-WAVE/results.json"
+  ],
+  "notes": "Velocity-crest measurement on a bonded lattice with effective density rho_eff=103417 kg/m^3 (includes added mass rho_w/k=10250 kg/m^2) and Archimedes buoyancy. The plate settles to equilibrium before the impulse. This approximates the coupled ice-fluid flexural-gravity wave of Squire (1993)."
+}

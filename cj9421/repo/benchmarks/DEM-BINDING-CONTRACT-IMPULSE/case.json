@@ -1,0 +1,29 @@
+{
+  "code": "DEM-BINDING-CONTRACT-IMPULSE",
+  "title": "DEM Solver Binding Contract: Impulse-Momentum Identity",
+  "physics": "Verify the frozen DEM solver binding contract: the impulse-momentum identity sum(F*dt) = m*sum(v_n - v_0) in a free-flight load case over n=1..128 substeps, plus the clock (n*dt), semi-implicit Euler closed form (a*dt^2*n(n+1)/2), and bitwise restart identity.",
+  "params": {
+    "dt": 1e-06,
+    "load": "free-flight",
+    "mass": 0.001,
+    "radius": 0.001,
+    "solver": "IceDEM (2-D) / IceDEM3D (3-D)",
+    "substeps": [1, 2, 4, 8, 16, 32, 64, 128],
+    "contract_fingerprint": "sha256:048e4cf9b3a1257eca0fa5178b64102bc3c291899566e6c9b90020b3e05195cd"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Analytic impulse-momentum identity: sum(F*dt) = m*sum(v_n - v_0), free-flight load case (exact to machine precision)",
+      "locator": "src/tensordem/binding_contract.py",
+      "quantity": "impulse_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-12,
+    "quantity": "impulse_ratio"
+  },
+  "suggested_command": "PYTHONPATH=src python3 -m tensordem.cli binding-contract --out artifacts/xval_library_binding_contract && PYTHONPATH=src python3 scripts/xval_library_binding_contract_live.py",
+  "compute_estimate": "~1 min CPU (CLI 检查 + 实时绑定探针)"
+}

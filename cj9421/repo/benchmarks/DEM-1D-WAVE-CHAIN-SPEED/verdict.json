@@ -1,0 +1,31 @@
+{
+  "mission_id": 30704,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "long_wavelength_sound_speed_m_per_s": 195.441005,
+    "dispersion_relation_check": 1.0
+  },
+  "got": {
+    "long_wavelength_sound_speed_m_per_s": 191.39870453722602,
+    "dispersion_relation_check": 0.9997776600943481
+  },
+  "rel_error": {
+    "long_wavelength_sound_speed": 0.020682968903489418,
+    "dispersion_relation_check": 0.00022233990565190265
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "long_wavelength_sound_speed"
+  },
+  "repro_cmd": "python benchmarks/DEM-1D-WAVE-CHAIN-SPEED/run.py --out artifacts/DEM-1D-WAVE-CHAIN-SPEED/results.json",
+  "artifacts": [
+    "benchmarks/DEM-1D-WAVE-CHAIN-SPEED/case.json",
+    "benchmarks/DEM-1D-WAVE-CHAIN-SPEED/run.py",
+    "benchmarks/DEM-1D-WAVE-CHAIN-SPEED/gen_plot.py",
+    "src/tensordem/chain_waves.py",
+    "artifacts/DEM-1D-WAVE-CHAIN-SPEED/results.json",
+    "artifacts/DEM-1D-WAVE-CHAIN-SPEED/wave_speed_convergence_r2.png"
+  ],
+  "notes": "PASS on both quantities. (1) long_wavelength_sound_speed: measured crest speed at N=128 is 191.40 m/s vs ref 195.44 m/s (rel_err 2.07% < 5% tol). The speed converges monotonically toward c_ref as N grows (N=16: 180.8, N=32: 186.2, N=64: 189.3, N=128: 191.4 m/s) with the finite-size correction c (1-1/N) (the crest sits at the half-period pi/omega_1 of the fundamental mode). (2) dispersion_relation_check: the finite-chain normal-mode prediction (v_{N-1}(t) = sum_m A_m phi_m(N-1) cos(omega_m t) with q_m = m pi/(N d)) reproduces the solver's crest to 0.02% (ratio 0.99978 vs 1.0). Root cause fixed: round 1 measured the *displacement* crest (1/omega weighting biases it ~5.6% below c) and used the *infinite*-chain plane-wave sum (spurious crest at 7.6% of the true arrival); the corrected measurement is the far-end *velocity* global crest and the reference is the finite-chain normal-mode expansion."
+}

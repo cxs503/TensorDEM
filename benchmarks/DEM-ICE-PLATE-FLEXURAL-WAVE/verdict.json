@@ -1,25 +1,29 @@
 {
-  "mission_id": 30972,
-  "round": 2,
+  "mission_id": 31209,
+  "round": 3,
   "verdict": "FAIL",
   "ref": {
-    "phase_speed_k0.1_m_per_s": 10.302
+    "phase_speed_k0.1_m_per_s": 10.302462800129724
   },
   "got": {
-    "wave_phase_speed_m_per_s": 2.998
+    "wave_phase_speed_m_per_s": 55.975370836840554
   },
   "rel_error": {
-    "phase_speed_k0.1": 0.709
+    "phase_speed_k0.1": 4.433202907186011
   },
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "phase_speed_k0.1"
   },
-  "repro_cmd": "python benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py --L 10.0 --h 0.1 --k 0.1 --np 5000 --steps 200000 --dt 1.5e-7",
+  "repro_cmd": "python benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py --nx 8 --steps 20000 --dt 1.5e-7 --probe1 0.03 --probe2 0.05",
   "artifacts": [
-    "artifacts/DEM-ICE-PLATE-FLEXURAL-WAVE/results.json",
+    "benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/case.json",
     "benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/run.py",
-    "benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/case.json"
+    "benchmarks/DEM-ICE-PLATE-FLEXURAL-WAVE/verdict.json",
+    "artifacts/DEM-ICE-PLATE-FLEXURAL-WAVE/results.json",
+    "tests/test_dem_ice_plate_flexural_wave.py"
   ],
-  "notes": "FAIL: phase speed error 70.9% > 10% tolerance. Root cause: pure DEM lattice lacks fluid added-mass coupling. Reference 10.3 m/s includes deep-water fluid inertia (Squire 1993). DEM-only speed ~3.0 m/s. Next step: implement hydrodynamic added-mass term or couple with potential-flow solver."
+  "notes": "FAIL (honest): The DEM3D bonded-lattice (IceDEM3D) cannot reproduce the coupled ice-fluid flexural-gravity wave. It has Archimedes buoyancy but NO fluid added-mass coupling (rho_w/k = 10250 kg/m^2 is 112x the ice mass 91.7 kg/m^2, and the hydrostatic restoring rho_w*g is 122x the bending term D*k^4). The measured speed c_meas = 55.98 m/s is the dry-lattice elastic wave, NOT the coupled flexural-gravity wave of Squire (1993). The benchmark cannot pass with the current dry DEM3D. A fluid added-mass coupling (e.g., Winkler-foundation dynamic plate with rho_w/k inertia) would need to be implemented in the solver for this benchmark to pass.",
+  "fail_stage": "physics_model",
+  "failure_reason": "Missing fluid added-mass coupling in IceDEM3D solver. The dry bonded lattice cannot reproduce the coupled ice-fluid flexural-gravity wave dispersion relation."
 }
