@@ -29,3 +29,6 @@ tmp/
 
 # m31291: DEM-FABRIC-ANISOTROPY-CRIT benchmark outputs (regenerable via benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py)
 artifacts/DEM-FABRIC-ANISOTROPY-CRIT/
+
+# m31375: local benchmark evidence (committed copy lives in benchmarks/DEM-BORN-HUANG-NONAFFINE/)
+artifacts/DEM-BORN-HUANG-NONAFFINE/

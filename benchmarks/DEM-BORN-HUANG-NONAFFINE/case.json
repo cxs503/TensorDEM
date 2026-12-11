@@ -1,0 +1,42 @@
+{
+  "code": "DEM-BORN-HUANG-NONAFFINE",
+  "title": "Born-Huang Non-Affine Correction: 1-D Diatomic Chain vs Closed Form",
+  "physics": "The 1-D diatomic chain (two atoms per primitive cell, inequivalent bond stiffnesses k1 != k2) has non-zero internal strain: the relaxed elastic constant C11_relaxed = 2*k1*k2/((k1+k2)*L) (harmonic mean) differs from the affine Cauchy-Born value C11_affine = (k1+k2)/(2*L) (arithmetic mean); the benchmark verifies the Born-Huang internal-strain calculation against this closed form.",
+  "params": {
+    "chain": "1-D diatomic, 2 atoms per primitive cell",
+    "strain_probe": "unit strain",
+    "bond_length_L": 1.0,
+    "dimensionality": "1-D",
+    "stiffness_one_k1": 2.0,
+    "stiffness_two_k2": 1.0
+  },
+  "ref": [
+    {
+      "unit": "Pa (per unit cross-section L^2)",
+      "value": 1.3333333333333333,
+      "source": "Born-Huang closed form: C11_relaxed = 2*k1*k2/((k1+k2)*L) = 2*2*1/(3*1) = 4/3 (harmonic mean); Born & Huang, Dynamical Theory of Crystal Lattices (1954)",
+      "locator": "src/tensordem/born_huang.py::diatomic_chain_closed_form (validated to machine precision)",
+      "quantity": "c11_relaxed"
+    },
+    {
+      "unit": "Pa (per unit cross-section L^2)",
+      "value": 1.5,
+      "source": "Cauchy-Born affine: C11_affine = (k1+k2)/(2*L) = 3/2 (arithmetic mean)",
+      "locator": "src/tensordem/born_huang.py::diatomic_chain_closed_form",
+      "quantity": "c11_affine"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.8888888888888888,
+      "source": "ratio = 4*k1*k2/(k1+k2)^2 = 8/9 < 1 (genuine internal-strain system; = 1 iff k1 = k2)",
+      "locator": "src/tensordem/born_huang.py::diatomic_chain_closed_form",
+      "quantity": "ratio_relaxed_to_affine"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "ratio_relaxed_to_affine",
+    "machine_precision_note": "the module validates the diatomic chain 'to machine precision against its closed form' (tests/test_dem3d_born_huang.py); rel_tol 0.01 is a conservative gate on a 1e-12-accurate kernel."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-BORN-HUANG-NONAFFINE/run.py --out artifacts/DEM-BORN-HUANG-NONAFFINE/results.json"
+}

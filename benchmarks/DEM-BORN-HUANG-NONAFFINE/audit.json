@@ -1,0 +1,24 @@
+{
+  "mission_id": "m31375",
+  "round": 1,
+  "verdict": "PASS",
+  "rerun_got": {
+    "c11_relaxed": 1.3333333333333333,
+    "c11_affine": 1.5,
+    "ratio_relaxed_to_affine": 0.8888888888888888
+  },
+  "rel_error": {
+    "c11_relaxed": 0.0,
+    "c11_affine": 0.0,
+    "ratio_relaxed_to_affine": 0.0
+  },
+  "rerun_bit_identical_to_committed": true,
+  "ref_check": "All three registered reference values are correct as registered: c11_relaxed = 2*k1*k2/((k1+k2)*L) = 4/3, c11_affine = (k1+k2)/(2*L) = 3/2, ratio = 4*k1*k2/(k1+k2)^2 = 8/9 (Born & Huang 1954). Independently re-derived by four routes (module closed form, spec formula, scipy scalar energy minimisation, hand-assembled 2x2 unit-cell linear algebra) which agree to 1.48e-16. No reference value was modified.",
+  "tamper_check": "No tampering detected. The registered tolerance rel_tol = 0.01 on ratio_relaxed_to_affine was not loosened; the registered reference values were not changed; the gate was applied exactly as registered in case.json.",
+  "evidence": [
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/results.json (committed run)",
+    "/tmp/bh_audit_rerun.json (independent rerun, bit-identical gated quantities)",
+    "tests/test_bench_dem_born_huang_nonaffine.py (4/4 pass; driver test fails pre-fix)",
+    "tests/test_dem3d_born_huang.py (12/12 pass, merged branch)"
+  ]
+}

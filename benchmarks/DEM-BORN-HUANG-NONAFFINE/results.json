@@ -1,0 +1,110 @@
+{
+  "code": "DEM-BORN-HUANG-NONAFFINE",
+  "mission_id": "m31375",
+  "round": 1,
+  "params": {
+    "chain": "1-D diatomic, 2 atoms per primitive cell",
+    "strain_probe": "unit strain",
+    "bond_length_L": 1.0,
+    "dimensionality": "1-D",
+    "stiffness_one_k1": 2.0,
+    "stiffness_two_k2": 1.0
+  },
+  "reference_routes": {
+    "A_module_closed_form": {
+      "c11_relaxed": 1.3333333333333333,
+      "c11_affine": 1.5,
+      "ratio": 0.8888888888888888
+    },
+    "B_spec_formula": {
+      "c11_relaxed": 1.3333333333333333,
+      "c11_affine": 1.5,
+      "ratio": 0.8888888888888888
+    },
+    "C_energy_minimisation": {
+      "c11_relaxed": 1.3333333333333333,
+      "c11_affine": 1.5000000000000002,
+      "ratio": 0.8888888888888887
+    },
+    "D_unit_cell_linear_algebra": {
+      "c11_relaxed": 1.3333333333333333,
+      "c11_affine": 1.5,
+      "ratio": 0.8888888888888888
+    }
+  },
+  "route_cross_check": {
+    "max_route_disagreement_rel": 1.4802973661668753e-16
+  },
+  "routes_agree": true,
+  "solver": {
+    "module": "src/tensordem/born_huang.py",
+    "engine": "bonded_lattice_analysis (periodic k = 0, sparse Hessian + lsqr)",
+    "network": "diatomic_chain_bonds (2 atoms/cell, cells = 3)",
+    "c11_affine": 1.5,
+    "c11_relaxed": 1.3333333333333333,
+    "ratio": 0.8888888888888888,
+    "internal_strain_per_unit_strain": 0.16666666666666666,
+    "atoms": 6,
+    "bonds": 6,
+    "cells": 3,
+    "volume_m3": 6.0
+  },
+  "checks": {
+    "c11_relaxed": {
+      "ref": 1.3333333333333333,
+      "got": 1.3333333333333333,
+      "rel_diff": 0.0,
+      "pass": true
+    },
+    "c11_affine": {
+      "ref": 1.5,
+      "got": 1.5,
+      "rel_diff": 0.0,
+      "pass": true
+    },
+    "ratio_relaxed_to_affine": {
+      "ref": 0.8888888888888888,
+      "got": 0.8888888888888888,
+      "rel_diff": 0.0,
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "ratio_relaxed_to_affine",
+    "machine_precision_note": "the module validates the diatomic chain 'to machine precision against its closed form' (tests/test_dem3d_born_huang.py); rel_tol 0.01 is a conservative gate on a 1e-12-accurate kernel."
+  },
+  "sensitivity": {
+    "cell_ladder_ratio": {
+      "3": 0.8888888888888888,
+      "4": 0.888888888888889,
+      "5": 0.8888888888888888,
+      "6": 0.8888888888888888
+    },
+    "stiffness_pairs": {
+      "k1=2.0,k2=1.0": {
+        "ratio": 0.8888888888888888,
+        "expected": 0.8888888888888888,
+        "rel_diff": 0.0
+      },
+      "k1=1.0,k2=2.0": {
+        "ratio": 0.8888888888888888,
+        "expected": 0.8888888888888888,
+        "rel_diff": 0.0
+      },
+      "k1=5.0,k2=0.2": {
+        "ratio": 0.14792899408284024,
+        "expected": 0.14792899408284022,
+        "rel_diff": 1.8762769116165147e-16
+      },
+      "k1=1.0,k2=4.0": {
+        "ratio": 0.64,
+        "expected": 0.64,
+        "rel_diff": 0.0
+      }
+    },
+    "three_d_embedding_ratio": 0.8888888888888888
+  },
+  "verdict": "PASS",
+  "wall_time_s": 0.05038881301879883
+}
