@@ -1,0 +1,64 @@
+{
+  "code": "DEM-LATTICE-ELASTICITY-3D",
+  "title": "3-D Simple-Cubic Bonded-Sphere Lattice: Cauchy-Born Elastic Constants vs Born & Huang (1954) Closed Form",
+  "physics": "A 3-D simple-cubic bonded-sphere DEM specimen (26-neighbour central-force network: 6 face + 12 edge-diagonal + 8 body-diagonal bonds, 13 half-space bonds owned per node) under small affine strain: measure the macroscopic cubic stiffness tensor (C11, C12, C44) from the strain energy of the solver's own bond network and compare to the exact Cauchy-Born closed form C11 = 13k/(3a), C12 = C44 = 7k/(3a) (Born & Huang, Dynamical Theory of Crystal Lattices, 1954).",
+  "params": {
+    "nx": 7,
+    "ny": 7,
+    "nz": 7,
+    "radius": 0.025,
+    "density": 917.0,
+    "lattice": "simple-cubic 26-neighbour (6 face + 12 edge-diagonal + 8 body-diagonal bonds), k_d = k_a = k",
+    "spacing": 0.05,
+    "strain_probe": 1e-06,
+    "dimensionality": "3-D",
+    "bond_stiffness_K": 2000.0,
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13,
+    "isotropic_calibration": "central-force network: C12 = C44 (Cauchy relation), nu = 0.35, Zener = 7/3"
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 173333.33333333334,
+      "source": "Born & Huang, Dynamical Theory of Crystal Lattices (1954), Cauchy-Born affine stiffness: C11 = (1/a^3) sum_b k_b l_b^2 n_i^4 = 13k/(3a) for the 26- neighbour simple-cubic lattice (13 half-space bonds per node: 1 face bond k a^2, 4 in-plane diagonals 2 k a^2 each, 4 body diagonals 3 k a^2 each; k = 2000 N/m, a = 0.05 m)",
+      "locator": "src/tensordem/lattice_elasticity3d.py::periodic_elastic_constants (closed form, verified by tests/test_dem3d_lattice_elasticity3d.py)",
+      "quantity": "c11"
+    },
+    {
+      "unit": "Pa",
+      "value": 93333.33333333334,
+      "source": "Cauchy-Born: C12 = 7k/(3a) = 93333.33 Pa (same lattice; Cauchy relation C12 = C44 exact for central forces)",
+      "locator": "src/tensordem/lattice_elasticity3d.py",
+      "quantity": "c12"
+    },
+    {
+      "unit": "Pa",
+      "value": 93333.33333333334,
+      "source": "Cauchy-Born: C44 = 7k/(3a) = 93333.33 Pa (same lattice; shear modulus equals C12 by the Cauchy relation)",
+      "locator": "src/tensordem/lattice_elasticity3d.py",
+      "quantity": "c44"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.35,
+      "source": "Poisson ratio of the 26-neighbour central-force cubic lattice: nu = C12/(C11+C12) = (7/3)/(13/3+7/3) = 7/20 = 0.35 (exact, fixed by topology)",
+      "locator": "tests/test_dem3d_lattice_elasticity3d.py::test_uniaxial_moduli_hand_values",
+      "quantity": "poisson_ratio"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.3333333333333335,
+      "source": "Zener anisotropy ratio: A = 2*C44/(C11-C12) = 2*(7/3)/(13/3-7/3) = 7/3 = 2.3333 (cubic, not isotropic)",
+      "locator": "tests/test_dem3d_lattice_elasticity3d.py::test_uniaxial_moduli_hand_values",
+      "quantity": "zener_anisotropy"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c11",
+    "secondary_gate": "all four independent reference routes (closed-form rational / numpy lattice sum / torch lattice sum / periodic Born-Huang k=0 supercell) must agree to < 1e-9 relative; measured C11/C12/C44 from the solver's own bond network (affine_patch core estimator) must be within rel_tol 0.02 of the closed form; nu = 0.35 and Zener = 7/3 must be reproduced to < 1e-9."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/dem-lattice-elasticity-3d/run.py --out benchmarks/dem-lattice-elasticity-3d/results.json",
+  "compute_estimate": "~1 min CPU (7x7x7 lattice, four reference routes + affine strain-energy measurement; local run)"
+}
