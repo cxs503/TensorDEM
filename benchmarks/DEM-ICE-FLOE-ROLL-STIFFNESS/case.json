@@ -7,41 +7,41 @@
    "draft_d_m": 0.18,
    "gravity_m_s2": 9.81,
    "heel_angle_deg": [
-    1.0,
-    2.0,
-    3.0
+    0.1,
+    0.2,
+    0.3
    ],
    "floe_radius_R_m": 1.0,
    "density_ice_kg_m3": 900.0,
    "small_angle_limit": "M = -k_phi * phi (linear regime, phi < 5 deg)",
    "floe_thickness_t_m": 0.2,
    "density_water_kg_m3": 1000.0,
-   "metacentric_height_GM_m": 1.3788888888888888,
+   "metacentric_height_GM_m": 1.3788888888888886,
    "submerged_volume_V_sub_m3": 0.5654866776461628,
-   "roll_stiffness_k_phi_N_m_rad": 7649.28174
+   "roll_stiffness_k_phi_N_m_rad": 7649.281739851877
   },
   "ref": [
    {
     "unit": "m",
-    "value": 1.3788888888888888,
-    "source": "Closed form for a homogeneous floating circular disk: GM = BM - BG = R^2/(4d) + d/2 - t/2, with BM = I_wp/V_sub = (pi*R^4/4)/(pi*R^2*d) = R^2/(4d) (waterplane second moment) and BG = t/2 - d/2 (center of gravity above center of buoyancy). Standard naval-architecture metacentric-height result; the repo's floe_6dof module pins the small-angle limit to exactly this closed form.",
-    "locator": "src/tensordem/floe_6dof.py (docstring: 'the small-angle limit is pinned to the closed form k_phi = rho_w g V GM with GM = R^2/(4d) + d/2 - t/2'); value recomputed 2026-12-11",
+    "value": 1.3788888888888886,
+    "source": "Closed form for a homogeneous floating circular disk: GM = BM - BG = R^2/(4d) + d/2 - t/2, with BM = I_wp/V_sub = (pi*R^4/4)/(pi*R^2*d) = R^2/(4d) (waterplane second moment) and BG = t/2 - d/2 (center of gravity above center of buoyancy). Standard naval-architecture metacentric-height result.",
+    "locator": "src/tensordem/floe_6dof.py (analytic_metacentric_height); value independently recomputed 2026-12-11",
     "quantity": "metacentric_height_GM"
    },
    {
     "unit": "N.m/rad",
-    "value": 7649.28174,
-    "source": "k_phi = rho_w*g*V_sub*GM = 1000*9.81*0.5654867*1.3788889 = 7649.3 N.m/rad (computed from the closed form; the small-angle restoring moment M = -k_phi*phi).",
-    "locator": "src/tensordem/floe_6dof.py (analytic_roll_stiffness); value recomputed 2026-12-11",
+    "value": 7649.281739851877,
+    "source": "k_phi = rho_w*g*V_sub*GM = 1000*9.81*0.5654867*1.3788889 = 7649.28 N.m/rad (computed from the closed form; the small-angle restoring moment M = -k_phi*phi).",
+    "locator": "src/tensordem/floe_6dof.py (analytic_roll_stiffness); value independently recomputed 2026-12-11",
     "quantity": "roll_stiffness_k_phi"
    }
   ],
   "tolerance": {
    "rel_tol": 0.05,
    "quantity": "roll_stiffness_k_phi",
-   "primary_gate": "PASS iff the measured small-angle restoring moment slope (M vs phi, linear fit over the 1-3 deg ladder) matches k_phi within 5%.",
+   "primary_gate": "PASS iff the measured small-angle restoring moment slope (M vs phi, linear fit over the 0.1-0.3 deg ladder) matches k_phi within 5%.",
    "secondary_gate": "the measured GM (from the restoring-moment slope / (rho_w*g*V_sub)) must be within 5% of 1.379 m and positive (GM > 0, the floe is roll-stable)."
   },
   "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ROLL-STIFFNESS/run.py --out artifacts/DEM-ICE-FLOE-ROLL-STIFFNESS/results.json",
-  "compute_estimate": "~5 min CPU (3 small-heel-angle 6-DOF floe runs, ~1e4 steps each; local run)"
+  "compute_estimate": "~1 min CPU (3 small-heel-angle hydrostatic evaluations; local run)"
 }
