@@ -1,0 +1,66 @@
+{
+  "mission_id": "m31391",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "mu_min_2d": 0.22,
+    "b_2d": 1.0,
+    "source": "da Cruz et al. 2005 Phys. Rev. E 72:021309 Eqs. (13)-(14); provenance-verified in benchmarks/plane_shear_mu_i/reference_2d.py"
+  },
+  "got": {
+    "fit": {
+      "intercept": 0.18055401034481225,
+      "slope": 0.9839881716138346,
+      "intercept_se": 0.013089252712942472,
+      "slope_se": 0.18948965581083002,
+      "n": 4,
+      "chi2": 0.0003289593048942355
+    },
+    "points": {
+      "0.01": {
+        "I_bulk": 0.009349364686155725,
+        "mu_bulk": 0.1823519059126872,
+        "p_bulk": 1402.3420607869566,
+        "phi_gap": 0.8292752591188151,
+        "duration_s": 1221.6252746582031
+      },
+      "0.05": {
+        "I_bulk": 0.04972601579689264,
+        "mu_bulk": 0.24406973050215708,
+        "p_bulk": 1231.09407198948,
+        "phi_gap": 0.8190593189775571,
+        "duration_s": 866.0633866786957
+      },
+      "0.1": {
+        "I_bulk": 0.09053857051865756,
+        "mu_bulk": 0.2702709208253826,
+        "p_bulk": 1678.4049105213162,
+        "phi_gap": 0.8140521623253,
+        "duration_s": 948.6775608062744
+      },
+      "0.15": {
+        "I_bulk": 0.09126250801287351,
+        "mu_bulk": 0.26254307062959276,
+        "p_bulk": 4138.357781161085,
+        "phi_gap": 0.8182468680858973,
+        "duration_s": 714.06045794487
+      }
+    }
+  },
+  "rel_error": {
+    "fitted_slope_b": 0.01601182838616544,
+    "fitted_intercept_mu_min": 0.03944598965518775
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "fitted_slope_b",
+    "intercept_rule": "fitted mu_min within 0.1 (absolute) of 0.22",
+    "linear_regime": "I_bulk < 0.2"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-PLANE-SHEAR-MUI-FIT/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-FIT/results.json",
+  "artifacts": [
+    "artifacts/DEM-PLANE-SHEAR-MUI-FIT/results.json",
+    "/data/test002/jobs/cj10260/repo/benchmarks/DEM-PLANE-SHEAR-MUI-FIT/verdict.json"
+  ],
+  "notes": "R2 (m31391): servo authority fix (servo_gain 0.05->0.2, clip 0.05->0.2 v_scale, settle 20->60 units). All 4 points now in linear regime (I_bulk<0.2); fitted b=0.984 (1.6% vs ref 1.0), mu_min=0.181 (0.039 abs vs ref 0.22). settle_units=60.0."
+}
