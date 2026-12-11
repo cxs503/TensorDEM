@@ -1,7 +1,7 @@
 {
   "code": "DEM-BORN-HUANG-NONAFFINE",
-  "mission_id": "m31375",
-  "round": 1,
+  "mission_id": "m31392",
+  "round": 3,
   "params": {
     "chain": "1-D diatomic, 2 atoms per primitive cell",
     "strain_probe": "unit strain",
@@ -106,5 +106,5 @@
     "three_d_embedding_ratio": 0.8888888888888888
   },
   "verdict": "PASS",
-  "wall_time_s": 0.05038881301879883
+  "wall_time_s": 0.052812814712524414
 }
