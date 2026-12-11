@@ -1,0 +1,47 @@
+{
+  "code": "DEM-LONG-TIME-ENERGY-STABILITY",
+  "title": "Symplectic Long-Time Energy Stability: No Secular Drift over 1e5 Steps (SDOF)",
+  "physics": "A single particle on an undamped linear spring (harmonic oscillator, m=1 kg, k=100 N/m, omega=10 rad/s) integrated with the DEM's semi-implicit (symplectic) Euler step for 1e5 steps at dt=0.01 s (omega*dt=0.1, well below the stability limit 2/omega=0.2 s): the total mechanical energy E=0.5*m*v^2+0.5*k*x^2 must show NO secular (linear) drift over the long run, and the energy-error amplitude must scale as O(dt) -- the defining symplectic property that distinguishes a structure-preserving integrator from a dissipative one.",
+  "params": {
+   "dt_s": 0.01,
+   "mass_kg": 1.0,
+   "n_steps": 100000,
+   "omega_dt": 0.1,
+   "n_periods": 1591.5,
+   "drift_gate": "|linear_regression_slope(E(t)/E0 vs t)| * T_total < 1e-3 (total drift < 0.1% of E0)",
+   "integrator": "semi-implicit (symplectic) Euler, dem.py step(): v += dt*F/m; x += dt*v",
+   "dt_ladder_s": [
+    0.01,
+    0.005,
+    0.0025
+   ],
+   "energy_E0_J": 0.5,
+   "omega_rad_s": 10.0,
+   "total_time_s": 1000.0,
+   "stiffness_k_n_m": 100.0,
+   "initial_amplitude_m": 0.1,
+   "initial_velocity_m_s": 0.0
+  },
+  "ref": [
+   {
+    "unit": "dimensionless (normalized by E0 and T_total)",
+    "value": 0.0,
+    "source": "Symplectic integration theory: a symplectic (semi-implicit Euler) integrator conserves the energy of a linear oscillator to O(dt) with a BOUNDED error and no secular growth over arbitrarily long times -- the energy error oscillates around a constant instead of drifting linearly (Hairer, Lubich & Wanner, 'Geometric Numerical Integration', 2nd ed., Springer 2006, Ch. 1 & 10; the 'no-drift' property is the mechanical signature of symplecticity, absent in explicit Euler which shows linear energy growth).",
+    "locator": "src/tensordem/dem.py::IceDEM.step (semi-implicit Euler update, lines 363-365); standard result, no sandbox-dependent number",
+    "quantity": "secular_energy_drift_slope"
+   },
+   {
+    "unit": "dimensionless (log-log slope of energy-error vs dt)",
+    "value": 1.0,
+    "source": "Semi-implicit Euler is a first-order (O(dt)) method: the energy error amplitude at fixed omega*dt scales linearly with dt (halving dt halves the error). Standard numerical-analysis result (Hairer, Norsett & Wanner, 'Solving ODEs I', 2nd ed., Springer 1993).",
+    "locator": "src/tensordem/dem.py::IceDEM.step; src/tensordem/contact_energy_order.py (leapfrog_work_identity, energy-error order machinery)",
+    "quantity": "energy_error_order"
+   }
+  ],
+  "tolerance": {
+   "rel_tol": 0.001,
+   "quantity": "secular_energy_drift_slope",
+   "primary_gate": "PASS iff the normalized drift slope (linear regression of E(t)/E0 over the full 1e5-step run) satisfies |slope|*T_total < 1e-3, i.e. the total energy drift over 1591 periods is below 0.1% of E0 (a non-symplectic integrator would show a drift of order E0 over this run).",
+   "secondary_gate": "energy-error order: the ratio E_err(dt/2)/E_err(dt) must lie in [0.3, 0.7] (consistent with O(dt), first-order), measured on the 3-point dt ladder."
+  }
+}

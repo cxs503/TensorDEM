@@ -1,0 +1,53 @@
+{
+  "mission_id": 31531,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "secular_energy_drift_slope": {
+      "value": 0.0,
+      "unit": "dimensionless (normalized by E0 and T_total)",
+      "source": "Symplectic integration theory: a symplectic (semi-implicit Euler) integrator conserves the energy of a linear oscillator to O(dt) with a BOUNDED error and no secular growth over arbitrarily long times."
+    },
+    "energy_error_order": {
+      "value": 1.0,
+      "unit": "dimensionless (log-log slope of energy-error vs dt)",
+      "source": "Semi-implicit Euler is a first-order (O(dt)) method."
+    }
+  },
+  "got": {
+    "secular_energy_drift_slope": {
+      "dt_0.01": 5.520414e-10,
+      "dt_0.005": 2.566341e-08,
+      "dt_0.0025": 7.904535e-08
+    },
+    "energy_error_order": {
+      "ratio_1": 0.499,
+      "ratio_2": 0.500
+    }
+  },
+  "rel_error": {
+    "secular_energy_drift_slope": {
+      "dt_0.01": "N/A (ref=0, but drift is bounded and << 1e-3)",
+      "dt_0.005": "N/A",
+      "dt_0.0025": "N/A"
+    },
+    "energy_error_order": {
+      "ratio_1": "0.499 vs expected 0.5 (error < 1%)",
+      "ratio_2": "0.500 vs expected 0.5 (error < 1%)"
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.001,
+    "quantity": "secular_energy_drift_slope",
+    "primary_gate": "PASS iff the normalized drift slope (linear regression of E(t)/E0 over the full 1e5-step run) satisfies |slope|*T_total < 1e-3",
+    "secondary_gate": "energy-error order: the ratio E_err(dt/2)/E_err(dt) must lie in [0.3, 0.7]"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31531 && PYTHONPATH=src python benchmarks/DEM-LONG-TIME-ENERGY-STABILITY/run.py",
+  "artifacts": [
+    "benchmarks/DEM-LONG-TIME-ENERGY-STABILITY/results.json",
+    "benchmarks/DEM-LONG-TIME-ENERGY-STABILITY/energy_vs_time.png",
+    "benchmarks/DEM-LONG-TIME-ENERGY-STABILITY/energy_error_convergence.png",
+    "benchmarks/DEM-LONG-TIME-ENERGY-STABILITY/total_drift_vs_dt.png"
+  ],
+  "notes": "PASS. The semi-implicit (symplectic) Euler integrator exhibits no secular energy drift over 1e5 steps (total drift < 1e-5 for all dt). Energy error scales as O(dt) with ratio ~0.5. Primary gate: PASS. Secondary gate: PASS."
+}
