@@ -1,0 +1,39 @@
+{
+  "code": "DEM-2D-RCP-PACKING-FRACTION",
+  "title": "2-D Random Close Packing: Monodisperse Disk Area Fraction vs RCP Band (0.82)",
+  "physics": "A 2-D monodisperse disk packing is compressed quasi-statically to its jamming limit; the steady-state area fraction (solid fraction) of the random close packing must fall in the 2-D RCP band phi ~ 0.82 (0.80-0.84), well below the hexagonal close-packing upper bound pi/(2*sqrt(3)) = 0.9069 -- the 2-D analogue of the 3-D sphere RCP (0.64) already benchmarked in this repo.",
+  "params": {
+    "seed": 20261211,
+    "measure": "steady-state area fraction phi = N*pi*r^2 / A_box",
+    "n_disks": 2000,
+    "protocol": "quasi-static isotropic compression to jamming (overlap relaxation, frictionless)",
+    "rcp_band": [0.8, 0.84],
+    "disk_radius_m": 0.005,
+    "dimensionality": "2-D",
+    "hcp_upper_bound": 0.9069
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (area fraction)",
+      "value": 0.82,
+      "source": "2-D random close packing of monodisperse disks: phi_RCP ~ 0.82 (band 0.80-0.84). Berryman, 'Random close packing of hard spheres and disks', Phys. Rev. A 27, 1053 (1983) (2-D RCP ~ 0.82); the repo's own ice-floe size-distribution module cites the same band: 'random-close-packing limit (0.82-0.84 in 2D)' (src/tensordem/fsd_packing.py).",
+      "locator": "src/tensordem/fsd_packing.py (line 33, 'random-close-packing limit (0.82-0.84 in 2D)'); Berryman 1983, Phys. Rev. A 27:1053",
+      "quantity": "rcp_area_fraction_2d"
+    },
+    {
+      "unit": "dimensionless (area fraction)",
+      "value": 0.9069,
+      "source": "Hexagonal close packing of equal disks: phi_HCP = pi/(2*sqrt(3)) = 0.9069 (exact geometric upper bound; the RCP band must lie strictly below it).",
+      "locator": "standard 2-D lattice geometry (pi/(2*sqrt(3))); cited as the ordered-packing ceiling in src/tensordem/fsd_packing.py",
+      "quantity": "hcp_area_fraction_2d"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "rcp_area_fraction_2d",
+    "primary_gate": "PASS iff the measured steady-state area fraction lies in [0.80, 0.84] (the 2-D RCP band; rel_tol 0.03 on the 0.82 anchor).",
+    "secondary_gate": "the measured fraction must be strictly below the HCP ceiling 0.9069 (a packing that reaches HCP is ordered, not random -- the protocol must be verified as disordered)."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-2D-RCP-PACKING-FRACTION/run.py --out artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json",
+  "compute_estimate": "~10 min CPU (2000-disk 2-D compression to jamming, ~1e4 steps; local run)"
+}

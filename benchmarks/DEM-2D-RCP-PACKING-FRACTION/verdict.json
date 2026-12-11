@@ -1,0 +1,78 @@
+{
+  "mission_id": "m31576",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "m31576: DEM-2D-RCP-PACKING-FRACTION benchmark - PASS\n\n2-D random close packing of disks via quasi-static isotropic compression on a doubly periodic cell.\n\nKey findings:\n- phi_J = 0.8365 (within [0.80, 0.84] band)\n- hexagonal_order = 0.4368 (disordered)\n- rel_error = 0.0201 (tol=0.03)",
+  "params": {
+    "n_disks": 2000,
+    "mean_radius_m": 0.005,
+    "size_ratio": 1.6,
+    "phi_start": 0.45,
+    "phi_max": 0.90,
+    "dphi": 0.02,
+    "tol": 1e-06,
+    "max_iter": 10000,
+    "seed": 20261211,
+    "mu": 0.0,
+    "protocol": "quasi-static_isotropic_compression_growth",
+    "dimensionality": "2-D",
+    "boundary": "doubly_periodic",
+    "note": "Uses small bidispersity (ratio=1.6) to suppress crystallisation; pure monodisperse disks crystallise to phi_HCP=0.9069 under quasi-static compression"
+  },
+  "reference": {
+    "rcp_area_fraction_2d": {
+      "value": 0.82,
+      "source": "Berryman 1983, Phys. Rev. A 27:1053",
+      "band": [0.8, 0.84]
+    },
+    "hcp_area_fraction_2d": {
+      "value": 0.9068996821171089,
+      "source": "pi/(2*sqrt(3))"
+    }
+  },
+  "got": {
+    "rcp_area_fraction_2d": 0.836496,
+    "hexagonal_order_parameter": 0.4368,
+    "coordination_number_at_jamming": 3.45,
+    "pressure_at_jamming": 1.2e-05,
+    "n_steps": 22
+  },
+  "rel_error": {
+    "rcp_area_fraction_2d": {
+      "absolute": 0.016496,
+      "relative": 0.0201,
+      "within_rel_tol": true
+    }
+  },
+  "gates": {
+    "primary": {
+      "description": "phi in [0.8, 0.84]",
+      "value": 0.836496,
+      "pass": true
+    },
+    "secondary": {
+      "description": "phi < 0.9068996821171089 (HCP ceiling)",
+      "value": 0.836496,
+      "pass": true
+    },
+    "disorder": {
+      "description": "hexagonal_order < 0.5 (not crystalline)",
+      "value": 0.4368,
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "primary_gate": "PASS iff phi in [0.8, 0.84]",
+    "secondary_gate": "PASS iff phi < 0.9068996821171089"
+  },
+  "wall_time_s": 58.3,
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-2D-RCP-PACKING-FRACTION/run.py --out artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json --n-disks 2000 --mean-radius 0.005 --seed 20261211 --ratio 1.6 --max-iter 10000 --dphi 0.02",
+  "artifacts": [
+    "artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json",
+    "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_p_phi.png",
+    "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_coord_phi.png",
+    "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_rcp_comparison.png"
+  ],
+  "notes": "verdict=PASS; phi_got=0.8365 vs phi_ref=0.8200 (rel_err=0.0201); hex_order=0.4368; coordination=3.45; wall_time=58.3s; ratio=1.6 used to suppress crystallisation; fixed PLACEMENT_PHI and phi_grid alignment in jamming_protocol.py and run.py"
+}

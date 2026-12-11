@@ -78,7 +78,7 @@ def _radii(n: int, mean_radius: float, ratio: float, seed: int) -> np.ndarray:
 
 
 def periodic_rsa(n: int, radii: np.ndarray, box: tuple[float, float], *,
-                 seed: int = 0, max_tries: int = 4000) -> np.ndarray:
+                 seed: int = 0, max_tries: int = 50000) -> np.ndarray:
     """Sequential random deposition inside a doubly periodic cell.
 
     Overlap tests use the minimum-image convention on both axes, so a disk
