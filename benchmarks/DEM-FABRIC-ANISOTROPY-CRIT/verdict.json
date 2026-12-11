@@ -1,0 +1,47 @@
+{
+  "mission_id": 31353,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "fabric_anisotropy_a_c": 0.25,
+    "band": [
+      0.2,
+      0.3
+    ],
+    "source": "Rothenburg & Bathurst 1989 JMPS 37:63, a_c ~ 0.2-0.3 for 2-D granular assemblies (midpoint 0.25)"
+  },
+  "got": {
+    "fabric_anisotropy_a_c": 0.2249928783092307,
+    "a_principal_axis": 0.22503460266308148,
+    "principal_axis_rotation_deg": -0.5516765242043976,
+    "F_11": 0.6124964391546154,
+    "F_22": 0.3875035608453847,
+    "F_12": -0.0021666279017554246
+  },
+  "rel_error": {
+    "fabric_anisotropy_a_c": 0.10002848676307718
+  },
+  "tolerance": {
+    "rel_tol": 0.2
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py --out artifacts/DEM-FABRIC-ANISOTROPY-CRIT/results.json",
+  "artifacts": [
+    "artifacts/DEM-FABRIC-ANISOTROPY-CRIT/results.json",
+    "artifacts/DEM-FABRIC-ANISOTROPY-CRIT/fabric_anisotropy_vs_strain.png",
+    "benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/case.json",
+    "benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py",
+    "src/tensordem/biaxial_fabric.py",
+    "tests/test_biaxial_fabric_anisotropy.py"
+  ],
+  "fail_stage": null,
+  "failure_reason": null,
+  "gates": {
+    "quasi_static": true,
+    "steady_window": true,
+    "strain_independent": true,
+    "frame_consistent": true,
+    "finite": true,
+    "all": true
+  },
+  "notes": "Independent verification re-run (m31353) of the m31325 R2 biaxial fix. Reference checked against in-repo docs (CASE-DEM-BIAXIAL-FRICTION_R10 cites the same R&B 1989 result) and the negative-knowledge ledger (m31291 round-1 frame-mismatch entry); no correction needed. Deterministic reproduction: a=0.2250, identical to the m31325 run (seed 20261210); rel_error 0.100 <= 0.2 and a inside the R&B band [0.2, 0.3]; all physics gates pass (quasi_static I=0.007, steady window, strain-independent drift 0.120, frame-consistent F_12~0). Cluster cross-check: job cj10137 (node n330, 8 cores) succeeded rc=0; final numbers from the local foreground re-run (1m57s wall, within the <10min local gate)."
+}

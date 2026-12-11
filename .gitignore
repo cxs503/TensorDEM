@@ -26,3 +26,6 @@ artifacts/threefield/
 # m30700: S2 gradcheck evidence (local, regenerable via tests/test_ad_contact_laws.py)
 artifacts/m30700_gradcheck_evidence.json
 tmp/
+
+# m31291: DEM-FABRIC-ANISOTROPY-CRIT benchmark outputs (regenerable via benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py)
+artifacts/DEM-FABRIC-ANISOTROPY-CRIT/
