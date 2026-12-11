@@ -65,7 +65,7 @@ sys.path.insert(0, str(HERE.parents[1] / "src"))
 
 from tensordem import born_huang as bh  # noqa: E402
 
-MISSION_ID = "m31392"
+MISSION_ID = "m31401"
 ROUND = 3
 
 
@@ -300,17 +300,17 @@ def main() -> int:
             "tests/test_bench_dem_born_huang_nonaffine.py",
         ],
         "notes": (
-            "Round 3 re-verification (m31392) of the benchmark case (round 1 m31375, "
-            "round 2 m31383): the previous round's branch agent/m31389 (which carried the "
-            "round-2 work but ended no_progress without a finish call) was merged "
-            "fast-forward and the case re-run end to end. Reference values were re-checked "
-            "against the Born-Huang closed form by four independent routes (module closed "
-            "form, spec formula, scipy scalar energy minimisation, hand-assembled 2x2 "
-            "unit-cell linear algebra); all routes agree to < 1e-12 and no reference value "
-            "was modified. The solver (periodic k = 0 Born-Huang engine, sparse Hessian + "
-            "lsqr) matches the closed form to machine precision, far inside the "
-            "conservative 1% gate; no tolerance was loosened. Regression tests "
-            "tests/test_bench_dem_born_huang_nonaffine.py (4/4) and "
+            "Round 3 re-verification (m31401) of the benchmark case (round 1 m31375, "
+            "round 2 m31383,830 round 3 m31392): the previous round's branch "
+            "agent/m31392 (which carried the round-3 work and a PASS verdict) was merged "
+            "and the case re-run end to end under this mission id. Reference values were "
+            "re-checked against the Born-Huang closed form by four independent routes "
+            "(module closed form, spec formula, scipy scalar energy minimisation, "
+            "hand-assembled 2x2 unit-cell linear algebra); all routes agree to < 1e-12 "
+            "and no reference value was modified. The solver (periodic k = 0 Born-Huang "
+            "engine, sparse Hessian + lsqr) matches the closed form to machine precision, "
+            "far inside the conservative 1% gate; no tolerance was loosened. Regression "
+            "tests tests/test_bench_dem_born_huang_nonaffine.py (4/4) and "
             "tests/test_dem3d_born_huang.py (12/12) pass on this branch."
         ),
     }
