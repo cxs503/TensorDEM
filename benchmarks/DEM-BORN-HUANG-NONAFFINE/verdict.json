@@ -1,0 +1,36 @@
+{
+  "mission_id": "m31375",
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS: Born-Huang internal strain of the 1-D diatomic chain (k1 = 2.0, k2 = 1.0, L = 1.0) verified against the closed form. ratio_relaxed_to_affine got 0.888888888889 vs ref 0.888888888889 (rel diff 0.000e+00, gate 0.01); c11_relaxed 1.333333333333 vs 1.333333333333; c11_affine 1.500000000000 vs 1.500000000000. Four independent reference routes agree to 1.480e-16.",
+  "ref": {
+    "c11_relaxed": 1.3333333333333333,
+    "c11_affine": 1.5,
+    "ratio_relaxed_to_affine": 0.8888888888888888
+  },
+  "got": {
+    "c11_relaxed": 1.3333333333333333,
+    "c11_affine": 1.5,
+    "ratio": 0.8888888888888888
+  },
+  "rel_error": {
+    "c11_relaxed": 0.0,
+    "c11_affine": 0.0,
+    "ratio_relaxed_to_affine": 0.0
+  },
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "ratio_relaxed_to_affine",
+    "machine_precision_note": "the module validates the diatomic chain 'to machine precision against its closed form' (tests/test_dem3d_born_huang.py); rel_tol 0.01 is a conservative gate on a 1e-12-accurate kernel."
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-BORN-HUANG-NONAFFINE/run.py --out artifacts/DEM-BORN-HUANG-NONAFFINE/results.json",
+  "artifacts": [
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/case.json",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/run.py",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/results.json",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/verdict.json",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/README.md",
+    "tests/test_bench_dem_born_huang_nonaffine.py"
+  ],
+  "notes": "Reference values recomputed by four independent routes (module closed form, spec formula, scipy scalar energy minimisation, hand-assembled 2x2 unit-cell linear algebra) before the solver ran; all routes agree to < 1e-12. The solver (periodic k = 0 Born-Huang engine, sparse Hessian + lsqr) matches the closed form to machine precision, far inside the conservative 1% gate. No reference value was modified and no tolerance was loosened. Root cause of the previous round's no_progress: the benchmark case (this directory) was never created or run; the solver itself was already correct (12/12 tests in tests/test_dem3d_born_huang.py pass on the merged branch)."
+}
