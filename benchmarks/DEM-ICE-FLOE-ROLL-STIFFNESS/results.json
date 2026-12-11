@@ -1,0 +1,55 @@
+{
+  "mission_id": "m31549",
+  "round": 2,
+  "verdict": "PASS",
+  "benchmark": "DEM-ICE-FLOE-ROLL-STIFFNESS",
+  "params": {
+    "R_m": 1.0,
+    "t_m": 0.2,
+    "rho_ice_kg_m3": 900.0,
+    "rho_water_kg_m3": 1000.0,
+    "g_m_s2": 9.81,
+    "tilt_degrees": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "draft_d_m": 0.18000000000000002,
+    "V_sub_m3": 0.5654866776461628
+  },
+  "reference": {
+    "GM_m": 1.3788888888888886,
+    "k_phi_Nm_rad": 7649.281739851877,
+    "V_sub_m3": 0.5654866776461628,
+    "GM_source": "Closed form: GM = R^2/(4d) + d/2 - t/2",
+    "k_phi_source": "k_phi = rho_w * g * V_sub * GM"
+  },
+  "measured": {
+    "tilt_rad": [
+      0.0017453292519943296,
+      0.003490658503988659,
+      0.005235987755982988
+    ],
+    "righting_moment_Nm": [
+      13.350528880806683,
+      26.701139983368886,
+      40.05191553330998
+    ],
+    "k_phi_numerical_Nm_rad": 7649.336701448012,
+    "GM_numerical_m": 1.3788987964771828
+  },
+  "errors": {
+    "k_phi_rel_error": 7.18519699021494e-06,
+    "GM_rel_error": 7.185196990169302e-06,
+    "k_phi_rel_error_pct": "0.000719%",
+    "GM_rel_error_pct": "0.000719%"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "rel_tol_pct": "5%",
+    "primary_gate": "k_phi error 0.000719% <=  5%",
+    "secondary_gate": "GM error 0.000719% <=  5%, GM>0: True"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ROLL-STIFFNESS/run.py --out artifacts/DEM-ICE-FLOE-ROLL-STIFFNESS/results.json",
+  "notes": "Verdict: PASS. k_phi error: 0.000719%, GM error: 0.000719%. Tilt angles: [0.1, 0.2, 0.3] deg (chosen to stay in linear regime where waterplane inertia is constant)."
+}
