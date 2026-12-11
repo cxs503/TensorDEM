@@ -1,0 +1,48 @@
+{
+  "code": "DEM-PLANE-SHEAR-MUI-FIT",
+  "title": "Plane-Shear mu(I) Fit: 2-D Disk Bulk Friction vs da Cruz Linear Law (measured-I protocol)",
+  "physics": "2-D disk plane-shear cell under constant confining stress: measure bulk friction mu_bulk and inertial number I_bulk, fit the linear law mu = mu_min + b*I to the measured (I_bulk, mu_bulk) points, and compare the fitted (mu_min, b) to the da Cruz et al. 2005 2-D values (0.22, 1.0).",
+  "params": {
+    "kn": 100000.0,
+    "law": "mu*(I) = 0.22 + 1.0*I (Eq.14); nu(I) = 0.81 - 0.3*I (Eq.13)",
+    "cell": "W x h periodic in x, rough pinned-row walls, constant-P servo (da Cruz device)",
+    "mu_p": 0.4,
+    "seed": 20261112,
+    "zeta": 0.2,
+    "width": 0.4,
+    "radius": 0.005,
+    "I_range": [0.01, 0.05, 0.1, 0.15],
+    "density": 2500.0,
+    "kt_ratio": 0.5,
+    "mu_rolling": 0.0,
+    "n_particles": 800,
+    "normal_stress": 1000.0,
+    "dimensionality": "2-D",
+    "polydispersity": 0.25,
+    "saturation_flag": "all I < 0.2 (da Cruz: 'tends to saturate for I >= 0.2', linear regime only)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.22,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq. (14): mu*(I) ~ mu*_min + b I, mu*_min ~ 0.22 (for mu != 0)",
+      "locator": "benchmarks/plane_shear_mu_i/reference_2d.py (provenance-verified, sentence-bound)",
+      "quantity": "mu_min_2d"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq. (14): b ~ 1.0 (2-D disk, mu = 0.4)",
+      "locator": "benchmarks/plane_shear_mu_i/reference_2d.py (provenance-verified, sentence-bound)",
+      "quantity": "b_2d"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "fitted_slope_b",
+    "intercept_rule": "secondary gate: fitted intercept mu_min must lie within 0.1 (absolute) of 0.22; the fit uses only measured points with I_bulk < 0.2 (linear regime, per the da Cruz saturation caveat).",
+    "failure_mode_note": "m30633 FAIL root cause: I_target not achieved (I_bulk 0.05-0.92 vs target 0.01-0.2) and p_bulk 18-187 Pa vs 1000 Pa target (servo under-filled). This design (a) enlarges the system 4x so the servo can build pressure, (b) fits to the MEASURED I_bulk instead of the target, (c) restricts to the linear regime."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-PLANE-SHEAR-MUI-FIT/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-FIT/results.json",
+  "compute_estimate": "~10 min CPU (4 I-points x ~2-3 min each at 800 particles; local run)"
+}

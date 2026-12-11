@@ -118,7 +118,7 @@ class PlaneShear2DCase:
     settle_time_units: float = 60.0  # compaction time in d/sqrt(P/rho) units
     shear_settle_strain: float = 0.5   # shear strain before the measurement window
     strain_measure: float = 1.0        # width of the measurement window
-    servo_gain: float = 0.05
+    servo_gain: float = 0.2
     phi_init: float = 0.80
     sample_every: int = 40
     init_mode: str = "lattice"   # "lattice" (R24) or "random" (disordered RSA seed)
@@ -585,7 +585,7 @@ class RoughWallShearCell:
                 p_meas = abs(float(np.sum(force[self.top_idx, 1]))) / area_wall
                 servo_vy = case.servo_gain * (p_meas / case.normal_stress - 1.0) * v_scale
                 # bounded so that a transient cannot blow the cell open or shut
-                servo_vy = float(np.clip(servo_vy, -0.05 * v_scale, 0.05 * v_scale))
+                servo_vy = float(np.clip(servo_vy, -0.2 * v_scale, 0.2 * v_scale))
                 self.y_top += servo_vy * self.dt
                 lo = self.y_bottom + 2.0 * case.radius + 4.0 * case.diameter
                 hi = self.y_bottom + 2.0 * case.radius + 4.0 * case.gap
