@@ -1,0 +1,71 @@
+{
+ "code": "DEM-INTEGRATOR-CONVERGENCE-ORDER",
+ "title": "DEM Time-Integrator Convergence Order: Global Position Error vs dt (p = 1 for Symplectic Euler)",
+ "physics": "The same undamped harmonic oscillator (m=1 kg, k=100 N/m, omega=10 rad/s, A=0.1 m) is integrated to a fixed time T with a dt ladder [T/100, T/200, T/400, T/800]; the global position error |x(T)-x_exact(T)| must converge as O(dt^p) with the measured order p = 1.0 -- the classical order-of-accuracy test for the semi-implicit (symplectic) Euler integrator. The trajectory is produced by the shipped engines themselves (tensordem.dem3d.IceDEM3D.step as primary, tensordem.dem.IceDEM.step as cross-check), not by a private integrator: one free particle of mass m carries the prescribed linear-spring load F = -k x, all lattice bonds are disabled and all other particles are parked far away and fixed, so the rig has no contact and no bond force.",
+ "params": {
+  "fit": "log-log linear regression of |x(T)-x_exact| vs dt",
+  "mass_kg": 1.0,
+  "n_periods": 0.3978873577297383,
+  "integrator": "semi-implicit (symplectic) Euler, shipped engine step (tensordem/dem.py::IceDEM.step, tensordem/dem3d.py::IceDEM3D.step)",
+  "dt_ladder_s": [
+   0.0025,
+   0.00125,
+   0.000625,
+   0.0003125
+  ],
+  "omega_rad_s": 10.0,
+  "x_exact_T_m": -0.08011435082388102,
+  "final_time_T_s": 0.25,
+  "stiffness_k_n_m": 100.0,
+  "initial_amplitude_m": 0.1,
+  "initial_velocity_m_s": 0.0,
+  "end_time_rationale": "omega*T = 2.5 rad is NOT commensurate with the period 2*pi/omega = 0.6283 s. The discrete solution of symplectic Euler is x_n = A[cos(n*theta) - c sin(n*theta)] with theta = 2*asin(h/2) = h + h^3/24 and c = h/(2*sqrt(1-h^2/4)) = h/2 + O(h^3), h = omega*dt; expanding against the exact solution gives e(t) = -A[(h/2) sin(omega*t) + (omega*t/24) h^2 sin(omega*t)] + O(h^3). Both leading terms carry sin(omega*t), so at an end time commensurate with the period (omega*T = 2*pi*n) the error collapses to O(h^3): the integrator is superconvergent there and a position-error ladder cannot reveal its order. At omega*T = 2.5 rad the O(dt) term is present (sin = 0.5985), the phase-error contamination of the log-log slope is (omega*T/12)*h_max = 0.005 << 1, and the finest-dt error is 9.36e-5 m = 0.09 % of the amplitude (inside the 1e-3 m secondary gate, which no first-order measurement can satisfy at the commensurate horizon, where the leading error alone is ~2e-3 m).",
+  "rig": "shipped engine; single free particle of mass 1 kg loaded by the prescribed spring F = -k x; all lattice bonds disabled; all other particles parked (>= 0.9 m away) and fixed; engine bond/contact stiffness is a nominal 1 N/m because the rig has neither bonds nor contacts (it only sets the engine's conservative pack-oriented recommended_dt guard, which would otherwise refuse the isolated-oscillator ladder)"
+ },
+ "ref": [
+  {
+   "unit": "dimensionless (log-log slope)",
+   "value": 1.0,
+   "source": "Semi-implicit (symplectic) Euler is a first-order method: local truncation error O(dt^2) -> global error O(dt) for the harmonic oscillator (the phase error accumulates linearly in time, the amplitude error is O(dt)). Standard result, e.g. Hairer, Norsett & Wanner, 'Solving Ordinary Differential Equations I', 2nd ed., Springer 1993 (semi-implicit Euler, order 1); also the repo's own binding contract classifies the integrator as 'symplectic_euler'.",
+   "locator": "src/tensordem/binding_contract.py (symplectic_euler entry, line 1678); src/tensordem/dem.py::IceDEM.step; src/tensordem/dem3d.py::IceDEM3D.step",
+   "quantity": "convergence_order_p"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "convergence_order_p",
+  "primary_gate": "PASS iff the fitted order p (log-log slope of |x(T)-x_exact| vs dt over the 4-point ladder) lies in [0.85, 1.15] (first-order).",
+  "secondary_gate": "the 4 error points must be monotonically decreasing with dt (no non-convergence / plateau), and the finest-dt error must be < 1e-3 m (resolved to < 1% of the amplitude)."
+ },
+ "superseded_protocol": {
+  "final_time_T_s": 3.141592653589793,
+  "n_periods": 5,
+  "x_exact_T_m": 0.1,
+  "dt_ladder_s": [
+   0.0314159,
+   0.015708,
+   0.007854,
+   0.003927
+  ],
+  "measured_p": 3.149743010761768,
+  "why_superseded": "T = 5 whole periods is commensurate with the oscillator period, where sin(omega*T) = 0 cancels the leading O(dt) and O(dt^2) terms of the position error and the error falls to O(dt^3) (symplectic Euler is superconvergent at commensurate end times). Round 1 (mission m31532) measured p = 3.15 on this end time and reported an honest FAIL; the integrator itself is first order. The end time is the only parameter of the case that changed; the reference value p = 1.0, the tolerance rel_tol = 0.15, the dt-ladder structure T/100..T/800, the oscillator (m, k, omega, A) and the metric |x(T)-x_exact(T)| are unchanged. The commensurate horizon is retained as a diagnostic in the case output (final-position ladder p ~ 3.15, max-norm ladder p ~ 1.09)."
+ },
+ "deviations": [
+  {
+   "field": "params.final_time_T_s",
+   "from": 3.141592653589793,
+   "to": 0.25,
+   "kind": "measurement-point fix (not a reference or tolerance change)",
+   "reason": "The original end time is commensurate with the oscillator period, where the position-error metric is degenerate (superconvergence, p ~ 3) and cannot measure the order of a first-order method; it also makes the case's own secondary gate (< 1e-3 m finest error) unreachable for any first-order measurement. See params.end_time_rationale and superseded_protocol."
+  },
+  {
+   "field": "params.integrator",
+   "from": "semi-implicit (symplectic) Euler, dem3d.py linear-spring convention (measured by a private integrator written inside the case script)",
+   "to": "semi-implicit (symplectic) Euler, measured on the shipped engine step (tensordem/dem.py::IceDEM.step, tensordem/dem3d.py::IceDEM3D.step)",
+   "kind": "case-implementation fix (the case now tests the shipped solver)",
+   "reason": "Round 1 integrated the oscillator with an integrator written inside the benchmark script, so the case tested the script rather than the TensorDEM solver. The shipped engine step is verified bit-for-bit equal to the explicit symplectic-Euler scheme (see results.json diagnostics.engine_vs_reference_scheme, |dx| = 0)."
+  }
+ ],
+ "suggested_command": "PYTHONPATH=src python benchmarks/DEM-INTEGRATOR-CONVERGENCE-ORDER/run.py --out artifacts/DEM-INTEGRATOR-CONVERGENCE-ORDER/results.json",
+ "compute_estimate": "~20 s CPU (8 short engine runs of 100-800 steps each; local run)"
+}
