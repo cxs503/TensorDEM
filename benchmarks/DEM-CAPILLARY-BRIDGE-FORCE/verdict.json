@@ -1,0 +1,36 @@
+{
+  "artifacts": [
+    "benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/case.json",
+    "benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/run.py",
+    "artifacts/DEM-CAPILLARY-BRIDGE-FORCE/results.json",
+    "artifacts/DEM-CAPILLARY-BRIDGE-FORCE/fig_capillary_bridge.png",
+    "benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/verdict.json"
+  ],
+  "got": {
+    "capillary_force_derjaguin_limit": 0.00045238934211693014,
+    "cos_theta_scaling": 1.0
+  },
+  "mission_id": "m31371",
+  "notes": "PASS: both gated quantities reproduce the Derjaguin closed-form limit at machine precision. (A) capillary_force_derjaguin_limit: kernel at h=0, theta=0 gives F = 4.523893421169e-04 N vs ref 2*pi*gamma*R = 4.523893421169e-04 N (rel_error = 1.20e-16 <= rel_tol = 0.01). (B) cos_theta_scaling: F(30 deg)/(F0*cos30) = 1.000000000000 vs ref 1.0 (rel_error = 0.00e+00); sweep ratios at theta = 0/30/60 deg are all 1.0 to machine precision and the non-wetting theta = 120 deg gives exactly zero force. Reference F0 independently re-derived four ways (direct math, kernel at h=0, kernel large-volume limit, exact Young-Laplace at h=1e-7 m) with max spread 1.39e-01. As-is finite-gap deviation (NOT gated, per case honest_note): the closed form runs 16.6% high vs the fully-converged exact Young-Laplace bridge at h = 1e-6 m, V = 2e-11 m^3 (residual 2.1e-09; first-integral neck vs contact-line force agree to 2.3e-05), consistent with the 15-30% band recorded in tests/test_liquid_bridge.py; at the spec's own V = 1e-12 m^3, h = 1e-6 m the exact solver only reaches residual 6.0e-04 (near-converged, documented guess (0.00015, -4000.0)) and the closed form is 10.3% high there - reported as-is, not gated. Friction: the exact solver's internal grid scan does not converge at V = 1e-12 m^3 without an external guess (solver robustness gap, out of scope for this ticket).",
+  "ref": {
+    "capillary_force_derjaguin_limit": {
+      "unit": "N",
+      "value": 0.0004523893421169302
+    },
+    "cos_theta_scaling": {
+      "unit": "dimensionless",
+      "value": 1.0
+    }
+  },
+  "rel_error": {
+    "capillary_force_derjaguin_limit": 1.1983064934863873e-16,
+    "cos_theta_scaling": 0.0
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/run.py --out artifacts/DEM-CAPILLARY-BRIDGE-FORCE/results.json",
+  "round": 1,
+  "tolerance": {
+    "quantity": "capillary_force_derjaguin_limit",
+    "rel_tol": 0.01
+  },
+  "verdict": "PASS"
+}

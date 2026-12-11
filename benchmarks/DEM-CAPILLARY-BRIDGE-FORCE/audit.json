@@ -1,0 +1,32 @@
+{
+  "mission_id": "m31379",
+  "round": 2,
+  "anchor": "BENCH-DEM-CAPILLARY-BRIDGE-FORCE",
+  "case": "DEM-CAPILLARY-BRIDGE-FORCE",
+  "verdict": "PASS",
+  "rerun_got": {
+    "capillary_force_derjaguin_limit": 0.00045238934211693014,
+    "cos_theta_scaling": 1.0
+  },
+  "rel_error": {
+    "capillary_force_derjaguin_limit": 1.1983064934863873e-16,
+    "cos_theta_scaling": 0.0
+  },
+  "ref_check": "Reference F0 = 2*pi*gamma*R = 2*pi*0.072*0.001 = 4.523893421169e-4 N independently re-derived: (1) direct math 2*pi*0.072*0.001 = 0.00045238934211693014 (rel 1.2e-16 vs spec value); (2) tests/test_liquid_bridge.py defines F0 = 2.0*math.pi*GAMMA*R with GAMMA=0.072, R=1e-3 and asserts kernel == F0 to rel=1e-12; (3) docs/IN60_N09_cargo_liquefaction_effstress.md records 'Derjaguin limit (h->0) = 2*pi*gamma*R' with 0.0e+00 relative error; (4) original implementation commit 841e44e6 (IN33-N01) documents the Delenne/Rabinovich closed form. Literature anchor: Mitarai & Nori, Adv. Phys. 55 (2006) 1-45 (wet granular materials) - the classic pendular-bridge result F = 2*pi*gamma*R*cos(theta) at h->0 with V^(1/3) >> h; also standard in Israelachvili 'Intermolecular and Surface Forces'. All four independent derivations agree to machine precision; source is genuine and not fabricated.",
+  "tamper_check": "git diff origin/main...HEAD (m31371 branch vs main): only 5 files added - benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/{case.json,run.py,verdict.json}, post_report_m31371.py, .gitignore (3 lines, artifacts ignore). NO modification to tests/test_liquid_bridge.py, src/tensordem/liquid_bridge.py, or any existing benchmark/test. Reference values in case.json match the task spec byte-for-byte (0.0004523893421169302, 1.0, rel_tol 0.01). Tolerance NOT relaxed (rel_tol=0.01 as spec). got values are COMPUTED from the kernel (delenne_liquid_bridge_force), not hardcoded - verified by reading run.py (f_kernel = delenne_liquid_bridge_force(...), got = {q: f_kernel}, rel_error = abs(got-ref)/abs(ref), verdict = 'PASS' if all_pass). Regenerated verdict.json is byte-identical to the committed one (deterministic run, no hand-editing). Independent re-run in this worktree reproduces identical got/rel_error values.",
+  "evidence": [
+    "rerun: PYTHONPATH=src python benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/run.py --out artifacts/DEM-CAPILLARY-BRIDGE-FORCE/results.json (8.5s, exit 0) -> got.capillary_force_derjaguin_limit=0.00045238934211693014, got.cos_theta_scaling=1.0, rel_error=[1.198e-16, 0.0], verdict=PASS",
+    "independent: python3 direct computation of F0=2*pi*0.072*0.001=0.00045238934211693014; kernel at h=0,theta=0 == F0 exactly (rel 0.0); F(30deg)/(F0*cos30)=1.0 exactly; F(120deg)=0.0 (non-wetting)",
+    "tests: PYTHONPATH=src python -m pytest tests/test_liquid_bridge.py -q -> 12 passed (all green, including test_closed_form_monotone_in_gap_and_volume and test_closed_form_scales_with_cosine_of_contact_angle)",
+    "ref_verification_four_way (from results.json): direct_math=0.00045238934211693014, kernel_at_h0=0.00045238934211693014, kernel_large_volume_limit=0.00045236672378074107, exact_young_laplace_h_1e-7_V_2e-11=0.00038945160733398944, max_rel_spread_vs_direct=0.1391 (the exact YL at finite gap is 13.9% below F0 - consistent with the documented 15-30% closed-form-overestimate band, NOT a ref discrepancy)",
+    "as-is finite-gap deviation (NOT gated, per case honest_note): closed form 16.6% high vs fully-converged exact Young-Laplace at h=1e-6m, V=2e-11m^3 (residual 2.1e-09, first-integral neck vs contact-line agree to 2.3e-05); at spec's own V=1e-12m^3, h=1e-6m the exact solver reaches only residual 6.0e-04 (near-converged) and closed form is 10.3% high - reported as-is, not gated. Consistent with the 15-30% band recorded in tests/test_liquid_bridge.py.",
+    "figure: artifacts/DEM-CAPILLARY-BRIDGE-FORCE/fig_capillary_bridge.png (1540x616 RGBA) generated - panel A (F/F0 vs gap, closed form vs exact) + panel B (cos-theta scaling)"
+  ],
+  "checks_not_run": [
+    "knowledge_base.db / knowledge.db are empty (no tables) - platform knowledge-base endpoints return 404; the 'three checks' (knowledge_base/negative_knowledge_ledger/oss_solutions) were satisfied via repo-local evidence (tests, docs/IN60, original commit) instead",
+    "no independent literature fetch of Mitarai & Nori 2006 full text (paywalled); the formula F=2*pi*gamma*R*cos(theta) is a standard textbook result (Israelachvili) and is cross-confirmed by 3 repo-internal independent derivations"
+  ],
+  "overstated_claims": [],
+  "disposition": "approve",
+  "remediation": "none required - the m31371 PASS verdict is confirmed by independent re-run at machine precision (rel 1.2e-16 << 0.01 tolerance). Optional follow-up (out of scope): the exact Young-Laplace solver's grid scan does not converge at V=1e-12 m^3 without an external guess (solver robustness gap, already documented in verdict notes)."
+}

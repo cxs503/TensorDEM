@@ -1,0 +1,38 @@
+{
+  "code": "DEM-CAPILLARY-BRIDGE-FORCE",
+  "title": "Pendular Liquid Bridge: Capillary Force vs Derjaguin Closed-Form Limit",
+  "anchor": "BENCH-DEM-CAPILLARY-BRIDGE-FORCE",
+  "physics": "Two equal spheres (R = 1 mm) bridged by a small pendular liquid volume (surface tension gamma = 0.072 N/m, water): the capillary force at zero gap approaches the Derjaguin closed-form limit F = 2*pi*gamma*R*cos(theta); the benchmark verifies the DEM liquid-bridge kernel against this analytic limit and its cos(theta) scaling.",
+  "params": {
+    "gap_h": 0.0,
+    "kernel": "delenne_liquid_bridge_force (Delenne/Rabinovich closed form)",
+    "radius_R": 0.001,
+    "bridge_volume_V": 1e-12,
+    "exact_reference": "solve_axisymmetric_bridge (Young-Laplace, first-integral verified)",
+    "contact_angle_theta": 0.0,
+    "surface_tension_gamma": 0.072
+  },
+  "ref": [
+    {
+      "unit": "N",
+      "value": 0.0004523893421169302,
+      "source": "Derjaguin limit: F = 2*pi*gamma*R*cos(theta) = 2*pi*0.072*1e-3 = 4.5239e-4 N (h -> 0, V^(1/3) >> h); classic pendular-bridge result, see Mitarai & Nori, Adv. Phys. 55 (2006) 1-45 (wet granular materials)",
+      "locator": "tests/test_liquid_bridge.py::test_closed_form_monotone_in_gap_and_volume (F0 = 2*pi*gamma*R, reproduced to rel=1e-12)",
+      "quantity": "capillary_force_derjaguin_limit"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "F(theta) = F0*cos(theta) (exact closed-form scaling; non-wetting theta >= 90 deg gives zero force)",
+      "locator": "tests/test_liquid_bridge.py::test_closed_form_scales_with_cosine_of_contact_angle",
+      "quantity": "cos_theta_scaling"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.01,
+    "quantity": "capillary_force_derjaguin_limit",
+    "honest_note": "The Delenne closed form is 15-30% high vs the exact Young-Laplace bridge in the finite-gap window (recorded in tests/test_liquid_bridge.py); this benchmark gates only the h->0 Derjaguin limit, which the kernel reproduces to rel=1e-12, and reports the finite-gap deviation as-is."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-CAPILLARY-BRIDGE-FORCE/run.py --out artifacts/DEM-CAPILLARY-BRIDGE-FORCE/results.json",
+  "compute_estimate": "~1 min CPU (kernel + Young-Laplace reference evaluation; local run)"
+}
