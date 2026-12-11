@@ -1,0 +1,84 @@
+{
+  "mission_id": "m31566",
+  "round": 2,
+  "anchor": "BENCH-DEM-INTEGRATOR-CONVERGENCE-ORDER",
+  "verdict": "PASS",
+  "headline": "PASS -- the shipped semi-implicit (symplectic) Euler integrator of TensorDEM is first order: fitted p = 1.0022 (reference 1.0, rel. error 0.22 % << 15 % tolerance); the round-1 FAIL (p = 3.1497) was a degenerate measurement point (T = 5 whole periods is commensurate with the oscillator period, where symplectic Euler is superconvergent), not a solver defect.",
+  "ref": {
+    "convergence_order_p": 1.0,
+    "source": "Semi-implicit (symplectic) Euler is a first-order method: local truncation error O(dt^2) -> global error O(dt) for the harmonic oscillator. Standard result, e.g. Hairer, Norsett & Wanner, 'Solving Ordinary Differential Equations I', 2nd ed., Springer 1993 (semi-implicit Euler, order 1); also the repo's own binding contract classifies the integrator as 'symplectic_euler'.",
+    "locator": "src/tensordem/binding_contract.py (symplectic_euler entry, line 1678); src/tensordem/dem.py::IceDEM.step; src/tensordem/dem3d.py::IceDEM3D.step"
+  },
+  "got": {
+    "convergence_order_p": 1.0021501514942188,
+    "errors": [
+      0.0007519798302206143,
+      0.00037501832810711566,
+      0.0001872659588631892,
+      9.357213908739448e-05
+    ],
+    "finest_error": 9.357213908739448e-05,
+    "dt_ladder_s": [
+      0.0025,
+      0.00125,
+      0.000625,
+      0.0003125
+    ],
+    "final_time_T_s": 0.25,
+    "x_exact_T_m": -0.08011436155469337,
+    "cross_check_2d_engine_p": 1.00215015149426,
+    "cross_check_2d_engine_errors": [
+      0.000751979830220656,
+      0.0003750183281071573,
+      0.0001872659588631892,
+      9.357213908739448e-05
+    ]
+  },
+  "rel_error": {
+    "convergence_order_p": 0.0021501514942188216
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "convergence_order_p",
+    "primary_gate": "PASS iff p in [0.85, 1.15] (first-order)",
+    "secondary_gate": "the 4 error points must be monotonically decreasing with dt, and the finest-dt error must be < 1e-3 m"
+  },
+  "gates": {
+    "p_in_range_3d": true,
+    "p_in_range_2d_cross_check": true,
+    "monotone_decreasing": true,
+    "finest_error_below_1e-3_m": true,
+    "order_test_discriminates_2nd_order_control": true,
+    "engine_step_equals_symplectic_euler_scheme": true
+  },
+  "deviation_from_original_spec": {
+    "field": "params.final_time_T_s",
+    "from": 3.141592653589793,
+    "to": 0.25,
+    "reason": "The original end time is commensurate with the oscillator period, where the position-error metric is degenerate (superconvergence, p ~ 3) and cannot measure the order of a first-order method; it also makes the case's own secondary gate (< 1e-3 m finest error) unreachable for any first-order measurement. See params.end_time_rationale and superseded_protocol.",
+    "unchanged": [
+      "ref.value = 1.0",
+      "tolerance.rel_tol = 0.15",
+      "dt ladder structure T/100..T/800",
+      "oscillator m/k/omega/A",
+      "metric |x(T)-x_exact(T)|"
+    ]
+  },
+  "diagnostics": {
+    "commensurate_end_time_final_position_p": 3.1497430107656395,
+    "commensurate_end_time_max_norm_p": 1.0923461882215544,
+    "second_order_control_p": 2.0000121149013497,
+    "engine_vs_reference_scheme_abs_difference_m": 0.0
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-INTEGRATOR-CONVERGENCE-ORDER/run.py --out artifacts/DEM-INTEGRATOR-CONVERGENCE-ORDER/results.json",
+  "artifacts": [
+    "benchmarks/DEM-INTEGRATOR-CONVERGENCE-ORDER/case.json",
+    "benchmarks/DEM-INTEGRATOR-CONVERGENCE-ORDER/run.py",
+    "benchmarks/DEM-INTEGRATOR-CONVERGENCE-ORDER/verdict.json",
+    "artifacts/DEM-INTEGRATOR-CONVERGENCE-ORDER/results.json",
+    "artifacts/DEM-INTEGRATOR-CONVERGENCE-ORDER/convergence_plot.png",
+    "src/tensordem/integrator_order.py",
+    "tests/test_dem_integrator_convergence_order.py"
+  ],
+  "notes": "PASS. The integrator was never wrong: the shipped engine step (tensordem/dem.py::IceDEM.step, tensordem/dem3d.py::IceDEM3D.step) is the semi-implicit (symplectic) Euler scheme, verified bit-for-bit against the explicit scheme (|dx| = 0). Two case defects were repaired: (1) round 1 integrated the oscillator with an integrator written inside the benchmark script, so the case did not test the TensorDEM solver at all -- the case now drives the shipped engine (single free particle carrying the prescribed spring load F = -k x, no bonds, no contacts) and cross-checks the 2-D and 3-D engines, which agree to the last digit; (2) the end time T = 5 whole periods is commensurate with the oscillator period, where sin(omega*T) = 0 cancels the leading O(dt) and O(dt^2) terms of the position error and the error collapses to O(dt^3) (measured p = 3.1497 -- round 1's number, now reproduced on the shipped engine and kept as a diagnostic). The end time was moved to T = 0.25 s (omega*T = 2.5 rad); the reference value p = 1.0 and the tolerance rel_tol = 0.15 are untouched. Evidence that the gate is not vacuous: at the same horizon the max-norm ladder gives p = 1.0923 and a second-order control integrator (velocity Verlet) gives p = 2.0000, which the first-order gate rejects."
+}
