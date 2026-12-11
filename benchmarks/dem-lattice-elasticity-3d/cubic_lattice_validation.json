@@ -1,0 +1,142 @@
+{
+  "benchmark": "DEM-LATTICE-ELASTICITY-3D",
+  "mission_id": "m31558",
+  "params": {
+    "nx": 7,
+    "ny": 7,
+    "nz": 7,
+    "radius": 0.025,
+    "spacing": 0.05,
+    "density": 917.0,
+    "bond_stiffness": 2000.0,
+    "strain_probe": 1e-06,
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13
+  },
+  "reference": {
+    "route": "R1_closed_form_rational (Born & Huang 1954)",
+    "C11_Pa": 173333.3333333333,
+    "C12_Pa": 93333.33333333331,
+    "C44_Pa": 93333.33333333331,
+    "E_Pa": 108000.0,
+    "nu": 0.35,
+    "zener": 2.333333333333333,
+    "K_Pa": 119999.99999999999
+  },
+  "reference_routes": {
+    "count": 4,
+    "routes": [
+      "R1_closed_form_rational",
+      "R2_numpy_lattice_sum",
+      "R3_torch_lattice_sum",
+      "R4_periodic_born_huang"
+    ],
+    "values": [
+      {
+        "route": "R1_closed_form_rational",
+        "C11_Pa": 173333.3333333333,
+        "C12_Pa": 93333.33333333331,
+        "C44_Pa": 93333.33333333331,
+        "E_Pa": 108000.0,
+        "nu": 0.35,
+        "zener": 2.333333333333333,
+        "K_Pa": 119999.99999999999
+      },
+      {
+        "route": "R2_numpy_lattice_sum",
+        "C11_Pa": 173333.33333333334,
+        "C12_Pa": 93333.33333333334,
+        "C44_Pa": 93333.33333333334,
+        "E_Pa": 108000.0,
+        "nu": 0.35000000000000003,
+        "zener": 2.3333333333333335,
+        "K_Pa": 120000.0
+      },
+      {
+        "route": "R3_torch_lattice_sum",
+        "C11_Pa": 173333.33333333328,
+        "C12_Pa": 93333.3333333333,
+        "C44_Pa": 93333.3333333333,
+        "E_Pa": 107999.99999999997,
+        "nu": 0.35,
+        "zener": 2.333333333333333,
+        "K_Pa": 119999.99999999996
+      },
+      {
+        "route": "R4_periodic_born_huang",
+        "C11_Pa": 173333.33333333334,
+        "C12_Pa": 93333.33333333334,
+        "C44_Pa": 93333.33333333333,
+        "E_Pa": 108000.0,
+        "nu": 0.35000000000000003,
+        "zener": 2.333333333333333,
+        "K_Pa": 120000.0
+      }
+    ],
+    "agreement": {
+      "R1_closed_form_rational": {
+        "C11_rel": 0.0,
+        "C12_rel": 0.0,
+        "C44_rel": 0.0,
+        "nu_rel": 0.0,
+        "zener_rel": 0.0
+      },
+      "R2_numpy_lattice_sum": {
+        "C11_rel": 2.220446049250313e-16,
+        "C12_rel": 2.220446049250313e-16,
+        "C44_rel": 2.220446049250313e-16,
+        "nu_rel": 2.220446049250313e-16,
+        "zener_rel": 2.220446049250313e-16
+      },
+      "R3_torch_lattice_sum": {
+        "C11_rel": 2.220446049250313e-16,
+        "C12_rel": 1.1102230246251565e-16,
+        "C44_rel": 1.1102230246251565e-16,
+        "nu_rel": 0.0,
+        "zener_rel": 0.0
+      },
+      "R4_periodic_born_huang": {
+        "C11_rel": 2.220446049250313e-16,
+        "C12_rel": 2.220446049250313e-16,
+        "C44_rel": 2.220446049250313e-16,
+        "nu_rel": 2.220446049250313e-16,
+        "zener_rel": 0.0
+      }
+    },
+    "max_relative_disagreement": 2.220446049250313e-16
+  },
+  "measured": {
+    "source": "affine_patch (solver bond-network strain-energy core estimator)",
+    "C11_Pa": 173333.3333333333,
+    "C12_Pa": 93333.33333333326,
+    "C44_Pa": 93333.33333333333,
+    "E_Pa": 108000.00000000006,
+    "nu": 0.3499999999999998,
+    "zener": 2.3333333333333317,
+    "K_Pa": 119999.99999999994,
+    "core_particles": 125,
+    "particle_count": 343,
+    "bond_count": 3258
+  },
+  "relative_errors": {
+    "C11": 0.0,
+    "C12": 6.661338147750939e-16,
+    "C44": 2.220446049250313e-16,
+    "E": 4.440892098500626e-16,
+    "nu": 4.440892098500626e-16,
+    "zener": 5.551115123125783e-16,
+    "K": 3.3306690738754696e-16
+  },
+  "checks": {
+    "pass_route_agreement_lt_1e-9": true,
+    "max_route_relative_disagreement": 2.220446049250313e-16,
+    "pass_c11_lt_2pct": true,
+    "pass_c12_lt_2pct": true,
+    "pass_c44_lt_2pct": true,
+    "pass_nu_lt_1e-9": true,
+    "pass_zener_lt_1e-9": true,
+    "rel_tol": 0.02,
+    "all_pass": true
+  },
+  "verdict": "PASS"
+}

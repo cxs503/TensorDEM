@@ -1,0 +1,41 @@
+{
+  "mission_id": "m31558",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "C11_Pa": 173333.3333333333,
+    "C12_Pa": 93333.33333333331,
+    "C44_Pa": 93333.33333333331,
+    "nu": 0.35,
+    "zener": 2.333333333333333
+  },
+  "got": {
+    "C11_Pa": 173333.3333333333,
+    "C12_Pa": 93333.33333333326,
+    "C44_Pa": 93333.33333333333,
+    "nu": 0.3499999999999998,
+    "zener": 2.3333333333333317
+  },
+  "rel_error": {
+    "C11": 0.0,
+    "C12": 6.661338147750939e-16,
+    "C44": 2.220446049250313e-16,
+    "E": 4.440892098500626e-16,
+    "nu": 4.440892098500626e-16,
+    "zener": 5.551115123125783e-16,
+    "K": 3.3306690738754696e-16
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c11",
+    "secondary_gate": "four independent reference routes agree < 1e-9; measured Cij within 2% of closed form; nu = 0.35 and Zener = 7/3 to < 1e-9."
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31558 && PYTHONPATH=src python benchmarks/dem-lattice-elasticity-3d/run.py --out benchmarks/dem-lattice-elasticity-3d/results.json",
+  "artifacts": [
+    "benchmarks/dem-lattice-elasticity-3d/case.json",
+    "benchmarks/dem-lattice-elasticity-3d/run.py",
+    "benchmarks/dem-lattice-elasticity-3d/results.json",
+    "benchmarks/dem-lattice-elasticity-3d/cubic_lattice_validation.json"
+  ],
+  "notes": "All checks passed. Four independent reference routes (closed-form rational / numpy lattice sum / torch lattice sum / periodic Born-Huang k=0 supercell) agree to machine precision (< 1e-15). Measured C11/C12/C44 from the solver's own bond network match the Born & Huang 1954 closed form to < 1e-15 relative (<< 2% tolerance). nu = 0.35 and Zener = 7/3 exact."
+}
