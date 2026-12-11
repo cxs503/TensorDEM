@@ -570,12 +570,23 @@ def fabric_sample(x: np.ndarray, y: np.ndarray, r: np.ndarray, lx: float,
                 "mean_overlap_ratio": float("nan"), "max_overlap_ratio": float("nan"),
                 "fabric_xy": float("nan"),
                 "overlap_weighted_fabric_xy": float("nan"),
-                "a_xy": float("nan")}
+                "a_xy": float("nan"),
+                "F_11": float("nan"), "F_22": float("nan"),
+                "F_12": float("nan"), "a_dev": float("nan")}
     nx = ddx[touch] / dist[touch]
     ny = ddy[touch] / dist[touch]
     ov = (dc[touch] - dist[touch]) / dc[touch]
     ov_w_fabric = -float(np.mean(ov * nx * ny))
     mean_ov = float(np.mean(ov))
+    # Full contact-normal fabric tensor F_ij = <n_i n_j> in the laboratory
+    # (shear-axis) frame: the pair vector from ``_min_image`` is already the
+    # true nearest image in the un-sheared frame (ddx = ex*lx + s*ey*ly is the
+    # x-component of r_j - r_i in the frame where the box vectors are
+    # a1=(lx,0), a2=(s*ly,ly)), so no further frame rotation is applied.
+    F11 = float(np.mean(nx * nx))
+    F22 = float(np.mean(ny * ny))
+    F12 = float(np.mean(nx * ny))
+    a_dev = ((F11 - F22) / (F11 + F22)) if (F11 + F22) > 0.0 else float("nan")
     return {
         "n_contacts": nc,
         "coordination": 2.0 * nc / n,
@@ -584,6 +595,10 @@ def fabric_sample(x: np.ndarray, y: np.ndarray, r: np.ndarray, lx: float,
         "fabric_xy": -float(np.mean(nx * ny)),
         "overlap_weighted_fabric_xy": ov_w_fabric,
         "a_xy": (ov_w_fabric / mean_ov) if mean_ov else float("nan"),
+        "F_11": F11,
+        "F_22": F22,
+        "F_12": F12,
+        "a_dev": a_dev,
     }
 
 
@@ -607,6 +622,7 @@ def summarise_fabric(samples: Sequence[Dict[str, float]], strain_from: float,
         return out
     keys = ("coordination", "mean_overlap_ratio", "max_overlap_ratio",
             "fabric_xy", "overlap_weighted_fabric_xy", "a_xy",
+            "F_11", "F_22", "F_12", "a_dev",
             "tau_normal", "tau_tangential", "tau_contact")
     for k in keys:
         v = np.asarray([float(smp.get(k, np.nan)) for smp in samples], float)
@@ -904,6 +920,7 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
                 fab["tau_normal"] = -sxy_norm2 / area
                 fab["tau_tangential"] = -sxy_tang2 / area
                 fab["tau_contact"] = -sxy_p2 / area
+                fab["strain"] = float(strain)
                 fab_samples.append(fab)
 
     # ---- diagnostics ---------------------------------------------------------
@@ -1012,6 +1029,7 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
         "neighbour_rebuilds": rebuilds,
         "fabric": summarise_fabric(fab_samples, case.strain_average_from,
                                    case.strain_total) if fabric_statistics else None,
+        "fabric_samples": fab_samples if fabric_statistics else None,
         "final_state": {"x": x, "y": y, "vx": vx, "vy": vy, "s": s},
         "runtime_s": time.time() - t0,
     }

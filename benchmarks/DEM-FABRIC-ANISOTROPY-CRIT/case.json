@@ -1,0 +1,49 @@
+{
+  "code": "DEM-FABRIC-ANISOTROPY-CRIT",
+  "title": "Critical-State Contact-Fabric Anisotropy: Rothenburg-Bathurst Level (a_c ~ 0.2-0.3)",
+  "mission_id": 31325,
+  "round": 2,
+  "physics": "A 2-D biaxial compression test driven to large strain reaches a critical state in which the contact-fabric tensor F_ij = <n_i n_j> develops a steady deviatoric anisotropy a = (F_11 - F_22)/(F_11 + F_22), with direction 1 the major principal stress axis (axial) and direction 2 the minor principal stress axis (lateral). For 2-D granular assemblies the critical-state anisotropy is a_c ~ 0.2-0.3 (Rothenburg & Bathurst 1989); a value outside this band indicates a contact-orientation or force-bookkeeping defect. Round 1 (m31291) used the plane-strain-shear option and failed on a frame mismatch (shear-axis a = -0.0128; principal-axis a = 0.16, below band). Round 2 uses the biaxial option, where the loading axes coincide with the principal axes, so the loading-frame a is the R&B quantity.",
+  "apparatus": {
+    "method": "plane-strain biaxial compression (the biaxial option of the case statement): displacement-driven axial compression, isochoric (constant-volume) lateral walls -- the standard constant-volume critical-state test (Wood 1990; Thornton 2000); the stress ratio q/p plateaus at the critical state and the lateral stress is an output",
+    "module": "src/tensordem/biaxial_fabric.py (drives tensordem.biaxial_shear_band.run_biaxial_shear_band)",
+    "specimen": "unbonded frictional discs (freeze_bond_fraction = 0), jittered triangular lattice, monodisperse (matches R&B 1989 idealized assemblies)",
+    "contact_law": "RidgeAssembly linear spring-dashpot normal + Coulomb tangential (mu = 0.5)",
+    "fabric_estimator": "contact-normal fabric F_ij = <n_i n_j> over the steady critical-state window [min_strain, strain_max], loading frame (== principal axes); offline from engine strain snapshots"
+  },
+  "params": {
+    "mu": 0.5,
+    "dim": 2,
+    "seed": 20261210,
+    "n_particles": 400,
+    "radius": 0.75,
+    "confining_stress": 100000.0,
+    "strain_rate": 0.05,
+    "strain_target": 0.3,
+    "min_strain": 0.2,
+    "consolidation_steps": 4000,
+    "snapshot_strain": 0.01,
+    "servo_gain": 0.0003,
+    "servo_velocity_limit": 2.0,
+    "wall_friction": 0.0,
+    "convergence_axis": "strain window (steady-state fabric must be strain-independent)",
+    "lateral_control": "isochoric",
+    "lattice_spacing_factor": 1.1,
+    "solid_fraction_target": 0.75
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.25,
+      "source": "Rothenburg, L. & Bathurst, R. J. (1989). 'Analytical study of induced anisotropy in idealized granular materials.' J. Mech. Phys. Solids 37, 63-81: critical-state fabric anisotropy a_c ~ 0.2-0.3 for 2-D granular assemblies (midpoint 0.25)",
+      "locator": "Rothenburg & Bathurst 1989 JMPS 37:63 (classic fabric-anisotropy result); contact_fabric in src/tensordem/biaxial_fabric.py",
+      "quantity": "fabric_anisotropy_a_c"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "fabric_anisotropy_a_c"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py --out artifacts/DEM-FABRIC-ANISOTROPY-CRIT/results.json",
+  "compute_estimate": "~7 min CPU (1 biaxial cell x ~400 particles, steady critical-state window)"
+}

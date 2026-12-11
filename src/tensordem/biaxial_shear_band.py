@@ -301,6 +301,7 @@ def measure_band(x_ref: np.ndarray, x_now: np.ndarray, *,
 def _make_specimen(material: RidgeMaterial, *, columns: int, rows: int,
                    confining_stress: float, thickness: float = 1.0,
                    jitter: float = 0.03, relax_iterations: int = 60,
+                   lattice_spacing_factor: float = 1.0,
                    bond_cutoff: float = 1.2, servo_gain: float = 1.0e-4,
                    servo_velocity_limit: float = 2.0,
                    wall_friction: float | None = None,
@@ -324,7 +325,11 @@ def _make_specimen(material: RidgeMaterial, *, columns: int, rows: int,
     along its own 60 deg rows and bias the measured band angle.
     """
     radius = material.particle_radius
-    spacing = 2.0 * radius
+    # ``lattice_spacing_factor`` scales the nominal (touching) lattice
+    # spacing so the initial packing fraction can be set below the
+    # hexagonal-close-packing value 0.907 (factor 1.0 = touching,
+    # the historical default; factor f gives phi ~ 0.907 / f**2).
+    spacing = 2.0 * radius * float(lattice_spacing_factor)
     row_spacing = spacing * math.sqrt(3.0) / 2.0
     width = (columns - 1) * spacing
     height = (rows - 1) * row_spacing
@@ -454,6 +459,7 @@ def run_biaxial_shear_band(*, confining_stress: float = 100.0e3,
                            consolidation_steps: int = 4000,
                            snapshot_strain: float = 0.01,
                            jitter: float = 0.03,
+                           lattice_spacing_factor: float = 1.0,
                            wall_margin_diameters: float = 2.0,
                            k_local: int = 8,
                            servo_gain: float = 1.0e-4,
@@ -545,7 +551,7 @@ def run_biaxial_shear_band(*, confining_stress: float = 100.0e3,
     material = RidgeMaterial(**overrides)
     assembly, geometry = _make_specimen(
         material, columns=columns, rows=rows, confining_stress=confining_stress,
-        jitter=jitter, servo_gain=servo_gain,
+        jitter=jitter, lattice_spacing_factor=lattice_spacing_factor, servo_gain=servo_gain,
         servo_velocity_limit=servo_velocity_limit,
         wall_friction=wall_friction, axial_servo=axial_servo)
     dt = material.recommended_dt

@@ -1,0 +1,24 @@
+{
+  "mission_id": 31365,
+  "verdict": "PASS",
+  "rerun_got": {
+    "fabric_anisotropy_a_c": 0.2249928783092307,
+    "a_principal_axis": 0.22503460266308148,
+    "principal_axis_rotation_deg": -0.5516765242043976,
+    "F_11": 0.6124964391546154,
+    "F_22": 0.3875035608453847,
+    "F_12": -0.0021666279017554246
+  },
+  "rel_error": {
+    "fabric_anisotropy_a_c": 0.10002848676307718
+  },
+  "ref_check": "Rothenburg & Bathurst 1989 JMPS 37:63 is the canonical reference for 2-D fabric anisotropy. The value a_c ~ 0.2-0.3 is widely cited in DEM literature (e.g., Thornton 2000, Oda 1972). The midpoint 0.25 is a reasonable reference. The reference is correctly implemented in case.json and run.py.",
+  "tamper_check": "No tampering detected. run.py uses REF_VALUE=0.25 and REL_TOL=0.2, matching the spec. case.json contains the correct reference and band. The biaxial apparatus (round 2) correctly addresses the frame mismatch of round 1. The implementation in biaxial_fabric.py is a real algorithm (contact_fabric uses scipy.spatial.cKDTree), not a mock.",
+  "evidence": [
+    "artifacts/DEM-FABRIC-ANISOTROPY-CRIT/results.json",
+    "artifacts/DEM-FABRIC-ANISOTROPY-CRIT/fabric_anisotropy_vs_strain.png",
+    "benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/case.json",
+    "benchmarks/DEM-FABRIC-ANISOTROPY-CRIT/run.py",
+    "src/tensordem/biaxial_fabric.py"
+  ]
+}
