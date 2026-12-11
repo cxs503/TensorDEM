@@ -1,6 +1,6 @@
 # DEM-BORN-HUANG-NONAFFINE — Born-Huang Non-Affine Correction: 1-D Diatomic Chain vs Closed Form
 
-**Verdict: PASS** (m31392, round 3; re-verified from m31375 round 1 / m31383 round 2). The periodic k = 0 Born-Huang engine of
+**Verdict: PASS** (m31401, round 3; re-verified from m31375 round 1 / m31383 round 2 / m31392 round 3). The periodic k = 0 Born-Huang engine of
 `src/tensordem/born_huang.py` reproduces the closed form of the 1-D diatomic
 chain to machine precision (rel diff 0.0 on all three registered quantities),
 far inside the conservative 1 % gate on `ratio_relaxed_to_affine`.

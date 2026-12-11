@@ -1,6 +1,6 @@
 {
-  "mission_id": "m31375",
-  "round": 1,
+  "mission_id": "m31404",
+  "round": 3,
   "verdict": "PASS",
   "rerun_got": {
     "c11_relaxed": 1.3333333333333333,
@@ -13,12 +13,16 @@
     "ratio_relaxed_to_affine": 0.0
   },
   "rerun_bit_identical_to_committed": true,
-  "ref_check": "All three registered reference values are correct as registered: c11_relaxed = 2*k1*k2/((k1+k2)*L) = 4/3, c11_affine = (k1+k2)/(2*L) = 3/2, ratio = 4*k1*k2/(k1+k2)^2 = 8/9 (Born & Huang 1954). Independently re-derived by four routes (module closed form, spec formula, scipy scalar energy minimisation, hand-assembled 2x2 unit-cell linear algebra) which agree to 1.48e-16. No reference value was modified.",
-  "tamper_check": "No tampering detected. The registered tolerance rel_tol = 0.01 on ratio_relaxed_to_affine was not loosened; the registered reference values were not changed; the gate was applied exactly as registered in case.json.",
+  "ref_check": "Independent re-verification of the three registered references (m31404, R3): c11_relaxed = 2*k1*k2/((k1+k2)*L) = 2*2*1/(3*1) = 4/3 (harmonic mean), c11_affine = (k1+k2)/(2*L) = 3/2 (arithmetic mean), ratio = 4*k1*k2/(k1+k2)^2 = 8/9. Confirmed by (i) the driver's four independent routes (module closed form, spec formula, scipy scalar energy minimisation, hand-assembled 2x2 unit-cell linear algebra) which agree to 1.48e-16; (ii) an independent fifth route in exact rational arithmetic (fractions.Fraction) reproducing 4/3, 3/2, 8/9 and the internal strain u*/eps = 1/6; (iii) in-repo documentation docs/dem2d_lattice_elasticity.md (Cauchy-Born affine stiffness, Born & Huang 1954) and docs/dem3d_born_huang_internal_strain.md (the periodic k=0 Born-Huang internal-strain calculation this module implements). The diatomic-chain harmonic/arithmetic-mean result is the standard Born-Huang internal-strain closed form (Born & Huang, Dynamical Theory of Crystal Lattices, 1954). No reference value was modified.",
+  "tamper_check": "No tampering detected. git diff origin/main...HEAD (m31401 delta) touches only mission_id/notes/wall_time_s in run.py, verdict.json, results.json, README.md plus two figures and a report-posting script: the registered ref values (case.json), the registered tolerance rel_tol = 0.01 on ratio_relaxed_to_affine, the gate logic, and the solver under test are all untouched by the delta (case.json has a single commit in its history, m31375). The got values are not hardcoded: run.py computes them from the live solver (bonded_lattice_analysis on diatomic_chain_bonds); the sensitivity study shows the ratio tracks 4*k1*k2/(k1+k2)^2 across (k1,k2) = (2,1),(1,2),(5,0.2),(1,4) and the equal-spring case returns exactly 1.0 (engine is not a silent no-op). No tolerance was loosened and no test was modified to force a pass.",
   "evidence": [
-    "benchmarks/DEM-BORN-HUANG-NONAFFINE/results.json (committed run)",
-    "/tmp/bh_audit_rerun.json (independent rerun, bit-identical gated quantities)",
-    "tests/test_bench_dem_born_huang_nonaffine.py (4/4 pass; driver test fails pre-fix)",
-    "tests/test_dem3d_born_huang.py (12/12 pass, merged branch)"
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/case.json (registered ref + tolerance, single-commit history m31375)",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/run.py (four-route reference cross-check + live solver gate)",
+    "artifacts/DEM-BORN-HUANG-NONAFFINE/results.json (m31404 independent rerun, bit-identical gated quantities)",
+    "benchmarks/DEM-BORN-HUANG-NONAFFINE/verdict.json (driver-rewritten, PASS, rel diff 0.0 on all three)",
+    "tests/test_bench_dem_born_huang_nonaffine.py (4/4 pass on m31404)",
+    "tests/test_dem3d_born_huang.py (12/12 pass on m31404)",
+    "docs/dem2d_lattice_elasticity.md + docs/dem3d_born_huang_internal_strain.md (in-repo Born-Huang 1954 references)",
+    "independent exact-rational-arithmetic fifth route (fractions.Fraction): 4/3, 3/2, 8/9, u*/eps = 1/6"
   ]
 }
