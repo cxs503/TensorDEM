@@ -1,5 +1,3 @@
-import math
-
 import pytest
 import torch
 
@@ -65,3 +63,17 @@ def test_no_ad_and_fail_closed(monkeypatch):
     assert q[0] == .1 and v[0] == -.5
     with pytest.raises(ValueError, match='noncoincident'):
         hertz_pair_response(torch.zeros(3,dtype=D), *PARAM)
+
+
+@pytest.mark.parametrize('backend', ['analytic', 'ad'])
+def test_batched_oblique_pairs(backend):
+    q = torch.tensor([[.099, 0., 0.], [0., .103, 0.]], dtype=D)
+    v = torch.tensor([[-.2, .1, 0.], [.1, -.1, 0.]], dtype=D)
+    dt = 1e-4
+    out = hertz_midpoint_step(q, v, dt, .05, *PARAM, backend=backend)
+    for i in range(2):
+        single = hertz_midpoint_step(q[i], v[i], dt, .05, *PARAM, backend=backend)
+        torch.testing.assert_close(out.separation[i], single.separation, atol=1e-12, rtol=1e-10)
+        torch.testing.assert_close(out.velocity[i], single.velocity, atol=1e-8, rtol=1e-8)
+    torch.testing.assert_close(torch.linalg.cross(out.separation, out.velocity),
+                               torch.linalg.cross(q, v), atol=1e-10, rtol=1e-9)
