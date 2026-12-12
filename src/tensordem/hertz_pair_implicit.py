@@ -70,7 +70,7 @@ def hertz_midpoint_step(q, v, dt, reduced_mass, radius_sum, e_star, r_eff,
                         *, backend="analytic", tolerance=1e-12, max_iterations=20):
     """Implicit midpoint step of independent conservative relative pair ODEs.
 
-    M=q''=F(q)/reduced_mass in acceleration form. Inputs are unchanged on
+    q''=F(q)/reduced_mass in acceleration form. Inputs are unchanged on
     failure; the returned residual is a length norm, tolerance in length units.
     Newton with backtracking fails closed. Not unconditionally stable for a
     changing/nonlinear contact network.
