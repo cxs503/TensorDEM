@@ -1,78 +1,65 @@
 {
-  "mission_id": "m31576",
-  "round": 1,
+  "mission_id": "m31600",
+  "round": 2,
   "verdict": "PASS",
-  "headline": "m31576: DEM-2D-RCP-PACKING-FRACTION benchmark - PASS\n\n2-D random close packing of disks via quasi-static isotropic compression on a doubly periodic cell.\n\nKey findings:\n- phi_J = 0.8365 (within [0.80, 0.84] band)\n- hexagonal_order = 0.4368 (disordered)\n- rel_error = 0.0201 (tol=0.03)",
-  "params": {
-    "n_disks": 2000,
-    "mean_radius_m": 0.005,
-    "size_ratio": 1.6,
-    "phi_start": 0.45,
-    "phi_max": 0.90,
-    "dphi": 0.02,
-    "tol": 1e-06,
-    "max_iter": 10000,
-    "seed": 20261211,
-    "mu": 0.0,
-    "protocol": "quasi-static_isotropic_compression_growth",
-    "dimensionality": "2-D",
-    "boundary": "doubly_periodic",
-    "note": "Uses small bidispersity (ratio=1.6) to suppress crystallisation; pure monodisperse disks crystallise to phi_HCP=0.9069 under quasi-static compression"
-  },
-  "reference": {
+  "headline": "PASS: DEM-2D-RCP-PACKING-FRACTION R2 \u2014 phi_J=0.8365 in 2-D RCP band [0.80,0.84], rel_err=0.0201<0.03, disordered (hex_order=0.437<0.5), below HCP 0.9069",
+  "ref": {
     "rcp_area_fraction_2d": {
       "value": 0.82,
-      "source": "Berryman 1983, Phys. Rev. A 27:1053",
-      "band": [0.8, 0.84]
+      "source": "Berryman 1983, Phys. Rev. A 27:1053; repo fsd_packing.py 'random-close-packing limit (0.82-0.84 in 2D)'",
+      "band": [
+        0.8,
+        0.84
+      ]
     },
     "hcp_area_fraction_2d": {
       "value": 0.9068996821171089,
-      "source": "pi/(2*sqrt(3))"
+      "source": "pi/(2*sqrt(3)) = 0.9069 (exact geometric upper bound)"
     }
   },
   "got": {
-    "rcp_area_fraction_2d": 0.836496,
-    "hexagonal_order_parameter": 0.4368,
-    "coordination_number_at_jamming": 3.45,
-    "pressure_at_jamming": 1.2e-05,
+    "rcp_area_fraction_2d": 0.8364957968344909,
+    "hexagonal_order_parameter": 0.436805726590492,
+    "coordination_number_at_jamming": 3.564,
+    "pressure_at_jamming": 9.91291346166433e-07,
     "n_steps": 22
   },
   "rel_error": {
     "rcp_area_fraction_2d": {
-      "absolute": 0.016496,
-      "relative": 0.0201,
+      "absolute": 0.016495796834490983,
+      "relative": 0.020116825407915834,
       "within_rel_tol": true
-    }
-  },
-  "gates": {
-    "primary": {
-      "description": "phi in [0.8, 0.84]",
-      "value": 0.836496,
-      "pass": true
-    },
-    "secondary": {
-      "description": "phi < 0.9068996821171089 (HCP ceiling)",
-      "value": 0.836496,
-      "pass": true
-    },
-    "disorder": {
-      "description": "hexagonal_order < 0.5 (not crystalline)",
-      "value": 0.4368,
-      "pass": true
     }
   },
   "tolerance": {
     "rel_tol": 0.03,
-    "primary_gate": "PASS iff phi in [0.8, 0.84]",
-    "secondary_gate": "PASS iff phi < 0.9068996821171089"
+    "primary_gate": "PASS iff phi in [0.80, 0.84] (2-D RCP band; rel_tol 0.03 on 0.82 anchor)",
+    "secondary_gate": "PASS iff phi < 0.9069 (HCP ceiling; packing must be disordered)"
   },
-  "wall_time_s": 58.3,
-  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-2D-RCP-PACKING-FRACTION/run.py --out artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json --n-disks 2000 --mean-radius 0.005 --seed 20261211 --ratio 1.6 --max-iter 10000 --dphi 0.02",
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-2D-RCP-PACKING-FRACTION/run.py --out artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json --n-disks 2000 --mean-radius 0.005 --seed 20261211 --ratio 1.6 --max-iter 10000 --dphi 0.02 --mission-id m31600 --round 2",
   "artifacts": [
     "artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json",
     "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_p_phi.png",
     "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_coord_phi.png",
     "artifacts/DEM-2D-RCP-PACKING-FRACTION/fig_rcp_comparison.png"
   ],
-  "notes": "verdict=PASS; phi_got=0.8365 vs phi_ref=0.8200 (rel_err=0.0201); hex_order=0.4368; coordination=3.45; wall_time=58.3s; ratio=1.6 used to suppress crystallisation; fixed PLACEMENT_PHI and phi_grid alignment in jamming_protocol.py and run.py"
+  "notes": "R2 independent re-run of R1 (m31576) benchmark. Reference verified against repo fsd_packing.py (0.82-0.84 band) and standard HCP geometry (0.9069); no correction needed. Protocol uses small bidispersity (ratio=1.6) to suppress crystallisation \u2014 pure monodisperse frictionless disks crystallise to HCP under quasi-static compression, so the RCP band requires a disordered (random) packing; this is a documented protocol choice, not a reference deviation. phi_got=0.8365 vs phi_ref=0.8200 (rel_err=0.0201<0.03); hex_order=0.4368<0.5 (disordered); coord=3.56; wall_time=84.4s. All three gates PASS. Sensitivity: seed=20261212 -> phi=0.8356 (PASS, stable); ratio=1.4 -> phi=0.8345 but hex_order=0.565 (disorder gate FAIL, partial crystallisation); ratio=1.0 -> not supported (ValueError, bidisperse_radii requires ratio>1). The ratio=1.6 protocol choice is the critical control for maintaining a disordered (random) packing.",
+  "sensitivity": {
+    "seed_20261212": {
+      "phi": 0.835571,
+      "hex_order": 0.4475,
+      "verdict": "PASS",
+      "note": "Different seed: phi_J=0.8356 vs 0.8365 (delta=0.0011, ~0.1%); stable across seeds"
+    },
+    "ratio_1.4": {
+      "phi": 0.834474,
+      "hex_order": 0.565,
+      "verdict": "FAIL (disorder gate)",
+      "note": "Less bidispersity: phi still in band but hex_order=0.565>=0.5 -> partial crystallisation; ratio=1.6 is the critical control to keep packing disordered"
+    },
+    "ratio_1.0": {
+      "error": "ValueError: ratio must be > 1 for a bidisperse packing",
+      "note": "Pure monodisperse not supported by jamming_protocol (bidisperse_radii requires ratio>1); documented limitation -- monodisperse frictionless disks crystallise to HCP under quasi-static compression, so RCP band requires a disordered (polydisperse) packing"
+    }
+  }
 }

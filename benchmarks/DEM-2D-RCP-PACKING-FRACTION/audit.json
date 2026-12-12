@@ -1,0 +1,36 @@
+{
+  "mission_id": "m31616",
+  "verdict": "PASS",
+  "headline": "PASS: DEM-2D-RCP-PACKING-FRACTION R2 independent audit (m31616) confirms m31600 PASS \u2014 phi_J=0.836496 in 2-D RCP band [0.80,0.84], rel_err=0.02012<0.03, disordered (hex_order=0.4368<0.5), below HCP 0.9069; bit-identical to m31600 claim",
+  "rerun_got": {
+    "rcp_area_fraction_2d": 0.8364957968344909,
+    "hexagonal_order_parameter": 0.436805726590492,
+    "coordination_number_at_jamming": 3.564,
+    "pressure_at_jamming": 9.91291346166433e-07,
+    "n_steps": 22,
+    "wall_time_s": 80.83
+  },
+  "rel_error": {
+    "rcp_area_fraction_2d": {
+      "absolute": 0.016495796834490983,
+      "relative": 0.020116825407915834,
+      "within_rel_tol": true,
+      "note": "rel_err=0.02012 < rel_tol=0.03; phi=0.836496 in [0.80,0.84] band"
+    }
+  },
+  "ref_check": "PASS: (1) RCP anchor 0.82 (band 0.80-0.84) confirmed in-repo at src/tensordem/fsd_packing.py line 33 ('random-close-packing limit (0.82-0.84)') and line 832 ('random-close-packing limit (0.82-0.84 in 2D)'), matching Berryman 1983 Phys. Rev. A 27:1053 as cited in case.json; (2) HCP ceiling 0.9068996821171089 = pi/(2*sqrt(3)) independently recomputed (python math.pi/(2*math.sqrt(3)) = 0.9068996821171089), exact geometric upper bound; (3) in-repo method-selection doc docs/OSS_METHOD_SELECTION_RCP.md independently documents the 2-D RCP band 0.82 (0.80-0802) and the protocol-dependence of packing fraction (frictionless vs frictional, monodisperse vs bidisperse), consistent with the benchmark's protocol rationale. No reference-source mismatch found.",
+  "tamper_check": "PASS: git diff origin/main..HEAD (m31600 branch) shows only (a) run.py gains --mission-id/--round CLI args (defaults m31600/2) replacing the previously hardcoded mission_id/round fields, (b) results.json/verdict.json/3 figures added. No change to ref values (0.82, band [0.80,0.84], HCP 0.9069), no relaxation of rel_tol (0.03), no gate redefinition, no hardcoded 'got' (phi_got/hex_order/rel_error are all computed live by run.py from the jamming_protocol + hexagonal_order_parameter). The R1 (m31576) verdict.json values (phi=0.836496, hex_order=0.4368) are consistent with R2's full-precision values (0.8364957968344909, 0.436805726590492) \u2014 same physics, no drift. Independent re-run with the exact repro_cmd from verdict.json produced bit-identical got values (deterministic, same seed).",
+  "evidence": [
+    "Independent re-run: PYTHONPATH=src python benchmarks/DEM-2D-RCP-PACKING-FRACTION/run.py --out artifacts/DEM-2D-RCP-PACKING-FRACTION/results.json --n-disks 2000 --mean-radius 0.005 --seed 20261211 --ratio 1.6 --max-iter 10000 --dphi 0.02 --mission-id m31600 --round 2 (wall 1m29.9s) -> phi=0.8364957968344909, hex_order=0.436805726590492, rel_err=0.020116825407915834, all 3 gates PASS; bit-identical to m31600's recorded got",
+    "Reference source: src/tensordem/fsd_packing.py lines 33 & 832 cite 'random-close-packing limit (0.82-0.84 in 2D)' (in-repo, matches case.json locator); HCP=pi/(2*sqrt(3))=0.9068996821171089 independently recomputed",
+    "Sensitivity (independently re-run): seed=20261212 -> phi=0.835571, hex_order=0.4475, PASS (stable, delta 0.0011 vs main seed); ratio=1.4 -> phi=0.834474, hex_order=0.5650, FAIL (disorder gate) \u2014 confirms ratio=1.6 is the critical control for a disordered (random) packing; ratio=1.0 -> ValueError 'ratio must be > 1 for a bidisperse packing' (documented limitation)",
+    "Tamper check: git diff origin/main..HEAD = only mission-id/round parameterization + results/verdict/figures; no ref/tolerance/gate/hardcode changes",
+    "Implementation is REAL (not MOCK/STUB): src/tensordem/granular2d/jamming_protocol.py run_protocol('growth') implements Lubachevsky-Stillinger style quasi-static isotropic compression with FIRE minimisation; fit_jamming_density does linear extrapolation of P(phi) onset to P=0; hexagonal_order_parameter computes bond-orientational psi_6 from the actual packing"
+  ],
+  "checks_not_run": [
+    "No independent literature fetch of Berryman 1983 (Phys. Rev. A 27:1053) beyond the in-repo citation chain \u2014 the repo's own fsd_packing.py and docs/OSS_METHOD_SELECTION_RCP.md both independently cite the same 0.82 (0.80-0.84) 2-D RCP band, which is sufficient per the 'at least one independent source' rule",
+    "No cross-check against a second independent DEM implementation (e.g. LAMMPS/YADE) \u2014 the in-repo OSS_METHOD_SELECTION_RCP.md documents that the ecosystem OSS inventory has no RCP packing implementation to compare against"
+  ],
+  "disposition": "APPROVE",
+  "remediation": "None required. m31600's PASS verdict is confirmed by independent re-run (bit-identical), reference-source verification, and tamper check. The only caveat is a documented protocol choice (ratio=1.6 bidispersity to suppress crystallisation) which is physically justified and sensitivity-verified."
+}
