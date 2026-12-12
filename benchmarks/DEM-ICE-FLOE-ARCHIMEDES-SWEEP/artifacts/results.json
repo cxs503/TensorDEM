@@ -1,8 +1,8 @@
 {
  "code": "DEM-ICE-FLOE-ARCHIMEDES-SWEEP",
- "round": 2,
- "generated": "2026-12-12T02:53:14",
- "runtime_s": 0.57,
+ "round": 3,
+ "generated": "2026-12-12T07:05:53",
+ "runtime_s": 0.55,
  "ref": {
   "draft_ref_m": [
    0.14,
@@ -66,7 +66,7 @@
   "rel_tol_period": 0.1
  },
  "verdict": "PASS",
- "notes": "Draft gate: PASS (tol=0.05); Heave period gate: PASS (tol=0.1); Linearity R^2: 1.000000. R2 fix: the R1 benchmark drove the 2-D circular-disk (horizontal-cylinder) kernels, whose draft is O(R) and waterplane a rectangle t*chord(h); the case is a flat disk (vertical cylinder) with draft O(t) and a full-circle waterplane. R2 uses the flat-disk anchors + FlatDiskHeaveFloe; the free-decay offset is scaled to 50% of min(draft, freeboard) to stay in the linear regime.",
+ "notes": "Draft gate: PASS (tol=0.05); Heave period gate: PASS (tol=0.1); Linearity R^2: 1.000000. R2 fix: the R1 benchmark drove the 2-D circular-disk (horizontal-cylinder) kernels, whose draft is O(R) and waterplane a rectangle t*chord(h); the case is a flat disk (vertical cylinder) with draft O(t) and a full-circle waterplane. R2 uses the flat-disk anchors + FlatDiskHeaveFloe; the free-decay offset is scaled to 50% of min(draft, freeboard) to stay in the linear regime. R3 (mission 31684): re-run of the same case on the relayed worktree; reference values re-verified independently (draft=ratio*t, T=2*pi*sqrt(ratio*t/g)).",
  "linearity": {
   "slope": 0.199999999999994,
   "intercept": 5.079270337660091e-15,

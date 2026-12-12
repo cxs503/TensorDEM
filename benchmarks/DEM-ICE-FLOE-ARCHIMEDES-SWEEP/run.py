@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""DEM-ICE-FLOE-ARCHIMEDES-SWEEP (R2): Archimedes Draft + Heave-Period Scaling vs Density-Ratio Ladder.
+"""DEM-ICE-FLOE-ARCHIMEDES-SWEEP (R3): Archimedes Draft + Heave-Period Scaling vs Density-Ratio Ladder.
 
-One-click reproduction (from the worktree root):
+One-click reproduction (from the worktree root; R3 = mission 31684 re-validation of the R2 PASS):
 
     PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/run.py
 
@@ -119,7 +119,7 @@ def main() -> int:
     t0 = time.time()
     results = {
         "code": SPEC["code"],
-        "round": 2,
+        "round": 3,
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "runtime_s": 0,
         "ref": {
@@ -208,7 +208,9 @@ def main() -> int:
         f"kernels, whose draft is O(R) and waterplane a rectangle t*chord(h); the case "
         f"is a flat disk (vertical cylinder) with draft O(t) and a full-circle waterplane. "
         f"R2 uses the flat-disk anchors + FlatDiskHeaveFloe; the free-decay offset is "
-        f"scaled to 50% of min(draft, freeboard) to stay in the linear regime."
+        f"scaled to 50% of min(draft, freeboard) to stay in the linear regime. "
+        f"R3 (mission 31684): re-run of the same case on the relayed worktree; "
+        f"reference values re-verified independently (draft=ratio*t, T=2*pi*sqrt(ratio*t/g))."
     )
 
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -216,8 +218,8 @@ def main() -> int:
         json.dump(results, fh, indent=1, default=float)
 
     verdict_doc = {
-        "mission_id": 31647,
-        "round": 2,
+        "mission_id": 31684,
+        "round": 3,
         "verdict": verdict,
         "ref": results["ref"],
         "got": results["got"],

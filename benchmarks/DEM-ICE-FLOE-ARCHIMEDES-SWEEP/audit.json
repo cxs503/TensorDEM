@@ -1,0 +1,54 @@
+{
+ "mission_id": 31693,
+ "verdict": "PASS",
+ "rerun_got": {
+  "ratio_0.7": {
+   "y_eq_m": -0.04,
+   "draft_m": 0.14,
+   "heave_period_s": 0.7506,
+   "heave_period_analytic_s": 0.750601
+  },
+  "ratio_0.8": {
+   "y_eq_m": -0.06,
+   "draft_m": 0.16,
+   "heave_period_s": 0.8024,
+   "heave_period_analytic_s": 0.802427
+  },
+  "ratio_0.9": {
+   "y_eq_m": -0.08,
+   "draft_m": 0.18,
+   "heave_period_s": 0.8511,
+   "heave_period_analytic_s": 0.851102
+  },
+  "ratio_0.95": {
+   "y_eq_m": -0.09,
+   "draft_m": 0.19,
+   "heave_period_s": 0.8744,
+   "heave_period_analytic_s": 0.874424
+  }
+ },
+ "rel_error": {
+  "ratio_0.7": {
+   "draft_rel_error": 0.0,
+   "heave_period_rel_error": 0.0
+  },
+  "ratio_0.8": {
+   "draft_rel_error": 0.0,
+   "heave_period_rel_error": 0.0
+  },
+  "ratio_0.9": {
+   "draft_rel_error": 0.0,
+   "heave_period_rel_error": 0.0
+  },
+  "ratio_0.95": {
+   "draft_rel_error": 0.0,
+   "heave_period_rel_error": 0.0
+  }
+ },
+ "ref_check": "Verified independently: draft=ratio*t, T=2*pi*sqrt(ratio*t/g). All match case.json values exactly.",
+ "tamper_check": "git diff main...HEAD shows only round/mission_id updates and new artifacts. No tolerance or reference value changes.",
+ "evidence": [
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/artifacts/results.json",
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/verdict.json"
+ ]
+}
