@@ -1,0 +1,72 @@
+{
+ "mission_id": 31647,
+ "round": 2,
+ "verdict": "PASS",
+ "ref": {
+  "draft_ref_m": [
+   0.14,
+   0.16,
+   0.18,
+   0.19
+  ],
+  "heave_period_ref_s": [
+   0.750601,
+   0.802427,
+   0.851102,
+   0.874424
+  ]
+ },
+ "got": {
+  "ratio_0.7": {
+   "y_eq_m": -0.03999999999999998,
+   "draft_m": 0.13999999999999999,
+   "heave_period_s": 0.7506008727400761,
+   "heave_period_analytic_s": 0.7506014214242075
+  },
+  "ratio_0.8": {
+   "y_eq_m": -0.060000000000000026,
+   "draft_m": 0.16000000000000003,
+   "heave_period_s": 0.8024261591339084,
+   "heave_period_analytic_s": 0.802426672284259
+  },
+  "ratio_0.9": {
+   "y_eq_m": -0.08000000000000002,
+   "draft_m": 0.18000000000000002,
+   "heave_period_s": 0.8511015284876547,
+   "heave_period_analytic_s": 0.8511020120657325
+  },
+  "ratio_0.95": {
+   "y_eq_m": -0.09,
+   "draft_m": 0.19,
+   "heave_period_s": 0.8744237240019885,
+   "heave_period_analytic_s": 0.8744241935221787
+  }
+ },
+ "rel_error": {
+  "ratio_0.7": {
+   "draft_rel_error": 1.982541115402065e-16,
+   "heave_period_rel_error": 1.695440371397339e-07
+  },
+  "ratio_0.8": {
+   "draft_rel_error": 1.734723475976807e-16,
+   "heave_period_rel_error": 1.0479035372000177e-06
+  },
+  "ratio_0.9": {
+   "draft_rel_error": 1.5419764230904951e-16,
+   "heave_period_rel_error": 5.540021587062436e-07
+  },
+  "ratio_0.95": {
+   "draft_rel_error": 0.0,
+   "heave_period_rel_error": 3.156340761979185e-07
+  }
+ },
+ "tolerance": {
+  "rel_tol_draft": 0.05,
+  "rel_tol_period": 0.1
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/run.py --out artifacts/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/results.json",
+ "artifacts": [
+  "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/artifacts/results.json"
+ ],
+ "notes": "Draft gate: PASS (tol=0.05); Heave period gate: PASS (tol=0.1); Linearity R^2: 1.000000. R2 fix: the R1 benchmark drove the 2-D circular-disk (horizontal-cylinder) kernels, whose draft is O(R) and waterplane a rectangle t*chord(h); the case is a flat disk (vertical cylinder) with draft O(t) and a full-circle waterplane. R2 uses the flat-disk anchors + FlatDiskHeaveFloe; the free-decay offset is scaled to 50% of min(draft, freeboard) to stay in the linear regime."
+}
