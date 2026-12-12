@@ -141,6 +141,10 @@ def main():
     parser.add_argument("--mu", type=float, default=0.0, help="Friction coefficient (0=frictionless)")
     parser.add_argument("--ratio", type=float, default=1.6,
                         help="Size ratio for bidispersity (1.0=monodisperse, >1.0 suppresses crystallisation)")
+    parser.add_argument("--mission-id", type=str, default="m31600",
+                        help="Mission id written into results/verdict")
+    parser.add_argument("--round", type=int, default=2,
+                        help="Benchmark verification round")
     args = parser.parse_args()
 
     out_dir = os.path.dirname(args.out) or "."
@@ -245,8 +249,8 @@ def main():
 
     # Build results
     results = {
-        "mission_id": "m31533",
-        "round": 1,
+        "mission_id": args.mission_id,
+        "round": args.round,
         "verdict": verdict,
         "params": {
             "n_disks": args.n_disks,
