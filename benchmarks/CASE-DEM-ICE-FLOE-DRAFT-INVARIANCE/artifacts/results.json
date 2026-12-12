@@ -1,8 +1,8 @@
 {
  "meta": {
   "case": "CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE",
-  "mission_id": "m31743",
-  "round": 1,
+  "mission_id": "m31797",
+  "round": 3,
   "density_ice_kg_m3": 900.0,
   "density_water_kg_m3": 1025.0,
   "density_ratio": 0.8780487804878049,
@@ -12,7 +12,7 @@
   "total_height_m": 0.5,
   "rel_tol": 0.05,
   "device": "tensordem.floe_rigid6dof (FloeWorld + floe_buoyancy)",
-  "run_time_s": 43.36
+  "run_time_s": 29.86
  },
  "rows": [
   {
