@@ -1,0 +1,85 @@
+{
+ "code": "DEM-ICE-FLOE-ARCHIMEDES-DRAFT",
+ "title": "Floating Ice Floe: Archimedes Draft and Freeboard Verification",
+ "physics": "Single ice floe (cylinder/disc) floating in water; verify hydrostatic equilibrium via Archimedes' principle: draft = h * (1 - rho_ice/rho_water), freeboard = h * (rho_ice/rho_water) for a flat-bottom disc of thickness h.",
+ "params": {
+  "dt": null,
+  "radius": 0.5,
+  "gravity": [
+   0.0,
+   0.0,
+   -9.81
+  ],
+  "thickness": 1.0,
+  "dimensions": 3,
+  "floe_shape": "cylinder",
+  "density_ice": 917.0,
+  "density_water": 1025.0,
+  "buoyancy_model": "hydrostatic (Archimedes)",
+  "initial_position": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "initial_velocity": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "integration_steps": 10000
+ },
+ "ref": [
+  {
+   "unit": "m",
+   "value": 0.8946,
+   "source": "Archimedes principle: draft = h * rho_ice / rho_water = 1.0 * 917/1025",
+   "locator": "Analytic derivation, rho_ice=917 kg/m3, rho_water=1025 kg/m3",
+   "quantity": "draft_analytic"
+  },
+  {
+   "unit": "m",
+   "value": 0.1054,
+   "source": "Archimedes principle: freeboard = h - draft = 1.0 - 917/1025",
+   "locator": "Analytic derivation, rho_ice=917 kg/m3, rho_water=1025 kg/m3",
+   "quantity": "freeboard_analytic"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.8946,
+   "source": "Standard sea ice density / seawater density",
+   "locator": "Timco & Weeks 2010, Cold Regions Science and Technology 65:132-140",
+   "quantity": "density_ratio"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_and_freeboard"
+ },
+ "suggested_command": "python -m tensordem.floe_buoyancy --shape=cylinder --radius=0.5 --thickness=1.0 --rho-ice=917 --rho-water=1025 --dimensions=3 --output=benchmarks/proposals/artifacts/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/results.json",
+ "compute_estimate": "~5 min CPU (4 cores)",
+ "ref_verification": {
+  "date": "2026-12-12",
+  "method": "independent recomputation from first principles (Archimedes, flat disc / vertical cylinder: waterplane is a full circle of radius R at every draft, so draft = (rho_ice/rho_water)*h exactly, independent of R)",
+  "checked": {
+   "draft_analytic": {
+    "spec_value": 0.8946,
+    "recomputed": 0.8946341463414634,
+    "rel_diff": 3.81679389313722e-05,
+    "status": "OK (spec value is the 4-d.p. rounding of the exact value)"
+   },
+   "freeboard_analytic": {
+    "spec_value": 0.1054,
+    "recomputed": 0.10536585365853657,
+    "rel_diff": 0.0003240740740741798,
+    "status": "OK (spec value is the 4-d.p. rounding of the exact value)"
+   },
+   "density_ratio": {
+    "spec_value": 0.8946,
+    "recomputed": 0.8946341463414634,
+    "rel_diff": 3.81679389313722e-05,
+    "status": "OK (917/1025; standard sea-ice/seawater densities per Timco & Weeks 2010)"
+   }
+  },
+  "note": "The spec 'physics' sentence has draft and freeboard swapped (it writes draft = h*(1-rho_i/rho_w)); the ref values are the correct Archimedes values and are used as the gate. No ref value was changed."
+ }
+}
