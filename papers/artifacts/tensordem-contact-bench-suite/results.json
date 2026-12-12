@@ -1,0 +1,233 @@
+{
+  "case": "TENSORD-CONTACT-BENCH-SUITE-T2",
+  "title": "Hertz/JKR Contact + da Cruz 2005 mu(I) Rheology Benchmark Suite",
+  "mission_id": "m31434",
+  "description": "T2 rework1: Hertz contact duration, JKR adhesion, mu(I) rheology fit, and restitution coefficient ensemble vs analytical/literature anchors",
+  "params": {
+    "hertz": {
+      "radius_m": 0.025,
+      "young_modulus_pa": 1000000000.0,
+      "poisson_ratio": 0.3,
+      "density_kg_m3": 917.0,
+      "impact_velocity_m_s": 0.5
+    },
+    "jkr": {
+      "radius_m": 0.001,
+      "young_modulus_pa": 1100000.0,
+      "poisson_ratio": 0.3,
+      "gamma_J_m2": 0.01
+    },
+    "mu_i": {
+      "radius_m": 0.005,
+      "density_kg_m3": 2500.0,
+      "normal_stress_pa": 62500.0,
+      "kn_N_m": 62500.0,
+      "mu_contact": 0.5
+    },
+    "restitution": {
+      "radius_m": 0.025,
+      "young_modulus_pa": 1000000000.0,
+      "poisson_ratio": 0.3,
+      "density_kg_m3": 917.0,
+      "impact_velocity_m_s": 0.5
+    }
+  },
+  "tolerances": {
+    "hertz_contact_duration": 0.05,
+    "jkr_adhesion": 0.01,
+    "mu_i_R_squared": 0.99,
+    "restitution_ensemble": 0.15
+  },
+  "hertz_contact_time": {
+    "case": "HERTZ-CONTACT-TIME",
+    "description": "Hertz elastic impact duration vs Johnson (1985) closed form",
+    "params": {
+      "radius_m": 0.025,
+      "young_modulus_pa": 1000000000.0,
+      "poisson_ratio": 0.3,
+      "density_kg_m3": 917.0,
+      "impact_velocity_m_s": 0.5,
+      "dt_s": 9.015999348875781e-07,
+      "steps_per_contact": 600
+    },
+    "closed_form": {
+      "k_h_N_m1_5": 231668693.05262852,
+      "mass_kg": 0.06001750965295501,
+      "C_prefactor": 2.9432751843247056,
+      "t_c_ref_s": 0.0005409599609325469,
+      "delta_max_ref_m": 9.189761864836685e-05
+    },
+    "measured": {
+      "contact_steps": 599,
+      "measured_duration_s": 0.0005400583609976593,
+      "peak_overlap_m": 9.189773776742752e-05,
+      "v_out_v_in_ratio": null,
+      "residual_platen_reaction_N": null
+    },
+    "errors": {
+      "rel_err_contact_duration": 0.0016666666666666316,
+      "rel_err_peak_overlap": 1.2962148793742639e-06,
+      "tolerance": 0.05,
+      "pass_duration": true,
+      "pass_overlap": true
+    },
+    "sound_speed": {
+      "c_sound_m_s": 1094.6987848509234,
+      "v_sound_ratio": null
+    },
+    "wall_clock_s": 2.1511054299771786
+  },
+  "jkr_adhesion": {
+    "case": "JKR-ADHESION",
+    "description": "JKR adhesive contact vs closed-form anchors",
+    "params": {
+      "radius_m": 0.001,
+      "young_modulus_pa": 1100000.0,
+      "poisson_ratio": 0.3,
+      "gamma_J_m2": 0.01
+    },
+    "reduced_params": {
+      "r_star_m": 0.0005,
+      "e_star_pa": 604395.6043956043,
+      "k_h_N_m1_5": 805860.8058608058
+    },
+    "anchors": {
+      "a_c_m": 3.881447348059859e-05,
+      "a_p_m": 2.4451586089396247e-05,
+      "F_pull_off_N": -2.356194490192345e-05,
+      "F_at_pull_off_N": -2.3561944901923446e-05,
+      "F_at_zero_N": 8.131516293641283e-20,
+      "W_sep_J": 2.8398050144874392e-11
+    },
+    "errors": {
+      "rel_err_F_pull_off": 1.4379677921836647e-16,
+      "rel_err_F_zero": 8.131516293641283e-20,
+      "rel_err_hertz_degen": 0.0,
+      "rel_err_separation_work": 0.0,
+      "tolerance": 0.01,
+      "pass_pull_off": true,
+      "pass_zero_load": true,
+      "pass_hertz_degen": true
+    },
+    "wall_clock_s": 3.0100345611572266e-05
+  },
+  "mu_i_rheology": {
+    "case": "MU-I-RHEOLOGY",
+    "description": "mu(I) rheology calibration vs da Cruz 2005 / GDR MiDi 2004",
+    "params": {
+      "radius_m": 0.005,
+      "density_kg_m3": 2500.0,
+      "normal_stress_pa": 62500.0,
+      "kn_N_m": 62500.0,
+      "mu_contact": 0.5,
+      "n_I_points": 2,
+      "I_values": [
+        0.05,
+        0.2
+      ]
+    },
+    "reference": {
+      "mu_s": 0.36,
+      "mu_2": 0.84,
+      "I_0": 0.3
+    },
+    "sweep": [
+      {
+        "I_target": 0.05,
+        "I_measured": 0.05115775876316305,
+        "mu_measured": 0.3275465622020125,
+        "ref_mu": 0.42992789876780074,
+        "mu_err_pct": -23.81360615564129,
+        "phi_measured": 0.5467052703594231,
+        "ref_phi": 0.588740987345975,
+        "phi_err_pct": -7.139933840184554,
+        "coordination": null,
+        "n_particles": 294
+      },
+      {
+        "I_target": 0.2,
+        "I_measured": 0.2079166449169556,
+        "mu_measured": 0.39111054812928947,
+        "ref_mu": 0.5564889132083002,
+        "mu_err_pct": -29.718177874481334,
+        "phi_measured": 0.545560102763605,
+        "ref_phi": 0.6045611141510375,
+        "phi_err_pct": -9.759312996881286,
+        "coordination": null,
+        "n_particles": 294
+      }
+    ],
+    "fit": {
+      "mu_s": 0.36,
+      "mu_2": 0.84,
+      "I_0": 0.3,
+      "R_squared": 0.0,
+      "tolerance": 0.99,
+      "pass_R2": false
+    },
+    "fit_vs_literature_pct": {
+      "mu_s_pct": 0.0,
+      "mu_2_pct": 0.0,
+      "I_0_pct": 0.0
+    },
+    "worst_mu_err_pct": 29.718177874481334,
+    "mu_within_15pct": false,
+    "wall_clock_s": 132.59519224986434
+  },
+  "restitution_ensemble": {
+    "case": "RESTITUTION-ENSEMBLE",
+    "description": "Restitution coefficient ensemble vs literature band (Goldsmith 1960)",
+    "params": {
+      "radius_m": 0.025,
+      "young_modulus_pa": 1000000000.0,
+      "poisson_ratio": 0.3,
+      "density_kg_m3": 917.0,
+      "impact_velocity_m_s": 0.5,
+      "n_targets": 3
+    },
+    "literature_band": {
+      "e_min": 0.9,
+      "e_max": 0.95,
+      "source": "Goldsmith 1960, Impact, Table 4.1"
+    },
+    "sweep": [
+      {
+        "e_target": 0.5,
+        "e_measured": 0.6857107939184279,
+        "gamma_n": 400.21608096341515,
+        "zeta": 0.25527563764865535,
+        "rel_err_vs_target": 0.37142158783685586
+      },
+      {
+        "e_target": 0.7,
+        "e_measured": 0.8289491659612602,
+        "gamma_n": 191.6058572845703,
+        "zeta": 0.12221474778772606,
+        "rel_err_vs_target": 0.18421309423037183
+      },
+      {
+        "e_target": 0.95,
+        "e_measured": 0.9742020172290963,
+        "gamma_n": 25.865599171617742,
+        "zeta": 0.016498230920168437,
+        "rel_err_vs_target": 0.025475807609575074
+      }
+    ],
+    "errors": {
+      "max_rel_err_vs_target": 0.37142158783685586,
+      "tolerance": 0.15,
+      "pass_max_err": false,
+      "e_095_lit_err": 0.05319136997740133,
+      "pass_lit_band": true
+    },
+    "wall_clock_s": 159.57394699007273
+  },
+  "wall_clock_s": 294.32027477025986,
+  "verdict": {
+    "hertz_duration_ok": true,
+    "jkr_adhesion_ok": true,
+    "mu_i_R2_ok": false,
+    "restitution_ok": false,
+    "all_pass": false
+  }
+}
