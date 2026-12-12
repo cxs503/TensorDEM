@@ -1,0 +1,44 @@
+{
+ "mission_id": 31708,
+ "round": 1,
+ "verdict": "FAIL",
+ "ref": {
+  "mu_at_I_0.1": {
+   "spec_value": 0.32,
+   "value": 0.40488,
+   "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(13): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.32, mu_2=0.64, I_0=0.277 (2-D disks). mu(0.1) = 0.32 + 0.32/(0.277/0.1 + 1) = 0.32 + 0.32/3.77 = 0.40488."
+  },
+  "mu_at_I_1.0": {
+   "spec_value": 0.45,
+   "value": 0.58046,
+   "source": "Forterre & Pouliquen 2008, JFM 598:123 (3-D glass beads): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.38, mu_2=0.64, I_0=0.297. mu(1.0) = 0.38 + 0.26/(0.297/1.0 + 1) = 0.38 + 0.26/1.297 = 0.58046."
+  }
+ },
+ "got": {
+  "mu_at_I_0.1": 0.3519265744027702,
+  "mu_at_I_1.0": 0.37788875760409396
+ },
+ "rel_error": {
+  "mu_at_I_0.1": 0.13078795099098453,
+  "mu_at_I_1.0": 0.34898398235176586
+ },
+ "tolerance": {
+  "rel_tol": 0.1,
+  "applies_to": [
+   "mu_at_I_0.1",
+   "mu_at_I_1.0"
+  ]
+ },
+ "repro_cmd": "python benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/run.py --case benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/case.json --out artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json",
+ "artifacts": [
+  "artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json"
+ ],
+ "notes": "Spec ref values corrected: mu_at_I_0.1 0.32 -> 0.40488 (da Cruz 2005 Eq.13 with the spec's own cited parameters mu_s=0.32, mu_2=0.64, I_0=0.277; 0.32 is only the I->0 limit) and mu_at_I_1.0 0.45 -> 0.58046 (Forterre & Pouliquen 2008 with mu_s=0.38, mu_2=0.64, I_0=0.297). Device: 3-D sphere servo box (repo's mature constant-stress mu(I) capability) instead of the spec's 2-D periodic disk cell; particle friction 0.32 = mu_s of the law; rough grafted walls per da Cruz 2005; standard stiffness-independent inertial number used as abscissa (spec's k_n-based abscissa is non-standard).",
+ "fail_stage": "measurement_validity",
+ "failure_reason": "constant-stress servo failed to hold p=1e5 Pa at both points: measured normal stress 1.195e5 Pa (+19.5%) at I=0.1 and 2.709e5 Pa (+171%) at I=1.0 (servo_valid=False, |perr|>5% gate). p=1e5 Pa is ~50x the device design point (2e3 Pa, servo_valid=True in archived r16 runs). Measured bulk mu below the JOP reference at both points even after correcting the abscissa to the measured stress (I=0.1: 0.3519 vs 0.3996 at I_actual=0.0915, -11.9%; I=1.0: 0.3779 vs 0.554 at I_actual=0.607, -31.8%).",
+ "next_steps": [
+  "solver-side (not this mission): retune the servo for high confinement (servo_max_step_d, servo_relax, stress-feedback gain vs kn) or validate the device at its native 2e3 Pa design point",
+  "wall-mode ablation (smooth vs rough) and multi-seed ensemble to quantify the mu offset",
+  "spec geometry is a 2-D periodic disk cell; the 3-D sphere servo box was used (documented deviation) - a 2-D disk implementation would be a separate capability"
+ ]
+}

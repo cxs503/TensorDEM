@@ -1,0 +1,61 @@
+{
+  "code": "CASE-DEM-SHEAR-MUIDI-QUICK",
+  "title": "Plane Shear mu(I) Quick: 2-D Disk Bulk Friction vs da Cruz Linear Law",
+  "mission_id": 31726,
+  "round": 2,
+  "physics": "A plane shear cell of frictional particles is sheared at constant normal stress; the bulk friction coefficient mu = tau/p vs inertial number I is measured and compared against the da Cruz et al. (2005) / Forterre & Pouliquen (2008) mu(I) law.",
+  "spec_params": {
+    "measure": "mu_bulk = tau / p, I = d * gamma_dot / sqrt(p / k_n)  [NOTE: spec abscissa uses k_n; non-standard. Device uses the standard I = d*gamma_dot*sqrt(rho_p/p) (stiffness-independent), see notes.ref_correction]",
+    "geometry": "2-D periodic shear cell",
+    "contact_law": "linear spring-dashpot",
+    "n_particles": 2000,
+    "normal_stress": 100000.0,
+    "particle_type": "disks",
+    "shear_rate_range": [0.1, 1.0, 5.0, 10.0]
+  },
+  "ref": [
+    {
+      "quantity": "mu_at_I_0.1",
+      "unit": "dimensionless",
+      "spec_value": 0.32,
+      "value": 0.40488,
+      "I": 0.1,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(13): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.32, mu_2=0.64, I_0=0.277 (2-D disks). mu(0.1) = 0.32 + 0.32/(0.277/0.1 + 1) = 0.32 + 0.32/3.77 = 0.40488.",
+      "locator": "da Cruz et al. 2005, Fig. 4"
+    },
+    {
+      "quantity": "mu_at_I_1.0",
+      "unit": "dimensionless",
+      "spec_value": 0.45,
+      "value": 0.58046,
+      "I": 1.0,
+      "source": "Forterre & Pouliquen 2008, JFM 598:123 (3-D glass beads): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.38, mu_2=0.64, I_0=0.297. mu(1.0) = 0.38 + 0.26/(0.297/1.0 + 1) = 0.38 + 0.26/1.297 = 0.58046.",
+      "locator": "Forterre & Pouliquen 2008, JFM 598, 123"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "applies_to": ["mu_at_I_0.1", "mu_at_I_1.0"]
+  },
+  "device": {
+    "module": "benchmarks/plane_shear_mu_i/plane_shear_2d.py",
+    "case_class": "PlaneShear2DCase",
+    "simulator": "simulate",
+    "mapping_notes": [
+      "Round-2 fix: switched from the 3-D sphere servo box (round 1, m31708, documented deviation) to the repo's mature 2-D rough-wall disk cell (plane_shear_2d.py), which matches the spec's geometry ('2-D periodic shear cell', 'particle_type: disks'). The 2-D cell is the device the da Cruz et al. (2005) law was measured on.",
+      "Round-1 failure root cause: the 3-D constant-stress servo's max platen velocity (servo_max_step_d * d / (servo_stride * dt) ~ 0.08 m/s) is far below the bed dilation rate at the spec's 1e5 Pa confinement, so the wall pressure drifted +19.5 % / +171 % at I = 0.1 / 1.0 and the point was not a constant-stress measurement.",
+      "2-D servo validity at 1e5 Pa: the cell is seeded with a disordered (RSA) packing (init_mode='random') at a dense seed fraction (phi_gap ~ 0.70), so the free disks reach both wall-grain surfaces and the constant-stress servo has a non-zero force to act on. The default lattice seed leaves a gap between the top wall and the topmost free disk, so the servo sees zero wall force and cannot compress the cell (regression test: tests/test_case_dem_shear_muidi_quick_2d_servo.py).",
+      "Particle friction mu_p = 0.4 (da Cruz 2005 disk friction), rough grain-glued walls (da Cruz 2005 wall treatment to suppress wall slip).",
+      "n_particles = 2000 per spec; initial gap set from the particle count at phi_seed = 0.70 (gap = n*pi*r^2/(width*phi_seed) + 2r).",
+      "normal_stress = 1e5 Pa per spec; kn = 1e5 N/m so the mean contact overlap at p=1e5 is ~0.4% of the diameter (linear-spring validity).",
+      "shear abscissa: device standard I = d*gamma_dot*sqrt(rho_p/p) (stiffness-independent); the spec's k_n-based abscissa is non-standard and not used."
+    ]
+  },
+  "predeclared": {
+    "pass_rule": "PASS iff rel_error <= 0.1 for BOTH mu_at_I_0.1 and mu_at_I_1.0, where rel_error = |got - ref| / |ref| and got = mean of the measurement-window bulk mu (mu_bulk = tau/p).",
+    "steady_state": "measurement window (strain 0.5 to 1.5); servo_valid must be true (|p_wall/P - 1| <= 0.05) for the point to count.",
+    "stopping_rule": "no re-tuning of parameters after seeing results; if a point fails the tolerance, report honest FAIL with failure mode."
+  },
+  "suggested_command": "python benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/run.py --case benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/case.json --out artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json",
+  "compute_estimate": "~6-15 min CPU (2000 disks, 2 I-points, compaction 30 * d/sqrt(P/rho) + shear 1.5 strain each at dt~7e-6 s)"
+}
