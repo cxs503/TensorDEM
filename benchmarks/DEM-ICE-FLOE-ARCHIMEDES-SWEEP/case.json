@@ -1,0 +1,59 @@
+{
+ "code": "DEM-ICE-FLOE-ARCHIMEDES-SWEEP",
+ "title": "Floating Ice Floe: Archimedes Draft + Heave-Period Scaling vs Density-Ratio Ladder (0.7-0.95)",
+ "physics": "A floating circular-disk ice floe (R=1 m, t=0.2 m) is settled at four ice/water density ratios [0.7, 0.8, 0.9, 0.95]; the settled draft must equal the Archimedes value d = (rho_i/rho_w)*t at every ratio (linear scaling), and the free-decay heave period must match the waterplane-stiffness period T = 2*pi*sqrt(rho_i*t/(rho_w*g)) which scales as sqrt(rho_i/rho_w) -- a multi-point 'stricter comparison' of the H1-BROKEN-ICE-DEM buoyancy anchor.",
+ "params": {
+  "gates": [
+   "G1 draft within 5% of Archimedes at each ratio (H1 registry tolerance)",
+   "G2 heave period within 10% of the waterplane-stiffness period at each ratio (DRAFT-INVARIANCE G4 tolerance)",
+   "G3 the draft-vs-ratio curve must be linear (slope = t, R^2 > 0.99)"
+  ],
+  "module": "tensordem.floe_buoyancy (RigidHeaveFloe, analytic_heave_period)",
+  "draft_ref_m": [
+   0.14,
+   0.16,
+   0.18,
+   0.19
+  ],
+  "gravity_m_s2": 9.81,
+  "floe_radius_R_m": 1.0,
+  "floe_thickness_t_m": 0.2,
+  "heave_period_ref_s": [
+   0.750601,
+   0.802427,
+   0.851102,
+   0.874424
+  ],
+  "density_water_kg_m3": 1000.0,
+  "density_ratio_ladder": [
+   0.7,
+   0.8,
+   0.9,
+   0.95
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless (fraction of thickness)",
+   "value": 0.9,
+   "source": "Archimedes: V_sub/V = rho_i/rho_w, so the settled draft d = (rho_i/rho_w)*t at every density ratio (shape-independent, linear in rho_i/rho_w). The H1-BROKEN-ICE-DEM anchor registers density ratio 0.9 with draft/freeboard 0.9/0.1; this case extends the anchor to a 4-point ladder.",
+   "locator": "tensor_benchmark_cases#9 (anchor_slug=H1-BROKEN-ICE-DEM); benchmarks/DEM-ICE-FLOE-BUOYANCY/case.json (draft_fraction 0.9)",
+   "quantity": "draft_fraction"
+  },
+  {
+   "unit": "s",
+   "value": 0.851102,
+   "source": "Linear waterplane-stiffness heave period: T = 2*pi*sqrt(m/(rho_w*g*A_wp)) with m = rho_i*pi*R^2*t and A_wp = pi*R^2, giving T = 2*pi*sqrt(rho_i*t/(rho_w*g)) = 2*pi*sqrt(0.9*0.2/9.81) = 0.8511 s at ratio 0.9 (and 0.7506/0.8024/0.8744 s at 0.7/0.8/0.95). Standard result; the repo's floe_buoyancy.analytic_heave_period implements it.",
+   "locator": "src/tensordem/floe_buoyancy.py::analytic_heave_period (line 131); values recomputed 2026-12-11",
+   "quantity": "heave_period_s"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_fraction",
+  "primary_gate": "PASS iff the settled draft at every density-ratio point is within 5% of the Archimedes value (H1 registry tolerance).",
+  "secondary_gate": "heave period within 10% of the waterplane-stiffness period at every point (DRAFT-INVARIANCE G4 tolerance); the draft-vs-ratio linearity (slope = t, R^2 > 0.99) is reported as a stricter-comparison diagnostic."
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/run.py --out artifacts/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/results.json",
+ "compute_estimate": "~5 min CPU (4 density-ratio x (static settle + free-decay heave) runs, ~1e4 steps each; local run)"
+}

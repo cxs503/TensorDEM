@@ -142,6 +142,63 @@ def analytic_damping_ratio(wet_drag_coeff: float, f_sub: float, mass: float,
 
 
 # ---------------------------------------------------------------------------
+# Flat-disk (vertical-cylinder) anchors -- the geometry of the
+# DEM-ICE-FLOE-ARCHIMEDES-SWEEP benchmark: a flat circular ice floe of
+# radius R and thickness t with its axis vertical.  The 2-D circular-disk
+# model above is a *horizontal* cylinder (a circle of radius R in the
+# vertical plane, extruded by t); the flat disk is a different body whose
+# waterplane is a full circle of radius R at every draft, so its settled
+# draft and heave stiffness are shape-simple and exactly linear in the
+# density ratio.
+# ---------------------------------------------------------------------------
+
+def flat_disk_draft(rho_ice: float, rho_water: float, thickness: float) -> float:
+    """Settled draft of a flat circular disk (vertical cylinder) of
+    thickness ``t``:  ``d = (rho_ice / rho_water) * t``.
+
+    The waterplane is a full circle of radius R at every draft (as long as
+    the disk is partially submerged), so Archimedes gives a draft that is
+    exactly linear in the density ratio and independent of R.
+    """
+    return (rho_ice / rho_water) * thickness
+
+
+def flat_disk_equilibrium_center_height(rho_ice: float, rho_water: float,
+                                        thickness: float) -> float:
+    """Centre height (relative to the water surface) of a floating flat disk.
+
+    The disk spans ``y in [y - t/2, y + t/2]``; the submerged depth is
+    ``d = t/2 - y`` (clamped to [0, t]).  Archimedes gives
+    ``y_eq = t/2 - d = t * (1/2 - rho_ice / rho_water)``.
+    """
+    return 0.5 * thickness - flat_disk_draft(rho_ice, rho_water, thickness)
+
+
+def flat_disk_heave_stiffness(rho_w: float, g: float, radius: float) -> float:
+    """Heave stiffness of a flat disk:  ``K = rho_w * g * pi * R^2``  [N/m].
+
+    The waterplane is a full circle of radius R at every draft, so the
+    stiffness is constant and independent of the draft (unlike the 2-D
+    circular-disk model, whose free-surface chord shrinks as the body sinks).
+    """
+    return rho_w * g * math.pi * radius ** 2
+
+
+def flat_disk_heave_period(rho_ice: float, rho_w: float, g: float,
+                           radius: float, thickness: float) -> float:
+    """Linearised heave period of a flat disk:
+    ``T = 2*pi*sqrt(rho_ice * t / (rho_w * g))``  [s].
+
+    With ``m = rho_ice * pi * R^2 * t`` and ``K = rho_w * g * pi * R^2`` the
+    radius cancels, leaving the standard waterplane-stiffness result.  No
+    added mass (see the module docstring for the model scope).
+    """
+    mass = rho_ice * math.pi * radius ** 2 * thickness
+    stiffness = flat_disk_heave_stiffness(rho_w, g, radius)
+    return 2.0 * math.pi * math.sqrt(mass / stiffness)
+
+
+# ---------------------------------------------------------------------------
 # Discrete floes (hex lattice) -- resolution-dependent anchors
 # ---------------------------------------------------------------------------
 
@@ -368,6 +425,78 @@ class RigidHeaveFloe:
         return traj
 
 
+class FlatDiskHeaveFloe:
+    """Rigid 1-DOF (vertical) heave integrator for a flat circular disk
+    (vertical cylinder) of radius ``radius`` and thickness ``thickness``.
+
+    Drives the *flat-disk* buoyancy force
+    ``F_b(y) = rho_w * g * pi * R^2 * clamp(t/2 - y, 0, t)`` so the anchors
+    are checked against the shipped dynamics, not a reimplementation.  This
+    is the geometry of the DEM-ICE-FLOE-ARCHIMEDES-SWEEP benchmark; the
+    :class:`RigidHeaveFloe` above is a horizontal cylinder (2-D circle
+    extruded by ``thickness``) and must not be used for a flat floe.
+
+    Model scope (deliberate): no free-surface deformation, no added mass,
+    no rotation, no horizontal drift.
+    """
+
+    def __init__(self, radius: float, thickness: float, density_ice: float,
+                 cfg: WetCouplingConfig, dt: float,
+                 y0: float | None = None) -> None:
+        self.radius = float(radius)
+        self.thickness = float(thickness)
+        self.density_ice = float(density_ice)
+        self.cfg = cfg
+        self.dt = float(dt)
+        self.mass = self.density_ice * math.pi * self.radius ** 2 * self.thickness
+        self.water_level = float(cfg.water_level)
+        self.y = float(self.water_level if y0 is None else y0)
+        self.v = 0.0
+        self.trajectory = HeaveTrajectory()
+
+    # -- forces ---------------------------------------------------------
+    def _submerged_depth(self, y: float) -> float:
+        """Submerged depth of the flat disk at centre height ``y`` [m]."""
+        h = y - self.water_level
+        return min(max(0.5 * self.thickness - h, 0.0), self.thickness)
+
+    def buoyancy_force(self, y: float) -> float:
+        """Flat-disk buoyancy force [N] at centre height ``y``."""
+        d = self._submerged_depth(y)
+        return self.cfg.water_density * self.cfg.gravity * math.pi * self.radius ** 2 * d
+
+    def wet_drag_force(self, y: float, v: float) -> float:
+        """Linear wet drag on the flat disk (proportional to the submerged
+        fraction and the velocity)."""
+        f_sub = self._submerged_depth(y) / self.thickness
+        return -self.cfg.wet_drag_coeff * f_sub * v
+
+    def acceleration(self, y: float, v: float) -> float:
+        return (self.buoyancy_force(y) + self.wet_drag_force(y, v)) / self.mass - self.cfg.gravity
+
+    # -- time stepping --------------------------------------------------
+    def step(self) -> None:
+        dt = self.dt
+        y, v = self.y, self.v
+        a1 = self.acceleration(y, v)
+        v_half = v + 0.5 * a1 * dt
+        y_new = y + v_half * dt
+        a2 = self.acceleration(y_new, v_half)
+        v_new = v_half + 0.5 * a2 * dt
+        self.y, self.v = y_new, v_new
+
+    def run(self, n_steps: int, record_every: int = 1,
+            record_energy: bool = False) -> HeaveTrajectory:
+        traj = self.trajectory
+        for k in range(n_steps):
+            self.step()
+            if record_every and k % record_every == 0:
+                traj.t.append((k + 1) * self.dt)
+                traj.y.append(self.y)
+                traj.v.append(self.v)
+        return traj
+
+
 # ---------------------------------------------------------------------------
 # Signal analysis helpers
 # ---------------------------------------------------------------------------
@@ -419,6 +548,11 @@ def log_decrement_damping_ratio(t: Sequence[float], y: Sequence[float],
 
 
 __all__ = [
+    "FlatDiskHeaveFloe",
+    "flat_disk_draft",
+    "flat_disk_equilibrium_center_height",
+    "flat_disk_heave_period",
+    "flat_disk_heave_stiffness",
     "HeaveTrajectory",
     "RigidHeaveFloe",
     "analytic_damping_ratio",
