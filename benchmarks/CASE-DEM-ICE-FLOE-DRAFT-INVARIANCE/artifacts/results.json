@@ -12,7 +12,7 @@
   "total_height_m": 0.5,
   "rel_tol": 0.05,
   "device": "tensordem.floe_rigid6dof (FloeWorld + floe_buoyancy)",
-  "run_time_s": 37.37
+  "run_time_s": 43.36
  },
  "rows": [
   {
