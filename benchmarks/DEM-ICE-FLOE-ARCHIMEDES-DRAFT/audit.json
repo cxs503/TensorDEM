@@ -1,0 +1,21 @@
+{
+  "mission_id": 31829,
+  "verdict": "PASS",
+  "rerun_got": {
+    "draft_analytic_m": 0.8946341453014607,
+    "freeboard_analytic_m": 0.10536585469853932,
+    "density_ratio": 0.8946341453014607
+  },
+  "rel_error": {
+    "draft_analytic": 1.1624894431296358e-09,
+    "freeboard_analytic": 9.870396475461817e-09,
+    "density_ratio": 1.1624894431296358e-09
+  },
+  "ref_check": "References computed from first principles (Archimedes) in run.py: draft = t * (rho_ice/rho_water). No hardcoding. Source: Timco & Weeks 2010 (density ratio).",
+  "tamper_check": "No tampering detected. run.py calculates ref values dynamically. Tolerances unchanged (0.05). Results match previous run (m31811) within float precision.",
+  "evidence": [
+    "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/results.json",
+    "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/fig_settling.png",
+    "benchmarks/DEM-ICE-FLOE-ARCHIMEDES-DRAFT/artifacts/fig_convergence.png"
+  ]
+}
