@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE (R1): Archimedes draft + shape/orientation
+"""CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE (R3): Archimedes draft + shape/orientation
 invariance for 3-D rigid ice floes (cube / cylinder / sphere).
 
 One-click reproduction (from the worktree root):
@@ -253,7 +253,7 @@ def main() -> int:
 
     shapes = ["cube", "cylinder", "sphere"]
     results = {"meta": {
-        "case": SPEC["code"], "mission_id": "m31743", "round": 1,
+        "case": SPEC["code"], "mission_id": "m31797", "round": 3,
         "density_ice_kg_m3": RHO_ICE, "density_water_kg_m3": RHO_WATER,
         "density_ratio": RATIO, "density_ratio_ref": RATIO_REF,
         "gravity_m_s2": GRAVITY, "water_depth_m": WATER_DEPTH,
@@ -321,7 +321,7 @@ def main() -> int:
 
     # ---- verdict.json (committed deliverable in the benchmark directory) --
     verdict_doc = {
-        "mission_id": "m31743", "round": 1, "verdict": verdict,
+        "mission_id": "m31797", "round": 3, "verdict": verdict,
         "ref": {"draft_fraction": RATIO_REF, "freeboard_fraction": 1.0 - RATIO_REF},
         "got": {
             "draft_fraction": mean_f,
@@ -351,7 +351,7 @@ def main() -> int:
             "tests/test_case_dem_ice_floe_draft_invariance.py",
         ],
         "notes": (
-            "R1 (mission m31743; re-verification of the m31709 case -- the m31730 relay ended no_progress without a finish call, so this round re-ran the case, added the regression test tests/test_case_dem_ice_floe_draft_invariance.py, and re-stamped the verdict). Reference verified: 0.878 = 900/1025 is the "
+            "R3 (mission m31797; verification round on the benchmark line -- the R1/R2 solver-fix rounds (m31743/m31779) matured the case and the regression test; this round re-ran the case on the merged worktree and re-stamped the verdict). Reference verified: 0.878 = 900/1025 is the "
             "Archimedes submerged-volume fraction rho_i/rho_w (independent of "
             "shape and orientation); 0.122 = 1 - 0.878. Measure-definition "
             "correction: the spec's depth-based draft_fraction = "

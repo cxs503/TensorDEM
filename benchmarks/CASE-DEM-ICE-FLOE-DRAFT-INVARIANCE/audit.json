@@ -1,0 +1,71 @@
+{
+ "mission_id": "m31803",
+ "case": "CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE",
+ "round": 3,
+ "role": "independent re-audit (R3 re-verification of m31797's PASS)",
+ "verdict": "PASS",
+ "rerun": {
+  "cmd": "PYTHONPATH=src python benchmarks/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out artifacts/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE",
+  "config_changed": false,
+  "deterministic_vs_committed": "bit-identical except meta.run_time_s (29.02 -> 29.86)",
+  "n_shape_orientation": 12
+ },
+ "rerun_got": {
+  "draft_fraction": 0.8780487804878051,
+  "freeboard_fraction": 0.12195121951219508,
+  "per_shape_f_sub_static": {
+   "cube": [
+    0.8780487804878049,
+    0.8780487804878049,
+    0.8780487804878051,
+    0.8780487804878051
+   ],
+   "cylinder": [
+    0.878048780487805,
+    0.8780487804878049,
+    0.878048780487805,
+    0.878048780487805
+   ],
+   "sphere": [
+    0.8780487804878047,
+    0.8780487804878048,
+    0.878048780487805,
+    0.8780487804878048
+   ]
+  },
+  "f_sub_dynamic": {
+   "cube": 0.8780402971141688,
+   "cylinder": 0.8779706963316223,
+   "sphere": 0.8772696814211794
+  },
+  "max_residual_dynamic": 0.00088730727032347
+ },
+ "rel_error": {
+  "draft_fraction": 5.555864214703888e-05,
+  "freeboard_fraction": 0.00039984006397475187,
+  "vs_exact_ratio_36_over_41": 2.528841333868412e-16
+ },
+ "gates_recomputed": {
+  "G1_f_sub_within_5pct": true,
+  "G2_orientation_spread_le_1pct": true,
+  "G3_dynamic_settle_residual_lt_1e-3": true,
+  "G4_freeboard_within_5pct": true
+ },
+ "ref_check": "ref 0.878 = 900/1025 = 36/41 = 0.8780487804878049 (exact fraction, arithmetic verified independently); freeboard 0.122 = 1 - 0.878. Independent in-repo source: docs/H1_BROKEN_ICE_DEM_ROUND2.md L83 pins '900/1025 = 0.87805, measured <5%' as the anti-tuning control of the H1-BROKEN-ICE-DEM spec, enforced by tests/test_h1_broken_ice_dem.py::test_buoyancy_equilibrium_second_density (ref == 900/SEA_WATER_DENSITY to 1e-12). Archimedes principle (standard hydrostatics): uniform-density body floats with V_sub/V = rho_i/rho_w, independent of shape and orientation. Sources agree; no discrepancy.",
+ "analytic_cross_check": {
+  "upright_prism_f_sub_equals_exact_ratio": true,
+  "sphere_depth_fraction_analytic_true_sphere": 0.781903,
+  "sphere_depth_fraction_solver_icosphere": 0.7795861370936223,
+  "sphere_depth_deviation_rel": 0.0029625463241514977,
+  "note": "depth-based draft is a diagnostic only (not a gate). The icosphere mesh (flat facets, V_mesh < V_sphere) shifts the depth fraction by ~0.3% vs the true-sphere cap solution; the gated quantity f_sub = V_sub/V_total equals 36/41 to <1e-9 for every shape x orientation."
+ },
+ "tamper_check": "git diff f2572a91..HEAD (m31797's contribution on top of the pre-merge main): run.py and verdict.json changed ONLY mission_id/round/notes re-stamps (2 lines each); new files are artifacts (results.json, 2 figures), docs/m31797 report and post_report script. No change to ref values, tolerance (rel_tol 0.05), measure definition, gate logic, or the regression test. Solver core src/tensordem/floe_rigid6dof.py untouched since m5404 (2026-11-07, pre-dates this case's R1 m31743); tests/test_case_dem_ice_floe_draft_invariance.py created in m31743 and unchanged since. No hard-coded got: run.py computes all numbers from the solver at run time, and the fresh re-run reproduced the committed numbers bit-for-bit (deterministic). Verdict: no tampering found.",
+ "evidence": [
+  "artifacts/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE/results.json (fresh re-run, m31803)",
+  "benchmarks/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE/verdict.json (case deliverable, re-stamped by repro run)",
+  "git diff f2572a91..HEAD --stat (tamper surface: re-stamps only)",
+  "docs/H1_BROKEN_ICE_DEM_ROUND2.md L83 (independent ref source)",
+  "tests/test_h1_broken_ice_dem.py::test_buoyancy_equilibrium_second_density",
+  "tests/test_case_dem_ice_floe_draft_invariance.py (regression, 4 tests)"
+ ]
+}
