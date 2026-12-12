@@ -1,0 +1,57 @@
+{
+ "code": "CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE",
+ "title": "Floating Ice Floe: Archimedes Draft + Shape/Orientation Invariance",
+ "physics": "Uniform-density ice floes of different shapes (cube, cylinder, sphere) and orientations float in water; the draft fraction must equal the density ratio (rho_floe / rho_water) regardless of shape or orientation, validating the hydrostatic buoyancy implementation.",
+ "params": {
+  "gravity": 9.81,
+  "measure": "draft_fraction = (submerged volume fraction) = V_sub / V_total = rho_floe / rho_water (Archimedes invariant). The spec's depth-based formula draft_fraction = (total_height - freeboard)/total_height equals the volume fraction only for prismatic bodies (cube, vertical cylinder); for a sphere it is a spherical-cap geometry (0.780 at rho_i/rho_w = 0.878) and is reported as a diagnostic. See verdict.notes.",
+  "floe_types": [
+   "cube",
+   "cylinder",
+   "sphere"
+  ],
+  "water_depth": 1.0,
+  "density_floe": 900.0,
+  "density_ratio": 0.878,
+  "density_water": 1025.0,
+  "floe_dimensions_m": {
+   "cube": {"side": 0.5},
+   "cylinder": {"radius": 0.25, "height": 0.5},
+   "sphere": {"radius": 0.25}
+  },
+  "orientations_deg": [0, 15, 30, 45],
+  "settle": {
+   "dt_s": 0.002,
+   "t_settle_s": 10.0,
+   "n_steps": 5000,
+   "initial_offset_m": 0.05,
+   "linear_heave_damping": 2822.0,
+   "rotational_damping": 50.0,
+   "convergence_gate": "|F_net| / (m g) < 1e-3 at the settled state"
+  }
+ },
+ "ref": [
+  {
+   "unit": "fraction",
+   "value": 0.878,
+   "source": "Archimedes principle: for uniform density, draft fraction = rho_floe / rho_water = 900/1025 = 0.878. Independent of shape or orientation.",
+   "locator": "Archimedes' principle (standard hydrostatics); H1-BROKEN-ICE-DEM spec",
+   "quantity": "draft_fraction"
+  },
+  {
+   "unit": "fraction",
+   "value": 0.122,
+   "source": "Freeboard = 1 - draft = 1 - 0.878 = 0.122.",
+   "locator": "Archimedes' principle",
+   "quantity": "freeboard_fraction"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_fraction",
+  "primary_gate": "PASS iff the settled submerged-volume fraction f_sub = V_sub/V_total is within 5% of rho_floe/rho_water = 0.878 for every shape and orientation (the Archimedes invariant the reference value pins).",
+  "secondary_gate": "orientation spread of f_sub over 3 shapes x 4 orientations <= 1% of the mean; freeboard_fraction = 1 - f_sub within 5% of 0.122; dynamic-settle residual |F_net|/(m g) < 1e-3."
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE/run.py --out artifacts/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE",
+ "compute_estimate": "~1 min CPU (3 shapes x 4 orientations: static equilibrium bisection + 10 s damped dynamic settle; local run)"
+}
