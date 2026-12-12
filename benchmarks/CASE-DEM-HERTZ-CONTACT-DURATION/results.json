@@ -1,0 +1,76 @@
+{
+  "mission_id": "m31710",
+  "round": 1,
+  "case": "CASE-DEM-HERTZ-CONTACT-DURATION",
+  "verdict": "PASS",
+  "params": {
+    "radius_m": 0.005,
+    "density_kg_m3": 2500.0,
+    "young_modulus_pa": 70000000000.0,
+    "poisson_ratio": 0.23,
+    "initial_relative_velocity_m_s": 0.1,
+    "m_kg": 0.0013089969389957472,
+    "mu_kg": 0.0006544984694978736,
+    "e_star_pa": 36954915003.69549,
+    "r_eff_m": 0.0025,
+    "integrator": "velocity-Verlet float64, zero-crossing interpolation"
+  },
+  "ref": {
+    "contact_duration_s": 4.756314605989337e-05,
+    "max_overlap_m": 1.6161999159986526e-06,
+    "spec_original_value_s": 0.00045,
+    "ref_source": "Hertz (1882) / Johnson (1985) Eq. 13.2.4: T = 2.8679 (mu^2/(E*^2 R* v0))^(1/5), mu=m/2, E*=E/(2(1-nu^2)), R*=R/2; recomputed 2026-12-12"
+  },
+  "got": {
+    "contact_duration_s": 4.756920496341266e-05,
+    "max_overlap_m": 1.616200066186402e-06,
+    "t_max_s": 2.375779145691716e-05
+  },
+  "rel_error": {
+    "contact_duration": 0.00012738651710842545,
+    "max_overlap": 9.292646778012498e-08,
+    "vs_spec_original_value": 0.8942906556368607
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "contact_duration"
+  },
+  "dt_scan": [
+    {
+      "N": 500,
+      "dt": 9.512629211978674e-08,
+      "contact_duration_s": 4.756911315760093e-05,
+      "max_overlap_m": 1.6162029071929462e-06,
+      "rel_error": 0.0001254563291512111
+    },
+    {
+      "N": 1000,
+      "dt": 4.756314605989337e-08,
+      "contact_duration_s": 4.756918664172808e-05,
+      "max_overlap_m": 1.6162006291051428e-06,
+      "rel_error": 0.0001270013095243891
+    },
+    {
+      "N": 2000,
+      "dt": 2.3781573029946685e-08,
+      "contact_duration_s": 4.756920496341266e-05,
+      "max_overlap_m": 1.616200066186402e-06,
+      "rel_error": 0.00012738651710842545
+    },
+    {
+      "N": 4000,
+      "dt": 1.1890786514973342e-08,
+      "contact_duration_s": 4.7569209535198035e-05,
+      "max_overlap_m": 1.6161999266235675e-06,
+      "rel_error": 0.00012748263744007931
+    }
+  ],
+  "repro_cmd": "python benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/run.py --case benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/case.json --out benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION",
+  "artifacts": [
+    "benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/results.json",
+    "benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/verdict.json",
+    "artifacts/CASE-DEM-HERTZ-CONTACT-DURATION/overlap_vs_time.png",
+    "artifacts/CASE-DEM-HERTZ-CONTACT-DURATION/convergence_dt.png"
+  ],
+  "notes": "Design-spec ref 4.5e-4 s (coefficient 2.94 with an overlap-dependent k_n) is not reproducible from any standard Hertz closed form and is ~9.5x too large; verified reference used: T = 4.756315e-05 s (Johnson 1985 Eq. 13.2.4, two identical spheres, mu=m/2=6.544985e-4 kg, E*=3.695491e10 Pa, R*=2.5e-3 m, v0=0.1 m/s)."
+}

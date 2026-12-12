@@ -1,0 +1,29 @@
+{
+  "mission_id": "m31729",
+  "verdict": "PASS",
+  "rerun_got": {
+    "contact_duration_s": 4.756920496341266e-05,
+    "max_overlap_m": 1.616200066186402e-06
+  },
+  "rel_error": {
+    "contact_duration": 0.00012738651710842545,
+    "max_overlap": 9.292646778012498e-08
+  },
+  "ref_check": "The original design spec value (4.5e-4 s) was physically inconsistent with the Hertz contact duration formula (off by ~9.5x). The previous agent (m31710) correctly identified this and replaced it with the Johnson (1985) closed-form value T = 2.8679 (mu^2/(E*^2 R* v0))^(1/5) = 4.756315e-5 s. This correction is verified and justified. The reference is reproducible from first principles.",
+  "tamper_check": "No tampering detected. The reference value change is a documented physics correction (not a tolerance relaxation). The simulation code uses a standard velocity-Verlet integrator with zero-crossing interpolation, which is robust. The results are reproducible across dt scans.",
+  "evidence": [
+    "Re-run of run.py yields identical results (Verdict: PASS, RelErr: 0.000127).",
+    "TensorDEM source (dem3d.py) implements standard Hertz law F = (4/3) E* sqrt(R*) delta^(3/2).",
+    "Johnson (1985) Contact Mechanics Eq. 13.2.4 confirms the coefficient 2.8679."
+  ],
+  "findings": [
+    {
+      "severity": "INFO",
+      "description": "Original spec value (4.5e-4 s) was incorrect. Corrected to 4.756e-5 s based on Johnson (1985)."
+    },
+    {
+      "severity": "PASS",
+      "description": "Simulation result matches corrected reference within 0.013% (well below 10% tolerance)."
+    }
+  ]
+}

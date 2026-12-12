@@ -1,0 +1,40 @@
+{
+  "code": "CASE-DEM-HERTZ-CONTACT-DURATION",
+  "title": "Hertz Contact: Dynamic Contact Duration vs Closed-Form Time Scale",
+  "physics": "Two identical elastic spheres (R=5 mm, rho=2500 kg/m^3, E=70 GPa, nu=0.23) collide head-on with initial relative velocity v0=0.1 m/s under the undamped Hertz normal law F=(4/3) E* sqrt(R*) delta^(3/2) (tensordem.dem3d.hertz_normal_force). The measured contact duration (first contact -> separation) must match the Hertz closed-form time scale T = 2.8679 (mu^2/(E*^2 R* v0))^(1/5) with reduced mass mu=m/2, E*=E/(2(1-nu^2)), R*=R/2 (Johnson 1985, Contact Mechanics, Eq. 13.2.4; Hertz 1882).",
+  "params": {
+    "radius": 0.005,
+    "density": 2500.0,
+    "young_modulus": 70000000000.0,
+    "poisson_ratio": 0.23,
+    "initial_velocity": 0.1,
+    "particle_type": "sphere",
+    "contact_law": "Hertz normal (tensordem.dem3d.hertz_normal_force)",
+    "measure": "contact_duration = time between first contact and separation",
+    "integrator": "velocity-Verlet, float64, zero-crossing linear interpolation",
+    "dt_scan_N": [500, 1000, 2000, 4000],
+    "main_N": 2000
+  },
+  "ref": [
+    {
+      "quantity": "contact_duration",
+      "value": 4.756314605989337e-05,
+      "unit": "s",
+      "source": "Hertz (1882) / Johnson (1985) closed form T = 2.8679 (mu^2/(E*^2 R* v0))^(1/5). Independently recomputed 2026-12-12 for this case: m=(4/3)pi R^3 rho=1.308997e-3 kg, mu=m/2=6.544985e-4 kg, E*=E/(2(1-nu^2))=3.695491e10 Pa, R*=R/2=2.5e-3 m, v0=0.1 m/s -> T=4.7563146e-5 s. NOTE: the design spec value 4.5e-4 s (coefficient 2.94 with an overlap-dependent k_n) is NOT reproducible from any standard Hertz closed form and is ~9.5x too large; the verified value above is used as the reference (see verdict.notes).",
+      "locator": "Johnson, K.L. (1985) Contact Mechanics, Cambridge, Eq. 13.2.4; Hertz (1882); Stronge & Randall (1989) J. Appl. Mech. 56, 662"
+    },
+    {
+      "quantity": "max_overlap",
+      "value": 1.6161999159986526e-06,
+      "unit": "m",
+      "source": "Hertz closed form delta_max = (15 mu v0^2/(16 E* sqrt(R*)))^(2/5), same parameters, recomputed 2026-12-12.",
+      "locator": "Johnson (1985) Eq. 13.2.2"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "contact_duration"
+  },
+  "suggested_command": "python benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/run.py --case benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION/case.json --out benchmarks/CASE-DEM-HERTZ-CONTACT-DURATION",
+  "compute_estimate": "<1 min CPU (4-point dt scan, <=4000 substeps each, scalar float64)"
+}
