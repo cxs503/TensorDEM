@@ -1,0 +1,66 @@
+{
+ "code": "DEM-SHEAR-CAMPBELL-R1-BAGNOLD",
+ "title": "Campbell Elastic Limit: Bagnold Exponent in Inertial Regime",
+ "mission_id": 31909,
+ "round": 2,
+ "physics": "Homogeneous Lees-Edwards plane shear of frictionless disks; measure the Bagnold exponent n = d ln(tau)/d ln(gamma_dot) which should approach 2 in the inertial (Bagnold) limit (kappa << 1), where tau ~ rho*d^2*gamma_dot^2.",
+ "reference": {
+  "quantity": "bagnold_exponent_n",
+  "value": 2.0,
+  "unit": "dimensionless",
+  "sources": [
+   "Campbell 2002, J. Fluid Mech. 465:261-291 (inertial branch tau ~ rho*d^2*gamma_dot^2)",
+   "Bagnold 1954, Proc. Roy. Soc. Lond. A 225:49-63 (Eq. 14, shear stress ~ velocity gradient squared)"
+  ],
+  "verification": "Reference n=2.0 is the standard Bagnold inertial scaling; confirmed against repo docs (src/tensordem/elastic_limit_shear.py module docstring: 'kappa << 1 -- inertial (Bagnold) limit: tau ~ rho d^2 gamma_dot^2 (n -> 2)') and the R4 campaign analysis (benchmarks/case_dem_shear_campbell_elastic_limit). No correction needed."
+ },
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "bagnold_exponent_n"
+ },
+ "apparatus": {
+  "kernel": "tensordem.elastic_limit_shear.simulate_plane_shear",
+  "shear_type": "Lees-Edwards homogeneous (sliding brick, triclinic box)",
+  "integration_method": "SLLOD, velocity-Verlet (kick-drift-kick)",
+  "contact_model": "Hertz normal force (2D plane strain) + Tsuji-type viscous damping + Coulomb-capped tangential spring",
+  "stress": "virial estimator in the sheared frame, tau = -S_xy/A",
+  "energy_audit": "Delta(E_kin+E_el) = W - D accumulated from t=0; point rejected if audit does not close"
+ },
+ "params": {
+  "dimensions": 2,
+  "particle_type": "frictionless disks",
+  "num_particles": 4000,
+  "solid_fraction": 0.8,
+  "restitution": 0.9,
+  "friction": 0.0,
+  "density": 1.0,
+  "diameter": 1.0,
+  "contact_model": "hertz",
+  "young_modulus": 100000.0,
+  "poisson_ratio": 0.3,
+  "dt_factor": 0.004,
+  "strain_total": 3.0,
+  "strain_average_from": 1.5,
+  "seed": 20261112,
+  "note": "DEM units (rho=1, d=1); kappa and tau* are dimensionless so the SI map (rho=2650, d=0.01) does not change the exponent. Hertz contact model replaces linear spring-dashpot to better handle large overlaps in the inertial regime."
+ },
+ "design": {
+  "measurement": "fixed young_modulus, shear-rate sweep; n = d ln(tau)/d ln(gamma_dot) by log-log fit",
+  "kappa_definition": "kappa = kn/(rho*d^3*gamma_dot^2); at fixed young_modulus, kn is the secant stiffness at delta_ref=0.01*d, so kappa ~ gamma_dot^-2",
+  "gdot_sweep": [
+   5.0,
+   10.0,
+   20.0,
+   40.0,
+   80.0
+  ],
+  "note": "Sweep concentrated in the gated (valid) range to obtain >=5 gated points for the exponent fit."
+ },
+ "predeclared_decision_rule": {
+  "primary_quantity": "n_gated = log-log slope of tau vs gamma_dot over points passing ALL physics gates",
+  "pass_condition": "PASS iff |n_gated - 2.0|/2.0 <= 0.15 AND at least one gated point has kappa <= 1.0 (measurement actually reaches the inertial regime)",
+  "fail_condition": "else FAIL; report the measured n_gated, the kappa wall (lowest gated kappa), and the failure mode",
+  "diagnostic": "n_all = slope over ALL points (incl. ungated) reported separately, labelled outside linear-spring validity",
+  "no_loosening": "gates are physics-validity guards, not tunable tolerances; they are NOT relaxed to force a pass"
+ }
+}

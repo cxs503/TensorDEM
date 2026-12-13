@@ -189,6 +189,108 @@ def _damping_ratio(restitution: float) -> float:
     ln_e = math.log(restitution)
     return -ln_e / math.sqrt(math.pi ** 2 + ln_e ** 2)
 
+def _hertz_restitution_from_zeta(zeta: float) -> float:
+    """Universal Hertz restitution curve G(zeta).
+
+    For a Hertz contact with Tsuji-type damping, the coefficient of restitution
+    is a universal function of the damping ratio only:
+        e = G(zeta)
+    This is independent of radius, density, Young's modulus and impact speed.
+
+    The curve is computed by integrating the dimensionless equation of motion:
+        u'' = -u^(3/2) - 2 zeta u^(1/4) u'
+    with initial conditions u(0) = 0, u'(0) = sqrt(4/5).
+    """
+    if not (0.0 <= zeta < 1.0):
+        raise ElasticLimitShearError("zeta must lie in [0, 1)")
+    if zeta == 0.0:
+        return 1.0
+    if zeta >= 1.0:
+        return 0.0
+
+    # Numerical integration of the universal Hertz ODE
+    # u'' = -u^(3/2) - 2*zeta*u^(1/4)*u'
+    # u(0) = 0, u'(0) = sqrt(4/5)
+    from scipy.integrate import solve_ivp
+
+    def hertz_ode(t, y):
+        u, v = y
+        if u <= 0:
+            return [v, 0.0]
+        return [v, -u**1.5 - 2.0 * zeta * u**0.25 * v]
+
+    # Integrate until u returns to 0 (separation)
+    sol = solve_ivp(hertz_ode, [0, 50], [0.0, math.sqrt(4.0/5.0)],
+                    dense_output=True, max_step=0.01,
+                    events=lambda t, y: y[0])  # stop when u=0
+
+    if sol.y_events[0].size > 0:
+        # Found separation: e = |v_final / v_initial|
+        v_final = sol.y_events[0][0, 1]
+        v_initial = math.sqrt(4.0/5.0)
+        return abs(v_final / v_initial)
+    else:
+        # No separation found (overdamped): e = 0
+        return 0.0
+
+
+def _hertz_damping_ratio_for_restitution(e_requested: float,
+                                        *, tol: float = 1.0e-10) -> float:
+    """Damping ratio zeta* with G(zeta*) == e_requested for Hertz contact.
+
+    Uses secant iteration on the universal curve G(zeta).
+    """
+    if not (0.0 < e_requested <= 1.0):
+        raise ElasticLimitShearError("restitution must lie in (0, 1]")
+    if e_requested == 1.0:
+        return 0.0
+
+    # Start from linear mapping
+    z0 = _damping_ratio(e_requested)
+    f0 = _hertz_restitution_from_zeta(z0) - e_requested
+
+    # Secant iteration
+    z1 = z0 * 1.1 if f0 > 0 else z0 * 0.95
+    f1 = _hertz_restitution_from_zeta(z1) - e_requested
+
+    for _ in range(80):
+        if abs(f1) <= tol:
+            return z1
+        denom = f1 - f0
+        if denom == 0.0:
+            break
+        z2 = z1 - f1 * (z1 - z0) / denom
+        if not (0.0 < z2 < 1.0):
+            z2 = 0.5 * (z0 + z1) if z0 < z1 else 0.5 * (z1 + z0)
+        f2 = _hertz_restitution_from_zeta(z2) - e_requested
+        z0, f0, z1, f1 = z1, f1, z2, f2
+    return z1
+
+
+def _hertz_normal_force(overlap, e_star: float, r_eff: float):
+    """2D Hertz normal force: F = (2/3) E* sqrt(h*) delta^(3/2).
+
+    For 2D disks of equal radius R, the effective height h* = R.
+    For equal disks: F = (2/3) E* sqrt(R) delta^(3/2).
+    
+    Accepts scalar or numpy array input.
+    """
+    delta = np.asarray(overlap, dtype=float)
+    delta = np.clip(delta, 0.0, None)
+    return (2.0 / 3.0) * e_star * math.sqrt(r_eff) * delta ** 1.5
+
+
+def _hertz_secant_stiffness(overlap, e_star: float, r_eff: float):
+    """Secant stiffness for 2D Hertz: k_s = F/delta = (2/3) E* sqrt(h*) sqrt(delta).
+    
+    Accepts scalar or numpy array input.
+    """
+    delta = np.asarray(overlap, dtype=float)
+    delta = np.clip(delta, 0.0, None)
+    return (2.0 / 3.0) * e_star * math.sqrt(r_eff) * np.sqrt(delta)
+
+
+
 
 # ---------------------------------------------------------------------------
 # case
@@ -204,6 +306,9 @@ class ElasticLimitShearCase:
     kt_ratio: float = 0.5            # k_t / k_n
     restitution: float = 0.7
     friction: float = 0.5            # particle-particle Coulomb mu
+    contact_model: str = "linear"    # "linear" | "hertz"
+    young_modulus: float = 1.0e4     # Pa, used only by contact_model="hertz"
+    poisson_ratio: float = 0.3       # used only by contact_model="hertz"
     density: float = 1.0             # areal density
     small_diameter: float = 1.0
     shear_rate: float = 1.0
@@ -263,6 +368,13 @@ class ElasticLimitShearCase:
             raise ElasticLimitShearError("friction must be non-negative")
         if self.shear_rate <= 0.0:
             raise ElasticLimitShearError("shear_rate must be positive")
+        if self.contact_model not in ("linear", "hertz"):
+            raise ElasticLimitShearError("contact_model must be 'linear' or 'hertz'")
+        if self.contact_model == "hertz":
+            if not (0.0 < self.young_modulus <= 1.0e12):
+                raise ElasticLimitShearError("young_modulus must be in (0, 1e12] for Hertz")
+            if not (0.0 <= self.poisson_ratio < 0.5):
+                raise ElasticLimitShearError("poisson_ratio must be in [0, 0.5) for Hertz")
         if not (self.strain_total > self.strain_average_from >= 0.0):
             raise ElasticLimitShearError(
                 "need strain_total > strain_average_from >= 0")
@@ -283,9 +395,22 @@ class ElasticLimitShearCase:
         self.d_mean = float(np.mean(self.diameters))
         self.mass_mean = float(np.mean(self.masses))
         self.mu_eff_mean = 0.5 * self.mass_mean
+        if self.contact_model == "hertz":
+            # Hertz parameters: effective modulus and radius
+            compliance = 1.0 - self.poisson_ratio ** 2
+            self.e_star = self.young_modulus / (2.0 * compliance)  # 2D plane strain
+            self.r_eff = 0.5 * self.small_diameter  # effective radius for equal disks
+            # Hertz damping ratio calibrated to restitution
+            self.zeta = _hertz_damping_ratio_for_restitution(self.restitution)
+            # For Hertz, we still need an effective kn for kappa calculation
+            # Use the secant stiffness at a reference overlap (delta_ref = 0.01 * d)
+            delta_ref = 0.01 * self.d_mean
+            self.kn = _hertz_secant_stiffness(delta_ref, self.e_star, self.r_eff)
+        else:
+            # Linear model: zeta from linear mapping
+            self.zeta = _damping_ratio(self.restitution)
         self.contact_time = math.pi * math.sqrt(self.mu_eff_mean / self.kn)
         self.dt = self.dt_factor * self.contact_time
-        self.zeta = _damping_ratio(self.restitution)
         self.kt = self.kt_ratio * self.kn
         self.kappa = kappa_of(self.kn, self.density, self.d_mean, self.shear_rate)
         self.n_steps = int(round(self.strain_total / (self.shear_rate * self.dt)))
@@ -321,6 +446,7 @@ class ElasticLimitShearCase:
             "seed": self.seed,
             "allow_dilute": self.allow_dilute,
             "phi_floor": getattr(self, "_phi_floor", 0.30),
+            "contact_model": self.contact_model,
         }
 
 
@@ -702,7 +828,8 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
     xi_t = np.zeros(i.size)
     d_build = np.sqrt(ddx * ddx + ddy * ddy)
 
-    def _forces(xx, yy, ss, vvx, vvy, xi_hist, ii, jj, want_diss=True):
+    def _forces(xx, yy, ss, vvx, vvy, xi_hist, ii, jj, want_diss=True,
+                contact_model="linear", e_star=0.0, r_eff=0.0, zeta_h=0.0):
         """Contact forces, virial and dissipation rate for one configuration."""
         ddx_, ddy_ = _min_image(xx, yy, ii, jj, lx, ly, ss)
         dist_ = np.sqrt(ddx_ * ddx_ + ddy_ * ddy_)
@@ -729,8 +856,17 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
             v_n = dvx * ux + dvy * uy
             meff = (m[ia] * m[ja]) / (m[ia] + m[ja])
             c_n = 2.0 * zeta * np.sqrt(kn * meff)
-            # Kelvin-Voigt: v_n < 0 on approach -> the damper adds +c_n|v_n|
-            fn = np.maximum(kn * dela - c_n * v_n, 0.0)
+            # Contact force: linear spring-dashpot or Hertz
+            if contact_model == "hertz":
+                # Hertz normal force with Tsuji-type damping
+                # gamma_n = 2 * zeta * sqrt(meff * k_s(delta))
+                k_s = _hertz_secant_stiffness(dela, e_star, r_eff)
+                c_n = 2.0 * zeta_h * np.sqrt(meff * k_s)
+                fn = np.maximum(_hertz_normal_force(dela, e_star, r_eff)
+                                - c_n * v_n, 0.0)
+            else:
+                # Kelvin-Voigt: v_n < 0 on approach -> the damper adds +c_n|v_n|
+                fn = np.maximum(kn * dela - c_n * v_n, 0.0)
             tx, ty = -uy, ux
             v_t = dvx * tx + dvy * ty
             xi_loc = xi_hist[active_] + v_t * dt
@@ -799,7 +935,11 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
     sample_every = max(1, int(round(0.01 / max(gdot * dt, 1e-12))))
 
     (fx, fy, sxy_p, p_pair, dn, dtg, xi_new, dist, delta, sxy_sym, asym,
-     sxy_norm, sxy_tang) = _forces(x, y, s, vx, vy, xi_t, i, j)
+     sxy_norm, sxy_tang) = _forces(x, y, s, vx, vy, xi_t, i, j,
+                                    contact_model=case.contact_model,
+                                    e_star=case.e_star if case.contact_model == "hertz" else 0.0,
+                                    r_eff=case.r_eff if case.contact_model == "hertz" else 0.0,
+                                    zeta_h=case.zeta if case.contact_model == "hertz" else 0.0)
     xi_t = xi_new
     kin_xy = float(np.sum(m * vx * vy))
     kin_2 = float(np.sum(m * (vx * vx + vy * vy)))
@@ -841,12 +981,20 @@ def simulate_plane_shear(case: ElasticLimitShearCase,
             dist = d_build
             rebuilds += 1
             (fx, fy, sxy_p, p_pair, dn, dtg, xi_new, dist, delta, sxy_sym, asym,
-             sxy_norm, sxy_tang) = _forces(x, y, s, vx_h, vy_h, xi_t, i, j)
+             sxy_norm, sxy_tang) = _forces(x, y, s, vx_h, vy_h, xi_t, i, j,
+                                            contact_model=case.contact_model,
+                                            e_star=case.e_star if case.contact_model == "hertz" else 0.0,
+                                            r_eff=case.r_eff if case.contact_model == "hertz" else 0.0,
+                                            zeta_h=case.zeta if case.contact_model == "hertz" else 0.0)
             xi_t = xi_new
 
         # ---- forces at the new configuration --------------------------------
         (fx, fy, sxy_p2, p_pair2, dn2, dtg2, xi_new, dist, delta, sxy_sym2, asym2,
-         sxy_norm2, sxy_tang2) = _forces(x, y, s, vx_h, vy_h, xi_t, i, j)
+         sxy_norm2, sxy_tang2) = _forces(x, y, s, vx_h, vy_h, xi_t, i, j,
+                                          contact_model=case.contact_model,
+                                          e_star=case.e_star if case.contact_model == "hertz" else 0.0,
+                                          r_eff=case.r_eff if case.contact_model == "hertz" else 0.0,
+                                          zeta_h=case.zeta if case.contact_model == "hertz" else 0.0)
         xi_t = xi_new
         # ---- second half kick ------------------------------------------------
         vx = vx_h + (fx * inv_m - gdot * vy_h) * 0.5 * dt
