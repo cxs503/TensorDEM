@@ -35,3 +35,6 @@ artifacts/DEM-BORN-HUANG-NONAFFINE/
 
 # m31707: CASE-DEM-CLUMP-REPOSE benchmark outputs (regenerable via benchmarks/CASE-DEM-CLUMP-REPOSE/run.py)
 artifacts/CASE-DEM-CLUMP-REPOSE/
+
+# m31948: DEM-3D-LATTICE-WAVE-DISPERSION benchmark output (regenerable via benchmarks/DEM-3D-LATTICE-WAVE-DISPERSION/run.py)
+artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/

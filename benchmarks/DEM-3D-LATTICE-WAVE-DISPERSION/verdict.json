@@ -1,0 +1,32 @@
+{
+  "mission_id": 31968,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "G1_c_longitudinal_bulk": 21.242815246719218,
+    "G2_c_transverse": 15.587964778694651,
+    "G3_c_bar_slender": 16.768063318313445,
+    "G4_crest_arrival": 0.030185317496522146
+  },
+  "got": {
+    "G1_c_longitudinal_bulk": 21.242815220164776,
+    "G2_c_transverse": 15.587964759209012,
+    "G3_c_bar_slender": 16.319887495313598,
+    "G4_crest_arrival": 0.03035071260776236
+  },
+  "rel_error": {
+    "G1_c_longitudinal_bulk": 1.2500434566825153e-09,
+    "G2_c_transverse": 1.2500438668570322e-09,
+    "G3_c_bar_slender": 0.026727941950837355,
+    "G4_crest_arrival": 0.005449463852058356
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c_longitudinal_bulk"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-3D-LATTICE-WAVE-DISPERSION/run.py --output artifacts/DEM-3D-LATTICE-WAVE-DISPERSION",
+  "artifacts": [
+    "/root/tp-agent/work/m31968/artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/results.json"
+  ],
+  "notes": "Gates: G1 (c_longitudinal_bulk, spec primary) + G4 (solver pulse crest arrival vs linear-superposition prediction). Diagnostics: G2 (c_transverse), G3 (16x16 bar k->0 speed vs c_bar; finite-cross-section correction makes this a diagnostic, not a gate)."
+}
