@@ -32,3 +32,6 @@ artifacts/DEM-FABRIC-ANISOTROPY-CRIT/
 
 # m31375: local benchmark evidence (committed copy lives in benchmarks/DEM-BORN-HUANG-NONAFFINE/)
 artifacts/DEM-BORN-HUANG-NONAFFINE/
+
+# m31707: CASE-DEM-CLUMP-REPOSE benchmark outputs (regenerable via benchmarks/CASE-DEM-CLUMP-REPOSE/run.py)
+artifacts/CASE-DEM-CLUMP-REPOSE/
