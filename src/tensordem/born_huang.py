@@ -83,10 +83,13 @@ __all__ = [
     "solver_supercell_bonds",
     "diatomic_chain_bonds",
     "diatomic_chain_closed_form",
+    "square_lattice_bonds",
+    "square_lattice_closed_form",
     "bonded_lattice_analysis",
     "free_surface_specimen",
     "fit_surface_model",
     "STRAIN_MODES",
+    "STRAIN_MODES_2D",
 ]
 
 #: The thirteen half-space neighbour offsets owned by one node of the solver
@@ -109,6 +112,17 @@ STRAIN_MODES: dict[str, np.ndarray] = {
     "yy": np.array([[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]),
     "biaxial": np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 0.0]]),
     "shear": np.array([[0.0, 0.5, 0.0], [0.5, 0.0, 0.0], [0.0, 0.0, 0.0]]),
+}
+
+#: Unit strain tensors used as probes for the 2-D engine. ``constant =
+#: 2 * energy_density`` for these normalisations, i.e. ``xx`` -> C11,
+#: ``biaxial`` -> 2*(C11 + C12) and ``shear`` (engineering shear gamma = 1,
+#: tensor component 1/2) -> C66.
+STRAIN_MODES_2D: dict[str, np.ndarray] = {
+    "xx": np.array([[1.0, 0.0], [0.0, 0.0]]),
+    "yy": np.array([[0.0, 0.0], [0.0, 1.0]]),
+    "biaxial": np.array([[1.0, 0.0], [0.0, 1.0]]),
+    "shear": np.array([[0.0, 0.5], [0.5, 0.0]]),
 }
 
 
@@ -140,6 +154,19 @@ def _node_index(supercell: Sequence[int], ijk: np.ndarray) -> int:
     nx, ny, nz = supercell
     i, j, k = (int(v) % n for v, n in zip(ijk, (nx, ny, nz)))
     return (k * ny + j) * nx + i
+
+
+def _supercell_positions_2d(supercell: Sequence[int], cell: np.ndarray) -> np.ndarray:
+    """Cell origins in the node order used by :func:`_node_index_2d` (i fastest)."""
+    nx, ny = supercell
+    grid = [(i, j) for j in range(ny) for i in range(nx)]
+    return np.asarray(grid, dtype=float) @ np.asarray(cell, dtype=float)
+
+
+def _node_index_2d(supercell: Sequence[int], ijk: np.ndarray) -> int:
+    nx, ny = supercell
+    i, j = (int(v) % n for v, n in zip(ijk, (nx, ny)))
+    return j * nx + i
 
 
 def solver_supercell_bonds(
@@ -306,26 +333,113 @@ def diatomic_chain_closed_form(
         "ratio_relaxed_to_affine": 4.0 * k1 * k2 / (k1 + k2) ** 2,
     }
 
+def square_lattice_bonds(
+    spacing: float,
+    supercell: Sequence[int] = (3, 3),
+    axis_stiffness: float = 1.0,
+    diagonal_stiffness: float = 1.0,
+) -> dict[str, Any]:
+    """Undirected bond list of the 2-D square lattice (8 neighbours) on a torus.
+
+    One atom per primitive cell, cell matrix ``diag(spacing, spacing)``.
+    Axis bonds (4: +-x, +-y) carry ``axis_stiffness``; face-diagonal bonds
+    (4: +-x+-y) carry ``diagonal_stiffness``.  ``supercell`` counts primitive
+    cells per axis; ``3`` is the smallest value that keeps the ``+n`` and
+    ``-n`` images of a direction distinct on the torus.
+    """
+    for name, value in (("spacing", spacing), ("axis_stiffness", axis_stiffness),
+                        ("diagonal_stiffness", diagonal_stiffness)):
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be finite and positive")
+    supercell = tuple(int(v) for v in supercell)
+    if len(supercell) != 2 or any(v < 3 for v in supercell):
+        raise ValueError("supercell must hold two integers >= 3")
+    cell = np.eye(2) * float(spacing)
+    positions = _supercell_positions_2d(supercell, cell)
+    offsets = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+               if not (dx == 0 and dy == 0)]
+    seen: set[tuple[int, int]] = set()
+    pairs: list[tuple[int, int]] = []
+    vectors: list[np.ndarray] = []
+    stiffness: list[float] = []
+    for node, ijk in enumerate(
+        [(i, j) for j in range(supercell[1]) for i in range(supercell[0])]
+    ):
+        for offset in offsets:
+            other = _node_index_2d(supercell, np.array(ijk) + offset)
+            key = (min(node, other), max(node, other))
+            if key in seen:
+                # Each physical bond is emitted once per endpoint direction; the
+                # duplicate must carry the opposite vector.
+                continue
+            seen.add(key)
+            pairs.append(key)
+            if other == node:  # pragma: no cover - excluded by supercell >= 3
+                raise ValueError("self bond on torus; increase supercell")
+            vectors.append(np.asarray(offset, dtype=float) * float(spacing)
+                           if node < other
+                           else -np.asarray(offset, dtype=float) * float(spacing))
+            is_diagonal = abs(offset[0]) + abs(offset[1]) == 2
+            stiffness.append(float(diagonal_stiffness) if is_diagonal
+                             else float(axis_stiffness))
+    return {
+        "positions": positions,
+        "pairs": np.array(pairs, dtype=np.int64),
+        "vectors": np.array(vectors, dtype=float),
+        "cell": cell,
+        "cells": int(np.prod(supercell)),
+        "stiffness": np.array(stiffness, dtype=float),
+        "coordination_number": int(len(offsets)),
+        "bonds_per_cell": len(pairs) / float(np.prod(supercell)),
+    }
+
+
+def square_lattice_closed_form(
+    axis_stiffness: float = 1.0,
+    diagonal_stiffness: float = 1.0,
+) -> dict[str, float]:
+    """Closed-form in-plane constants of the 8-neighbour square lattice.
+
+    ``C11 = C22 = k_a + k_d``, ``C12 = C66 = k_d`` (Cauchy-Born affine
+    stiffness; Born & Huang, *Dynamical Theory of Crystal Lattices*, 1954).
+    The per-particle area ``a**2`` cancels because every bond length is a
+    multiple of the spacing ``a``.
+    """
+    for name, value in (("axis_stiffness", axis_stiffness),
+                        ("diagonal_stiffness", diagonal_stiffness)):
+        if not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{name} must be finite and positive")
+    k_a = float(axis_stiffness)
+    k_d = float(diagonal_stiffness)
+    return {
+        "c11": k_a + k_d,
+        "c22": k_a + k_d,
+        "c12": k_d,
+        "c66": k_d,
+        "axis_stiffness": k_a,
+        "diagonal_stiffness": k_d,
+    }
+
 
 def _hessian(n_atoms: int, pairs: np.ndarray, normals: np.ndarray,
-             stiffness: np.ndarray) -> sparse.csr_matrix:
+             stiffness: np.ndarray, dim: int = 3) -> sparse.csr_matrix:
     rows: list[np.ndarray] = []
     cols: list[np.ndarray] = []
     vals: list[np.ndarray] = []
     for bond, (i, j) in enumerate(pairs):
         n = normals[bond]
         block = stiffness[bond] * np.outer(n, n)
-        dofs_a = 3 * i + np.arange(3)
-        dofs_b = 3 * j + np.arange(3)
+        dofs_a = dim * i + np.arange(dim)
+        dofs_b = dim * j + np.arange(dim)
         for (a, b, sign) in ((dofs_a, dofs_a, 1.0), (dofs_b, dofs_b, 1.0),
                              (dofs_a, dofs_b, -1.0), (dofs_b, dofs_a, -1.0)):
-            rows.append(np.repeat(a, 3))
-            cols.append(np.tile(b, 3))
+            rows.append(np.repeat(a, dim))
+            cols.append(np.tile(b, dim))
             vals.append(sign * block.ravel())
     matrix = sparse.coo_matrix(
         (np.concatenate(vals),
          (np.concatenate(rows), np.concatenate(cols))),
-        shape=(3 * n_atoms, 3 * n_atoms),
+        shape=(dim * n_atoms, dim * n_atoms),
     ).tocsr()
     return matrix
 
@@ -333,14 +447,19 @@ def _hessian(n_atoms: int, pairs: np.ndarray, normals: np.ndarray,
 def bonded_lattice_analysis(
     network: dict[str, Any],
     modes: Iterable[str] = ("xx", "biaxial", "shear"),
+    dim: int = 3,
 ) -> dict[str, Any]:
     """Affine vs k = 0 relaxed constants, plus the internal-strain tensor.
 
     ``network`` is any dict with ``positions``, ``pairs``, ``vectors``, ``cell``,
-    ``cells`` and ``stiffness`` (see :func:`solver_supercell_bonds` and
-    :func:`diatomic_chain_bonds`). Unit strain probes are used throughout, so a
-    constant is simply ``2 * energy_density``.
+    ``cells`` and ``stiffness`` (see :func:`solver_supercell_bonds`,
+    :func:`diatomic_chain_bonds` and :func:`square_lattice_bonds`). Unit strain
+    probes are used throughout, so a constant is simply ``2 * energy_density``.
+    ``dim`` is the spatial dimension (2 or 3); the 2-D engine uses the
+    :data:`STRAIN_MODES_2D` probe set and a ``2``-component Hessian.
     """
+    if dim not in (2, 3):
+        raise ValueError("dim must be 2 or 3")
     positions = np.asarray(network["positions"], dtype=float)
     pairs = np.asarray(network["pairs"], dtype=np.int64)
     vectors = np.asarray(network["vectors"], dtype=float)
@@ -352,22 +471,24 @@ def bonded_lattice_analysis(
     length = np.linalg.norm(vectors, axis=1)
     normals = vectors / length[:, None]
     volume = abs(float(np.linalg.det(cell))) * cells
+    strain_modes = STRAIN_MODES_2D if dim == 2 else STRAIN_MODES
 
     def energy_density(extension: np.ndarray) -> float:
         return float(0.5 * (stiffness * extension**2).sum() / volume)
 
-    hessian = _hessian(len(positions), pairs, normals, stiffness)
+    hessian = _hessian(len(positions), pairs, normals, stiffness, dim)
     results: dict[str, Any] = {
         "atoms": int(len(positions)),
         "bonds": int(len(pairs)),
         "cells": cells,
         "volume_m3": volume,
         "bonds_per_cell": len(pairs) / float(cells),
+        "dim": dim,
         "modes": {},
     }
 
     for mode in modes:
-        strain = STRAIN_MODES[mode]
+        strain = strain_modes[mode]
         # Affine bond extension ``l * (n . E . n)``, evaluated from the (unwrapped)
         # bond vectors: on a torus the node coordinates differ by lattice vectors,
         # so ``E (x_j - x_i)`` must not be taken from the wrapped positions.
@@ -379,7 +500,7 @@ def bonded_lattice_analysis(
         np.add.at(force, pairs[:, 1], -(stiffness * extension)[:, None] * normals)
         relaxation = sparse_linalg.lsqr(
             hessian, force.ravel(), atol=1e-18, btol=1e-18, iter_lim=20000, conlim=1e12
-        )[0].reshape(-1, 3)
+        )[0].reshape(-1, dim)
         relaxed_energy = affine_energy - 0.5 * float((force * relaxation).sum()) / volume
         scale = float((stiffness * np.abs(extension) * length).sum() / len(pairs))
         results["modes"][mode] = {

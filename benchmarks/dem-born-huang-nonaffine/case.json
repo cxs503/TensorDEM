@@ -1,0 +1,52 @@
+{
+  "code": "DEM-BORN-HUANG-NONAFFINE-2D",
+  "title": "2-D Square-Lattice Born-Huang Non-Affine Correction vs Closed Form",
+  "physics": "The periodic k = 0 Born-Huang internal-strain engine of src/tensordem/born_huang.py is extended to the 2-D square lattice (one atom per primitive cell, 8-neighbour central-force network: 4 axis bonds k_a + 4 face-diagonal bonds k_d). The key structural result is that a one-atom-basis Bravais lattice is force-balanced in the affine state (f = 0 exactly by inversion symmetry), so the non-affine correction is identically zero (Xi = 0) and the relaxed constants equal the affine (Cauchy-Born) ones, which match the closed form C11 = C22 = k_a + k_d, C12 = C66 = k_d (Born & Huang, Dynamical Theory of Crystal Lattices, 1954).",
+  "params": {
+    "lattice": "2-D square, 8-neighbour (4 axis + 4 diagonal), one atom per primitive cell",
+    "spacing": 1.0,
+    "supercell": [3, 3],
+    "axis_stiffness_k_a": 2.0,
+    "diagonal_stiffness_k_d": 1.0,
+    "strain_probe": "unit strain (linear)",
+    "dimensionality": "2-D"
+  },
+  "ref": [
+    {
+      "unit": "N/m (per unit thickness)",
+      "value": 3.0,
+      "source": "Cauchy-Born closed form: C11 = k_a + k_d = 2 + 1 = 3 (Born & Huang, Dynamical Theory of Crystal Lattices, 1954); independently re-derived by 4 routes in run.py (closed form / Cauchy-Born sum / energy minimisation / unit-cell linear algebra, max disagreement 3.3e-11)",
+      "locator": "src/tensordem/born_huang.py::square_lattice_closed_form",
+      "quantity": "c11"
+    },
+    {
+      "unit": "N/m (per unit thickness)",
+      "value": 1.0,
+      "source": "Cauchy-Born closed form: C12 = k_d = 1 (same lattice)",
+      "locator": "src/tensordem/born_huang.py::square_lattice_closed_form",
+      "quantity": "c12"
+    },
+    {
+      "unit": "N/m (per unit thickness)",
+      "value": 1.0,
+      "source": "Cauchy-Born closed form: C66 = k_d = 1 (same lattice)",
+      "locator": "src/tensordem/born_huang.py::square_lattice_closed_form",
+      "quantity": "c66"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Non-affine correction: ratio_relaxed_to_affine = 1 for a one-atom-basis Bravais lattice (f = 0 exactly); the engine must report no internal strain",
+      "locator": "src/tensordem/born_huang.py::bonded_lattice_analysis (dim=2)",
+      "quantity": "ratio_relaxed_to_affine"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c11/c12/c66 vs closed form",
+    "convergence_order_min": 1.8,
+    "secondary_gate": "route_cross_check max disagreement < 1e-10; supercell-size invariance (spread < 1e-12); non-affine correction zero (ratio = 1 to 1e-12)",
+    "machine_precision_note": "the engine is exact for the one-atom-basis lattice (ratio = 1 to 1e-12); rel_tol 0.02 is a conservative gate on a machine-precision kernel."
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/dem-born-huang-nonaffine/run.py --out benchmarks/dem-born-huang-nonaffine/2d_lattice_validation.json"
+}
