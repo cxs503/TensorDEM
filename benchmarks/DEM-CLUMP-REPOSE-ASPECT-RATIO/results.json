@@ -1,0 +1,219 @@
+{
+  "mission_id": 31888,
+  "task_key": "bench-dem-clump-repose-aspect-ratio-verify-r2",
+  "protocol": "lifted-box repose (box fixed, fill matched to 2000 particles, quiescence-gated, coulomb/com rolling)",
+  "params": {
+    "density_kg_m3": 2650.0,
+    "radius_m": 0.005,
+    "bond_m": 0.01,
+    "mu": 0.5,
+    "mu_roll": 0.1,
+    "kn": 10000.0,
+    "zeta": 0.215,
+    "dt": 5e-05,
+    "quiescence_mean_speed_m_s": 0.01,
+    "max_tail_steps": 20000,
+    "n_target": 2000,
+    "box_half_x": 0.15,
+    "slab_half_y": 0.03,
+    "wall_height": 0.7,
+    "shapes": [
+      "sphere",
+      "clump"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "rows": [
+    {
+      "shape": "sphere",
+      "seed": 0,
+      "angle_profile_deg": 84.28667804685908,
+      "angle_hull_deg": 75.80734866246696,
+      "peak_height": 11.85342552201598,
+      "max_radius": 1.3635496419290394,
+      "flank_points": 13,
+      "quiesced": false,
+      "n_particles": 2016,
+      "n_members": 2016,
+      "solid_volume": 0.0010555751316061713,
+      "mass": 2.7972740987563514,
+      "fill_height": 0.2,
+      "fill_rel_err": 0.008,
+      "steps": 36734,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 4.849939592415343,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.021781359399862924,
+      "wall_seconds": 668.4
+    },
+    {
+      "shape": "sphere",
+      "seed": 1,
+      "angle_profile_deg": 84.30586616881045,
+      "angle_hull_deg": 87.92093821763845,
+      "peak_height": 12.052059000155992,
+      "max_radius": 1.2638653062491711,
+      "flank_points": 16,
+      "quiesced": false,
+      "n_particles": 2016,
+      "n_members": 2016,
+      "solid_volume": 0.0010555751316061713,
+      "mass": 2.7972740987563514,
+      "fill_height": 0.2,
+      "fill_rel_err": 0.008,
+      "steps": 36734,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 4.77234199026127,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.05430592668078851,
+      "wall_seconds": 649.4
+    },
+    {
+      "shape": "sphere",
+      "seed": 2,
+      "angle_profile_deg": 84.00292032937094,
+      "angle_hull_deg": 87.78005725245546,
+      "peak_height": 12.159829253219733,
+      "max_radius": 1.4571807398011623,
+      "flank_points": 15,
+      "quiesced": false,
+      "n_particles": 2016,
+      "n_members": 2016,
+      "solid_volume": 0.0010555751316061713,
+      "mass": 2.7972740987563514,
+      "fill_height": 0.2,
+      "fill_rel_err": 0.008,
+      "steps": 36734,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 5.110198018730419,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.05968256491757426,
+      "wall_seconds": 631.8
+    },
+    {
+      "shape": "clump",
+      "seed": 0,
+      "angle_profile_deg": 82.97460130888095,
+      "angle_hull_deg": 75.62042667171445,
+      "peak_height": 22.64578889783347,
+      "max_radius": 1.8932535641504153,
+      "flank_points": 16,
+      "quiesced": false,
+      "n_particles": 1976,
+      "n_members": 3952,
+      "solid_volume": 0.002080356652949261,
+      "mass": 5.512945130315502,
+      "fill_height": 0.4,
+      "fill_rel_err": 0.012,
+      "steps": 50067,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 9.222082163632582,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.00211766344667409,
+      "wall_seconds": 1339.3
+    },
+    {
+      "shape": "clump",
+      "seed": 1,
+      "angle_profile_deg": 84.51131988861955,
+      "angle_hull_deg": null,
+      "peak_height": 23.220054119453867,
+      "max_radius": 1.7971535759798103,
+      "flank_points": 14,
+      "quiesced": false,
+      "n_particles": 1976,
+      "n_members": 3952,
+      "solid_volume": 0.002080356652949261,
+      "mass": 5.512945130315502,
+      "fill_height": 0.4,
+      "fill_rel_err": 0.012,
+      "steps": 50067,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 9.125069141879987,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.00207100846154071,
+      "wall_seconds": 1381.2
+    },
+    {
+      "shape": "clump",
+      "seed": 2,
+      "angle_profile_deg": 83.89156539329731,
+      "angle_hull_deg": null,
+      "peak_height": 22.2250138581973,
+      "max_radius": 1.7803271971541204,
+      "flank_points": 15,
+      "quiesced": false,
+      "n_particles": 1976,
+      "n_members": 3952,
+      "solid_volume": 0.002080356652949261,
+      "mass": 5.512945130315502,
+      "fill_height": 0.4,
+      "fill_rel_err": 0.012,
+      "steps": 50067,
+      "tail_steps_used": 20000,
+      "tail_mean_speed": 9.356225091044791,
+      "rolling_saturation_model": "coulomb",
+      "rolling_saturation_median": 0.0018111962327742235,
+      "wall_seconds": 1329.2
+    }
+  ],
+  "aggregate": {
+    "sphere": {
+      "mean_deg": null,
+      "std_deg": 0.0,
+      "per_seed": {
+        "0": 84.28667804685908,
+        "1": 84.30586616881045,
+        "2": 84.00292032937094
+      },
+      "quiesced": {
+        "0": false,
+        "1": false,
+        "2": false
+      },
+      "n_measurable": 0,
+      "n_runs": 3
+    },
+    "clump": {
+      "mean_deg": null,
+      "std_deg": 0.0,
+      "per_seed": {
+        "0": 82.97460130888095,
+        "1": 84.51131988861955,
+        "2": 83.89156539329731
+      },
+      "quiesced": {
+        "0": false,
+        "1": false,
+        "2": false
+      },
+      "n_measurable": 0,
+      "n_runs": 3
+    }
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "checks": {
+      "sphere": {
+        "mean_deg": null,
+        "ref_deg": 22.0,
+        "rel_err": null,
+        "pass": false,
+        "reason": "no quiesced measurement"
+      },
+      "clump": {
+        "mean_deg": null,
+        "ref_deg": 30.0,
+        "rel_err": null,
+        "pass": false,
+        "reason": "no quiesced measurement"
+      }
+    },
+    "criterion": "clump repose angle within rel_tol=0.2 of 30.0 deg (Ai et al. 2011); sphere baseline reported for context"
+  },
+  "wall_seconds": 2013.1
+}

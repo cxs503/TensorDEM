@@ -71,6 +71,7 @@ __all__ = [
     "measure_repose_angle",
     "piston_case",
     "piston_compression",
+    "rain_fall_repose",
 ]
 
 
@@ -1005,5 +1006,174 @@ def piston_compression(
         "time": sim.time,
         "steps": sim.step_count,
         "contacts": contacts,
+        "sim": sim,
+    }
+
+# ---------------------------------------------------------------------------
+# Rain-fall repose protocol
+# ---------------------------------------------------------------------------
+def rain_fall_repose(
+    particle_factory: Callable[[], ClumpParticle],
+    *,
+    seed: int = 0,
+    dt: float = 5e-5,
+    params: Optional[ContactParams] = None,
+    gravity: Sequence[float] = (0.0, 0.0, -9.81),
+    n_particles: int = 2000,
+    source_height: float = 0.3,
+    source_spread: float = 0.02,
+    injection_rate: float = 100.0,  # particles per second
+    settle_steps: int = 5000,
+    tail_steps: int = 10000,
+    quiescence_mean_speed: Optional[float] = 0.01,
+    probe_every: int = 100,
+    min_tail_steps: Optional[int] = 1000,
+    max_tail_steps: Optional[int] = 20000,
+    **case_kw,
+) -> dict:
+    """Run the rain-fall repose protocol and return the measurement.
+
+    Particles are injected one-by-one from a point source at ``source_height``
+    above the floor, with a small random lateral spread.  The injection rate
+    controls the kinetic energy of the falling grains; a lower rate gives a
+    more quasi-static heap.
+
+    After all particles are injected, the heap is allowed to settle for
+    ``settle_steps`` and then the tail is integrated until quiescence (or
+    ``max_tail_steps``).
+    """
+    rng = np.random.default_rng(seed)
+    p0 = particle_factory()
+    floor = BoxObstacle(
+        center=(0.0, 0.0, -0.001),
+        half=(0.5, 0.5, 0.001),
+        name="floor",
+    )
+    # Add walls to contain the heap (frictionless to avoid wall effects on repose angle)
+    # Walls are positioned at the edges of the floor with sufficient thickness
+    wall_half_z = 0.5  # walls extend 0.5 m above floor
+    wall_thickness = 0.01  # wall thickness in the perpendicular direction
+    walls = [
+        BoxObstacle(center=(0.5 + wall_thickness/2, 0.0, wall_half_z / 2), half=(wall_thickness, 0.5, wall_half_z / 2), name="wall_xp"),
+        BoxObstacle(center=(-0.5 - wall_thickness/2, 0.0, wall_half_z / 2), half=(wall_thickness, 0.5, wall_half_z / 2), name="wall_xn"),
+        BoxObstacle(center=(0.0, 0.5 + wall_thickness/2, wall_half_z / 2), half=(0.5, wall_thickness, wall_half_z / 2), name="wall_yp"),
+        BoxObstacle(center=(0.0, -0.5 - wall_thickness/2, wall_half_z / 2), half=(0.5, wall_thickness, wall_half_z / 2), name="wall_yn"),
+    ]
+    # Add a dummy particle to satisfy ClumpDEM constructor, then remove it.
+    dummy = particle_factory()
+    sim = ClumpDEM(
+        [dummy],
+        obstacles=[floor] + walls,
+        params=params,
+        dt=dt,
+        gravity=gravity,
+    )
+    # Remove the dummy particle
+    sim.particles = []
+    sim.pos = np.zeros((0, 3))
+    sim.quat = np.zeros((0, 4))
+    sim.vel = np.zeros((0, 3))
+    sim.omega = np.zeros((0, 3))
+    sim.local_centers = np.zeros((0, 3))
+    sim.member_radius = np.zeros(0)
+    sim.body_of_member = np.zeros(0, dtype=int)
+    sim.n_members = 0
+    sim.member_mass = np.zeros(0)
+    sim.mass = np.zeros(0)
+    sim.inv_mass = np.zeros(0)
+    sim.inertia_body = np.zeros((0, 3, 3))
+    sim.inv_inertia_body = np.zeros((0, 3, 3))
+    sim.mean_inertia = np.zeros(0)
+    sim.n_bodies = 0
+    sim.history_pair = ContactHistory(capacity=max(2048, 16 * n_particles * 2))
+    sim.history_wall = ContactHistory(capacity=max(2048, 4 * n_particles * 2))
+    sim.ledger = EnergyLedger()
+    sim.energy_initial = sim.total_energy()
+
+    # Inject particles
+    for i in range(n_particles):
+        # Random lateral position within the spread
+        dx = rng.uniform(-source_spread, source_spread)
+        dy = rng.uniform(-source_spread, source_spread)
+        pos = np.array([dx, dy, source_height])
+        quat = np.array([1.0, 0.0, 0.0, 0.0])
+        p = particle_factory()
+        sim.particles.append(p)
+        if len(sim.pos) == 0:
+            sim.pos = pos.reshape(1, 3)
+            sim.quat = quat.reshape(1, 4)
+            sim.vel = np.zeros((1, 3))
+            sim.omega = np.zeros((1, 3))
+        else:
+            sim.pos = np.vstack([sim.pos, pos])
+            sim.quat = np.vstack([sim.quat, quat])
+            sim.vel = np.vstack([sim.vel, np.zeros(3)])
+            sim.omega = np.vstack([sim.omega, np.zeros(3)])
+        # Update internal arrays
+        sim.local_centers = np.concatenate([pp.local_centers for pp in sim.particles])
+        sim.member_radius = np.concatenate([pp.radii for pp in sim.particles])
+        sim.body_of_member = np.concatenate(
+            [np.full(pp.n_members, k, dtype=int) for k, pp in enumerate(sim.particles)]
+        )
+        sim.n_members = len(sim.member_radius)
+        dens = np.concatenate([np.full(pp.n_members, pp.density) for pp in sim.particles])
+        sim.member_mass = dens * 4.0 / 3.0 * math.pi * sim.member_radius ** 3
+        sim.mass = np.array([pp.mass for pp in sim.particles])
+        sim.inv_mass = 1.0 / sim.mass
+        sim.inertia_body = np.stack([pp.inertia for pp in sim.particles])
+        sim.inv_inertia_body = np.linalg.inv(sim.inertia_body)
+        sim.mean_inertia = np.trace(sim.inertia_body, axis1=1, axis2=2) / 3.0
+        sim.n_bodies = len(sim.particles)
+        sim.history_pair = ContactHistory(capacity=max(2048, 16 * sim.n_members))
+        sim.history_wall = ContactHistory(capacity=max(2048, 4 * sim.n_members))
+
+        # Run a few steps to let the particle settle before injecting the next
+        # This prevents overlap and excessive kinetic energy
+        steps_per_particle = max(1, int(1.0 / injection_rate / dt))
+        for _ in range(steps_per_particle):
+            sim.step()
+
+    # Settle
+    sim.run(settle_steps)
+    settle_spread = sim.velocity_spread()
+
+    # Tail
+    if quiescence_mean_speed is None:
+        sim.run(tail_steps)
+        tail_used = int(tail_steps)
+        quiesced: Optional[bool] = None
+    else:
+        lo = int(min_tail_steps if min_tail_steps is not None else 0)
+        hi = int(max_tail_steps if max_tail_steps is not None else max(tail_steps, 1))
+        hi = max(hi, lo)
+        sim.run(lo)
+        tail_used = lo
+        quiesced = False
+        while tail_used < hi:
+            chunk = min(max(1, probe_every), hi - tail_used)
+            sim.run(chunk)
+            tail_used += chunk
+            if sim.velocity_spread()["mean_speed"] <= quiescence_mean_speed:
+                quiesced = True
+                break
+
+    meas = measure_repose_angle(sim.pos)
+    tail_spread = sim.velocity_spread()
+    return {
+        "measurement": meas,
+        "positions": sim.pos.copy(),
+        "n_particles": sim.n_bodies,
+        "n_members": sim.n_members,
+        "solid_volume": float(sum(p.volume for p in sim.particles)),
+        "mass": float(sim.mass.sum()),
+        "time": sim.time,
+        "steps": sim.step_count,
+        "settle_spread": settle_spread,
+        "tail_spread": tail_spread,
+        "tail_steps_used": tail_used,
+        "quiesced": quiesced,
+        "quiescence_mean_speed": quiescence_mean_speed,
+        "rolling_saturation": sim.rolling_torque_saturation(),
+        "energy": sim.close_energy(),
         "sim": sim,
     }
