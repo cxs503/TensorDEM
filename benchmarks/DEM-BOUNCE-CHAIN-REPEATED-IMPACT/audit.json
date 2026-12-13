@@ -1,0 +1,51 @@
+{
+  "mission_id": "m32048",
+  "round": 2,
+  "case": "DEM-BOUNCE-CHAIN-REPEATED-IMPACT",
+  "verdict": "PASS",
+  "rerun_got": {
+    "per_episode_restitutions": [
+      0.6606708225120821,
+      0.659718536732096,
+      0.658409847933329,
+      0.660403847580341,
+      0.65989557977284,
+      0.6604050285299086
+    ],
+    "velocity_after_6_bounces": 0.08259149320988399,
+    "free_flight_velocity_leak": 0.0,
+    "dt": 5.295662616437207e-05,
+    "total_steps": 21133,
+    "note": "rerun of the exact repro_cmd from m32037 verdict.json, config untouched; bit-identical to m32037 measured values"
+  },
+  "rel_error": {
+    "per_episode": [
+      0.0014388627930313302,
+      4.60338720215153e-06,
+      0.0019883020427655805,
+      0.0010341846039439513,
+      0.00026375685415662415,
+      0.0010359746766271632
+    ],
+    "per_episode_max": 0.0019883020427655805,
+    "chain": 0.0017773321756630244,
+    "tolerance": 0.05,
+    "note": "errors recomputed independently from raw measured values (runs/m32048_r2/metrics_recompute.py); chain internal consistency: product of 6 measured e equals v6/v0 to 0.0 rel"
+  },
+  "ref_check": "PASS. All three case.json refs independently re-derived without importing tensordem: (1) clipped e: hand-rolled RK4 at 200000 samples/period (50x repo resolution) gives 0.6597215513313305 and scipy solve_ivp RK45 (rtol=1e-13) gives 0.6597215513721719, both within 3.4e-8 of the case ref 0.6597215736859453 (the residual is the repo reference's own O(h^4) error at 4000 samples/period); the two independent integrators agree with each other to 4e-11. (2) classical e: textbook closed form exp(-pi*zeta/sqrt(1-zeta^2)) with zeta=c/(2*sqrt(k*m))=0.1443165, omega_n=sqrt(k/m)=288.633 rad/s (m=0.0600175 kg from rho*4/3*pi*r^3) reproduces 0.632433556089091 to all 15 digits (rel err 0.0); matches Cundall & Strack 1979 / Johnson 1985 bilateral result cited in the module docstring. (3) v6 = e^6*v0 = 0.08244494436590474 from the independently integrated e, within 2.0e-7 of the case ref 0.08244496112775035. Evidence: runs/m32048_r2/ref_independent.py, runs/m32048_r2/ref_independent.json.",
+  "tamper_check": "PASS. git diff origin/main...HEAD touches only: run.py (default mission-id m31962->m32037, round 1->2 bookkeeping), benchmarks verdict.json (same bookkeeping), new artifacts and gen_report_m32037.py. case.json is byte-identical to origin/main (created in ad22fe1f, never modified) and its refs/tolerance match the task spec exactly; no ref change, no tolerance loosening (0.05 unchanged), no test modification, no hardcoding of got (run.py computes everything from the live engine; measured values reproduced bit-identically on rerun). Engine sources (bounce_chain.py, restitution.py, dem3d.py) untouched by the branch. Test suite: pytest tests/test_dem3d_bounce_chain.py tests/test_restitution.py -> 27 passed.",
+  "sensitivity": {
+    "ref_integrator_convergence": "repo ref (4000 samples/period) vs independent 200000 samples/period RK4: 3.4e-8 rel; scipy RK45 cross-check agrees with hand RK4 to 4e-11",
+    "engine_dt": "dt halved (dt_fraction 0.5 -> 0.25, cluster job cj11189, n315, rc=0): v6 0.08259149320988399 -> 0.08231315299002141 (0.34% shift, still << 5% tol); per-episode e all within 0.15% of ref; free-flight leak 0.0 in both. Closure is not a dt artifact.",
+    "evidence": "runs/m32048_r2/cj11189/cj11189/repo/runs/m32048_r2/dt_sensitivity_0.25.json"
+  },
+  "evidence": [
+    "runs/m32048_r2/prev_results_m32037.json (m32037 artifacts preserved before rerun)",
+    "artifacts/DEM-BOUNCE-CHAIN-REPEATED-IMPACT/results.json (fresh rerun, exact repro_cmd)",
+    "runs/m32048_r2/ref_independent.py + ref_independent.json (independent ref re-derivation)",
+    "runs/m32048_r2/metrics_recompute.py + metrics_recomputed.json (independent error arithmetic)",
+    "runs/m32048_r2/cj11189/cj11189/repo/runs/m32048_r2/dt_sensitivity_0.25.json (dt/2 sensitivity, cluster cj11189)",
+    "runs/m32048_r2/audit_figures.png (per-episode + chain comparison figures)"
+  ],
+  "friction_notes": "knowledge_base / negative_knowledge_ledger / oss_solutions endpoints all 404 on TENSOR_API_BASE (probed 5 path variants) - 开工三查 could not be completed via API; recorded as ecosystem friction. Local 120s shell cap forced the dt/2 diagnostic onto the cluster (cj11189)."
+}
