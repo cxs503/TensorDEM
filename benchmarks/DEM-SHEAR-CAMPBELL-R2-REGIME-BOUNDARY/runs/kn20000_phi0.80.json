@@ -24,7 +24,8 @@
     "n_steps": 10775,
     "seed": 20261112,
     "allow_dilute": true,
-    "phi_floor": 0.2
+    "phi_floor": 0.2,
+    "contact_model": "linear"
   },
   "kappa": 20000.0,
   "tau": 23.748744383386597,
@@ -71,7 +72,7 @@
   "samples": 200,
   "neighbour_rebuilds": 300,
   "fabric": null,
-  "runtime_s": 48.12711000442505,
+  "runtime_s": 23.491599082946777,
   "tag": "kn20000_phi0.80",
   "kn": 20000.0,
   "phi": 0.8
