@@ -1,0 +1,57 @@
+{
+  "benchmark": "DEM-3D-LATTICE-ELASTICITY",
+  "mission_id": "m31952",
+  "params": {
+    "nx": 7,
+    "ny": 7,
+    "nz": 7,
+    "radius_m": 0.01,
+    "spacing_m": 0.02,
+    "bond_stiffness_N_per_m": 1000.0,
+    "strain_probe": 1e-06,
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13
+  },
+  "reference": {
+    "source": "Born & Huang 1954, Cauchy-Born affine stiffness",
+    "C11_Pa": 216666.6666666667,
+    "C12_Pa": 116666.66666666667,
+    "C44_Pa": 116666.66666666667,
+    "E_Pa": 135000.0,
+    "nu": 0.35,
+    "zener": 2.333333333333333,
+    "K_Pa": 150000.0
+  },
+  "measured": {
+    "source": "affine_patch (solver bond-network strain-energy core estimator)",
+    "C11_Pa": 216666.6666666666,
+    "C12_Pa": 116666.66666666666,
+    "C44_Pa": 116666.66666666663,
+    "E_Pa": 134999.99999999994,
+    "nu": 0.35000000000000003,
+    "zener": 2.333333333333334,
+    "K_Pa": 149999.99999999997,
+    "core_particles": 125,
+    "particle_count": 343,
+    "bond_count": 3258
+  },
+  "relative_errors": {
+    "C11": 4.440892098500626e-16,
+    "C12": 1.1102230246251565e-16,
+    "C44": 3.3306690738754696e-16,
+    "E": 4.440892098500626e-16,
+    "nu": 2.220446049250313e-16,
+    "zener": 4.440892098500626e-16,
+    "K": 2.220446049250313e-16
+  },
+  "checks": {
+    "pass_c11_lt_2pct": true,
+    "pass_c12_lt_2pct": true,
+    "pass_c44_lt_2pct": true,
+    "pass_nu_lt_1e-9": true,
+    "pass_zener_lt_1e-9": true,
+    "rel_tol": 0.02,
+    "all_pass": true
+  },
+  "verdict": "PASS"
+}
