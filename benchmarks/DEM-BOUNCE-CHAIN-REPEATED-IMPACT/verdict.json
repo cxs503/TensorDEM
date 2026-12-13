@@ -1,0 +1,41 @@
+{
+  "mission_id": "m31962",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "restitution_per_episode_clipped": 0.6597215736859453,
+    "velocity_after_6_bounces": 0.08244496112775035,
+    "restitution_classical_reference": 0.632433556089091
+  },
+  "got": {
+    "per_episode_restitutions": [
+      0.6606708225120821,
+      0.659718536732096,
+      0.658409847933329,
+      0.660403847580341,
+      0.65989557977284,
+      0.6604050285299086
+    ],
+    "velocity_after_6_bounces": 0.08259149320988399
+  },
+  "rel_error": {
+    "per_episode": [
+      0.0014388627930313302,
+      4.60338720215153e-06,
+      0.0019883020427655805,
+      0.0010341846039439513,
+      0.00026375685415662415,
+      0.0010359746766271632
+    ],
+    "chain": 0.0017773321756630244
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_after_6_bounces"
+  },
+  "repro_cmd": "python benchmarks/DEM-BOUNCE-CHAIN-REPEATED-IMPACT/run.py --output artifacts/DEM-BOUNCE-CHAIN-REPEATED-IMPACT",
+  "artifacts": [
+    "artifacts/DEM-BOUNCE-CHAIN-REPEATED-IMPACT/results.json"
+  ],
+  "notes": "Verdict: PASS. Chain error: 0.001777 vs tol 0.05. Per-episode max error: 0.001988."
+}
