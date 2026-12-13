@@ -24,7 +24,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run DEM-BOUNCE-CHAIN-REPEATED-IMPACT benchmark")
     parser.add_argument("--output", type=str, default="artifacts/DEM-BOUNCE-CHAIN-REPEATED-IMPACT",
                         help="Output directory for results")
-    parser.add_argument("--mission-id", type=str, default="m31962",
+    parser.add_argument("--mission-id", type=str, default="m32037",
                         help="Mission ID recorded in the verdict")
     args = parser.parse_args()
 
@@ -134,7 +134,7 @@ def main():
     # Write verdict
     verdict_data = {
         "mission_id": args.mission_id,
-        "round": 1,
+        "round": 2,
         "verdict": verdict,
         "ref": {
             "restitution_per_episode_clipped": e_ref,
