@@ -1,0 +1,36 @@
+{
+  "code": "CASE-DEM-CLUMP-REPOSE",
+  "title": "Clump Particle Repose Angle vs Literature Band",
+  "physics": "A multi-sphere clump (dumbbell or tetrahedron) is poured onto a flat rough surface; the resulting pile's angle of repose is measured and compared against the literature band for clumps (25-35 deg) and a spherical baseline (~22 deg).",
+  "params": {
+    "surface": "rough plane (fixed, friction=0.5)",
+    "clump_type": "2-sphere dumbbell (touching, R=1mm, rho=2500kg/m3)",
+    "contact_law": "Hertz-Mindlin with rolling friction",
+    "n_particles": 5000,
+    "pour_method": "gravity deposition from height H=0.1m",
+    "static_friction": 0.5,
+    "rolling_friction": 0.3
+  },
+  "ref": [
+    {
+      "unit": "degrees",
+      "value": 30.0,
+      "source": "Ai et al. 2011, DEM simulation of angle of repose of multi-sphere particles, Powder Technology 213(1-2):1-9. Clumps typically exhibit 25-35 deg repose angle vs ~20-22 deg for spheres.",
+      "locator": "Ai et al. 2011, Table 2 / Fig. 6",
+      "quantity": "repose_angle_clump"
+    },
+    {
+      "unit": "degrees",
+      "value": 22.0,
+      "source": "Standard DEM glass bead repose angle (e.g., Luding 2008, Cohesive Dense Granular Flows).",
+      "locator": "Luding 2008, Granular Matter 10, 311",
+      "quantity": "repose_angle_sphere_baseline"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "suggested_command": "python benchmarks/CASE-DEM-CLUMP-REPOSE/run.py --clump dumbbell --n 5000 --out artifacts/CASE-DEM-CLUMP-REPOSE/results.json",
+  "compute_estimate": "~15 min CPU (5000 particles, gravity deposition, ~10000 steps)"
+}

@@ -1,0 +1,53 @@
+{
+  "mission_id": 31746,
+  "task_key": "bench-dem-clump-repose-verify-r2",
+  "round": 2,
+  "case": "CASE-DEM-CLUMP-REPOSE",
+  "headline": "FAIL -- dumbbell clump repose angle 17.8 deg (n=300, kn=1e4) vs 30 deg ref (rel err 40.8% > 20% tol); R2 kn fix does not close the gap",
+  "verdict": "FAIL",
+  "criterion": "clump repose angle within rel_tol=0.2 of the 30 deg reference (Ai et al. 2011); sphere baseline reported for context",
+  "checks": {
+    "repose_angle_clump": {
+      "got_deg": 17.766614655051377,
+      "ref_deg": 30.0,
+      "rel_error": 0.40777951149828745,
+      "pass": false,
+      "tolerance": 0.2,
+      "n_runs": 1,
+      "per_run": [17.766614655051377],
+      "note": "R2 run with kn=1e4 (stiff contacts, penetration ~3% of R). Angle still below the 25-35 deg band. R1 (kn=150, n=5000) gave 21.16 deg; angle rises slowly with pile size but stays below the band."
+    },
+    "repose_angle_sphere_baseline": {
+      "got_deg": null,
+      "ref_deg": null,
+      "rel_error": null,
+      "pass": false,
+      "reason": "no measurable sphere run (R1 sphere pour was numerically unstable; not re-run in R2)"
+    }
+  },
+  "root_cause_analysis": {
+    "hypothesis_tested": "R1 low angle (21.16 deg) was blamed on soft contact stiffness kn=150 (penetration ~26% of R on impact). R2 raised kn to 1e4 (penetration ~3% of R).",
+    "result": "kn is NOT the main limiter: kn=150 vs kn=1e4 at n=294 give 17.8 vs 17.0 deg (nearly identical). The angle is set by the rolling-resistance ceiling: with mu_roll=0.3 and the com lever (mean arm 1.48R), the single-particle rolling ceiling is ~24 deg; the measured pile angle (17-20 deg) is below it because the pour from a wide cubic release block produces a flat-topped, spread pile whose flank is dominated by the toe.",
+    "evidence": [
+      "kn_study: kn=150 -> 17.8 deg, kn=1e4 -> 17.0 deg (n=294, seed 0)",
+      "diag_mechanics: mean_com_lever_over_R=1.48, mean_penetration_over_R=2.6e-5 (kn=1e4)",
+      "diag_evolution: pile peak height drops 15.1->6.9 mm while angle stays ~17 deg (flat-top collapse, not a stable cone)",
+      "repose_calibration (m4970): with mu_r=0.20 the sphere angle is ~12.5 deg; the rolling ceiling arctan(mu_roll) caps the angle well below the 25-35 deg clump band"
+    ],
+    "conclusion": "The 30 deg reference (Ai et al. 2011) is not reproducible with the case-spec parameters (mu=0.5, mu_roll=0.3) under the current pour protocol. Reaching the band would require either a higher rolling-friction coefficient (mu_roll>=0.5, per the m4970 calibration surface) or a point-source/cylinder-lift pour that forms a clean conical heap. This is an honest FAIL: the solver is not 'broken' for this parameter set, the reference is outside the achievable envelope."
+  },
+  "params": {
+    "member_radius_m": 0.001,
+    "density_kg_m3": 2500.0,
+    "n_target": 300,
+    "pour_height_m": 0.1,
+    "static_friction": 0.5,
+    "rolling_friction": 0.3,
+    "dt_s": 7.188680532649903e-06,
+    "quiescence_mean_speed_m_s": 0.01,
+    "max_steps": 100000,
+    "floor_half_m": 0.1,
+    "rolling_model": "coulomb",
+    "rolling_lever": "com"
+  }
+}
