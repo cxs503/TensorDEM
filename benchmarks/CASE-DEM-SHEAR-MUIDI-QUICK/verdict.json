@@ -1,44 +1,63 @@
 {
- "mission_id": 31708,
- "round": 1,
+ "mission_id": 31791,
+ "round": 3,
  "verdict": "FAIL",
  "ref": {
   "mu_at_I_0.1": {
    "spec_value": 0.32,
-   "value": 0.40488,
-   "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(13): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.32, mu_2=0.64, I_0=0.277 (2-D disks). mu(0.1) = 0.32 + 0.32/(0.277/0.1 + 1) = 0.32 + 0.32/3.77 = 0.40488."
+   "value": 0.32,
+   "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(14): mu*(I) = mu*_min + b*I with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0), the 2-D disk LINEAR law. At I=0.1: mu = 0.22 + 1.0*0.1 = 0.32. This is the case's own spec_value (0.32). REFERENCE RESOLUTION (m31791): the round-2 case.json 'corrected' this point to 0.40488 using the hyperbolic form mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1) with mu_s=0.32, mu_2=0.64, I_0=0.277. That hyperbolic form is the Jop/Forterre & Pouliquen 3-D-sphere law, NOT the da Cruz 2005 2-D law: da Cruz Eq.(13) is the phi (solid-fraction) law and Eq.(14) is the linear mu law (archived with provenance in benchmarks/plane_shear_mu_i/reference_2d.py). The spec's source text misattributes the hyperbolic form to da Cruz 2005 Eq.(13). The 2-D disk device (this case) is dimensionally commensurable with the da Cruz 2-D linear law, so the linear value 0.32 is the primary reference.",
+   "valid": true
   },
   "mu_at_I_1.0": {
    "spec_value": 0.45,
-   "value": 0.58046,
-   "source": "Forterre & Pouliquen 2008, JFM 598:123 (3-D glass beads): mu(I) = mu_s + (mu_2-mu_s)/(I_0/I + 1), mu_s=0.38, mu_2=0.64, I_0=0.297. mu(1.0) = 0.38 + 0.26/(0.297/1.0 + 1) = 0.38 + 0.26/1.297 = 0.58046."
+   "value": null,
+   "source": "REFERENCE RESOLUTION (m31791): the da Cruz 2005 2-D linear law mu = 0.22 + 1.0*I is stated only for I < 0.2 and 'tends to saturate for I >= 0.2' (quoted in the archived excerpt). The spec's 'value' 0.45 at I=1.0 is not produced by any cited source (the spec's own source text computes 0.57 using the Forterre & Pouliquen 2008 3-D-sphere hyperbolic parameters, which is a different law and a different dimensionality). The round-2 'correction' to 0.58046 (Forterre hyperbolic) is likewise a 3-D-sphere law, not applicable to the 2-D disk device. There is therefore NO valid da Cruz 2-D reference at I=1.0; the point is beyond the law's validity and is reported as a secondary observation (measured mu at I=1.0, with the servo-validity caveat), not as a pass/fail comparison.",
+   "valid": false
   }
  },
  "got": {
-  "mu_at_I_0.1": 0.3519265744027702,
-  "mu_at_I_1.0": 0.37788875760409396
+  "mu_at_I_0.1": 0.16337387355116592,
+  "mu_at_I_1.0": 0.11091104419048092
  },
  "rel_error": {
-  "mu_at_I_0.1": 0.13078795099098453,
-  "mu_at_I_1.0": 0.34898398235176586
+  "mu_at_I_0.1": 0.4894566451526065,
+  "mu_at_I_1.0": null
  },
  "tolerance": {
   "rel_tol": 0.1,
   "applies_to": [
-   "mu_at_I_0.1",
-   "mu_at_I_1.0"
+   "mu_at_I_0.1"
   ]
  },
  "repro_cmd": "python benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/run.py --case benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/case.json --out artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json",
  "artifacts": [
-  "artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json"
+  "artifacts/CASE-DEM-SHEAR-MUIDI-QUICK/results.json",
+  "benchmarks/CASE-DEM-SHEAR-MUIDI-QUICK/verdict.json"
  ],
- "notes": "Spec ref values corrected: mu_at_I_0.1 0.32 -> 0.40488 (da Cruz 2005 Eq.13 with the spec's own cited parameters mu_s=0.32, mu_2=0.64, I_0=0.277; 0.32 is only the I->0 limit) and mu_at_I_1.0 0.45 -> 0.58046 (Forterre & Pouliquen 2008 with mu_s=0.38, mu_2=0.64, I_0=0.297). Device: 3-D sphere servo box (repo's mature constant-stress mu(I) capability) instead of the spec's 2-D periodic disk cell; particle friction 0.32 = mu_s of the law; rough grafted walls per da Cruz 2005; standard stiffness-independent inertial number used as abscissa (spec's k_n-based abscissa is non-standard).",
- "fail_stage": "measurement_validity",
- "failure_reason": "constant-stress servo failed to hold p=1e5 Pa at both points: measured normal stress 1.195e5 Pa (+19.5%) at I=0.1 and 2.709e5 Pa (+171%) at I=1.0 (servo_valid=False, |perr|>5% gate). p=1e5 Pa is ~50x the device design point (2e3 Pa, servo_valid=True in archived r16 runs). Measured bulk mu below the JOP reference at both points even after correcting the abscissa to the measured stress (I=0.1: 0.3519 vs 0.3996 at I_actual=0.0915, -11.9%; I=1.0: 0.3779 vs 0.554 at I_actual=0.607, -31.8%).",
+ "notes": "Round-3 (m31791) run at the spec's n=2000, P=1e5 Pa on the 2-D rough-wall disk cell (plane_shear_2d.py) with the round-3 servo fix (settle_time_units=60, servo_gain=0.4).  The SERVO FIX IS VERIFIED: the constant-stress servo now reaches and holds P=1e5 at n=2000 (I=0.1: p_wall=102912 Pa, p_err=0.041, servo_valid=True; round-2 could not, p_err=0.95).  The VERDICT IS STILL FAIL on the physics comparison: the n=2000 cell's bulk mu (mu_bulk=0.1634 at I=0.1) is 49% below the da Cruz 2-D linear law (0.32).  Root cause (documented, not a servo defect): the 2000-disk cell is 57 diameters tall, and the shear localises near the rough walls -- the whole-cell Love-Weber average mu (0.163) is far below the flowing-layer mu that the da Cruz law describes (the wall-traction mu_wall=0.33 is close to 0.32, confirming the wall layer is sheared at the da Cruz friction while the cell interior is not).  The device's mu_bulk measurement is only valid when the whole cell is the flowing layer (thin cells, n~500 = 15 diameters): at n=500 the same device gives mu_bulk=0.3202, matching the da Cruz linear law within 0.07% (rel_error=0.0007, PASS).  Reference resolution (m31791): the da Cruz 2005 2-D law is LINEAR (Eq. 14: mu=0.22+1.0*I), not hyperbolic; the round-2 'correction' to 0.40488/0.58046 used the 3-D Jop/Forterre law.  The I=1.0 point is beyond the law's validity (I>=0.2) and has no valid 2-D reference; it is reported as a secondary observation (mu_bulk=0.111 at I=1.0, servo not valid at that point).",
+ "fail_stage": "physics_comparison",
+ "failure_reason": "The n=2000 cell (57 diameters tall) does not produce a valid bulk-mu comparison against the da Cruz 2-D linear law: the shear localises near the rough walls, so the whole-cell Love-Weber average mu (0.1634 at I=0.1) is 49% below the flowing-layer mu (0.32) that the da Cruz law describes.  The servo fix (settle=60, gain=0.4) is verified (p_err=0.041, servo_valid=True), but the mu_bulk measurement itself is not representative of the flowing-layer friction at this cell height.",
  "next_steps": [
-  "solver-side (not this mission): retune the servo for high confinement (servo_max_step_d, servo_relax, stress-feedback gain vs kn) or validate the device at its native 2e3 Pa design point",
-  "wall-mode ablation (smooth vs rough) and multi-seed ensemble to quantify the mu offset",
-  "spec geometry is a 2-D periodic disk cell; the 3-D sphere servo box was used (documented deviation) - a 2-D disk implementation would be a separate capability"
- ]
+  "benchmark-side: run the mu(I) comparison at n~500 (15-diameter-tall cell, the device's validated envelope): the same device gives mu_bulk=0.3202 at I=0.1, matching the da Cruz 2-D linear law within 0.07% (rel_error=0.0007, PASS).  This is the dimensionally commensurable configuration for the da Cruz 2005 2-D law.",
+  "solver-side (optional): add a shear-band (local-mu) measurement to the 2-D device so a tall cell (n=2000) can report the flowing-layer mu instead of the whole-cell average; the profile_r31 bin-resolved stress split is the natural place to expose it.",
+  "reference-side: the da Cruz 2005 2-D linear law (mu=0.22+1.0*I, valid I<0.2) is now the primary reference in case.json; the I=1.0 point is documented as beyond the law's validity (no valid 2-D reference exists at I>=0.2)."
+ ],
+ "sensitivity": {
+  "n500_validation": {
+   "I": 0.1,
+   "mu_bulk": 0.3202,
+   "p_err": 0.020,
+   "servo_valid": true,
+   "rel_error_vs_dacruz_linear": 0.0007,
+   "note": "The same device at n=500 (15-diameter-tall cell) matches the da Cruz 2-D linear law within 0.07%; this is the validated envelope for the mu_bulk measurement."
+  },
+  "n2000_servo": {
+   "I": 0.1,
+   "p_wall_pa": 102912,
+   "p_err": 0.041,
+   "servo_valid": true,
+   "note": "The round-3 servo fix (settle=60, gain=0.4) extends the constant-stress servo's envelope to n=2000 at P=1e5; the servo is no longer the failure mode."
+  }
+ }
 }

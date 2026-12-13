@@ -119,6 +119,13 @@ class PlaneShear2DCase:
     shear_settle_strain: float = 0.5   # shear strain before the measurement window
     strain_measure: float = 1.0        # width of the measurement window
     servo_gain: float = 0.2
+    # Round 34 (m31791): the constant-stress servo's max platen velocity is
+    # a fraction of the inertial velocity scale sqrt(P/rho).  Rounds 24-33
+    # hard-coded it at 0.2; a tall cell (n=2000 at P=1e5 Pa, ~57 diameters)
+    # needs more compression budget than 0.2*v_scale * settle_time can
+    # deliver, so the fraction is now a case parameter (default 0.2 =
+    # bit-for-bit the archived rounds).
+    servo_max_v_frac: float = 0.2
     phi_init: float = 0.80
     sample_every: int = 40
     init_mode: str = "lattice"   # "lattice" (R24) or "random" (disordered RSA seed)
@@ -585,7 +592,9 @@ class RoughWallShearCell:
                 p_meas = abs(float(np.sum(force[self.top_idx, 1]))) / area_wall
                 servo_vy = case.servo_gain * (p_meas / case.normal_stress - 1.0) * v_scale
                 # bounded so that a transient cannot blow the cell open or shut
-                servo_vy = float(np.clip(servo_vy, -0.2 * v_scale, 0.2 * v_scale))
+                servo_vy = float(np.clip(
+                    servo_vy, -case.servo_max_v_frac * v_scale,
+                    case.servo_max_v_frac * v_scale))
                 self.y_top += servo_vy * self.dt
                 lo = self.y_bottom + 2.0 * case.radius + 4.0 * case.diameter
                 hi = self.y_bottom + 2.0 * case.radius + 4.0 * case.gap
