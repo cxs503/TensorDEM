@@ -1,0 +1,57 @@
+{
+  "code": "DEM-3D-LATTICE-WAVE-DISPERSION",
+  "title": "3-D Bonded-Lattice Elastic Wave: Pulse Arrival and Long-Wavelength Speeds vs Exact Bulk Dispersion",
+  "physics": "A propagating elastic disturbance (Gaussian velocity packet) in the 3-D simple-cubic bonded-sphere lattice (26-bond network) must travel at the speeds implied by the exact Cauchy-Born elastic constants; the crest arrival time must match the linear-superposition prediction built from the exact bulk dispersion D(q)=(1/m)sum_b k(1-cos q.r_b) n n^T.",
+  "params": {
+    "metric": "crest arrival time vs linear-superposition prediction; long-wavelength speeds vs analytic sqrt(C/rho)",
+    "lattice": "simple-cubic, 13 half-space bond classes (26 realised directions)",
+    "radius_m": 0.01,
+    "spacing_m": 0.02,
+    "excitation": "Gaussian velocity packet launched along [100]",
+    "density_kg_per_m3": 917.0,
+    "bond_stiffness_N_per_m": 1000.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 21.242815246719218,
+      "source": "Analytic Cauchy-Born: c_L = sqrt(C11/rho), C11 = 13/3 (k/a), rho = m/a^3 (Born & Huang 1954; standard lattice dynamics)",
+      "locator": "src/tensordem/lattice_waves.py:acoustic_speeds",
+      "quantity": "c_longitudinal_bulk"
+    },
+    {
+      "unit": "m/s",
+      "value": 15.587964778694651,
+      "source": "Analytic Cauchy-Born: c_T = sqrt(C44/rho), C44 = 7/3 (k/a)",
+      "locator": "src/tensordem/lattice_waves.py:acoustic_speeds",
+      "quantity": "c_transverse"
+    },
+    {
+      "unit": "m/s",
+      "value": 16.768063318313445,
+      "source": "Analytic: c_bar = sqrt(E_100/rho), E_100 = C11 - 2 C12^2/(C11+C12) (stress-free lateral surface)",
+      "locator": "src/tensordem/lattice_waves.py:acoustic_speeds",
+      "quantity": "c_bar_slender"
+    },
+    {
+      "unit": "Pa",
+      "value": 216666.66666666666,
+      "source": "Closed-form cubic constant C11 = 13/3 (k/a) for the 13-neighbour box lattice",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C11"
+    },
+    {
+      "unit": "Pa",
+      "value": 116666.66666666667,
+      "source": "Closed-form cubic constant C44 = 7/3 (k/a); Cauchy relation C12 = C44 exact for central-force network",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C44"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c_longitudinal_bulk"
+  },
+  "suggested_command": "python benchmarks/DEM-3D-LATTICE-WAVE-DISPERSION/run.py --output artifacts/DEM-3D-LATTICE-WAVE-DISPERSION",
+  "compute_estimate": "~5 min CPU (small 3-D lattice pulse; no heavy simulation)"
+}
