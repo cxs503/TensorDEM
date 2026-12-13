@@ -1,5 +1,5 @@
 {
-  "mission_id": 31968,
+  "mission_id": 32056,
   "round": 2,
   "verdict": "PASS",
   "ref": {
@@ -26,7 +26,7 @@
   },
   "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-3D-LATTICE-WAVE-DISPERSION/run.py --output artifacts/DEM-3D-LATTICE-WAVE-DISPERSION",
   "artifacts": [
-    "/root/tp-agent/work/m31968/artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/results.json"
+    "artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/results.json"
   ],
   "notes": "Gates: G1 (c_longitudinal_bulk, spec primary) + G4 (solver pulse crest arrival vs linear-superposition prediction). Diagnostics: G2 (c_transverse), G3 (16x16 bar k->0 speed vs c_bar; finite-cross-section correction makes this a diagnostic, not a gate)."
 }

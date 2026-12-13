@@ -1,0 +1,31 @@
+{
+  "dt_over_2": {
+    "dt_s": 2.019074301017896e-05,
+    "steps": 1600,
+    "crest_arrival_s": 0.030350761899536876,
+    "measured_speed_m_per_s": 13.179240815239753,
+    "runtime_s": 61.61855340003967,
+    "broken_bonds": 0
+  },
+  "predicted_arrival_s": 0.030185317496522146,
+  "base": {
+    "dt_s": 4.038148602035792e-05,
+    "steps": 800,
+    "crest_arrival_s": 0.03035071260776236,
+    "measured_speed_m_per_s": 13.179262219289633,
+    "runtime_s": null,
+    "broken_bonds": 0,
+    "source": "main rerun (results.json, m32066)"
+  },
+  "arrival_error_base_vs_half": 1.6240704163999235e-06,
+  "dt_over_4": {
+    "dt_s": 1.009537150508948e-05,
+    "steps": 3200,
+    "crest_arrival_s": 0.030350789270173054,
+    "measured_speed_m_per_s": 13.179228930072542,
+    "runtime_s": 147.0932412147522,
+    "broken_bonds": 0,
+    "source": "cluster job cj11259 (n315), m32066 worktree staged"
+  },
+  "arrival_error_half_vs_quarter": 9.018097003679281e-07
+}

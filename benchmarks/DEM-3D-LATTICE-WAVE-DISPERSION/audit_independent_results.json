@@ -1,0 +1,85 @@
+{
+  "params": {
+    "R_m": 0.01,
+    "a_m": 0.02,
+    "density_kg_per_m3": 917.0,
+    "bond_stiffness_N_per_m": 1000.0,
+    "mass_kg": 0.0038411206177891206,
+    "rho_lattice_kg_per_m3": 480.14007722364
+  },
+  "voigt_sum": {
+    "C11_Pa": 216666.66666666663,
+    "C12_Pa": 116666.66666666669,
+    "C44_Pa": 116666.66666666669,
+    "C11_over_k_over_a": 4.333333333333332,
+    "C12_over_k_over_a": 2.333333333333334,
+    "C44_over_k_over_a": 2.333333333333334,
+    "cubic_pattern_residual": 0.0,
+    "cauchy_residual": 0.0
+  },
+  "speeds": {
+    "rho_lattice_kg_per_m3": 480.14007722364,
+    "E100_Pa": 134999.99999999994,
+    "c_longitudinal_bulk_m_per_s": 21.242815246719214,
+    "c_transverse_m_per_s": 15.587964778694653,
+    "c_bar_slender_m_per_s": 16.76806331831344
+  },
+  "ref_check": {
+    "c_longitudinal_bulk": {
+      "spec": 21.242815246719218,
+      "independent": 21.242815246719214,
+      "rel_diff": 1.672430719534309e-16
+    },
+    "c_transverse": {
+      "spec": 15.587964778694651,
+      "independent": 15.587964778694653,
+      "rel_diff": 1.1395694464412331e-16
+    },
+    "c_bar_slender": {
+      "spec": 16.768063318313445,
+      "independent": 16.76806331831344,
+      "rel_diff": 2.1187382295487646e-16
+    },
+    "C11": {
+      "spec": 216666.66666666666,
+      "independent": 216666.66666666663,
+      "rel_diff": 1.3432537133877094e-16
+    },
+    "C44": {
+      "spec": 116666.66666666667,
+      "independent": 116666.66666666669,
+      "rel_diff": 1.2473070195743015e-16
+    }
+  },
+  "bulk_group_velocities": {
+    "ka": 0.0001,
+    "omega_L_rad_s": 0.10621407618934021,
+    "omega_T_rad_s": 0.07793982386099833,
+    "vg_longitudinal_m_per_s": 21.242815220164776,
+    "vg_transverse_m_per_s": 15.587964759209012
+  },
+  "got_check": {
+    "G1": {
+      "run_got": 21.242815220164776,
+      "independent": 21.242815220164776,
+      "rel_diff": 0.0
+    },
+    "G2": {
+      "run_got": 15.587964759209012,
+      "independent": 15.587964759209012,
+      "rel_diff": 0.0
+    },
+    "G4": {
+      "run_ref": 0.030185317496522146,
+      "independent": 0.030185317496523607,
+      "rel_diff": 4.838899464750574e-14
+    }
+  },
+  "g4_prediction": {
+    "branch_index": 3,
+    "predicted_arrival_s": 0.030185317496523607,
+    "predicted_speed_m_per_s": 13.251475656867527,
+    "group_velocity_long_wave_m_per_s": 13.275187270289265,
+    "station_offset_m": 0.4
+  }
+}
