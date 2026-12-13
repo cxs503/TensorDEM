@@ -1,0 +1,46 @@
+{
+  "code": "DEM-3D-LATTICE-ELASTICITY",
+  "title": "3-D Bonded-Lattice Cauchy-Born Elasticity: Solver Virial Stress vs Affine Stiffness Tensor",
+  "physics": "The affine (uniform-strain, Cauchy-Born) elastic stiffness of the 3-D simple-cubic bonded-sphere lattice is C_ijkl = (1/V) sum_b k_b l_b^2 n_i n_j n_k n_l, giving exact cubic constants C11 = 13/3 (k/a), C12 = C44 = 7/3 (k/a); the solver's virial stress under each of the six basis strains must match the affine Cauchy stress, and the Cauchy relation C12 = C44 must hold as an exact manufactured invariant.",
+  "params": {
+    "nx": 7,
+    "ny": 7,
+    "nz": 7,
+    "radius_m": 0.01,
+    "spacing_m": 0.02,
+    "bond_stiffness_N_per_m": 1000.0,
+    "strain_probe": 1e-6,
+    "lattice": "simple-cubic, 13-neighbour (3 axis + 6 face-diagonal + 4 body-diagonal)",
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 216666.66666666666,
+      "source": "Closed-form Cauchy-Born: C11 = 13/3 (k/a) = 4.3333 (k/a) for the 13-neighbour box lattice (Born & Huang 1954)",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C11"
+    },
+    {
+      "unit": "Pa",
+      "value": 116666.66666666667,
+      "source": "Closed-form Cauchy-Born: C12 = 7/3 (k/a) = 2.3333 (k/a)",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C12"
+    },
+    {
+      "unit": "Pa",
+      "value": 116666.66666666667,
+      "source": "Closed-form Cauchy-Born: C44 = 7/3 (k/a); C44 == C12 is the exact Cauchy relation for a central-force network without pre-stress",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C44"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "C11"
+  },
+  "suggested_command": "cd /root/tp-agent/work/m31952 && PYTHONPATH=src python benchmarks/DEM-3D-LATTICE-ELASTICITY/run.py --out benchmarks/DEM-3D-LATTICE-ELASTICITY/results.json",
+  "compute_estimate": "~3 min CPU (small 3-D lattice, 6 strain modes, quasi-static)"
+}

@@ -1,0 +1,29 @@
+{
+  "mission_id": "m31966",
+  "verdict": "PASS",
+  "rerun_got": {
+    "C11_Pa": 216666.6666666666,
+    "C12_Pa": 116666.66666666666,
+    "C44_Pa": 116666.66666666663,
+    "nu": 0.35000000000000003,
+    "zener": 2.333333333333334
+  },
+  "rel_error": {
+    "C11": 4.440892098500626e-16,
+    "C12": 1.1102230246251565e-16,
+    "C44": 3.3306690738754696e-16,
+    "E": 4.440892098500626e-16,
+    "nu": 2.220446049250313e-16,
+    "zener": 4.440892098500626e-16,
+    "K": 2.220446049250313e-16
+  },
+  "ref_check": "Reference values match Born & Huang 1954 closed-form for 13-neighbour box lattice. C11=13/3(k/a), C12=C44=7/3(k/a). k=1000, a=0.02 -> C11=216666.67, C12=C44=116666.67 Pa. Source: src/tensordem/lattice_elasticity.py:analytic_box_constants and src/tensordem/dem3d_lattice_elastic.py:analytic_constants.",
+  "tamper_check": "No tampering detected. Files are new (added in PR #952). Tolerances are 2% for Cij and 1e-9 for nu/Zener. Measured values match reference to machine precision (~1e-16). No modification of reference values or tolerances found in git diff.",
+  "evidence": [
+    "benchmarks/DEM-3D-LATTICE-ELASTICITY/results.json",
+    "benchmarks/DEM-3D-LATTICE-ELASTICITY/verdict.json",
+    "benchmarks/DEM-3D-LATTICE-ELASTICITY/cubic_lattice_validation.json",
+    "src/tensordem/dem3d_lattice_elastic.py",
+    "src/tensordem/lattice_elasticity.py"
+  ]
+}
