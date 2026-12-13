@@ -1,0 +1,26 @@
+{
+  "code": "DEM-BOUNCE-CHAIN-REPEATED-IMPACT",
+  "title": "Repeated-Impact Closure: N-Bounce Platen Chain vs e^n v_0 Accumulation Law",
+  "physics": "A particle bounces N times between two infinite-mass planes under the clipped unilateral law F = max(0, k delta - c v_n); with no gravity/drag the free flight is force-free, so the chain is a pure test of the contact branch. The per-episode restitution e(c,k,m,v_in) has a closed-form reference, and the chain must follow v_n = e^n v_0 -- exposing state-release / dashpot-leakage defects invisible in a single impact.",
+  "params": {
+    "metric": "per-episode closure error (engine vs reference at measured impact speed) + chain error (engine vs e^n v_0)",
+    "bounces": 6,
+    "radius_m": 0.025,
+    "travel_m": 0.05,
+    "damping_Ns_per_m": 5.0,
+    "density_kg_per_m3": 917.0,
+    "stiffness_N_per_m": 5000.0,
+    "impact_speed_m_per_s": 1.0
+  },
+  "ref": {
+    "restitution_per_episode_clipped": 0.6597215736859453,
+    "velocity_after_6_bounces": 0.08244496112775035,
+    "restitution_classical_reference": 0.632433556089091
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "velocity_after_6_bounces"
+  },
+  "suggested_command": "python benchmarks/DEM-BOUNCE-CHAIN-REPEATED-IMPACT/run.py --output artifacts/DEM-BOUNCE-CHAIN-REPEATED-IMPACT",
+  "compute_estimate": "~1 min CPU (single particle, 6 contact episodes)"
+}
