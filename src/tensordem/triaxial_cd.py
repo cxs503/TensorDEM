@@ -122,6 +122,13 @@ class CDTriaxialCase:
     sample_every: int = 100
     peak_min_strain: float = 0.01
     critical_fraction: float = 0.2
+    # --- fabric measurement ---
+    # ``True``: every shear-phase sample also carries the full particle
+    # position array (``positions``), so an *offline* contact-fabric
+    # measurement can be made over the critical-state window.  ``False``
+    # (default) keeps the record light and is the behaviour every existing
+    # benchmark/tests relies on.
+    record_positions: bool = False
     dt: float | None = None
 
     def __post_init__(self) -> None:
@@ -269,6 +276,10 @@ def run_cd_triaxial(case: CDTriaxialCase) -> dict[str, Any]:
             "solid_fraction": float(n * 4.0 / 3.0 * math.pi * model.radius ** 3
                                     / max(volume, 1e-30)),
         })
+        if case.record_positions:
+            samples[-1]["positions"] = pos.copy()
+            samples[-1]["cell_width"] = width
+            samples[-1]["cell_depth"] = depth
 
     # ---------------- phase 1: drained isotropic consolidation ----------
     consolidate_ke: list[float] = []
