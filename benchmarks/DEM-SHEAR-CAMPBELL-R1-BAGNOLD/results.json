@@ -1,0 +1,273 @@
+{
+ "case": "DEM-SHEAR-CAMPBELL-R1-BAGNOLD",
+ "mission_id": 31909,
+ "round": 1,
+ "ref_n": 2.0,
+ "rel_tol": 0.15,
+ "kn_fixed": 10000.0,
+ "n_particles": 4000,
+ "seed": 20261112,
+ "points": [
+  {
+   "kn": 10000.0,
+   "gamma_dot": 5.0,
+   "kappa": 231.4814814814815,
+   "tau": 76.83814470170677,
+   "tau_star": 2.1343929083807436,
+   "pressure": 336.0947957309621,
+   "I": 0.32728067073722916,
+   "coordination": 2.3155142857142854,
+   "kinetic_stress_share": 0.05898184114984268,
+   "mean_overlap_ratio": 0.055581187265235255,
+   "max_overlap_ratio": 0.30500976479897157,
+   "steady_drift_tau": 0.006850515786368415,
+   "energy_defect": 0.1812675999816388,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "runtime_s": 508.05869722366333
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 7.0,
+   "kappa": 118.10279667422527,
+   "tau": 100.27507278056149,
+   "tau_star": 1.4211319838514949,
+   "pressure": 404.95076058248185,
+   "I": 0.4174247315720637,
+   "coordination": 2.351235714285714,
+   "kinetic_stress_share": 0.06631222590202518,
+   "mean_overlap_ratio": 0.06594674073241259,
+   "max_overlap_ratio": 0.33705329445988497,
+   "steady_drift_tau": 0.0446931451500283,
+   "energy_defect": 0.1290672627907109,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "runtime_s": 429.04001474380493
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 10.0,
+   "kappa": 57.870370370370374,
+   "tau": 129.63335262560045,
+   "tau_star": 0.9002316154555587,
+   "pressure": 481.1693073027221,
+   "I": 0.5470566322798167,
+   "coordination": 2.361041095890411,
+   "kinetic_stress_share": 0.07753456094165356,
+   "mean_overlap_ratio": 0.07841639853075998,
+   "max_overlap_ratio": 0.43707646862546634,
+   "steady_drift_tau": 0.060399513811530886,
+   "energy_defect": 0.10834128108997639,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "runtime_s": 483.4718635082245
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 14.0,
+   "kappa": 29.52569916855632,
+   "tau": 152.52869456748036,
+   "tau_star": 0.5404219620446441,
+   "pressure": 546.0818544582676,
+   "I": 0.7189197404398269,
+   "coordination": 2.3723466666666666,
+   "kinetic_stress_share": 0.08877973925279065,
+   "mean_overlap_ratio": 0.08901170598405139,
+   "max_overlap_ratio": 0.5322337806783279,
+   "steady_drift_tau": 0.07005582015197866,
+   "energy_defect": 0.08702412784490304,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "runtime_s": 399.3513751029968
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 18.0,
+   "kappa": 17.86122542295382,
+   "tau": 168.56551173272533,
+   "tau_star": 0.36129439243125283,
+   "pressure": 601.5896611681105,
+   "I": 0.8806504658896325,
+   "coordination": 2.3845808823529415,
+   "kinetic_stress_share": 0.0920251425078295,
+   "mean_overlap_ratio": 0.09828538178855319,
+   "max_overlap_ratio": 0.4635133782730728,
+   "steady_drift_tau": 0.014517878715721026,
+   "energy_defect": 0.08113710723788381,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "runtime_s": 337.4131963253021
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 24.0,
+   "kappa": 10.046939300411523,
+   "tau": 197.7673592677247,
+   "tau_star": 0.238434798499861,
+   "pressure": 670.1507859658697,
+   "I": 1.1125158885173065,
+   "coordination": 2.370914473684211,
+   "kinetic_stress_share": 0.09014273609448704,
+   "mean_overlap_ratio": 0.11120517548515724,
+   "max_overlap_ratio": 0.4991207291360952,
+   "steady_drift_tau": 0.046111200868458935,
+   "energy_defect": 0.07895320927099257,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "runtime_s": 301.0356833934784
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 35.0,
+   "kappa": 4.72411186696901,
+   "tau": 245.20785305572872,
+   "tau_star": 0.13900671941934734,
+   "pressure": 745.2703354806849,
+   "I": 1.5384818350610663,
+   "coordination": 2.2928142857142855,
+   "kinetic_stress_share": 0.07367037134447815,
+   "mean_overlap_ratio": 0.13103159148497043,
+   "max_overlap_ratio": 0.5668731915929358,
+   "steady_drift_tau": 0.2248824470645788,
+   "energy_defect": 0.04850043375152845,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "runtime_s": 240.3260726928711
+  },
+  {
+   "kn": 10000.0,
+   "gamma_dot": 55.0,
+   "kappa": 1.913070094888277,
+   "tau": 339.6890823030628,
+   "tau_star": 0.07798188298968384,
+   "pressure": 808.6496303952143,
+   "I": 2.3209390698689494,
+   "coordination": 2.176082089552239,
+   "kinetic_stress_share": 0.10525481861612815,
+   "mean_overlap_ratio": 0.157444001644819,
+   "max_overlap_ratio": 0.5261420468951232,
+   "steady_drift_tau": 0.15719758192804797,
+   "energy_defect": 0.011665473293484833,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "runtime_s": 161.38331842422485
+  }
+ ],
+ "n_gated": 0.5850730887715226,
+ "n_all_points": 0.5882975035884646,
+ "local_exponents": [
+  {
+   "gdot_lo": 5.0,
+   "gdot_hi": 7.0,
+   "kappa_lo": 118.10279667422527,
+   "kappa_hi": 231.4814814814815,
+   "n_local": 0.7911973584634502
+  },
+  {
+   "gdot_lo": 7.0,
+   "gdot_hi": 10.0,
+   "kappa_lo": 57.870370370370374,
+   "kappa_hi": 118.10279667422527,
+   "n_local": 0.719963564062431
+  },
+  {
+   "gdot_lo": 10.0,
+   "gdot_hi": 14.0,
+   "kappa_lo": 29.52569916855632,
+   "kappa_hi": 57.870370370370374,
+   "n_local": 0.4833761018842267
+  },
+  {
+   "gdot_lo": 14.0,
+   "gdot_hi": 18.0,
+   "kappa_lo": 17.86122542295382,
+   "kappa_hi": 29.52569916855632,
+   "n_local": 0.3977954196103971
+  },
+  {
+   "gdot_lo": 18.0,
+   "gdot_hi": 24.0,
+   "kappa_lo": 10.046939300411523,
+   "kappa_hi": 17.86122542295382,
+   "n_local": 0.555359315383042
+  },
+  {
+   "gdot_lo": 24.0,
+   "gdot_hi": 35.0,
+   "kappa_lo": 4.72411186696901,
+   "kappa_hi": 10.046939300411523,
+   "n_local": 0.5698863810883273
+  },
+  {
+   "gdot_lo": 35.0,
+   "gdot_hi": 55.0,
+   "kappa_lo": 1.913070094888277,
+   "kappa_hi": 4.72411186696901,
+   "n_local": 0.7210956458615035
+  }
+ ],
+ "n_gated_points": 5,
+ "n_total_points": 8,
+ "kappa_gated_min": 10.046939300411523,
+ "kappa_gated_max": 231.4814814814815,
+ "reaches_inertial_kappa_le_1": false,
+ "rel_error_n_gated": 0.7074634556142387,
+ "verdict": "FAIL",
+ "wall_note": "overlap-validity gate (mean_overlap_ratio<=0.12) is the wall: points with kappa below the lowest gated kappa are outside the linear-spring model's validity and are excluded from n_gated"
+}

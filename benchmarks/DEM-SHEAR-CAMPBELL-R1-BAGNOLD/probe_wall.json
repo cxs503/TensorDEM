@@ -1,0 +1,65 @@
+[
+ {
+  "kn": 10000.0,
+  "gdot": 50.0,
+  "kappa": 2.3148148148148153,
+  "tau": 335.6936565763897,
+  "tau_star": 0.09324823793788603,
+  "I": 2.1165563682085864,
+  "mean_overlap": 0.1557548785725656,
+  "max_overlap": 0.5384387349119178,
+  "kinetic_share": 0.09726486377570678,
+  "gates": {
+   "energy": true,
+   "overlap": false,
+   "steady": true,
+   "coordination": true,
+   "pressure_positive": true,
+   "finite": true,
+   "all": false
+  },
+  "runtime_s": 1.4598770141601562
+ },
+ {
+  "kn": 10000.0,
+  "gdot": 100.0,
+  "kappa": 0.5787037037037038,
+  "tau": 407.1968799717136,
+  "tau_star": 0.028277561109146778,
+  "I": 4.2035438369567615,
+  "mean_overlap": 0.18800867596386553,
+  "max_overlap": 0.5044818948046252,
+  "kinetic_share": 0.0952881536321479,
+  "gates": {
+   "energy": true,
+   "overlap": false,
+   "steady": true,
+   "coordination": true,
+   "pressure_positive": true,
+   "finite": true,
+   "all": false
+  },
+  "runtime_s": 1.1029763221740723
+ },
+ {
+  "kn": 10000.0,
+  "gdot": 200.0,
+  "kappa": 0.14467592592592596,
+  "tau": 381.7144162697826,
+  "tau_star": 0.006626986393572614,
+  "I": 8.56633858042019,
+  "mean_overlap": 0.20555602990991412,
+  "max_overlap": 0.48520998958197414,
+  "kinetic_share": 0.03877832491686315,
+  "gates": {
+   "energy": true,
+   "overlap": false,
+   "steady": true,
+   "coordination": true,
+   "pressure_positive": true,
+   "finite": true,
+   "all": false
+  },
+  "runtime_s": 1.0298430919647217
+ }
+]

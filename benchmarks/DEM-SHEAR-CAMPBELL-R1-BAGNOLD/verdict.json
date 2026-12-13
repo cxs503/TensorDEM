@@ -1,0 +1,49 @@
+{
+ "mission_id": 31909,
+ "round": 2,
+ "verdict": "FAIL",
+ "ref": {
+  "bagnold_exponent_n": 2.0,
+  "source": "Bagnold 1954 (Proc. Roy. Soc. A 225:49, Eq.14); Campbell 2002 (JFM 465:261, inertial branch tau ~ rho d^2 gdot^2)"
+ },
+ "got": {
+  "bagnold_exponent_n": null,
+  "n_gated_points": 1,
+  "n_total_points": 5,
+  "kappa_gated_min": 16.42,
+  "n_all_points": 0.65,
+  "contact_model": "hertz",
+  "young_modulus": 100000.0,
+  "solid_fraction": 0.8,
+  "reaches_inertial_kappa_le_1": false
+ },
+ "rel_error": {
+  "bagnold_exponent_n": null
+ },
+ "tolerance": {
+  "bagnold_exponent_n": 0.15
+ },
+ "failure_mode": "overlap-validity wall: the Hertz spring model at phi=0.8 cannot reach the inertial regime (kappa << 1) because the contact overlaps become too large (mean_overlap/d > 0.12) before kappa drops below 1.0. The energy gate also fails at high kappa (low shear rate) due to Hertz damping energy loss.",
+ "analysis": {
+  "round1_linear": {
+   "n_gated": 0.585,
+   "kappa_gated_min": 10.05,
+   "verdict": "FAIL",
+   "note": "Linear spring model: overlap gate fails at kappa ~ 10"
+  },
+  "round2_hertz": {
+   "n_gated": null,
+   "kappa_gated_min": 16.42,
+   "n_all": 0.65,
+   "verdict": "FAIL",
+   "note": "Hertz model: only 1 gated point (kappa=16.4); energy gate fails at kappa=65.7, overlap gate fails at kappa=4.1"
+  }
+ },
+ "physics_explanation": "The Bagnold scaling (tau ~ gamma_dot^2, n=2) emerges in collision-dominated granular flows where contact forces are negligible compared to inertial forces. At phi=0.8, the flow is contact-dominated (coordination ~2.4) even at low kappa. The spring model (linear or Hertz) inherently produces contact-dominated behavior because particles are always in contact. The overlap validity gates (mean_overlap/d <= 0.12, max_overlap/d <= 0.50) prevent access to the low-kappa regime where the flow would be more collisional. To reach n=2, one would need either: (a) a much lower solid fraction (phi < 0.3) where the flow is collisional, or (b) a hard-sphere collision model instead of spring contacts.",
+ "artifacts": [
+  "benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD/results_run2_hertz.json",
+  "benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD/case.json",
+  "benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD/run.py"
+ ],
+ "repro_cmd": "PYTHONPATH=src python3 benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD/run.py --out benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD/results_run2_hertz.json"
+}
