@@ -1,0 +1,158 @@
+{
+  "code": "DEM-BORN-HUANG-NONAFFINE-2D",
+  "mission_id": "m31844",
+  "title": "2-D Square-Lattice Born-Huang Non-Affine Correction vs Closed Form",
+  "params": {
+    "lattice": "2-D square, 8-neighbour (4 axis + 4 diagonal), one atom per primitive cell",
+    "spacing": 1.0,
+    "supercell": [
+      3,
+      3
+    ],
+    "axis_stiffness_k_a": 2.0,
+    "diagonal_stiffness_k_d": 1.0,
+    "strain_probe": "unit strain (linear)",
+    "dimensionality": "2-D"
+  },
+  "reference_routes": {
+    "A_closed_form": {
+      "c11": 3.0,
+      "c12": 1.0,
+      "c66": 1.0
+    },
+    "B_cauchy_born": {
+      "c11": 3.0,
+      "c12": 0.9999999999999998,
+      "c66": 0.9999999999999998
+    },
+    "C_energy_minimisation": {
+      "c11": 2.999999999970755,
+      "c12": 0.9999999999669068,
+      "c66": 0.9999999999981567
+    },
+    "D_unit_cell_linear_algebra": {
+      "c11": 3.0,
+      "c12": 1.0,
+      "c66": 0.9999999999999996
+    }
+  },
+  "route_cross_check": {
+    "max_route_disagreement_rel": 3.309319485111928e-11,
+    "routes_agree": true
+  },
+  "solver": {
+    "module": "src/tensordem/born_huang.py",
+    "engine": "bonded_lattice_analysis (periodic k = 0, sparse Hessian + lsqr, dim=2)",
+    "network": "square_lattice_bonds (9 atoms, 36 bonds, 4 bonds/cell, area 9)",
+    "c11_affine": 3.0,
+    "c11_relaxed": 3.0,
+    "c12_affine": 1.0,
+    "c12_relaxed": 1.0,
+    "c66_affine": 0.9999999999999996,
+    "c66_relaxed": 0.9999999999999996,
+    "ratio_xx": 1.0,
+    "ratio_biaxial": 1.0,
+    "ratio_shear": 1.0,
+    "affine_force_residual_xx": 1.1102230246251565e-16,
+    "internal_strain_max_xx": 1.3021134239430855e-17,
+    "atoms": 9,
+    "bonds": 36,
+    "cells": 9,
+    "volume_m3": 9.0,
+    "bonds_per_cell": 4.0
+  },
+  "checks": {
+    "c11": {
+      "ref": 3.0,
+      "got": 3.0,
+      "rel_diff": 0.0,
+      "pass": true
+    },
+    "c12": {
+      "ref": 1.0,
+      "got": 1.0,
+      "rel_diff": 0.0,
+      "pass": true
+    },
+    "c66": {
+      "ref": 1.0,
+      "got": 0.9999999999999996,
+      "rel_diff": 4.440892098500626e-16,
+      "pass": true
+    },
+    "non_affine_correction_zero": {
+      "ref": 1.0,
+      "got": 1.0,
+      "rel_diff": 0.0,
+      "pass": true
+    },
+    "route_cross_check": {
+      "max_route_disagreement_rel": 3.309319485111928e-11,
+      "pass": true
+    },
+    "supercell_invariance": {
+      "max_spread": 0.0,
+      "pass": true
+    },
+    "convergence_order": {
+      "order": 1.9420404840523524,
+      "min": 1.8,
+      "pass": true
+    }
+  },
+  "convergence": {
+    "supercell_ladder": {
+      "3x3": {
+        "c11": 3.0,
+        "c12": 1.0,
+        "c66": 0.9999999999999996
+      },
+      "4x4": {
+        "c11": 3.0,
+        "c12": 1.0,
+        "c66": 0.9999999999999998
+      },
+      "5x5": {
+        "c11": 3.0,
+        "c12": 1.0,
+        "c66": 0.9999999999999997
+      },
+      "6x6": {
+        "c11": 3.0,
+        "c12": 1.0,
+        "c66": 0.9999999999999998
+      }
+    },
+    "supercell_spread": 0.0,
+    "finite_difference": {
+      "h_ladder": [
+        0.01,
+        0.001,
+        0.0001,
+        1e-05
+      ],
+      "c11_estimates": [
+        2.9999812502344163,
+        2.9999998124997225,
+        2.999999998123159,
+        2.999999999970755
+      ],
+      "c11_exact": 3.0,
+      "abs_errors": [
+        1.8749765583692124e-05,
+        1.8750027752645337e-07,
+        1.876840904913024e-09,
+        2.9245050825466024e-11
+      ],
+      "convergence_order": 1.9420404840523524,
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "c11/c12/c66 vs closed form",
+    "convergence_order_min": 1.8,
+    "note": "the engine is exact for the one-atom-basis lattice (ratio = 1 to 1e-12); rel_tol 0.02 is a conservative gate on a machine-precision kernel."
+  },
+  "verdict": "PASS"
+}
