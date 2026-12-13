@@ -1,0 +1,53 @@
+{
+  "code": "DEM-FABRIC-ANISOTROPY-CRIT-3D",
+  "title": "3D Extension: Critical-State Contact-Fabric Anisotropy vs Rothenburg-Bathurst Band (a_c ~ 0.2-0.3)",
+  "mission_id": 31845,
+  "round": 3,
+  "physics": "A 3-D drained (CD) triaxial compression test driven to large strain reaches a critical state in which the contact-fabric tensor F_ij = <n_i n_j> develops a steady deviatoric anisotropy a = sqrt(3/2 * F'_ij : F'_ij), F'_ij = F_ij - delta_ij/3 (the standard 3-D generalisation of the 2-D Rothenburg-Bathurst quantity a = (F_11 - F_22)/(F_11 + F_22); for an axisymmetric state F_1 = F_axial, F_2 = F_3 = F_lat the two definitions coincide, a = F_1 - F_3). Direction z is the major principal stress axis (axial), x/y the minor (lateral). For 2-D granular assemblies the critical-state anisotropy is a_c ~ 0.2-0.3 (Rothenburg & Bathurst 1989); the same band is the accepted level for 3-D triaxial critical states in the DEM literature (Thornton 2000; Guo & Zhao 2013). This is the 3-D extension of the 2-D biaxial benchmark (m31325/m31353, a = 0.2250 in band).",
+  "apparatus": {
+    "method": "drained (CD) triaxial compression: displacement-driven axial (z) platen, periodic x/y cell with a lateral Love-Weber barostat holding p_lat = (sigma_xx + sigma_yy)/2 at the prescribed sigma3 -- the standard drained critical-state test (Wood 1990; Thornton 2000); the specimen is free to change volume and the stress ratio q/p plateaus at the critical state",
+    "module": "src/tensordem/triaxial_fabric.py (drives tensordem.triaxial_cd.run_cd_triaxial with record_positions=True)",
+    "specimen": "unbonded frictional spheres (HCP lattice + jitter, periodic in x/y, smooth platens in z), monodisperse (matches R&B 1989 idealized assemblies)",
+    "contact_law": "Cundall-Strack linear spring-dashpot normal + Coulomb tangential (mu = 0.5) + rolling resistance (mu_rolling = 0.25)",
+    "fabric_estimator": "contact-normal fabric F_ij = <n_i n_j> over the critical-state window (last critical_fraction of the shear history, matching the engine's critical-state detector); offline from engine position snapshots"
+  },
+  "params": {
+    "mu": 0.5,
+    "mu_rolling": 0.25,
+    "dim": 3,
+    "seed": 15235,
+    "nx": 8,
+    "ny": 8,
+    "nz": 6,
+    "n_particles": 384,
+    "radius": 0.005,
+    "density": 2650.0,
+    "kn": 1000000.0,
+    "sigma3": 100000.0,
+    "lattice_gap": 0.15,
+    "jitter": 0.3,
+    "axial_strain_rate": 0.5,
+    "axial_strain_target": 0.25,
+    "consolidate_steps": 40000,
+    "sample_every": 100,
+    "critical_fraction": 0.2,
+    "min_strain": 0.05,
+    "convergence_axis": "strain window (steady-state fabric must be strain-independent)",
+    "lateral_control": "drained barostat (p_lat = sigma3)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.25,
+      "source": "Rothenburg, L. & Bathurst, R. J. (1989). 'Analytical study of induced anisotropy in idealized granular materials.' J. Mech. Phys. Solids 37, 63-81: critical-state fabric anisotropy a_c ~ 0.2-0.3 for granular assemblies (midpoint 0.25); the same band is the accepted 3-D triaxial critical-state level (Thornton 2000; Guo & Zhao 2013)",
+      "locator": "Rothenburg & Bathurst 1989 JMPS 37:63 (classic fabric-anisotropy result); contact_fabric_3d in src/tensordem/triaxial_fabric.py",
+      "quantity": "fabric_anisotropy_a_c_3d"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "fabric_anisotropy_a_c_3d"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/dem-fabric-anisotropy-crit/run.py --out benchmarks/dem-fabric-anisotropy-crit/3d_extension.json",
+  "compute_estimate": "~5-15 min CPU (1 triaxial cell x ~384 particles, drained critical-state window)"
+}

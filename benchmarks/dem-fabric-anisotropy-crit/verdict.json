@@ -1,0 +1,41 @@
+{
+  "mission_id": 31845,
+  "round": 3,
+  "verdict": "FAIL",
+  "ref": {
+    "fabric_anisotropy_a_c_3d": 0.25,
+    "band": [
+      0.2,
+      0.3
+    ],
+    "source": "Rothenburg & Bathurst 1989 JMPS 37:63, a_c ~ 0.2-0.3 (2-D); same band accepted for 3-D triaxial critical states (Thornton 2000; Guo & Zhao 2013)"
+  },
+  "got": {
+    "fabric_anisotropy_a_c_3d": 0.09312530689882975,
+    "a_eigenvalue_difference": 0.09785712222634485
+  },
+  "rel_error": {
+    "fabric_anisotropy_a_c_3d": 0.627498772404681
+  },
+  "tolerance": {
+    "rel_tol": 0.2
+  },
+  "in_band": false,
+  "gates": {
+    "quasi_static": true,
+    "steady_window": true,
+    "strain_independent": true,
+    "drained_gate": true,
+    "axisymmetric": true,
+    "finite": true,
+    "all": true
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/dem-fabric-anisotropy-crit/run.py --out benchmarks/dem-fabric-anisotropy-crit/3d_extension.json",
+  "artifacts": [
+    "benchmarks/dem-fabric-anisotropy-crit/3d_extension.json",
+    "benchmarks/dem-fabric-anisotropy-crit/case.json",
+    "benchmarks/dem-fabric-anisotropy-crit/run.py",
+    "src/tensordem/triaxial_fabric.py",
+    "src/tensordem/triaxial_cd.py"
+  ]
+}
