@@ -1,0 +1,46 @@
+{
+  "code": "DEM-CLUMP-REPOSE-ASPECT-RATIO",
+  "title": "Clump Particle Repose Angle vs. Aspect Ratio with Spherical Baseline",
+  "physics": "Multi-sphere clump particles (two equal spheres bonded end-to-end) poured onto a flat rough plane; measure the steady-state repose angle and compare against the spherical baseline and the Ai et al. (2011) literature band for clump particles.",
+  "params": {
+    "dt": null,
+    "density": 2650.0,
+    "gravity": [0.0, -9.81, 0.0],
+    "dimensions": 3,
+    "plane_width": 0.5,
+    "restitution": 0.5,
+    "plane_length": 0.5,
+    "bond_distance": 0.01,
+    "num_particles": 2000,
+    "particle_type": "clump (2-sphere bonded)",
+    "poisson_ratio": 0.25,
+    "sphere_radius": 0.005,
+    "young_modulus": 10000000.0,
+    "injection_method": "rain-fall from height 0.3 m",
+    "consolidation_steps": 5000,
+    "friction_coefficient": 0.5,
+    "rolling_friction_coefficient": 0.1
+  },
+  "ref": [
+    {
+      "unit": "degrees",
+      "value": 22.0,
+      "source": "Ai et al. 2011, Powder Technology 209:224-230 (glass bead baseline)",
+      "locator": "Table 1, spherical particles, mu=0.5",
+      "quantity": "repose_angle_spherical_baseline"
+    },
+    {
+      "unit": "degrees",
+      "value": 30.0,
+      "source": "Ai et al. 2011, Powder Technology 209:224-230 (clump particles 25-35 deg band)",
+      "locator": "Fig. 4, clump aspect ratio ~2.0",
+      "quantity": "repose_angle_clump_band"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "suggested_command": "python -m tensordem.polyhedra_repose --clump-type=2-sphere --num-particles=2000 --friction=0.5 --rolling-friction=0.1 --dimensions=3 --output=benchmarks/proposals/artifacts/DEM-CLUMP-REPOSE-ASPECT-RATIO/results.json",
+  "compute_estimate": "~15 min CPU (4 cores)"
+}

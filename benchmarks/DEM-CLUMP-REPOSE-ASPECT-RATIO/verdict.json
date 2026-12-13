@@ -1,0 +1,38 @@
+{
+  "mission_id": 31888,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "repose_angle_spherical_baseline": {
+      "value": 22.0,
+      "unit": "degrees",
+      "source": "Ai et al. 2011, Powder Technology 209:224-230 (glass bead baseline)",
+      "location": "Table 1, spherical particles, mu=0.5"
+    },
+    "repose_angle_clump_band": {
+      "value": 30.0,
+      "unit": "degrees",
+      "source": "Ai et al. 2011, Powder Technology 209:224-230 (clump particles 25-35 deg band)",
+      "location": "Fig. 4, clump aspect ratio ~2.0"
+    }
+  },
+  "got": {
+    "repose_angle_spherical_baseline": null,
+    "repose_angle_clump": null
+  },
+  "rel_error": {
+    "repose_angle_spherical_baseline": null,
+    "repose_angle_clump": null
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CLUMP-REPOSE-ASPECT-RATIO/run.py --all --jobs 4 --out benchmarks/DEM-CLUMP-REPOSE-ASPECT-RATIO",
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-REPOSE-ASPECT-RATIO/case.json",
+    "benchmarks/DEM-CLUMP-REPOSE-ASPECT-RATIO/run.py",
+    "benchmarks/DEM-CLUMP-REPOSE-ASPECT-RATIO/results.json"
+  ],
+  "notes": "FAIL: no valid repose-angle measurement. All 6 runs (3 sphere + 3 clump, seeds 0-2) of the TensorDEM lifted-box repose protocol (box 0.3x0.06x0.7 m,707 fill matched to ~2000 particles, kn=1e4, mu=0.5, mu_roll=0.1, quiescence gate 0.01 m/s, max tail 20000 steps) failed to quiesce: tail mean speed 4.8-7709.4 m/s after 20000 steps. The measured angle_profile_deg (83-88 deg) is non-physical: peak_height 11-23 m and max_radius 1.3-1.9 m are 50-100x and 10x the physical box (0.7 m tall, 0.15 m half-width), indicating particle ejection / numerical instability in the lifted-box protocol for this case geometry. Reference values (sphere 22 deg, clump 30 deg) are consistent with the in-repo knowledge base (docs/AUDIT_m15187_GAP-DEM-CLUMP.md: sphere ~20 deg, clump 25-35 deg band); the original Ai et al. 2011 paper is not directly accessible in this environment. Next steps: (a) try the rain-fall protocol (m31828 round-1 approach, KN=150, 0.5x0.5 m plane) which produced physical angles (~17-21 deg) in the prior CASE-DEM-CLUMP-REPOSE; (b) widen the slab / reduce box aspect ratio; (c) increase damping or reduce lift speed."
+}
