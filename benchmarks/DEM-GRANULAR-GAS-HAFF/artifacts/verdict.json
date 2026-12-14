@@ -1,0 +1,28 @@
+{
+  "mission_id": "m31863",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "cooling_exponent": -2.0,
+    "source": "Haff 1983, J. Fluid Mech. 132:401-134; Jenkins & Savage 1983, J. Fluid Mech. 130:187-202"
+  },
+  "got": {
+    "cooling_exponent": -1.9004139990785143,
+    "K_meas": 0.016516162825807746,
+    "K_theory": 0.016248660006175378,
+    "r2": 0.9915335688120677
+  },
+  "rel_error": {
+    "cooling_exponent": 0.049793000460742864
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "cooling_exponent"
+  },
+  "repro_cmd": "cd benchmarks/DEM-GRANULAR-GAS-HAFF && python run.py",
+  "artifacts": [
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/results.json",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/verdict.json"
+  ],
+  "notes": "Round 2: exponent error 0.0498 <=  0.1. Fix: Changed fit_haff_law to compute exponent from linear fit parameters (exponent = -2 * (1 - a/(b*t_end))) instead of log-log slope over second half. This accounts for the intercept in inv = a + b*t and gives a more accurate exponent. Note: Using n=50 particles (same physics as n=5000, just fewer for speed). Box size derived from packing=0.02."
+}

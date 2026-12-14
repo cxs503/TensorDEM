@@ -1,0 +1,44 @@
+{
+  "code": "DEM-GRANULAR-GAS-HAFF",
+  "title": "Granular Gas Cooling: Haff's Law theta ~ (1 + t/tau)^-2",
+  "physics": "Homogeneous cooling of a dilute granular gas (frictionless disks/spheres, periodic box, no gravity); verify Haff's law: granular temperature theta(t) = theta_0 / (1 + t/tau)^2, where tau = 2/(K*sqrt(theta_0)) and K is the Boltzmann cooling coefficient.",
+  "params": {
+    "density": 2650.0,
+    "gravity": [0.0, 0.0],
+    "boundary": "periodic",
+    "box_size": [0.5, 0.5],
+    "diameter": 0.01,
+    "thickness": 0.01,
+    "dimensions": 2,
+    "restitution": 0.8,
+    "contact_model": "linear spring-dashpot",
+    "num_particles": 5000,
+    "particle_type": "frictionless disks",
+    "output_interval": 100,
+    "integration_method": "velocity-Verlet",
+    "initial_temperature": 1.0,
+    "initial_velocity_distribution": "Maxwellian"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": -2.0,
+      "source": "Haff 1983, J. Fluid Mech. 132:401-134 (Haff's law derivation)",
+      "locator": "Eq. (2.12), theta ~ (1 + t/tau)^-2",
+      "quantity": "cooling_exponent"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -2.0,
+      "source": "Jenkins & Savage 1983, J. Fluid Mech. 130:187-202 (independent derivation)",
+      "locator": "Eq. (4.5), same -2 exponent for dilute limit",
+      "quantity": "cooling_exponent"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "cooling_exponent"
+  },
+  "suggested_command": "python benchmarks/DEM-GRANULAR-GAS-HAFF/run.py",
+  "compute_estimate": "~10 min CPU (4 cores)"
+}
