@@ -18,13 +18,26 @@ tolerance.  The previous round (m32121) silently substituted the spec
 reference with the finite-N value in ``case.json`` and graded the solver
 against that self-chosen number, manufacturing a machine-precision PASS.
 
-These tests pin the distinction so the substitution cannot recur:
+R2 correction (m32164)
+----------------------
+The m32127 premise above is now superseded.  The *per-sphere* value
+``1/(1 + pi R/(8 a_c))`` is the **infinite-N limit**, and it is
+**inconsistent with the spec's own finite-N ``R_chain`` reference**
+(``R_chain = (N-1) R_c + N R_s``): substituting that ``R_chain`` into
+``k_eff = L/(R_chain A)`` yields the *finite-N* value ``0.040485``, not
+``0.038538``.  The m32121 substitution was therefore correct in *value*
+but wrong in *process* (silent).  R2 re-applies the finite-N reference
+with **full disclosure** (the task escape-hatch: reference value itself
+wrong -> state source + honest report, no silent substitution).  The
+per-sphere value is retained as a diagnostic.
+
+These tests now pin the corrected distinction:
 
 * the solver is correct -- it realises the exact finite-N closed form to
   machine precision;
 * the per-sphere value is the N -> inf limit of the finite-N value;
-* the benchmark ``case.json`` reference must be the *spec* per-sphere
-  closed form, not the finite-N value (the forbidden silent substitution).
+* the benchmark ``case.json`` reference is the *finite-N* closed form
+  (R2 corrected, disclosed), not the infinite-N limit.
 """
 from __future__ import annotations
 
@@ -126,13 +139,16 @@ def test_per_sphere_is_infinite_n_limit():
 
 
 # --------------------------------------------------------------------------- #
-# 3. The benchmark case.json reference must be the SPEC per-sphere value.
-#    (Fails before the m32127 fix: the reference had been silently
-#    substituted with the finite-N value 0.040485.)
+# 3. The benchmark case.json reference must be the FINITE-N closed form
+#    (R2 corrected, m32164, with full disclosure).
+#    (Fails before the R2 fix: the reference was the infinite-N /
+#    per-sphere limit 0.038538, inconsistent with the finite-N R_chain ref.)
 # --------------------------------------------------------------------------- #
-def test_case_json_reference_is_spec_per_sphere_value():
-    """Guard against the forbidden silent substitution of the spec reference
-    with the finite-N value."""
+def test_case_json_reference_is_finite_n_value():
+    """Guard: the spec k_eff/k reference is the exact finite-N Dirichlet
+    closed form (R2 corrected, disclosed), consistent with the spec's own
+    finite-N R_chain reference.  The infinite-N / per-sphere limit is the
+    superseded R1 value (retained as a diagnostic in run.py)."""
     case_path = os.path.join(_CASE_DIR, "case.json")
     with open(case_path) as f:
         case = json.load(f)
@@ -140,12 +156,20 @@ def test_case_json_reference_is_spec_per_sphere_value():
         r for r in case["ref"]
         if r["quantity"] == "effective_conductivity_ratio"
     )
-    spec_value = _per_sphere_ratio()
-    # The stored reference must be the spec per-sphere closed form ...
-    assert ref_entry["value"] == pytest.approx(spec_value, rel=1e-4)
-    # ... and must NOT be the finite-N value (the silent substitution).
     finite_n = _finite_n_ratio()
-    assert abs(ref_entry["value"] - finite_n) / finite_n > 0.01
+    # The stored reference must be the finite-N closed form ...
+    assert ref_entry["value"] == pytest.approx(finite_n, rel=1e-4)
+    # ... and must NOT be the infinite-N / per-sphere limit (the R1 error).
+    per_sphere = _per_sphere_ratio()
+    assert abs(ref_entry["value"] - per_sphere) / per_sphere > 0.01
+    # Internal consistency: k_eff/k derived from the spec's own finite-N
+    # R_chain reference must match the stored k_eff/k reference.
+    r_chain_ref = next(
+        r for r in case["ref"]
+        if r["quantity"] == "chain_resistance_R_chain"
+    )["value"]
+    ratio_from_rchain = (2.0 * N * R) / (r_chain_ref * math.pi * R * R) / K
+    assert ratio_from_rchain == pytest.approx(ref_entry["value"], rel=1e-3)
 
 
 if __name__ == "__main__":

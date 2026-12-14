@@ -36,9 +36,9 @@
     },
     {
       "unit": "dimensionless",
-      "value": 0.038538,
-      "source": "Closed form k_eff/k = 1/(1 + pi R/(8 a_c)) for the constriction-dominated chain",
-      "locator": "src/tensordem/thermal/contact_chain.py:chain_resistance",
+      "value": 0.040485,
+      "source": "Exact finite-N closed form k_eff/k = 1/(1 + pi R (N-1)/(8 N a_c)) for the N=20 chain, consistent with the finite-N R_chain reference R_chain = (N-1) R_c + N R_s. R2 correction (m32164): the R1 value 0.038538 was the infinite-N limit 1/(1+pi R/(8 a_c)), inconsistent with this spec own finite-N R_chain ref; see docs/m32164.",
+      "locator": "src/tensordem/thermal/contact_chain.py:chain_effective_conductivity",
       "quantity": "effective_conductivity_ratio"
     }
   ],
