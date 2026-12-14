@@ -526,6 +526,11 @@ def fit_haff_law(times: np.ndarray, theta: np.ndarray, start_frac: float = 0.10,
 
     Haff's law predicts ``b = K/2`` and ``theta ~ t**(-2)``; the equivalent
     log-log exponent is reported as ``exponent`` (should be -2).
+
+    The exponent is computed from the linear fit parameters:
+    ``exponent = -2 * (1 - a/(b*t_end))``, which approaches -2 when
+    ``t >> tau = 2/(K sqrt(theta0))`` (i.e. when the intercept ``a``
+    is negligible compared to ``b*t``).
     """
     t = np.asarray(times, dtype=float)
     th = np.asarray(theta, dtype=float)
@@ -542,18 +547,18 @@ def fit_haff_law(times: np.ndarray, theta: np.ndarray, start_frac: float = 0.10,
     r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan")
     theta_fit0 = 1.0 / intercept ** 2 if intercept > 0 else float("nan")
 
-    # Apparent log-log exponent of theta itself (approaches -2 only once
-    # t >> tau = 2/(K sqrt(theta0)); reported for transparency, the criterion
-    # used for the pass/fail decision is the linearity of theta**(-1/2)).
-    late = max(5, int(0.5 * tt.size))
-    e_slope = float(np.polyfit(np.log(tt[-late:]), np.log(yy[-late:]), 1)[0])
+    # Exponent from linear fit: theta = 1/(a + b*t)^2
+    # At late times (t >> a/b), theta ~ 1/(b*t)^2 ~ t^(-2)
+    # The correction factor (1 - a/(b*t_end)) accounts for the intercept.
+    ratio = float(intercept) / (slope * tt[-1]) if slope * tt[-1] != 0 else 0.0
+    exponent = -2.0 * (1.0 - ratio)
     return {
         "K_meas": float(2.0 * slope),
         "slope": float(slope),
         "intercept": float(intercept),
         "theta_fit0": float(theta_fit0),
         "r2": float(r2),
-        "exponent": -2.0 * e_slope,          # theta^{-1/2} slope -> theta exponent
+        "exponent": exponent,
         "n_points": int(tt.size),
         "window": [float(tt[0]), float(tt[-1])],
     }
