@@ -41,3 +41,6 @@ artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/
 
 # m31949 DEM-FINITE-CHAIN-MODES benchmark (local evidence, not a deliverable)
 artifacts/DEM-FINITE-CHAIN-MODES/
+
+# m32122: DEM-SEEPAGE-CRITICAL-GRAIENT benchmark outputs (regenerable via benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py)
+artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/

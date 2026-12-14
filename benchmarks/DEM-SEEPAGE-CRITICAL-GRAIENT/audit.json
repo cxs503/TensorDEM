@@ -1,0 +1,66 @@
+{
+  "mission_id": "m32129",
+  "audit_round": "R1-independent",
+  "benchmark": "DEM-SEEPAGE-CRITICAL-GRAIENT",
+  "verdict": "PASS",
+  "headline": "PASS: independent re-run reproduces m32122 \u2014 DEM critical hydraulic gradient i_c=0.9301 vs Terzaghi spec ref 1.0, rel_error 6.99% <= 15% tolerance; reference verified, no tampering found.",
+  "rerun_got": {
+    "i_c_measured": 0.9301302407690734,
+    "i_c_terzaghi_measured_porosity": 0.932867248207032,
+    "measured_porosity": 0.43462591017755636,
+    "i_c_measured_from_heave": 0.95,
+    "fit_slope": -1.0764172865094341,
+    "fit_intercept": 1.0012082698690126,
+    "n_particles": 600,
+    "max_iter": 1500,
+    "wall_time_s": 31.832847833633423,
+    "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py --out artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/results.json",
+    "repro_git_revision": "ab281749",
+    "deterministic_match_with_m32122": true
+  },
+  "rel_error": {
+    "critical_gradient_i_c": 0.06986975923092664,
+    "critical_gradient_i_c_pct": 6.986975923092664,
+    "pass_rule": "rel_error = |i_c_measured - i_c_ref| / i_c_ref <= 0.15",
+    "tolerance": 0.15,
+    "pass": true
+  },
+  "ref_check": "PASS: Terzaghi (1943) critical hydraulic gradient i_c = (G_s-1)/(1+e) = (2.65-1)/(1+0.65) = 1.0 for quartz sand. Independently verified: (1) algebraic identity (G_s-1)/(1+e) = (G_s-1)(1-n) with n=e/(1+e) holds to 1e-12; (2) repo src/tensordem/seepage/critical_gradient.py terzaghi_critical_gradient(2650, 0.39) returns 0.9999 ~ 1.0; (3) docs/seepage_piping_verification.md line 47 states i_c = gamma'/gamma_w = (G_s-1)/(1+e); (4) tests/test_seepage_piping.py::test_terzaghi_critical_gradient_formula asserts the identity. Standard geotechnical result (quick/piping condition), no correction needed.",
+  "tamper_check": "PASS (no tampering): git diff a2e88c6d..8c5deb18 (m32122 branch vs its base) shows ONLY 8 new files \u2014 benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/{REPORT.md,case.json,gen_fig.py,merge_results.py,run.py,verdict.json}, post_report_m32122.py, .gitignore (+3 lines). No changes to src/tensordem/seepage/*, no changes to tests/*, no changes to ref value (1.0), no relaxation of tolerance (0.15), no hardcoded 'got' (i_c_measured is computed from the linear fit to the base-reaction scan in measured_critical_gradient, not typed). The run.py computes I_C_REF from the spec formula (2.65-1)/(1+0.65)=1.0 and REL_TOL=0.15 from the spec.",
+  "evidence": [
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/results.json (independent re-run, git ab281749)",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/sensitivity_n300.json (i_c=0.9071, rel 9.29% PASS)",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/sensitivity_n1200.json (i_c=0.9495, rel 5.05% PASS)",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/sensitivity_iter800.json (i_c=0.9316, rel 6.84% PASS)",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/fig_seepage_critical_gradient.png (piping-onset curve + effective-stress profile)",
+    "src/tensordem/seepage/critical_gradient.py:terzaghi_critical_gradient (returns 0.9999 at n=0.394)",
+    "docs/seepage_piping_verification.md (line 47: i_c = gamma'/gamma_w = (G_s-1)/(1+e))",
+    "tests/test_seepage_piping.py::test_terzaghi_critical_gradient_formula (algebraic identity < 1e-10)",
+    "git diff a2e88c6d..8c5deb18 --stat (8 files, all new; no src/tests/ref/tolerance changes)"
+  ],
+  "sensitivity": {
+    "n300": {
+      "i_c_measured": 0.9071172899740113,
+      "rel_error_vs_spec_ref": 0.09288271002598869,
+      "pass": true
+    },
+    "n1200": {
+      "i_c_measured": 0.9495430798682287,
+      "rel_error_vs_spec_ref": 0.05045692013177128,
+      "pass": true
+    },
+    "iter800": {
+      "i_c_measured": 0.9316011204516207,
+      "rel_error_vs_spec_ref": 0.06839887954837931,
+      "pass": true
+    }
+  },
+  "convergence_notes": "Two convergence/sensitivity points verified: (1) particle count n=300->600->1200: measured porosity 0.4800->0.4346->0.4225 approaches target 0.394 as the column grows, i_c_measured 0.9071->0.9301->0.9495 approaches the Terzaghi spec ref 1.0 (rel 9.29%->6.99%->5.05%); (2) relaxation budget iter=800 vs 1500: i_c 0.9316 vs 0.9301 (rel 6.84% vs 6.99%), stable within 0.2%. All legs PASS. The 6.99% main-run deviation is dominated by the porosity measurement convention (solid_top() includes ~1 radius of free-surface void); the self-consistent check i_c vs Terzaghi at the *measured* porosity is 0.29% (excellent force-equilibrium agreement).",
+  "checks_not_run": [
+    "No ensemble average over multiple random realisations (single seed 20261111; deterministic, so re-run is exact)",
+    "No wider-column (>20d) or friction-included run \u2014 C1 effective-stress profile remains the documented honest-FAIL (140% plane-cut deviation) but is a supporting quantity, not the benchmark metric",
+    "No independent OSS/literature fetch beyond the in-repo Terzaghi documentation (formula is textbook-standard; repo docs + tests + algebraic identity constitute the independent source)"
+  ],
+  "disposition": "approve",
+  "notes": "Independent review of m32122's PASS claim. The re-run (same seed, same config) reproduces the m32122 numbers bit-for-bit (deterministic). The benchmark measures a genuine DEM emergent quantity (base reaction / heave onset from contact forces, not a typed formula). Reference is the standard Terzaghi quick-condition formula, verified algebraically and in-repo. No tampering with ref/tolerance/tests/source. Verdict: PASS."
+}

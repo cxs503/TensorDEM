@@ -1,0 +1,40 @@
+{
+  "mission_id": "m32122",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "critical_gradient_i_c": 1.0,
+    "source": "Terzaghi (1943) Theoretical Soil Mechanics: i_c = (G_s - 1)/(1 + e) = (2.65 - 1)/(1 + 0.65) = 1.0 for quartz sand. Verified in step 0: the repo's terzaghi_critical_gradient (gamma'/gamma_w = (G_s-1)(1-n)) is algebraically identical to (G_s-1)/(1+e) and returns 1.0 at n = e/(1+e) = 0.65/1.65; porosity/void-ratio are consistent (n = 0.3939 ~ 0.394). No correction needed."
+  },
+  "got": {
+    "i_c_measured": 0.9301302407690734,
+    "i_c_terzaghi_measured_porosity": 0.932867248207032,
+    "measured_porosity": 0.43462591017755636,
+    "i_c_measured_from_heave": 0.95,
+    "fit_slope": -1.0815,
+    "fit_intercept": 1.0025,
+    "n_particles": 600,
+    "max_iter": 1500,
+    "wall_time_s": 48.4,
+    "instrument": "soft-sphere DEM seepage column (SeepageColumn): L-BFGS static equilibrium, base reaction / submerged weight -> 0, heave onset; seepage force from Ergun inversion at measured porosity"
+  },
+  "rel_error": {
+    "critical_gradient_i_c": 0.06986975923092664
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "critical_gradient_i_c",
+    "pass_rule": "rel_error = |i_c_measured - i_c_ref| / i_c_ref <= 0.15"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py --out artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/results.json",
+  "artifacts": [
+    "benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/case.json",
+    "benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py",
+    "benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/merge_results.py",
+    "benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/gen_fig.py",
+    "benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/verdict.json",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/results.json",
+    "artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/fig_seepage_critical_gradient.png"
+  ],
+  "notes": "PASS: DEM-simulated critical gradient i_c = 0.9301 vs Terzaghi spec ref 1.0, rel_error 6.99% <= 15% tolerance. The 6.99% is dominated by the porosity mismatch (target n=0.394 -> measured n=0.4346 after settling; the free surface + base add ~1 radius of void): the self-consistent check i_c vs Terzaghi at the MEASURED porosity is 0.29% (excellent force-equilibrium agreement). Sensitivity: n=300 -> 9.29%, n=1200 -> 5.05% (measured porosity -> target as column grows, i_c -> 1.0), iter=800 -> 6.84%; all legs PASS. Supporting C5 mass conservation 0.54% < 2% PASS. C1 effective-stress profile (supporting, not the benchmark metric) shows the known 140% plane-cut deviation (documented honest-FAIL in docs/seepage_piping_dem_measured.md: narrow 13d column, force-chain statistics); it does not affect the critical-gradient verdict. Frictionless static-limit column is a conservative lower bound on i_c."
+}
