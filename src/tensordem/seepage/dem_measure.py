@@ -58,12 +58,15 @@ def _prepare_column(config: ColumnDEMConfig, target_porosity: float,
 
 def measured_effective_stress_profile(column: SeepageColumn, n_cuts: int = 9,
                                       gradient: float = 0.0) -> dict:
-    """Contact-measured vertical effective stress vs the self-weight integral.
+    """Contact-measured vertical effective stress vs the Terzaghi self-weight.
 
-    The reference is built from the **measured local porosity profile**
-    (``sigma_ref(z) = (rho_s - rho_w) g * int_0^z (1 - n(z')) dz'``), not from a
-    single global porosity value: the column is heterogeneous, and the
-    one-porosity formula would bias the reference by several per cent.
+    The reference is the submerged weight of the material **above** each cut,
+    built from the **measured local porosity profile**
+    (``sigma_ref(z) = (rho_s - rho_w) g * int_z^top (1 - n(z')) dz'``), not from
+    a single global porosity value: the column is heterogeneous, and the
+    one-porosity formula would bias the reference by several per cent.  The
+    weight *below* a cut is carried by the base, not by the cut, so it must not
+    enter the reference.
     """
     if gradient != 0.0:
         column.set_gradient(gradient)
@@ -77,11 +80,15 @@ def measured_effective_stress_profile(column: SeepageColumn, n_cuts: int = 9,
     z_ref = np.linspace(0.0, top, n_slabs + 1)
     profile = column.porosity_profile(z_ref)
     dz = np.diff(z_ref)
-    weight_integral = np.concatenate([[0.0], np.cumsum((1.0 - profile) * dz)])
-    sigma_ref = ((column.cfg.density - column.cfg.rho_w) * column.cfg.gravity
-                 * weight_integral)
+    # Terzaghi: the effective stress carried by a cut equals the submerged
+    # weight of the material ABOVE the cut (the weight below is carried by the
+    # base, not by the cut).  Integrate the solid fraction from the top down.
+    slab_solid = (1.0 - profile) * dz
+    weight_above = np.cumsum(slab_solid[::-1])[::-1]
+    sigma_ref_slabs = ((column.cfg.density - column.cfg.rho_w) * column.cfg.gravity
+                       * weight_above)
     z_mid = 0.5 * (z_ref[:-1] + z_ref[1:])
-    sigma_ref_cuts = np.interp(cuts, z_mid, sigma_ref[1:])
+    sigma_ref_cuts = np.interp(cuts, z_mid, sigma_ref_slabs)
     # the free-surface cut and the base cut are not representative plane cuts:
     # the audit window is the interior of the column
     upper = (cuts > 0.15 * top) & (cuts < 0.85 * top)

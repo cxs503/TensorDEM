@@ -1,0 +1,47 @@
+{
+  "code": "DEM-SEEPAGE-EFFECTIVE-STRESS",
+  "title": "Saturated Column Pore Pressure: DEM Profile vs Analytic Hydrostatic + Self-Weight",
+  "physics": "A saturated granular column under self-weight with the water table at the top: the pore pressure is hydrostatic u(z) = gamma_w z and the effective stress is sigma'(z) = (gamma_sat - gamma_w) z; a DEM-simulated column must reproduce both linear profiles, testing the Terzaghi effective-stress principle inside the solver.",
+  "params": {
+    "metric": "DEM pore-pressure and effective-stress profiles vs analytic linear reference",
+    "porosity": 0.4,
+    "column_height_m": 0.5,
+    "particle_diameter_m": 0.001,
+    "specific_gravity_G_s": 2.65,
+    "water_unit_weight_n_per_m3": 9810.0
+  },
+  "ref": [
+    {
+      "unit": "N/m^3",
+      "value": 19521.9,
+      "source": "gamma_sat = gamma_w (G_s (1-phi) + phi) = 9810 (2.65*0.6 + 0.4)",
+      "locator": "src/tensordem/seepage/effective_stress.py:terzaghi_effective_stress",
+      "quantity": "saturated_unit_weight_gamma_sat"
+    },
+    {
+      "unit": "N/m^3",
+      "value": 9711.9,
+      "source": "gamma' = gamma_sat - gamma_w (Terzaghi 1943)",
+      "locator": "src/tensordem/seepage/effective_stress.py:terzaghi_effective_stress",
+      "quantity": "buoyant_unit_weight_gamma_prime"
+    },
+    {
+      "unit": "Pa",
+      "value": 4855.95,
+      "source": "sigma'(H) = gamma' H = 9711.9 * 0.5",
+      "locator": "src/tensordem/seepage/effective_stress.py:terzaghi_effective_stress",
+      "quantity": "effective_stress_at_base"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "effective_stress_at_base"
+  },
+  "suggested_command": "python benchmarks/DEM-SEEPAGE-EFFECTIVE-STRESS/run.py --output artifacts/DEM-SEEPAGE-EFFECTIVE-STRESS",
+  "compute_estimate": "~6 min CPU (saturated column, quasi-static settle + profile extraction)",
+  "ref_verification": {
+    "gamma_sat": "independent: gamma_s = rho_s*g = 2650*9.81 = 25996.5; gamma_sat = (1-0.4)*25996.5 + 0.4*9810 = 15597.9 + 3924 = 19521.9 N/m^3 (matches SaturatedColumn.gamma_sat)",
+    "gamma_prime": "independent: gamma' = 19521.9 - 9810 = 9711.9 N/m^3 (matches SaturatedColumn.gamma_prime)",
+    "effective_stress_at_base": "independent: sigma'(0.5) = 9711.9 * 0.5 = 4855.95 Pa (matches terzaghi_effective_stress)"
+  }
+}
