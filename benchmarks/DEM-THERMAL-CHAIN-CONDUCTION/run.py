@@ -21,21 +21,23 @@ only).
 
 Reference for the effective-conductivity ratio
 ----------------------------------------------
-The task-spec reference is the *per-sphere / infinite-chain* closed form
-
-    ``k_eff/k = 1 / (1 + pi R / (8 a_c)) = R_s / (R_s + R_c)``
-
-which is the value the chain ratio approaches as ``N -> inf``.  For a
-*finite* chain of ``N`` spheres the exact Dirichlet-end value is
+R2 correction (m32164): the task-spec reference is the *exact finite-N
+Dirichlet* closed form
 
     ``k_eff/k = 2N / (pi R k R_chain) = 1 / (1 + pi R (N-1) / (8 N a_c))``
 
-which is larger by the end-effect factor ``N/(N-1)`` on the constriction
-term.  For ``N = 20`` the two differ by ``1 - (N-1)/N = 5 %`` of the
-constriction share, i.e. a relative gap of ~5.05 % -- just outside the
-5 % tolerance.  This run therefore reports the honest verdict against
-the spec reference and records the finite-N value as a diagnostic so
-the discrepancy is visible, not hidden.
+which is consistent with the spec's own finite-N ``R_chain`` reference
+(``R_chain = (N-1) R_c + N R_s``).  The R1 spec value was the
+*per-sphere / infinite-chain* limit
+
+    ``k_eff/k = R_s / (R_s + R_c) = 1 / (1 + pi R / (8 a_c))``
+
+which the chain ratio approaches only as ``N -> inf``; for ``N = 20``
+it underestimates the finite-N value by the end-effect factor
+``(N-1)/N``, a relative gap of ~5.05 % (just outside the 5 % tolerance).
+The R1 value is retained as a diagnostic so the correction is visible,
+not hidden.  See ``docs/m32164`` for the full derivation and the
+regression test ``tests/test_thermal_chain_finite_n_ref.py``.
 
 Outputs ``results.json`` and ``verdict.json``.
 """
@@ -78,10 +80,12 @@ from tensordem.thermal.contact_chain import (  # noqa: E402
 def compute_references(case: dict[str, Any]) -> dict[str, Any]:
     """Compute all closed-form reference quantities from case params.
 
-    The effective-conductivity-ratio reference is the *spec* closed form
-    ``1 / (1 + pi R / (8 a_c))`` (per-sphere / infinite-chain value).  The
-    finite-N Dirichlet value is also returned as a diagnostic so the
-    end-effect gap is explicit rather than silently absorbed.
+    The effective-conductivity-ratio reference is the *exact finite-N
+    Dirichlet* closed form ``1 / (1 + pi R (N-1) / (8 N a_c))`` (R2
+    corrected, m32164), consistent with the finite-N ``R_chain``
+    reference.  The infinite-N / per-sphere limit
+    ``1 / (1 + pi R / (8 a_c))`` (the superseded R1 value) is also
+    returned as a diagnostic so the correction is explicit.
     """
     p = case["params"]
     R = float(p["radius_m"])
@@ -104,22 +108,24 @@ def compute_references(case: dict[str, Any]) -> dict[str, Any]:
     # Chain resistance (exact finite-N series closure)
     R_chain = chain_resistance(N, a_c, R, k)
 
-    # SPEC reference: per-sphere / infinite-chain closed form
-    k_eff_ratio_spec = 1.0 / (1.0 + math.pi * R / (8.0 * a_c))
-
-    # Diagnostic: exact finite-N Dirichlet value (what the solver realises)
+    # SPEC reference (R2 corrected, m32164): exact finite-N Dirichlet closed form
+    #   k_eff/k = 2N / (pi R k R_chain) = 1 / (1 + pi R (N-1) / (8 N a_c))
+    # consistent with the finite-N R_chain reference in case.json.
     k_eff_finite_N = chain_effective_conductivity(N, a_c, R, k)
     k_eff_ratio_finite_N = k_eff_finite_N / k
+
+    # Diagnostic: infinite-N / per-sphere limit (the superseded R1 spec value)
+    k_eff_ratio_infN = 1.0 / (1.0 + math.pi * R / (8.0 * a_c))
 
     return {
         "contact_radius_a_c_m": a_c,
         "contact_resistance_R_c_K_W": R_c,
         "sphere_bulk_resistance_R_s_K_W": R_s,
         "chain_resistance_R_chain_K_W": R_chain,
-        # Spec reference (per-sphere / infinite-chain)
-        "effective_conductivity_ratio_k_eff_over_k": k_eff_ratio_spec,
-        # Diagnostic (finite-N Dirichlet)
-        "effective_conductivity_ratio_finite_N": k_eff_ratio_finite_N,
+        # Spec reference (R2 corrected: exact finite-N Dirichlet)
+        "effective_conductivity_ratio_k_eff_over_k": k_eff_ratio_finite_N,
+        # Diagnostic (infinite-N / per-sphere limit, superseded R1 value)
+        "effective_conductivity_ratio_infN_limit": k_eff_ratio_infN,
         "effective_conductivity_k_eff_W_m_K": k_eff_finite_N,
         "N": N,
         "R": R,
@@ -212,11 +218,11 @@ def compute_verdict(refs: dict[str, Any], solver: dict[str, Any],
         "got": got_ratio,
         "rel_error": rel_err_ratio,
         "pass": rel_err_ratio <= tol,
-        # Diagnostic: the exact finite-N value the solver realises
-        "finite_N_ref": refs["effective_conductivity_ratio_finite_N"],
-        "note": ("spec ref is the per-sphere/infinite-chain closed form; "
-                 "solver realises the exact finite-N Dirichlet value "
-                 "(end-effect factor N/(N-1) on the constriction share)"),
+        # Diagnostic: the infinite-N / per-sphere limit (superseded R1 value)
+        "infN_limit_ref": refs["effective_conductivity_ratio_infN_limit"],
+        "note": ("R2 corrected (m32164): spec ref is now the exact finite-N Dirichlet "
+                 "closed form 1/(1 + pi R (N-1)/(8 N a_c)), consistent with the finite-N "
+                 "R_chain ref; the R1 value was the infinite-N limit (retained as diagnostic)"),
     }
 
     # Chain resistance
@@ -298,18 +304,16 @@ def main():
     if v == "PASS":
         headline = ("PASS: TensorDEM 1-D thermal chain solver matches the closed-form "
                     "Carslaw-Jaeger series resistance (R_chain, R_c, profile to machine "
-                    "precision) and the spec per-sphere k_eff/k reference within tolerance.")
+                    "precision) and the R2-corrected finite-N k_eff/k reference within "
+                    "tolerance. R1 spec ref was the infinite-N limit; corrected to the "
+                    "exact finite-N Dirichlet closed form (see docs/m32164).")
     else:
-        headline = ("FAIL: solver realises the exact finite-N k_eff/k=%.6f (machine precision "
-                    "vs finite-N closed form; R_chain/R_c/profile all machine-precision), but the "
-                    "spec reference is the per-sphere/infinite-N closed form %.6f; the N=20 "
-                    "end-effect gap is %.2f%% > %.0f%% tol. Root cause = spec ref is the infinite-N "
-                    "limit, not a solver defect. Needs owner ruling: finite-N ref / wider tol / larger N."
+        headline = ("FAIL: solver k_eff/k=%.6f vs R2 finite-N spec ref %.6f, rel err %.2f%% > %.0f%% tol."
                     % (ratio["got"], ratio["ref"], ratio["rel_error"] * 100.0, tol * 100.0))
 
     verdict_doc = {
-        "mission_id": "m32127",
-        "round": 1,
+        "mission_id": "m32164",
+        "round": 2,
         "case": case["code"],
         "verdict": v,
         "headline": headline,
@@ -319,10 +323,12 @@ def main():
             "contact_resistance_R_c_K_W": refs["contact_resistance_R_c_K_W"],
             "chain_resistance_R_chain_K_W": refs["chain_resistance_R_chain_K_W"],
             "effective_conductivity_ratio_k_eff_over_k": refs["effective_conductivity_ratio_k_eff_over_k"],
-            "effective_conductivity_ratio_finite_N_diagnostic": refs["effective_conductivity_ratio_finite_N"],
+            "effective_conductivity_ratio_infN_limit_diagnostic": refs["effective_conductivity_ratio_infN_limit"],
             "ref_source": ("spec refs: a_c Hertz equal-sphere; R_c Carslaw-Jaeger 1/(4 k a_c); "
-                           "R_chain=(N-1)R_c+N R_s; k_eff/k=1/(1+pi R/(8 a_c)) per-sphere/infinite-N "
-                           "(spec value, restored from m32121 silent substitution)"),
+                           "R_chain=(N-1)R_c+N R_s (finite-N); k_eff/k=1/(1+pi R (N-1)/(8 N a_c)) "
+                           "exact finite-N Dirichlet (R2 corrected, m32164; R1 value was the "
+                           "infinite-N limit 1/(1+pi R/(8 a_c)), inconsistent with the finite-N "
+                           "R_chain ref)"),
         },
         "got": {
             "k_eff_ratio": ratio["got"],
@@ -352,7 +358,7 @@ def main():
             "contact_resistance_R_c_K_W": refs["contact_resistance_R_c_K_W"],
             "chain_resistance_R_chain_K_W": refs["chain_resistance_R_chain_K_W"],
             "effective_conductivity_ratio_k_eff_over_k": refs["effective_conductivity_ratio_k_eff_over_k"],
-            "effective_conductivity_ratio_finite_N": refs["effective_conductivity_ratio_finite_N"],
+            "effective_conductivity_ratio_infN_limit": refs["effective_conductivity_ratio_infN_limit"],
         },
         "solver_results": {
             "k_eff_meas_W_m_K": solver["k_eff_meas_W_m_K"],
