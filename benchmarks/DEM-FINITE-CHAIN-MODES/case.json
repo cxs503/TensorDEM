@@ -1,0 +1,49 @@
+{
+  "code": "DEM-FINITE-CHAIN-MODES",
+  "title": "Finite Free-Free 1-D Chain: Discrete Normal-Mode Spectrum vs Exact Modal Expansion",
+  "physics": "A finite free-free 1-D chain of N identical spheres joined by linear springs has exact discrete normal modes q_m = m pi/(N d), omega_m = 2 sqrt(k_n/m) |sin(q_m d/2)|, phi_m(n) = cos(q_m (n+1/2) d); the far-end velocity trace must match the modal expansion v_{N-1}(t) = sum_m A_m phi_m(N-1) cos(omega_m t), which respects the free boundaries (unlike the infinite-chain plane-wave sum).",
+  "params": {
+    "metric": "far-end velocity trace vs exact normal-mode expansion; modal frequencies omega_m vs exact",
+    "radius_m": 0.01,
+    "excitation": "Gaussian velocity profile centred on particle 0",
+    "k_n_N_per_m": 1000.0,
+    "n_particles": 50,
+    "density_kg_per_m3": 917.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 10.204718361239113,
+      "source": "Analytic: c = d sqrt(k_n/m), the q->0 group velocity of the monatomic chain",
+      "locator": "src/tensordem/chain_waves.py:long_wavelength_speed",
+      "quantity": "c_long_wavelength"
+    },
+    {
+      "unit": "rad/s",
+      "value": 32.05379499050339,
+      "source": "Exact finite-chain mode m=1: omega_1 = 2 sqrt(k_n/m) |sin(pi d/(2 N d))| = 2 sqrt(k_n/m) sin(pi/(2N))",
+      "locator": "src/tensordem/chain_waves.py:finite_chain_modes",
+      "quantity": "omega_fundamental"
+    },
+    {
+      "unit": "s",
+      "value": 0.09801000644449606,
+      "source": "Analytic: smooth-packet crest arrival ~ pi/omega_1 = N d / c (half-period of the fundamental mode)",
+      "locator": "src/tensordem/chain_waves.py:finite_chain_modes",
+      "quantity": "crest_arrival_half_period"
+    },
+    {
+      "unit": "rad/s",
+      "value": 64.07595675525273,
+      "source": "Exact finite-chain mode m=2: omega_2 = 2 sqrt(k_n/m) |sin(2 pi d/(2 N d))|",
+      "locator": "src/tensordem/chain_waves.py:finite_chain_modes",
+      "quantity": "omega_mode_2"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "omega_fundamental"
+  },
+  "suggested_command": "python benchmarks/DEM-FINITE-CHAIN-MODES/run.py --output artifacts/DEM-FINITE-CHAIN-MODES",
+  "compute_estimate": "~1 min CPU (1-D chain of 50 particles, ~1.5e3 steps)"
+}

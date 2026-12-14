@@ -1,0 +1,27 @@
+{
+  "mission_id": 32095,
+  "verdict": "PASS",
+  "rerun_got": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 31.529007326994893,
+    "crest_arrival_half_period": 0.09964134363659416,
+    "omega_mode_2": 64.74902444682445
+  },
+  "rel_error": {
+    "c_long_wavelength": 0.0,
+    "omega_fundamental": 0.016372091468856563,
+    "crest_arrival_half_period": 0.01664459835559687,
+    "omega_mode_2": 0.010504216021972095
+  },
+  "ref_check": "All four case.json ref values match the task spec bit-for-bit and match my own first-principles recomputation (rel dev 0.0). Independent source: the analytic finite free-free chain spectrum omega_m = 2 sqrt(k_n/m) sin(m pi/(2N)) (standard lattice dynamics, Kittel ch.4 monatomic-chain dispersion with free-free boundaries) was cross-checked against the numerical generalized eigenvalue problem K phi = w^2 M phi of the same mass-spring system (numpy.linalg.eigh, N=50): max rel deviation 4.7e-14 over m=1..49; omega1_eigh=32.05379499050491, omega2_eigh=64.0759567552531. c = d sqrt(k_n/m) = 10.204718361239113 m/s reproduced exactly. Ref values are sound.",
+  "tamper_check": "git diff origin/main...agent/m32069: only new benchmark files (case.json/run.py/verdict.json/post_report.py/report json), an additive record_field/field_every option in chain_waves.py (default off, solver loop byte-identical), and a .gitignore entry. No ref value, tolerance, or test was modified; run.py computes all got values from the live simulation (no hardcoding). Rerun is deterministic: got values bit-identical to the m32069 verdict. DEFECT FOUND (non-blocking): run.py hardcoded mission_id=31949/round=1, so the rerun clobbered the canonical verdict.json metadata (32069/2 -> 31949/1); fixed via --mission-id/--round CLI args defaulting to 32069/2 and verified the rerun now leaves verdict.json numerically intact.",
+  "evidence": [
+    "artifacts/DEM-FINITE-CHAIN-MODES/results.json (rerun, repro_cmd unchanged)",
+    "benchmarks/DEM-FINITE-CHAIN-MODES/independent_audit.py (own Verlet integrator + eigh + FFT, no tensordem import)",
+    "benchmarks/DEM-FINITE-CHAIN-MODES/independent_audit.json",
+    "independent Verlet crest t=0.09957553 s vs solver 0.09964134 s (0.066%); Verlet trace vs own modal expansion rel_L2=0.0042",
+    "independent FFT omega2=63.7956 rad/s vs benchmark fit 64.7490 (1.47% method spread; both within 2% of exact 64.0760)",
+    "solver crest matches exact modal-expansion crest to 0.060%; the 1.66% crest rel_error is the spec's '~pi/omega_1' reference approximation (modal crest is 1.60% later than pi/omega_1), not a solver defect",
+    "git diff origin/main...agent/m32069 (tamper scan)"
+  ]
+}

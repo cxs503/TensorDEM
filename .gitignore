@@ -38,3 +38,6 @@ artifacts/CASE-DEM-CLUMP-REPOSE/
 
 # m31948: DEM-3D-LATTICE-WAVE-DISPERSION benchmark output (regenerable via benchmarks/DEM-3D-LATTICE-WAVE-DISPERSION/run.py)
 artifacts/DEM-3D-LATTICE-WAVE-DISPERSION/
+
+# m31949 DEM-FINITE-CHAIN-MODES benchmark (local evidence, not a deliverable)
+artifacts/DEM-FINITE-CHAIN-MODES/
