@@ -1,0 +1,50 @@
+{
+  "code": "DEM-SEEPAGE-KOZENY-CARMAN",
+  "title": "Granular Permeability: DEM-Inferred Conductivity vs Kozeny-Carman Formula",
+  "physics": "Steady Darcy flow through a monodisperse sphere packing: the intrinsic permeability is set by the pore geometry and must follow the Kozeny-Carman scaling k_int = phi^3 d^2 / (C (1-phi)^2) across multiple porosities, a microstructure-to-macroscopic transport law no existing case covers.",
+  "params": {
+    "metric": "DEM-inferred intrinsic permeability vs K-C formula at each porosity",
+    "porosities": [
+      0.36,
+      0.4,
+      0.44
+    ],
+    "kozeny_constant_C": 180.0,
+    "particle_diameter_m": 0.001,
+    "water_viscosity_pa_s": 0.001,
+    "water_unit_weight_n_per_m3": 9810.0,
+    "n_particles": 64,
+    "lattice_cells_per_diameter": 16,
+    "lbm_tau0": 0.8,
+    "seed": 20261108
+  },
+  "ref": [
+    {
+      "unit": "m^2",
+      "value": 6.328125e-10,
+      "source": "Kozeny (1927) / Carman (1937): k_int = phi^3 d^2 / (180 (1-phi)^2) at phi=0.36, d=1 mm",
+      "locator": "src/tensordem/seepage/kozeny_carman.py:kozeny_carman_intrinsic",
+      "quantity": "intrinsic_permeability_k_int_phi_0.36"
+    },
+    {
+      "unit": "m^2",
+      "value": 9.876543e-10,
+      "source": "Kozeny-Carman at phi=0.40, d=1 mm",
+      "locator": "src/tensordem/seepage/kozeny_carman.py:kozeny_carman_intrinsic",
+      "quantity": "intrinsic_permeability_k_int_phi_0.40"
+    },
+    {
+      "unit": "m^2",
+      "value": 1.50907e-09,
+      "source": "Kozeny-Carman at phi=0.44, d=1 mm",
+      "locator": "src/tensordem/seepage/kozeny_carman.py:kozeny_carman_intrinsic",
+      "quantity": "intrinsic_permeability_k_int_phi_0.44"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "intrinsic_permeability_k_int_phi_0.40"
+  },
+  "suggested_command": "python benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py --output artifacts/DEM-SEEPAGE-KOZENY-CARMAN --n-particles 64 --cells-per-diameter 16 --max-steps 3000",
+  "compute_estimate": "~30 min CPU (3 porosity levels, steady Darcy flow through a 64-particle packing at 16 cells/d)"
+}

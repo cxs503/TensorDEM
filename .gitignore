@@ -44,3 +44,4 @@ artifacts/DEM-FINITE-CHAIN-MODES/
 
 # m32122: DEM-SEEPAGE-CRITICAL-GRAIENT benchmark outputs (regenerable via benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py)
 artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/
+artifacts/DEM-SEEPAGE-KOZENY-CARMAN-simple/
