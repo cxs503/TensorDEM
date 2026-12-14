@@ -16,8 +16,8 @@
     "contact_radius_a_c_m": 7.870304583157222e-05,
     "contact_resistance_R_c_K_W": 1443.8623364024584,
     "chain_resistance_R_chain_K_W": 28590.874886860493,
-    "effective_conductivity_ratio_k_eff_over_k": 0.03853839261551013,
-    "effective_conductivity_ratio_finite_N": 0.040484612653309604
+    "effective_conductivity_ratio_k_eff_over_k": 0.040484612653309604,
+    "effective_conductivity_ratio_infN_limit": 0.03853839261551013
   },
   "solver_results": {
     "k_eff_meas_W_m_K": 0.0890661478372401,
@@ -27,15 +27,15 @@
     "max_temp_diff_vs_analytic_K": 8.987255384340642e-14
   },
   "verdict": {
-    "verdict": "FAIL",
+    "verdict": "PASS",
     "results": {
       "effective_conductivity_ratio": {
-        "ref": 0.03853839261551013,
+        "ref": 0.040484612653309604,
         "got": 0.04048461265329095,
-        "rel_error": 0.0505008098598682,
-        "pass": false,
-        "finite_N_ref": 0.040484612653309604,
-        "note": "spec ref is the per-sphere/infinite-chain closed form; solver realises the exact finite-N Dirichlet value (end-effect factor N/(N-1) on the constriction share)"
+        "rel_error": 4.607119987395472e-13,
+        "pass": true,
+        "infN_limit_ref": 0.03853839261551013,
+        "note": "R2 corrected (m32164): spec ref is now the exact finite-N Dirichlet closed form 1/(1 + pi R (N-1)/(8 N a_c)), consistent with the finite-N R_chain ref; the R1 value was the infinite-N limit (retained as diagnostic)"
       },
       "chain_resistance_R_chain": {
         "ref": 28590.874886860493,
@@ -56,5 +56,5 @@
     },
     "tolerance": 0.05
   },
-  "sha256": "4f5715ddab9309452969853d8d0e434959532bf9fea1800ac55ec8de95eb7c73"
+  "sha256": "0031a6421d26744071d7e80e4700c18942e39d06544759a29c4bc8abbcb30256"
 }

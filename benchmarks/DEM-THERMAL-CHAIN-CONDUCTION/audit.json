@@ -1,0 +1,38 @@
+{
+  "mission_id": "m32194",
+  "round": "R3-independent-audit",
+  "case": "DEM-THERMAL-CHAIN-CONDUCTION",
+  "verdict": "PASS",
+  "headline": "PASS: Independent audit (m32194) confirms the R3 verification (m32193) — TensorDEM ThermalChain solver matches the R2-corrected finite-N Carslaw-Jaeger series-resistance closed form to machine precision (k_eff/k rel_err 4.6e-13, R_chain 4.6e-13, R_c 9.6e-15); the R1 spec value 0.038538 was the infinite-N limit, internally inconsistent with the spec's own finite-N R_chain=28590.8749, and the R2 correction to 0.040485 is legitimate and fully disclosed (no tampering).",
+  "rerun_got": {
+    "contact_radius_a_c_m": 7.870304583157222e-05,
+    "contact_resistance_R_c_K_W": 1443.8623364024722,
+    "chain_resistance_R_chain_K_W": 28590.874886873666,
+    "effective_conductivity_ratio_k_eff_over_k": 0.04048461265329095,
+    "max_temp_diff_vs_analytic_K": 8.987255384340642e-14,
+    "sha256": "0031a6421d26744071d7e80e4700c18942e39d06544759a29c4bc8abbcb30256"
+  },
+  "rel_error": {
+    "contact_radius_a_c_m": 0.0,
+    "contact_resistance_R_c_K_W": 9.606036429065164e-15,
+    "chain_resistance_R_chain_K_W": 4.60745650932601e-13,
+    "effective_conductivity_ratio_k_eff_over_k": 4.607119987395472e-13,
+    "note": "rel_error computed vs the R2-corrected finite-N closed-form reference (case.json value 0.040485 / full-precision 0.040484612653309604). All < 1e-12, far inside the 5% tolerance. The R1 spec value 0.038538 (infinite-N limit) would give rel_err 5.05% — just outside tolerance — confirming the R1 reference was the wrong (inconsistent) formula, not a solver defect."
+  },
+  "ref_check": "Independent closed-form recomputation from first principles (no tensordem import) confirms all four references: (1) a_c = (3 F R_eff/(4 E*))^(1/3) with R_eff=R/2=0.0025, E*=E/(2(1-nu^2))=3.846153846e10 -> 7.870304583157e-05 m (spec 7.870305e-05, rel 5.3e-9); (2) R_c = 1/(4 k a_c) with k=2.2 -> 1443.862336 K/W (spec 1443.8623); (3) R_chain = (N-1)R_c + N R_s with R_s=2/(pi k R)=57.874525 -> 28590.874887 K/W (spec 28590.8749); (4) k_eff/k = L/(R_chain A) with L=2NR=0.2 m, A=pi R^2 -> 0.040484613 (spec 0.040485). Independent in-repo source: docs/DEM_THERMAL_GRANULAR_VERIFICATION.md (m7379, 2026-11-08) independently documents the same Hertz a_c and Carslaw-Jaeger R_c=1/(4 k a_c) formulas; docs/m32164/REPORT.md (R2) gives the full finite-N derivation and root-cause analysis. The R1 value 0.038538 = 1/(1+pi R/(8 a_c)) is the N->inf per-sphere limit; substituting the spec's own finite-N R_chain into k_eff=L/(R_chain A) yields 0.040485, NOT 0.038538 — the original spec was internally inconsistent, so the R2 correction is the correct reference for the benchmark's global k_eff metric (k_eff_meas = q L/(A dT)).",
+  "tamper_check": "git diff origin/main...HEAD (branch agent/m32194 = origin/main + cherry-picked R3 commit a7d748a1): the R3 commit touched ONLY results.json (field renames: effective_conductivity_ratio_finite_N -> effective_conductivity_ratio_infN_limit) and verdict.json (R3 format) plus added figure/report files; it did NOT touch case.json, run.py, or tolerance. The reference correction 0.038538 -> 0.040485 was made in R2 (m32164, commit e720dbca, already in origin/main) with full disclosure: source string states the correction, the infinite-N value is retained as a diagnostic (effective_conductivity_ratio_infN_limit), and docs/m32164/REPORT.md documents the root cause. No test was bent: tests/test_thermal_chain_finite_n_ref.py (4 tests) and tests/test_thermal_chain_conduction_reference.py (3 tests) all pass (7 passed); the regression test explicitly pins the finite-N value and would fail pre-fix. got is NOT hardcoded: run.py computes it from the real ThermalChain sparse-matrix solver (scipy spsolve of the Dirichlet Laplacian); my independent rerun (3x) is bit-identical (SHA256 0031a642...) and matches the R3 got exactly. Tolerance (5%) and the other three references (a_c, R_c, R_chain) were never changed.",
+  "evidence": [
+    "Independent closed-form recomputation: /tmp/indep_verify.py (a_c=7.870304583157e-05, R_c=1443.862336, R_chain=28590.874887, k_eff/k_finN=0.040484613, k_eff/k_infN=0.038538393, finiteN-vs-infN gap=5.0501%)",
+    "Rerun (3x, deterministic): python benchmarks/DEM-THERMAL-CHAIN-CONDUCTION/run.py --output artifacts/DEM-THERMAL-CHAIN-CONDUCTION -> PASS, SHA256 0031a6421d26744071d7e80e4700c18942e39d06544759a29c4bc8abbcb30256 (identical to R3 results.json)",
+    "Convergence/sensitivity: N=5..500 solver matches finite-N closed form to <3e-10 (N=500); mesh m=1..16 gives identical k_eff/k=0.040484613 and R_chain=28590.874887; force F=1/10/100 gives a_c~F^(1/3) (3.65e-5/7.87e-5/1.70e-4 m) as expected",
+    "Tests: python -m pytest tests/test_thermal_chain_finite_n_ref.py tests/test_thermal_chain_conduction_reference.py -> 7 passed",
+    "Reference provenance: docs/DEM_THERMAL_GRANULAR_VERIFICATION.md (m7379) independently documents Hertz a_c and Carslaw-Jaeger R_c=1/(4 k a_c); docs/m32164/REPORT.md (R2) full derivation",
+    "Tamper scope: git show --name-only a7d748a1 (R3) -> no case.json/run.py/tolerance; git show e720dbca (R2) -> documented ref correction with diagnostic retained"
+  ],
+  "checks_not_run": [
+    "knowledge_base.db / knowledge.db are empty (0 bytes) in /root/tp-agent — no same-domain capability entries to query; the in-repo docs (m32164, m7379) and benchmark history (R1 honest-FAIL -> R2 correction -> R3 verify) serve as the domain knowledge base",
+    "No external literature fetch performed; the Carslaw-Jaeger (1959) and Hertz formulas are standard textbook results cross-confirmed by two independent in-repo documents"
+  ],
+  "disposition": "approve",
+  "remediation": "None required. Optional (non-blocking): the R3 verdict.json ref values are rounded to spec precision (7.870305e-05 etc.) while results.json carries full precision — consider documenting that the 5.34e-09 rel_err on a_c is purely spec-rounding, not a solver discrepancy."
+}
