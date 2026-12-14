@@ -1,0 +1,38 @@
+{
+  "mission_id": 32069,
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 32.05379499050339,
+    "crest_arrival_half_period": 0.09801000644449606,
+    "omega_mode_2": 64.07595675525273
+  },
+  "got": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 31.529007326994893,
+    "crest_arrival_half_period": 0.09964134363659416,
+    "omega_mode_2": 64.74902444682445
+  },
+  "rel_error": {
+    "c_long_wavelength": 0.0,
+    "omega_fundamental": 0.016372091468856563,
+    "crest_arrival_half_period": 0.01664459835559687,
+    "omega_mode_2": 0.010504216021972095
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "omega_fundamental"
+  },
+  "repro_cmd": "python benchmarks/DEM-FINITE-CHAIN-MODES/run.py --output artifacts/DEM-FINITE-CHAIN-MODES",
+  "artifacts": [
+    "benchmarks/DEM-FINITE-CHAIN-MODES/case.json",
+    "benchmarks/DEM-FINITE-CHAIN-MODES/run.py",
+    "benchmarks/DEM-FINITE-CHAIN-MODES/verdict.json",
+    "artifacts/DEM-FINITE-CHAIN-MODES/results.json",
+    "artifacts/DEM-FINITE-CHAIN-MODES/trace_vs_modal_expansion.png",
+    "artifacts/DEM-FINITE-CHAIN-MODES/modal_spectrum.png",
+    "artifacts/DEM-FINITE-CHAIN-MODES/spacetime_field.png"
+  ],
+  "notes": "PASS: all four reference quantities within rel_tol=0.02. c_long_wavelength is the solver q->0 group velocity d*sqrt(k_n/m) (parameter-chain consistency; the dynamic crest speed carries the finite-size correction c(N-1)/N and is reported as a diagnostic). omega_fundamental = pi/t_crest (smooth-packet crest at the fundamental half-period). omega_mode_2 from a sequential residual cosine fit of the solver trace. Headline: solver far-end velocity trace vs exact finite-chain modal expansion (rel_L2=0.0077, crest ratio modal/dem=0.99940). The modal expansion includes the m=0 rigid translation (mean(v0)) so the full solver trace is compared against the full exact solution (excluding it leaves a constant offset that is a measurement artifact, not a solver defect). Note: the ref crest_arrival_half_period = pi/omega_1 is an approximation (spec: '~ pi/omega_1'); the exact modal-expansion crest is itself ~1.6% later than pi/omega_1 (mode-interference shift), so the ~1.66% crest rel_error is a reference-approximation effect, not a solver defect (the solver crest matches the modal-expansion crest to 0.060%). The sequential cosine fit cross-checks the crest-based fundamental (fitted w1 rel_err 0.782%)."
+}

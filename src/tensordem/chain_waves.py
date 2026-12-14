@@ -176,12 +176,20 @@ def run_chain_1d(
     v0: np.ndarray,
     dt: float,
     t_end: float,
+    record_field: bool = False,
+    field_every: int = 1,
 ) -> dict[str, Any]:
     """Integrate the 1-D chain and return the far-end *velocity* trace.
 
     Bond law and stepper are identical to ``IceDEM3D`` (linear bond,
     symplectic Euler).  ``v0`` is the initial velocity profile (length ``n``);
     a narrow Gaussian centred on particle 0 is the long-wavelength excitation.
+
+    With ``record_field=True`` the full velocity field ``v_field[k, i]`` is
+    also returned (sampled every ``field_every`` step; shape
+    ``(n_steps_sampled, n)``) together with the sampled times ``field_t`` --
+    a diagnostic for space-time visualisations.  Off by default so existing
+    callers are unaffected.
     """
     mass = particle_mass(radius, density)
     d = 2.0 * radius
@@ -193,7 +201,9 @@ def run_chain_1d(
     t = 0.0
     trace_t = [0.0]
     trace_v = [float(v[-1])]
-    for _ in range(steps):
+    field_t = [0.0] if record_field else None
+    field_v = [v.copy()] if record_field else None
+    for s in range(steps):
         # Bond i connects particles i and i+1; extension_i = (x_{i+1}-x_i) - d.
         ext = np.diff(x) - d
         f = np.zeros(n, dtype=np.float64)
@@ -205,7 +215,10 @@ def run_chain_1d(
         t += dt
         trace_t.append(t)
         trace_v.append(float(v[-1]))
-    return {
+        if record_field and (s % field_every == 0):
+            field_t.append(t)
+            field_v.append(v.copy())
+    out = {
         "n": n,
         "dt": dt,
         "steps": steps,
@@ -215,3 +228,7 @@ def run_chain_1d(
         "mass": mass,
         "spacing": d,
     }
+    if record_field:
+        out["field_t"] = np.asarray(field_t, dtype=np.float64)
+        out["v_field"] = np.asarray(field_v, dtype=np.float64)  # (n_sampled, n)
+    return out

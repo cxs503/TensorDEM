@@ -1,0 +1,92 @@
+{
+  "params": {
+    "N": 50,
+    "R_m": 0.01,
+    "rho_kg_m3": 917.0,
+    "k_n_N_m": 1000.0,
+    "mass_kg": 0.0038411206177891206,
+    "d_m": 0.02,
+    "dt_s": 0.00013147259326586297,
+    "t_end_s": 0.7682720602833005,
+    "steps": 5844
+  },
+  "ref_first_principles": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 32.05379499050339,
+    "crest_arrival_half_period": 0.09801000644449606,
+    "omega_mode_2": 64.07595675525273
+  },
+  "ref_case_json": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 32.05379499050339,
+    "crest_arrival_half_period": 0.09801000644449606,
+    "omega_mode_2": 64.07595675525273
+  },
+  "ref_mine_vs_case_rel": {
+    "c_long_wavelength": 0.0,
+    "omega_fundamental": 0.0,
+    "crest_arrival_half_period": 0.0,
+    "omega_mode_2": 0.0
+  },
+  "eigen_check": {
+    "max_rel_dev_analytic_vs_eigh_m1_to_N-1": 4.743779808216508e-14,
+    "omega1_eigh": 32.05379499050491,
+    "omega2_eigh": 64.0759567552531
+  },
+  "verlet_independent": {
+    "t_crest_s": 0.09957552633529995,
+    "omega1_pi_over_tcrest": 31.549847329062874,
+    "crest_speed_m_s": 9.841775746181376,
+    "rel_l2_vs_modal": 0.004162924127108232,
+    "t_crest_modal_s": 0.09958183101991748,
+    "omega2_fft_rad_s": 63.795605535205915,
+    "fft_peaks_rad_s": [
+      32.666861919303415,
+      63.795605535205915,
+      96.11713932432254,
+      127.8054452921427
+    ]
+  },
+  "benchmark_rerun_got": {
+    "c_long_wavelength": 10.204718361239113,
+    "omega_fundamental": 31.529007326994893,
+    "crest_arrival_half_period": 0.09964134363659416,
+    "omega_mode_2": 64.74902444682445
+  },
+  "cross": {
+    "t_crest_verlet_vs_bench_rel": 0.0006605420891778864,
+    "omega1_verlet_vs_bench_rel": 0.000660978693424897,
+    "omega2_fft_vs_bench_rel": 0.014724838246814606
+  },
+  "per_quantity": {
+    "c_long_wavelength": {
+      "got": 10.204718361239113,
+      "ref": 10.204718361239113,
+      "rel_error": 0.0,
+      "pass": true,
+      "verlet_crosscheck": 0.0
+    },
+    "omega_fundamental": {
+      "got": 31.529007326994893,
+      "ref": 32.05379499050339,
+      "rel_error": 0.016372091468856563,
+      "pass": true,
+      "verlet_crosscheck": 0.000660978693424897
+    },
+    "crest_arrival_half_period": {
+      "got": 0.09964134363659416,
+      "ref": 0.09801000644449606,
+      "rel_error": 0.01664459835559687,
+      "pass": true,
+      "verlet_crosscheck": 0.0006605420891778864
+    },
+    "omega_mode_2": {
+      "got": 64.74902444682445,
+      "ref": 64.07595675525273,
+      "rel_error": 0.010504216021972095,
+      "pass": true,
+      "verlet_crosscheck": 0.014724838246814606
+    }
+  },
+  "verdict": "PASS"
+}
