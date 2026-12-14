@@ -1,0 +1,63 @@
+{
+  "mission_id": "m32233",
+  "audited_mission": "m32218",
+  "benchmark": "DEM-SEEPAGE-KOZENY-CARMAN",
+  "round": 2,
+  "verdict": "PASS",
+  "rerun_job": "cj11682 (n315, wall 24.7 min, rc=0)",
+  "rerun_cmd": "python benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py --output artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2 --n-particles 64 --cells-per-diameter 16 --max-steps 3000 --blending simple --mission-id m32218 --round 2",
+  "rerun_got": {
+    "intrinsic_permeability_k_int_phi_0.36": NaN,
+    "intrinsic_permeability_k_int_phi_0.40": 8.100658177783441e-10,
+    "intrinsic_permeability_k_int_phi_0.44": 1.2522626335801838e-09
+  },
+  "rel_error": {
+    "intrinsic_permeability_k_int_phi_0.36": null,
+    "intrinsic_permeability_k_int_phi_0.40": 0.1798083420703538,
+    "intrinsic_permeability_k_int_phi_0.44": 0.17017591392037232
+  },
+  "bit_identical_to_m32218": {
+    "intrinsic_permeability_k_int_phi_0.36": false,
+    "intrinsic_permeability_k_int_phi_0.40": true,
+    "intrinsic_permeability_k_int_phi_0.44": true
+  },
+  "gated_quantity": "intrinsic_permeability_k_int_phi_0.40",
+  "gated_rel_error": 0.1798083420703538,
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "intrinsic_permeability_k_int_phi_0.40"
+  },
+  "ref_check": "PASS. Three independent paths agree: (1) hand computation k=phi^3 d^2/(180 (1-phi)^2), d=1 mm, no repo code: phi=0.36: hand=6.328125e-10 vs case.json ref=6.328125e-10 -> MATCH; phi=0.40: hand=9.876543e-10 vs case.json ref=9.876543e-10 -> MATCH; phi=0.44: hand=1.509070e-09 vs case.json ref=1.509070e-09 -> MATCH. (2) repo src/tensordem/seepage/kozeny_carman.py:kozeny_carman_intrinsic implements exactly phi^3*d^2/(C*(1-phi)^2) (verified by reading the function body). (3) classical form: Kozeny (1927) / Carman (1937) with C=180 for monodisperse spheres (S=6/d), as in Bear (1972) 'Dynamics of Fluids in Porous Media'. case.json refs unchanged since the first benchmark commit (m32123, 6542d69c). knowledge_base engine was offline (127.0.0.1:8021 refused) so no KB cross-check; hand computation + classical literature form used instead.",
+  "tamper_check": "PASS. git history of the benchmark: m32123 (6542d69c) created case.json with refs [6.328125e-10, 9.876543e-10, 1.50907e-09] and tolerance {rel_tol: 0.2, quantity: phi_0.40} (honest-FAIL round); m32191 (f23852f1) changed physics only (NT -> B=eps porosity-preserving bounce-back, --blending simple) + regression test, tolerance/refs untouched; m32218 (c5306b1b) fixed a float-format crash in tolerance-quantity matching + metadata, tolerance/refs untouched. run.py computes got from the real pipeline (make_random_close_packing -> periodic voxelisation -> D3Q19 LBM Stokes flow with bounce-back -> k=u_sup*nu/F*dx^2); K-C is used only as initial guess and yardstick, never as the measurement. No hard-coded got, no ref edits, no tolerance loosening, no test edits to force a pass. Staged run.py/kozeny_carman.py byte-identical to c5306b1b (diff clean).",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "title": "phi=0.36 (non-gated) NOT reproducible: overflow to NaN in independent re-run",
+      "evidence": "cj11682 re-run (same code c5306b1b, same seed 20261108, same config, same node n315): phi=0.36 packing identical to R1/R2 (L_lat=60, phi_lat=0.357204, n_interface=165141, overlap=0.011160) but the LBM trajectory overflowed (u_sup~1e219 at step 1300, NaN from step 1450), while R1/R2 stayed finite (u_sup=1.173613e-06 at step 3000). The m32218 verdict note 'R2 re-run is bit-identical to R1: deterministic pipeline' is falsified for phi=0.36. phi=0.40 and phi=0.44 ARE bit-identical (full 60-point histories equal). Interpretation: the densest packing sits at the edge of LBM stability (B=eps blend, 16 cells/d, tau0=0.8, N=64); tiny run-to-run perturbations (thread reduction order) decide between slow convergence and blow-up. The verdict stayed PASS because the gate is phi=0.40, but the pipeline writes NaN into verdict.json for the non-gated quantity."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "title": "No case converged within max_steps=3000 (converged=False, rtol=1e-6)",
+      "evidence": "All three porosities hit the step cap in both the m32218 run and the cj11682 re-run. Reported values are transients at step 3000. For the gated phi=0.40 the u_sup drift over the last 250 steps is ~6e-5 relative (2.063109e-06 -> 2.062980e-06), i.e. the verdict is robust to the non-convergence; the m32218 report disclosed converged=False honestly."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "title": "Recommendation: stability guard + convergence gate",
+      "evidence": "run.py should (a) fail loudly (or retry with damped init) when the LBM field overflows instead of writing NaN into results/verdict JSON, and (b) treat converged=False at the step cap as a warning in the verdict notes. Neither is required for the current scoped tolerance, but F1 shows the current behaviour silently degrades a non-gated quantity."
+    }
+  ],
+  "evidence": [
+    "runs/cj11682/cj11682/repo/artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2/results.json (raw re-run, zero hand-copy)",
+    "docs/m32218/results.json (previous R2 raw results, for bit-identity comparison)",
+    "benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/verdict.json (m32218 committed verdict, untouched by this audit)",
+    "git: 6542d69c (m32123) / f23852f1 (m32191) / c5306b1b (m32218) history of the benchmark files",
+    "docs/m32233/audit_figure.png (K-C curve vs DEM points, both runs)"
+  ],
+  "checks_not_run": [
+    "knowledge_base / negative_knowledge_ledger / oss_solutions machine cross-check (engine offline / endpoints 404)",
+    "local re-run of the phi=0.36 case with fixed thread count (would need another ~5 min cluster job; not required for the gated verdict)"
+  ]
+}

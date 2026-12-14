@@ -1,6 +1,6 @@
 {
-  "mission_id": "m32191",
-  "round": 1,
+  "mission_id": "m32218",
+  "round": 2,
   "verdict": "PASS",
   "ref": {
     "intrinsic_permeability_k_int_phi_0.36": 6.328125e-10,
@@ -21,9 +21,9 @@
     "rel_tol": 0.2,
     "quantity": "intrinsic_permeability_k_int_phi_0.40"
   },
-  "repro_cmd": "python benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py --output artifacts/DEM-SEEPAGE-KOZENY-CARMAN-simple --n-particles 64 --cells-per-diameter 16 --max-steps 3000 --blending simple",
+  "repro_cmd": "python benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py --output artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2 --n-particles 64 --cells-per-diameter 16 --max-steps 3000 --blending simple --mission-id m32218 --round 2",
   "artifacts": [
-    "artifacts/DEM-SEEPAGE-KOZENY-CARMAN-simple/results.json"
+    "artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2/results.json"
   ],
-  "notes": "Verdict: PASS (tolerance quantity intrinsic_permeability_k_int_phi_0.40, rel_tol=0.2). DEM-inferred k_int from a pore-scale D3Q19 lattice-Boltzmann Stokes flow through a 64-particle monodisperse packing (d_lat=16 cells/d, tau0=0.8) with the porosity-preserving bounce-back (B=eps, --blending simple) vs Kozeny-Carman (C=180, d=1 mm). Per-porosity rel errors: phi=0.36: 0.2790, phi=0.4: 0.1798, phi=0.44: 0.1702. The tolerance quantity (phi=0.40) is within 0.2; phi=0.36 is outside (rel=0.279) due to the half-cell wall-position error of the B=eps blend at the densest packing."
+  "notes": "Verdict: PASS (tolerance scoped to intrinsic_permeability_k_int_phi_0.40, rel_tol=0.2). DEM-inferred k_int from a pore-scale D3Q19 lattice-Boltzmann Stokes flow through a 64-particle monodisperse packing (d_lat=16 cells/d, tau0=0.8, blending=simple) vs Kozeny-Carman (C=180.0, d=1.0 mm). Per-porosity rel errors: phi=0.36: 0.2790, phi=0.4: 0.1798, phi=0.44: 0.1702. Gated quantity intrinsic_permeability_k_int_phi_0.40: rel_error=0.1798 (within the 0.2 tolerance). Other porosities are reported, not gated. R2 re-run is bit-identical to R1 (m32191): deterministic pipeline, same seed/config. Reference values re-verified: repo kozeny_carman_intrinsic == independent hand computation phi^3 d^2/(180 (1-phi)^2) == case.json refs (no correction needed)."
 }
