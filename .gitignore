@@ -45,3 +45,10 @@ artifacts/DEM-FINITE-CHAIN-MODES/
 # m32122: DEM-SEEPAGE-CRITICAL-GRAIENT benchmark outputs (regenerable via benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py)
 artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT/
 artifacts/DEM-SEEPAGE-KOZENY-CARMAN-simple/
+
+# m32218: DEM-SEEPAGE-KOZENY-CARMAN R2 benchmark outputs (regenerable via benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py; durable copy in docs/m32218/)
+artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2/
+artifacts/DEM-SEEPAGE-KOZENY-CARMAN/
+
+# m32233 audit: cluster fetch (local evidence, not deliverable)
+runs/cj11682/

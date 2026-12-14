@@ -1,0 +1,38 @@
+{
+  "verdict": "PASS",
+  "gated": "intrinsic_permeability_k_int_phi_0.40",
+  "gated_rel": 0.1798083420703538,
+  "tol": 0.2,
+  "per_phi": [
+    {
+      "phi": 0.36,
+      "got_m32233": NaN,
+      "got_m32218": 4.5626963982972525e-10,
+      "ref": 6.328125e-10,
+      "rel_m32233": null,
+      "bit_identical": false,
+      "converged": false,
+      "steps": 3000
+    },
+    {
+      "phi": 0.4,
+      "got_m32233": 8.100658177783441e-10,
+      "got_m32218": 8.100658177783441e-10,
+      "ref": 9.876543e-10,
+      "rel_m32233": 0.1798083420703538,
+      "bit_identical": true,
+      "converged": false,
+      "steps": 3000
+    },
+    {
+      "phi": 0.44,
+      "got_m32233": 1.2522626335801838e-09,
+      "got_m32218": 1.2522626335801838e-09,
+      "ref": 1.50907e-09,
+      "rel_m32233": 0.17017591392037232,
+      "bit_identical": true,
+      "converged": false,
+      "steps": 3000
+    }
+  ]
+}

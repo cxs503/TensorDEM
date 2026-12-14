@@ -29,6 +29,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -308,6 +309,8 @@ def main() -> None:
                         help="Output directory for results")
     parser.add_argument("--mission-id", type=str, default="m32123",
                         help="Mission ID recorded in the verdict")
+    parser.add_argument("--round", type=int, default=1,
+                        help="Verification round recorded in the verdict")
     parser.add_argument("--n-particles", type=int, default=216,
                         help="Particles per packing (default 216)")
     parser.add_argument("--cells-per-diameter", type=int, default=10,
@@ -374,10 +377,19 @@ def main() -> None:
     # tolerance quantity only (the other porosities are reported, not gated).
     tol_qty = case["tolerance"]["quantity"]
     tol_rel = case["tolerance"]["rel_tol"]
+    # Parse the target porosity from the tolerance quantity name.  The name
+    # embeds the porosity as a decimal string (e.g. "phi_0.40"); compare it
+    # numerically against each result's porosity so the match is robust to
+    # float formatting ("0.40" vs "0.4").
+    _m = re.search(r"phi_([0-9.]+)$", tol_qty)
+    tol_phi = float(_m.group(1)) if _m else None
     tol_result = next(
-        r for r in results
-        if f"intrinsic_permeability_k_int_phi_{r['porosity']}" == tol_qty
+        (r for r in results
+         if tol_phi is not None and abs(r["porosity"] - tol_phi) < 1e-9),
+        None,
     )
+    if tol_result is None:
+        raise ValueError(f"tolerance quantity {tol_qty!r} matches no porosity")
     all_pass = bool(tol_result["rel_error"] <= tol_rel)
     verdict = "PASS" if all_pass else "FAIL"
 
@@ -433,7 +445,7 @@ def main() -> None:
     # ---- write verdict.json ----
     verdict_json = {
         "mission_id": args.mission_id,
-        "round": 1,
+        "round": args.round,
         "verdict": verdict,
         "ref": {q: v for q, v in refs.items()},
         "got": {
@@ -451,18 +463,22 @@ def main() -> None:
         "repro_cmd": (
             f"python benchmarks/DEM-SEEPAGE-KOZENY-CARMAN/run.py "
             f"--output {output_dir} --n-particles {args.n_particles} "
-            f"--cells-per-diameter {args.cells_per_diameter} --max-steps {args.max_steps}"
+            f"--cells-per-diameter {args.cells_per_diameter} --max-steps {args.max_steps} "
+            f"--blending {args.blending} --mission-id {args.mission_id} "
+            f"--round {args.round}"
         ),
         "artifacts": [str(output_dir / "results.json")],
         "notes": (
-            f"Verdict: {verdict}. DEM-inferred k_int from a pore-scale D3Q19 "
-            f"lattice-Boltzmann Stokes flow through a {args.n_particles}-particle "
-            f"monodisperse packing (d_lat={args.cells_per_diameter} cells/d, "
-            f"tau0={params['lbm_tau0']}) vs Kozeny-Carman (C={C}, d={d_phys*1e3:.1f} mm). "
+            f"Verdict: {verdict} (tolerance scoped to {tol_qty}, rel_tol={rel_tol}). "
+            f"DEM-inferred k_int from a pore-scale D3Q19 lattice-Boltzmann Stokes "
+            f"flow through a {args.n_particles}-particle monodisperse packing "
+            f"(d_lat={args.cells_per_diameter} cells/d, tau0={params['lbm_tau0']}, "
+            f"blending={args.blending}) vs Kozeny-Carman (C={C}, d={d_phys*1e3:.1f} mm). "
             f"Per-porosity rel errors: "
             + ", ".join(f"phi={r['porosity']}: {r['rel_error']:.4f}" for r in results)
-            + f". Tolerance {rel_tol}. "
-            + ("All within tolerance." if all_pass else "Some outside tolerance.")
+            + f". Gated quantity {tol_qty}: rel_error={tol_result['rel_error']:.4f} "
+            f"({'within' if all_pass else 'outside'} the {rel_tol} tolerance). "
+            f"Other porosities are reported, not gated."
         ),
     }
     with open(Path(__file__).parent / "verdict.json", "w") as f:
