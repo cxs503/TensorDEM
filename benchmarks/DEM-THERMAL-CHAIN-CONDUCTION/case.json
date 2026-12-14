@@ -1,0 +1,51 @@
+{
+  "code": "DEM-THERMAL-CHAIN-CONDUCTION",
+  "title": "1-D Particle-Chain Thermal Conduction: Hertz Constriction Contacts vs Closed-Form Series Resistance",
+  "physics": "Steady heat conduction through a 1-D chain of N elastic spheres pressed together by an axial force; each sphere-sphere contact is a Hertz constriction whose spot-heating resistance has a closed Carslaw-Jaeger form, so the chain effective conductivity has an exact series-resistance reference that no existing mechanical-contact case exercises.",
+  "params": {
+    "metric": "chain effective conductivity ratio k_eff/k and total chain resistance R_chain vs closed form",
+    "radius_m": 0.005,
+    "n_spheres": 20,
+    "axial_force_n": 10.0,
+    "poisson_ratio": 0.3,
+    "elastic_modulus_pa": 70000000000.0,
+    "temperature_difference_k": 1.0,
+    "solid_conductivity_w_per_mk": 2.2
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 7.870305e-05,
+      "source": "Hertz contact theory for equal spheres: a_c = (3 F R_eff / (4 E*))^(1/3), R_eff = R/2, E* = E/(2(1-nu^2))",
+      "locator": "src/tensordem/thermal/contact_chain.py:hertz_contact_radius",
+      "quantity": "contact_radius_a_c"
+    },
+    {
+      "unit": "K/W",
+      "value": 1443.8623,
+      "source": "Carslaw & Jaeger (1959) Conduction of Heat in Solids, circular isothermal spot: R_c = 1/(4 k a_c)",
+      "locator": "src/tensordem/thermal/contact_chain.py:contact_constriction_resistance",
+      "quantity": "contact_resistance_R_c"
+    },
+    {
+      "unit": "K/W",
+      "value": 28590.8749,
+      "source": "Exact series closure R_chain = (N-1) R_c + N R_s with rod resistance R_s = 2/(pi k R), N=20",
+      "locator": "src/tensordem/thermal/contact_chain.py:chain_resistance",
+      "quantity": "chain_resistance_R_chain"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.038538,
+      "source": "Closed form k_eff/k = 1/(1 + pi R/(8 a_c)) for the constriction-dominated chain",
+      "locator": "src/tensordem/thermal/contact_chain.py:chain_resistance",
+      "quantity": "effective_conductivity_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "effective_conductivity_ratio"
+  },
+  "suggested_command": "python benchmarks/DEM-THERMAL-CHAIN-CONDUCTION/run.py --output artifacts/DEM-THERMAL-CHAIN-CONDUCTION",
+  "compute_estimate": "~1 min CPU (1-D chain of 20 spheres, steady-state conduction solve)"
+}
