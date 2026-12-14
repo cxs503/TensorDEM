@@ -1,0 +1,29 @@
+{
+  "code": "DEM-SEEPAGE-CRITICAL-GRAIENT",
+  "title": "Seepage Piping Onset: DEM Critical Hydraulic Gradient vs Terzaghi Formula",
+  "physics": "Upward seepage through a saturated granular column: at the critical hydraulic gradient the seepage force exactly counteracts the submerged weight, the effective stress drops to zero and the bed loses all shear strength (piping / quick condition). The critical gradient has a clean Terzaghi force-equilibrium reference.",
+  "params": {
+    "metric": "DEM-simulated critical gradient (effective stress -> 0) vs Terzaghi i_c",
+    "porosity": 0.394,
+    "void_ratio_e": 0.65,
+    "column_height_m": 0.5,
+    "particle_diameter_m": 0.001,
+    "specific_gravity_G_s": 2.65,
+    "water_unit_weight_n_per_m3": 9810.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Terzaghi (1943) Theoretical Soil Mechanics: i_c = (G_s - 1)/(1 + e) = (2.65 - 1)/(1 + 0.65) = 1.0 for quartz sand",
+      "locator": "src/tensordem/seepage/critical_gradient.py:terzaghi_critical_gradient",
+      "quantity": "critical_gradient_i_c"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "critical_gradient_i_c"
+  },
+  "suggested_command": "python benchmarks/DEM-SEEPAGE-CRITICAL-GRAIENT/run.py --output artifacts/DEM-SEEPAGE-CRITICAL-GRAIENT",
+  "compute_estimate": "~8 min CPU (saturated column, upward-seepage gradient sweep to effective-stress zero)"
+}
