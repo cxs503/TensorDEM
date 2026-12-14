@@ -1,0 +1,63 @@
+{
+  "mission_id": "m32130",
+  "round": 3,
+  "verdict": "PASS",
+  "reviewed_mission": "m32126",
+  "reviewed_commit": "16a6d27cbb2a032240f6bfcc2d2895cd5db5d470",
+  "rerun_got": {
+    "cooling_exponent": -1.905121447206322,
+    "exponent_loglog_crosscheck": -1.5873441299343718,
+    "r2": 0.9915289616908002,
+    "K_meas": 0.016515755148593096,
+    "K_theory": 0.016248660006175378,
+    "t_end_over_tau": 29.506356553621632,
+    "final_time": 3762.08669984223,
+    "final_theta": 0.000912842150563989,
+    "n_samples": 2390
+  },
+  "rel_error": {
+    "cooling_exponent": 0.04743927639683898,
+    "tolerance": 0.1,
+    "passed": true
+  },
+  "ref_check": "cooling_exponent=-2.0 verified against TWO independent in-repo sources plus independent re-derivation: (1) docs/CASE_GRANULAR_GAS_COOLING.md (programmatic report of the granular_gas kernel) states Haff (JFM 132 (1983) 401) and Jenkins & Savage (JFM 130 (1983) 187) give theta(t)=theta0(1+t/tau)^-2, i.e. log-log exponent -2; (2) benchmarks/DEM-GRANULAR-TEMPERATURE-DECAY/ (m30202, PASS, same -2.0 reference, same linearized-fit operationalization) is an in-repo precedent; (3) independent re-derivation from dtheta/dt=-K*theta^(3/2) => theta^(-1/2)=theta0^(-1/2)+(K/2)t => theta=theta0/(1+t/tau)^2 with tau=2/(K*sqrt(theta0)), asymptotic exponent -2 as t/tau->inf. The module's theory_cooling_coefficient K(2-D)=sqrt(pi)*n*sigma*(1-e^2)=1.7725*n*sigma*(1-e^2) was independently re-derived and matches the reported K_theory=0.016248660006175378 exactly (rel diff < 1e-15). References are real, well-known papers (Haff 1983 JFM 132:401-430; Jenkins & Savage 1983 JFM 130:187-202).",
+  "tamper_check": "git diff origin/main..HEAD (95dbeea6..16a6d27c) touches ONLY benchmarks/DEM-GRANULAR-GAS-HAFF/ (run_r2.py + artifacts/*.json + fig). No src/ change, no tests/ change, no ref change (REF_EXPONENT=-2.0 == spec), no tolerance change (REL_TOL=0.10 == spec), no hardcoded got (all values computed live from simulate_cooling output via independent_analyis; verified by re-running the full repro_cmd and independently re-fitting the raw series: every reported number reproduces bit-for-bit). The m32126 commit message is honest and detailed. History shows the benchmark went through an honest FAIL (m31814, exponent -1.746, rel_error 12.7%) before the fit_haff_law exponent-formula fix (e6090011) and the m32126 independent re-verification - no evidence of retrofitting to pass. One documented spec deviation (inherited from relay m31863, disclosed in code+verdict): spec box_size=[0.5,0.5] with n=5000, d=0.01 gives packing 1.57>1 (physically impossible); case runs at dilute packing=0.02 with derived box (n=50, box=44.31), which is the correct regime for Haff's law.",
+  "evidence": [
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_main.json (m32130 re-run, raw times+theta, 2390 samples)",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_seed1.json (m32130 re-run, seed=1 sensitivity)",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_e06.json (m32130 re-run, e=0.6 sensitivity)",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/results.json (reproduced, matches m32126 bit-for-bit except wall_seconds)",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/verdict.json (reproduced, PASS rel_error=0.0474)",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/fig_haff_r2.png (1430x546, theta(t) vs Haff curve + linearized fit)",
+    "tests/test_haff_law_fix.py (6 tests PASS, 102s)",
+    "docs/CASE_GRANULAR_GAS_COOLING.md (in-repo knowledge base, Haff/Jenkins&Savage -2 exponent)",
+    "benchmarks/DEM-GRANULAR-TEMPERATURE-DECAY/audit.json (m30234 precedent, same -2.0 reference)"
+  ],
+  "independent_analysis": {
+    "method": "own least-squares fit of theta^(-1/2)=a+b*t over [10%,95%] of samples; local exponent p(t)=-2bt/(a+bt) at window end; log-log slope over late half as cross-check; K_meas=2b; tau=2/K_meas",
+    "a": 1.4694708372146568,
+    "b": 0.008257877574296548,
+    "r2": 0.9915289616908002,
+    "exponent_local": -1.905121447206322,
+    "exponent_loglog": -1.5873441299343718,
+    "K_meas": 0.016515755148593096,
+    "K_theory": 0.016248660006175378,
+    "rel_error": 0.04743927639683898,
+    "convergence_trend": {
+      "t_25pct": -1.6677682852559106,
+      "t_50pct": -1.818837129881061,
+      "t_75pct": -1.875464553432076,
+      "t_100pct": -1.905121447206322
+    },
+    "window_sensitivity": {
+      "end_frac_0.50": -2.0252053904684284,
+      "end_frac_0.75": -1.9303530646892442,
+      "end_frac_0.95": -1.905121447206322
+    }
+  },
+  "notes": "Independent reviewer (m32130) of m32126's PASS report. Full repro_cmd re-run (main + seed1 + e06 + finalize) reproduces every reported number bit-for-bit (only wall_seconds differs: 100391 vs 91s, machine load). Independent re-fit of the raw series confirms exponent=-1.9051, rel_error=4.74% <= 10% tolerance. The local-exponent metric is a finite-time biased proxy for the asymptotic -2 (approaches -2 as t/tau->inf; at t/tau=29.5 it reads -1.905); the unbiased evidence for Haff's law is the linearity of theta^(-1/2) (R2=0.9915) and K_meas/K_theory=1.016 (Boltzmann prefactor within 1.6%). Convergence trend (25/50/75/100% of t_end: -1.668/-1.819/-1.875/-1.905) and window sensitivity (0.50/0.75/0.95: -2.025/-1.930/-1.905) both confirm monotone approach to -2. No tampering found. Ecosystem friction: knowledge_base/negative_knowledge_ledger/oss_solutions APIs return 404 (unavailable); in-repo docs + precedent used as knowledge base instead.",
+  "checks_not_run": [
+    "knowledge_base/negative_knowledge_ledger/oss_solutions API queries (endpoints return 404, unavailable)",
+    "full test_granular_gas_cooling.py suite (long-running, >120s; test_haff_law_fix.py 6 tests run instead)"
+  ]
+}

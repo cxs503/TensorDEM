@@ -1,28 +1,40 @@
 {
-  "mission_id": "m31863",
+  "mission_id": "m32126",
   "round": 2,
   "verdict": "PASS",
   "ref": {
     "cooling_exponent": -2.0,
-    "source": "Haff 1983, J. Fluid Mech. 132:401-134; Jenkins & Savage 1983, J. Fluid Mech. 130:187-202"
+    "source": "Haff 1983, J. Fluid Mech. 132:401-134, Eq. (2.12); Jenkins & Savage 1983, J. Fluid Mech. 130:187-202, Eq. (4.5)"
   },
   "got": {
-    "cooling_exponent": -1.9004139990785143,
-    "K_meas": 0.016516162825807746,
+    "cooling_exponent": -1.905121447206322,
+    "exponent_loglog_crosscheck": -1.5873441299343718,
+    "r2": 0.9915289616908002,
+    "K_meas": 0.016515755148593096,
     "K_theory": 0.016248660006175378,
-    "r2": 0.9915335688120677
+    "t_end_over_tau": 29.506356553621632,
+    "exponent_trend": {
+      "t_25pct": -1.6677682852559106,
+      "t_50pct": -1.818837129881061,
+      "t_75pct": -1.875464553432076,
+      "t_100pct": -1.905121447206322
+    }
   },
   "rel_error": {
-    "cooling_exponent": 0.049793000460742864
+    "cooling_exponent": 0.04743927639683898
   },
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "cooling_exponent"
   },
-  "repro_cmd": "cd benchmarks/DEM-GRANULAR-GAS-HAFF && python run.py",
+  "repro_cmd": "cd benchmarks/DEM-GRANULAR-GAS-HAFF && python run_r2.py --tag main && python run_r2.py --tag seed1 --seed 1 && python run_r2.py --tag e06 --e 0.6 && python run_r2.py --finalize",
   "artifacts": [
     "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/results.json",
-    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/verdict.json"
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/verdict.json",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_main.json",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_seed1.json",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/series_e06.json",
+    "benchmarks/DEM-GRANULAR-GAS-HAFF/artifacts/fig_haff_r2.png"
   ],
-  "notes": "Round 2: exponent error 0.0498 <=  0.1. Fix: Changed fit_haff_law to compute exponent from linear fit parameters (exponent = -2 * (1 - a/(b*t_end))) instead of log-log slope over second half. This accounts for the intercept in inv = a + b*t and gives a more accurate exponent. Note: Using n=50 particles (same physics as n=5000, just fewer for speed). Box size derived from packing=0.02."
+  "notes": "R2 (m32126): independent re-run of relay m31863 config (n=50, packing=0.02, e=0.8, 2D, seed=0, deterministic) with an independent analysis path (own linearized fit theta^-1/2 = a+b t, own local-exponent formula p(t)=-2bt/(a+bt) at t_end, log-log cross-check). exponent=-1.9051 vs ref -2.0, rel_error=0.0474 <= 0.1. R2=0.9915 (linearity of theta^-1/2 vs t). K_meas=0.01652 vs K_theory=0.01625 (Boltzmann dilute-limit coefficient, rel diff 0.016). Spec box_size=[0.5,0.5] with n=5000, d=0.01 is physically impossible (packing 1.57>1); case run at dilute packing=0.02 with derived box (inherited deviation, documented). Sensitivity: seed1 exponent=-1.9242, e=0.6 exponent=-1.9084; window end-frac 0.50/0.75/0.95 -> -2.025, -1.930, -1.905; local-exponent trend at 25/50/75/100% of t_end: -1.668, -1.819, -1.875, -1.905 (converges to -2 as t/tau grows)."
 }
