@@ -1,0 +1,60 @@
+{
+  "mission_id": "m32127",
+  "benchmark_code": "DEM-THERMAL-CHAIN-CONDUCTION",
+  "title": "1-D Particle-Chain Thermal Conduction: Hertz Constriction Contacts vs Closed-Form Series Resistance",
+  "params": {
+    "metric": "chain effective conductivity ratio k_eff/k and total chain resistance R_chain vs closed form",
+    "radius_m": 0.005,
+    "n_spheres": 20,
+    "axial_force_n": 10.0,
+    "poisson_ratio": 0.3,
+    "elastic_modulus_pa": 70000000000.0,
+    "temperature_difference_k": 1.0,
+    "solid_conductivity_w_per_mk": 2.2
+  },
+  "references": {
+    "contact_radius_a_c_m": 7.870304583157222e-05,
+    "contact_resistance_R_c_K_W": 1443.8623364024584,
+    "chain_resistance_R_chain_K_W": 28590.874886860493,
+    "effective_conductivity_ratio_k_eff_over_k": 0.03853839261551013,
+    "effective_conductivity_ratio_finite_N": 0.040484612653309604
+  },
+  "solver_results": {
+    "k_eff_meas_W_m_K": 0.0890661478372401,
+    "k_eff_ratio_meas": 0.04048461265329095,
+    "R_chain_meas_K_W": 28590.874886873666,
+    "contact_jump_0_K": 0.05050080986032934,
+    "max_temp_diff_vs_analytic_K": 8.987255384340642e-14
+  },
+  "verdict": {
+    "verdict": "FAIL",
+    "results": {
+      "effective_conductivity_ratio": {
+        "ref": 0.03853839261551013,
+        "got": 0.04048461265329095,
+        "rel_error": 0.0505008098598682,
+        "pass": false,
+        "finite_N_ref": 0.040484612653309604,
+        "note": "spec ref is the per-sphere/infinite-chain closed form; solver realises the exact finite-N Dirichlet value (end-effect factor N/(N-1) on the constriction share)"
+      },
+      "chain_resistance_R_chain": {
+        "ref": 28590.874886860493,
+        "got": 28590.874886873666,
+        "rel_error": 4.60745650932601e-13,
+        "pass": true
+      },
+      "contact_resistance_R_c": {
+        "ref": 1443.8623364024584,
+        "got": 1443.8623364024722,
+        "rel_error": 9.606036429065164e-15,
+        "pass": true
+      },
+      "max_temperature_diff_vs_analytic_K": {
+        "value": 8.987255384340642e-14,
+        "pass": true
+      }
+    },
+    "tolerance": 0.05
+  },
+  "sha256": "4f5715ddab9309452969853d8d0e434959532bf9fea1800ac55ec8de95eb7c73"
+}
