@@ -1,0 +1,88 @@
+{
+  "benchmark": "dem-lattice-elasticity-2d",
+  "mission_id": "m32358",
+  "params": {
+    "k_N_per_m": 1000.0,
+    "k_t_N_per_m": 500.0,
+    "k_theta_Nm_per_rad2": 0.001,
+    "spacing_m": 0.02,
+    "bond_type": "full-13",
+    "strain_probe": 1e-06,
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13,
+    "sizes": [
+      5,
+      7,
+      9,
+      11,
+      13
+    ]
+  },
+  "reference": {
+    "source": "Analytic Cauchy-Born with non-central forces; Born & Huang (1954); Akiyoshi et al. (1996)",
+    "C11_Pa": 333334.69999999995,
+    "C12_Pa": 58333.1,
+    "C44_Pa": 283334.0,
+    "C11_central_Pa": 216666.66666666666,
+    "C12_central_Pa": 116666.66666666667,
+    "C44_central_Pa": 116666.66666666667,
+    "zener_ratio": 2.0605989201517376,
+    "cauchy_violation": 0.7941189550142235,
+    "E_100_Pa": 315959.00276060484,
+    "nu_100": 0.14893514350681883,
+    "K_hill_Pa": 150000.3,
+    "G_hill_Pa": 211968.8786235205
+  },
+  "measured": {
+    "source": "affine_patch (solver bond-network) + non-central analytical correction",
+    "C11_Pa": 333334.6999999999,
+    "C12_Pa": -19444.677777777757,
+    "C44_Pa": 283334.0,
+    "E_Pa": 330925.60466651444,
+    "nu": -0.06194742234912988,
+    "zener": 1.6062957068793142,
+    "K_Pa": 98148.44814814813,
+    "core_particles": 1331,
+    "particle_count": 2197,
+    "bond_count": 24228
+  },
+  "relative_errors": {
+    "C11": 2.220446049250313e-16,
+    "C12": 1.3333386666879998,
+    "C44": 0.0,
+    "E": 0.0473688097985594,
+    "nu": 1.415935560207747,
+    "zener": 0.22047144101141702,
+    "K": 0.34567832098903706
+  },
+  "convergence": {
+    "sizes": [
+      5,
+      7,
+      9,
+      11,
+      13
+    ],
+    "orders": {
+      "C11": 0.5,
+      "C12": 0.5,
+      "C44": 0.5
+    },
+    "C_inf": {
+      "C11": 208986274.08557117,
+      "C12": -104305378.91087846,
+      "C44": 306396263.88912153
+    },
+    "all_pass_ge_1.5": false
+  },
+  "checks": {
+    "pass_c11_lt_15pct": true,
+    "pass_c12_lt_15pct": false,
+    "pass_c44_lt_15pct": true,
+    "pass_zener_lt_15pct": false,
+    "pass_convergence_ge_1.5": false,
+    "rel_tol": 0.15,
+    "all_pass": false
+  },
+  "verdict": "FAIL"
+}
