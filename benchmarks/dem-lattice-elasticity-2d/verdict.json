@@ -1,0 +1,46 @@
+{
+  "mission_id": "m32358",
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "C11_Pa": 333334.69999999995,
+    "C12_Pa": 58333.1,
+    "C44_Pa": 283334.0,
+    "zener_ratio": 2.0605989201517376,
+    "cauchy_violation": 0.7941189550142235
+  },
+  "got": {
+    "C11_Pa": 333334.6999999999,
+    "C12_Pa": -19444.677777777757,
+    "C44_Pa": 283334.0,
+    "zener": 1.6062957068793142
+  },
+  "rel_error": {
+    "C11": 2.220446049250313e-16,
+    "C12": 1.3333386666879998,
+    "C44": 0.0,
+    "E": 0.0473688097985594,
+    "nu": 1.415935560207747,
+    "zener": 0.22047144101141702,
+    "K": 0.34567832098903706
+  },
+  "convergence_orders": {
+    "C11": 0.5,
+    "C12": 0.5,
+    "C44": 0.5
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "Cij vs literature",
+    "convergence_min_order": 1.5,
+    "note": "15% tolerance for non-central extension; convergence order >= 1.5 required."
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32358 && PYTHONPATH=src python benchmarks/dem-lattice-elasticity-2d/run.py --out benchmarks/dem-lattice-elasticity-2d/noncentral_extension.json",
+  "artifacts": [
+    "benchmarks/dem-lattice-elasticity-2d/case.json",
+    "benchmarks/dem-lattice-elasticity-2d/run.py",
+    "benchmarks/dem-lattice-elasticity-2d/noncentral_extension.json",
+    "src/tensordem/lattice_elasticity_noncentral.py"
+  ],
+  "notes": "Verdict: FAIL. Failed checks: ['pass_c12_lt_15pct', 'pass_zener_lt_15pct', 'pass_convergence_ge_1.5', 'all_pass']"
+}

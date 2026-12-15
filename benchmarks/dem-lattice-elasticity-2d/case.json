@@ -1,0 +1,52 @@
+{
+  "code": "dem-lattice-elasticity-2d",
+  "title": "Non-Central Force / Angular Potential Extension to Cauchy-Born Elasticity",
+  "physics": "Extends the Cauchy-Born affine stiffness tensor to include non-central forces (tangential bond stiffness k_t) and bond-bending (angular) potentials (k_theta). For a central-force lattice, C12 = C44 (Cauchy relation). Non-central contributions break this: C12 - C44 = (k_t - k)/a + bond_bending_term. The Zener anisotropy ratio A = 2*C44/(C11-C12) becomes a function of non-central parameters.",
+  "params": {
+    "k_N_per_m": 1000.0,
+    "k_t_N_per_m": 500.0,
+    "k_theta_Nm_per_rad2": 0.001,
+    "spacing_m": 0.02,
+    "bond_type": "full-13",
+    "lattice": "simple-cubic, 13-neighbour (3 axis + 6 face-diagonal + 4 body-diagonal)",
+    "coordination_number": 26,
+    "half_space_bonds_per_node": 13
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 216666.66666666666,
+      "source": "Central-force only: C11 = 13/3 * (k/a) = 4.3333 * (k/a) for 13-neighbour lattice (Born & Huang 1954)",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C11_central"
+    },
+    {
+      "unit": "Pa",
+      "value": 116666.66666666667,
+      "source": "Central-force only: C12 = C44 = 7/3 * (k/a) = 2.3333 * (k/a)",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C12_central"
+    },
+    {
+      "unit": "Pa",
+      "value": 116666.66666666667,
+      "source": "Central-force only: C44 = 7/3 * (k/a); C44 == C12 is the exact Cauchy relation for central-force network",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "C44_central"
+    },
+    {
+      "unit": "Pa",
+      "value": 0.0,
+      "source": "Central-force Cauchy relation: C12 - C44 = 0 exactly",
+      "locator": "src/tensordem/lattice_elasticity.py:analytic_box_constants",
+      "quantity": "cauchy_violation_central"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "Cij vs literature",
+    "note": "15% tolerance for non-central extension; central-force baseline should be < 2%"
+  },
+  "suggested_command": "cd /root/tp-agent/work/m32358 && PYTHONPATH=src python benchmarks/dem-lattice-elasticity-2d/run.py --out benchmarks/dem-lattice-elasticity-2d/noncentral_extension.json",
+  "compute_estimate": "~5 min CPU (convergence study with 5 sizes, 6 strain modes)"
+}
