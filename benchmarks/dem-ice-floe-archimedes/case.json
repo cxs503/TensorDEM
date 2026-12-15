@@ -1,0 +1,52 @@
+{
+ "code": "DEM-ICE-FLOE-ARCHIMEDES-MULTI-SHAPE-SWEEP",
+ "title": "Floating Ice Floe: Archimedes Draft + Roll Period vs Closed Form over 3 Shapes x 4 Density Ratios (12 cases)",
+ "mission_id": 32246,
+ "physics": "Three floating bodies -- a cube (side a=1.0 m), a vertical cylinder (R=0.5 m, t=1.0 m), and a sphere (R=0.5 m) -- are settled at four ice/water density ratios [0.7, 0.8, 0.9, 0.95] in water (rho_w=1000 kg/m3, g=9.81 m/s2). For every case the settled draft must equal the Archimedes value (<=1%), and the small-roll period must match the waterplane-stiffness closed form T_roll = 2*pi*sqrt(I_G/(rho_w*g*V_sub*GM)) (<=5%) wherever the closed form is real (GM>0).",
+ "params": {
+  "gates": [
+   "G1 draft within 1% of Archimedes at every shape x ratio (12 cases, all reported)",
+   "G2 roll: for every case the solver stability sign must agree with the closed form; for every case with GM_ref>0 the measured period must be within 5% of the closed form; cases with GM_ref<=0 must be reported as UNSTABLE (no real period) by both sides"
+  ],
+  "shapes": {
+   "cube": {"side_a_m": 1.0},
+   "cylinder": {"radius_R_m": 0.5, "thickness_t_m": 1.0, "orientation": "vertical (flat disk)"},
+   "sphere": {"radius_R_m": 0.5}
+  },
+  "density_ratio_ladder": [0.7, 0.8, 0.9, 0.95],
+  "density_water_kg_m3": 1000.0,
+  "gravity_m_s2": 9.81,
+  "roll_angles_deg": [0.1, 0.2, 0.3],
+  "dynamic_roll_init_heel_deg": 0.5,
+  "module": "tensordem.floe_rigid6dof (FloeWorld + floe_buoyancy, production 6-DOF device) + tensordem.floe_buoyancy (FlatDiskHeaveFloe/flat_disk_draft) + tensordem.buoyancy_wet (solve_floating_equilibrium/metacentric_height, model=3d) + tensordem.polyhedron_floe3d (submerged_tet_moments, exact tetrahedron clipping)"
+ },
+ "predeclared_stability_map": {
+  "note": "Computed from the closed-form metacentric formula BEFORE running the solver (predeclared, not fitted to results). GM<0 => no real small-roll period; the case is reported UNSTABLE and the solver must agree on the sign.",
+  "cube": {"0.7": "UNSTABLE (GM=-0.03095 m)", "0.8": "STABLE (GM=+0.00417 m)", "0.9": "STABLE (GM=+0.04259 m)", "0.95": "STABLE (GM=+0.06272 m)"},
+  "cylinder": {"0.7": "UNSTABLE (GM=-0.06071 m)", "0.8": "UNSTABLE (GM=-0.02188 m)", "0.9": "STABLE (GM=+0.01944 m)", "0.95": "STABLE (GM=+0.04079 m)"},
+  "sphere": {"0.7": "UNSTABLE (GM<0, known result)", "0.8": "UNSTABLE (GM<0)", "0.9": "UNSTABLE (GM<0)", "0.95": "UNSTABLE (GM<0)"}
+ },
+ "reference_four_way": {
+  "note": "Every reference quantity is recomputed four independent ways before the solver is run; agreement tolerance 1e-9 relative (deterministic paths).",
+  "draft": {
+   "A_closed_form": "cube d=a*r; cylinder d=t*r; sphere brentq on u^2(3-u)=4r (u=d/R)",
+   "B_simpson_quadrature": "V_sub(d)=int_0^d A(z) dz (400-panel Simpson, A(z) per shape), brentq on V_sub=r*V_total",
+   "C_production_anchor": "cube: polyhedron_floe3d submerged_tet_moments bisection; cylinder: floe_buoyancy.flat_disk_draft; sphere: buoyancy_wet.solve_floating_equilibrium(model=3d)",
+   "D_independent_force_balance": "F_b(z)=rho_w*g*V_sub_indep(z)=m*g with V_sub written in centre-height variable, bisection"
+  },
+  "roll_period": {
+   "A_metacentric_closed_form": "GM = I_wp/V_sub - BG; T = 2*pi*sqrt(I_G/(rho_w*g*V_sub*GM))",
+   "B_metacenter_construction": "KM = KB + BM (metacentre height above keel); GM = KM - KG; T from k = rho_w*g*V_sub*GM",
+   "C_energy_method": "U(phi)=m*g*(z(phi)-z_B(phi)) with z(phi) heave-relaxed by bisection on an independently implemented exact triangle-clipping volume; U''(0) from quadratic fit; T = 2*pi*sqrt(I_G/U''(0))",
+   "D_moment_method": "M_r(phi) = -rho_w*g*V_sub(phi)*y_B(phi) from the independent exact clipping; k = mean(M_r/phi); T = 2*pi*sqrt(I_G/k)"
+  }
+ },
+ "tolerance": {
+  "rel_tol_draft": 0.01,
+  "rel_tol_roll": 0.05,
+  "quantity": "draft_and_roll_period",
+  "primary_gate": "PASS iff (G1) settled draft within 1% of Archimedes at all 12 cases AND (G2) solver/closed-form stability signs agree at all 12 cases AND measured period within 5% of closed form at every case with GM_ref>0."
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/dem-ice-floe-archimedes/run.py",
+ "compute_estimate": "~5 min CPU (12 static bisections + 36 heave-relaxed moment evaluations + 5 dynamic roll free-decays + 3 dynamic settles, local run)"
+}
