@@ -1,0 +1,148 @@
+{
+ "geometry": {
+  "clump": {
+   "n_members": 4,
+   "volume_m3": 5.749421296296295e-06,
+   "mass_kg": 0.015235966435185183,
+   "aspect_ratio": 1.0000000000000002,
+   "bounding_radius_m": 0.023774662470244776,
+   "inertia_diag_kgm2": [
+    1.0501042497354384e-06,
+    1.0501042497354387e-06,
+    1.0501042497354378e-06
+   ]
+  },
+  "sphere_baseline": {
+   "radius_m": 0.011113354672210583,
+   "volume_m3": 5.7494212962962995e-06,
+   "mass_kg": 0.015235966435185194
+  },
+  "volume_match_rel": 7.366245258457127e-16,
+  "protocol": "lifted_box_repose (settle -> lift walls -> flow out)",
+  "box_half_x_m": 0.15,
+  "slab_half_y_m": 0.0625,
+  "fill_height_m": 0.15
+ },
+ "runs": {
+  "clump": {
+   "seed0": {
+    "measurement": {
+     "angle_profile_deg": 0.2908569282188592,
+     "angle_hull_deg": 0.16362615594214977,
+     "peak_height": 0.0606711697630904,
+     "max_radius": 0.10809310168596127,
+     "flank_points": 5,
+     "hull_edge_span": 0.060931085933478596,
+     "hull_consistency_deg": 0.12723077227670945
+    },
+    "n_particles": 72,
+    "n_members": 288,
+    "solid_volume": 0.00041395833333333286,
+    "mass": 1.0969895833333332,
+    "time": 0.14500000000000424,
+    "steps": 14500,
+    "wall_s": 35.8,
+    "tail_steps_used": 2500,
+    "quiesced": true,
+    "quiescence_mean_speed": 0.01,
+    "tail_spread": {
+     "max_speed": 0.03894224111118655,
+     "mean_speed": 0.009824546602865943,
+     "max_omega": 1.1547313513603403,
+     "mean_omega": 0.2764781660210382,
+     "median_omega": 0.26186227480193114
+    },
+    "energy": {
+     "external_work": 0.0,
+     "dissipated_total": 0.32691260772471087,
+     "dissipated_normal": 0.31825627693762853,
+     "dissipated_friction": -0.0002790065327935688,
+     "dissipated_rolling": 0.008935337319875898,
+     "dissipated_detach": 0.0,
+     "initial_total": 0.8071454188855713,
+     "final_total": 0.44198217898138165,
+     "delta_total": -0.3651632399041897,
+     "residual": 0.03825063217947883,
+     "relative_residual": 0.10474940519619362
+    },
+    "seed": 0,
+    "box_half_x": 0.15,
+    "slab_half_y": 0.0625,
+    "fill_height": 0.15,
+    "pos_z_min": 0.010942619903857207,
+    "pos_z_max": 0.0716137896669476
+   }
+  },
+  "sphere": {
+   "seed0": {
+    "measurement": {
+     "angle_profile_deg": 1.4937019021696717e-05,
+     "angle_hull_deg": NaN,
+     "peak_height": 0.08890532404832016,
+     "max_radius": 0.12475660452125843,
+     "flank_points": 4,
+     "hull_edge_span": 0.0,
+     "hull_consistency_deg": NaN
+    },
+    "n_particles": 240,
+    "n_members": 240,
+    "solid_volume": 0.0013798611111111097,
+    "mass": 3.6566319444444457,
+    "time": 0.13999999999999924,
+    "steps": 14000,
+    "wall_s": 44.7,
+    "tail_steps_used": 2000,
+    "quiesced": true,
+    "quiescence_mean_speed": 0.01,
+    "tail_spread": {
+     "max_speed": 0.0001695725041185713,
+     "mean_speed": 3.230831942709635e-05,
+     "max_omega": 0.002392854922480998,
+     "mean_omega": 0.0007148912155174538,
+     "median_omega": 0.0006005202593496075
+    },
+    "energy": {
+     "external_work": 0.0,
+     "dissipated_total": 0.6341703971096293,
+     "dissipated_normal": 0.6341678377760592,
+     "dissipated_friction": -2.1742023652269967e-07,
+     "dissipated_rolling": 2.7767538065493324e-06,
+     "dissipated_detach": 0.0,
+     "initial_total": 2.6903565676394567,
+     "final_total": 1.9932340555725743,
+     "delta_total": -0.6971225120668825,
+     "residual": 0.06295211495725317,
+     "relative_residual": 0.09030280025042929
+    },
+    "seed": 0,
+    "box_half_x": 0.15,
+    "slab_half_y": 0.0625,
+    "fill_height": 0.15,
+    "pos_z_min": 0.011112607333259457,
+    "pos_z_max": 0.10001793138157962
+   }
+  }
+ },
+ "aggregate": {
+  "clump": {
+   "angle_profile_deg": 0.2908569282188592,
+   "angle_std_deg": 0.0,
+   "angles_deg": [
+    0.2908569282188592
+   ],
+   "quiesced_all": true,
+   "max_speed_m_s": 0.03894224111118655,
+   "rel_residual_max": 0.10474940519619362
+  },
+  "sphere": {
+   "angle_profile_deg": 1.4937019021696717e-05,
+   "angle_std_deg": 0.0,
+   "angles_deg": [
+    1.4937019021696717e-05
+   ],
+   "quiesced_all": true,
+   "max_speed_m_s": 0.0001695725041185713,
+   "rel_residual_max": 0.09030280025042929
+  }
+ }
+}
