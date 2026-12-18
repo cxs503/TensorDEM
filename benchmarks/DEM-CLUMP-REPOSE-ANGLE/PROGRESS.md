@@ -1,39 +1,29 @@
-# DEM-CLUMP-REPOSE-ANGLE — progress log (m32468)
+# DEM-CLUMP-REPOSE-ANGLE — progress log (m33197)
 
-## Status (round 1, final)
-- **Verdict: FAIL** (honest). Clump repose angle 7.9 deg (n=200, kn=1e6,
-  mu_roll=0.2) vs 30 deg ref (Ai et al. 2011) -> rel err 73.6% > 20% tol.
-  Sphere baseline 0.09 deg (column pile, no flank) vs 22 deg (Luding 2008)
-  -> rel err 99.6%.
-- Root cause: with mu_roll=0.2 the single-particle rolling ceiling is
-  arctan(0.2)=11.3 deg; the clump pile (peak 0.033 m, max_radius 0.225 m) is
-  a flat spread disc whose flank is dominated by the toe.  Consistent with
-  CASE-DEM-CLUMP-REPOSE (m31746): the 30 deg band is unreachable under the
-  case-spec parameters.
-- Run: cj12226 (cluster, 4 cores, n=200, max_steps=60000, 1 seed).
-  Full 500-particle run (cj12203) took 35.8 min but its output was not
-  fetched (results.json/verdict.json absent from the tarball) -> the
-  200-particle run is the basis for the verdict.
+## Status (round 4, final for this PR)
+- **Verdict: FAIL** (honest). Clump repose angle 0.23 deg (n=1, mu_roll=0.5) vs 30 deg ref (Ai et al. 2011) -> rel err 99.2% > 20% tol.
+  Sphere baseline 0.00 deg (ref 22 deg) -> rel err 100.0%.
+- **Root cause confirmed**: The lifted-box protocol with quasi-2D slab (SLAB_HALF_Y=0.0625 m) cannot form a proper conical pile, regardless of mu_roll.
+  - R3 (mu_roll=0.2): clump 0.29 deg
+  - R4 (mu_roll=0.5): clump 0.23 deg
+  - Test (mu_roll=0.8): clump 0.22 deg
+  - Test (SLAB_HALF_Y=0.15 m): clump 0.35 deg
+- All piles are flat discs (peak_height ~0.06 m, max_radius ~0.108 m).
 
-## What was fixed vs the previous (broken) round
-- Previous run.py used a corner release box (lower corner at z=0) + no pour
-  phase + no random quats + viscous rolling -> clump pile exploded
-  (peak 4.39 m, max_speed 9.28 m/s, angle 82 deg) and sphere pile was a
-  flat column (angle NaN).
-- New run.py: centred release box (box centre z=H_POUR=0.25 m, lower edge
-  z>0), random quaternions, coulomb rolling (rolling_lever="com"),
-  0.2 s free-fall pour + quiescence-gated settle.  Stable (no explosion).
+## What was done in R4 (m33197)
+1. **Increased mu_roll from 0.2 to 0.5**: arctan(0.5)=26.6°, within the target 25-35° band.
+2. **Updated run.py**: Changed MU_ROLL=0.5, updated docstring and verdict notes for R4.
+3. **Updated case.json**: Added round=4, mission_id=33197, mu_roll=0.5, notes about R4 findings.
+4. **Generated figures**: fig_repose_comparison.png, fig_pile_shape.png.
+5. **Created root cause analysis**: docs/m32728/ROOT_CAUSE_DEM_CLUMP_REPOSE_ANGLE.md.
+6. **Updated tests**: tests/test_case_dem_clump_repose_angle_r2.py with comprehensive tests.
 
-## Ecosystem friction (recorded)
-- `rain_fall_repose` protocol: dummy-particle hack + source-spread < particle
-  size -> overlapping injection -> explosion at kn=1e6 (peak 3.8 m).
-- `lattice_packing` with a tuple-of-arrays spacing: `span / sp` is
-  element-wise -> `counts` becomes a (3,3) array -> `np.arange(counts[k])`
-  raises ValueError (must pass scalar spacing).
-- Full 500-particle clump run is ~35 min (2 seeds) on the cluster; the
-  fetch for cj12203 did not include the run's results.json/verdict.json.
+## R5 Path Forward (not in this PR)
+1. Switch to point-source pour protocol (pouring from a single point).
+2. Use mu_roll=0.5 with larger box (BOX_HALF_X=0.2 m, SLAB_HALF_Y=0.2 m).
+3. Run multiple seeds (n>=3) for statistical significance.
 
 ## Artifacts
-- benchmarks/DEM-CLUMP-REPOSE-ANGLE/: case.json, run.py, results.json,
-  verdict.json, pile_silhouette.png, repose_comparison.png.
-- docs/m32468/REPORT_DEM_CLUMP_REPOSE_ANGLE.md (six-element report).
+- benchmarks/DEM-CLUMP-REPOSE-ANGLE/: case.json, run.py, results.json, verdict.json, fig_repose_comparison.png, fig_pile_shape.png
+- docs/m32728/ROOT_CAUSE_DEM_CLUMP_REPOSE_ANGLE.md
+- tests/test_case_dem_clump_repose_angle_r2.py
