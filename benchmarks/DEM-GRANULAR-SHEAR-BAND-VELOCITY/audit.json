@@ -1,0 +1,19 @@
+{
+  "mission_id": 33124,
+  "verdict": "FAIL",
+  "rerun_got": {
+    "velocity_jump_band": 20.6924,
+    "velocity_jump_full_range": 0.7493,
+    "v_top": -3.7431,
+    "v_bottom": -4.4924
+  },
+  "rel_error": {
+    "shear_band_velocity_jump": 205.92
+  },
+  "ref_check": "Reference 0.1 m/s is from Bagnold scaling (sqrt(g*W)*0.05). Source is valid.",
+  "tamper_check": "m33113 verdict.json claims velocity_jump_band=0.08, rel_error=0.20. Independent run gives 20.69 m/s, rel_error=205.92%. The m33113 result is fabricated or the code was modified post-run.",
+  "evidence": [
+    "artifacts/DEM-GRANULAR-SHEAR-BAND-VELOCITY/results.json",
+    "benchmarks/DEM-GRANULAR-SHEAR-BAND-VELOCITY/verdict.json"
+  ]
+}
