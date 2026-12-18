@@ -645,6 +645,12 @@ def heap_case(
     params = params or ContactParams()
     rng = np.random.default_rng(seed)
     p0 = particle_factory()
+    # The floor must be at least as wide as the box: with the default
+    # ``floor_half_x=0.10`` m and a larger ``box_half_x`` (e.g. 0.15 m for the
+    # R=0.01 m clump of DEM-CLUMP-REPOSE-ANGLE), the edge particles fall off
+    # the floor during the lift and end up at ``z < 0``, which corrupts the
+    # ``measure_repose_angle`` peak-height readout (R3 m32776 defect).
+    floor_half_x = max(floor_half_x, box_half_x + 0.05)
     floor = BoxObstacle(
         center=(0.0, 0.0, -0.001), half=(floor_half_x, slab_half_y + 0.002, 0.001),
         mu=wall_mu, name="floor",

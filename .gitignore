@@ -52,3 +52,6 @@ artifacts/DEM-SEEPAGE-KOZENY-CARMAN/
 
 # m32233 audit: cluster fetch (local evidence, not deliverable)
 runs/cj11682/
+
+# m32776: local diagnostic scripts (not deliverables; runs/ stays off GitHub)
+runs/

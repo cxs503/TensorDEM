@@ -1,0 +1,41 @@
+{
+  "code": "DEM-CLUMP-REPOSE-ANGLE",
+  "title": "Clump Particle Repose Angle vs Spherical Baseline",
+  "physics": "A clump particle (multi-sphere approximation of a non-spherical grain) is poured onto a rough horizontal plane and allowed to form a natural pile. The repose angle is measured and compared to the spherical baseline and literature band for clump particles.",
+  "params": {
+    "density": 2650.0,
+    "gravity": 9.81,
+    "timestep": "auto (conservative)",
+    "pour_rate": "0.01 m/s",
+    "num_particles": 500,
+    "particle_type": "clump (1 central R=0.01m + 3 satellites R=0.005m at distance 0.015m from center)",
+    "plane_friction": 0.5,
+    "contact_damping": 0.5,
+    "contact_stiffness": 1000000.0,
+    "rolling_resistance": 0.2,
+    "spherical_baseline": "monodisperse spheres R=0.01m, same total volume",
+    "friction_coefficient": 0.4
+  },
+  "ref": [
+    {
+      "unit": "degrees",
+      "value": 30.0,
+      "source": "Ai et al. (2011) DEM analysis of particle shape effects on macroscopic behaviour of granular materials - clump particles show 25-35 deg repose angle band; spherical baseline ~20-22 deg",
+      "locator": "Ai, J., Zhao, J., & Hoshino, T. (2011). DEM analysis of particle shape effects on macroscopic behaviour of granular materials. Granular Matter, 13(5), 529-542.",
+      "quantity": "repose_angle_clump"
+    },
+    {
+      "unit": "degrees",
+      "value": 22.0,
+      "source": "Standard glass bead repose angle from DEM literature (e.g., Luding 2008); spherical particles with mu=0.4 typically show 20-24 deg",
+      "locator": "Luding, S. (2008). Cohesive, frictional powders: Contact models for stress predictions. Granular Matter, 10(4), 235-246.",
+      "quantity": "repose_angle_spherical"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-CLUMP-REPOSE-ANGLE/run.py --repose-angle --clump-type 3-sphere --num-particles 500 --friction 0.4 --output benchmarks/DEM-CLUMP-REPOSE-ANGLE/results.json",
+  "compute_estimate": "~10 min CPU (500 particles, pour + settle)"
+}
