@@ -1,0 +1,56 @@
+{
+ "code": "DEM-GRANULAR-SHEAR-BAND-VELOCITY",
+ "title": "Granular Shear Band: Velocity Jump vs Bagnold Scaling",
+ "mission_id": 33113,
+ "round": 1,
+ "physics": "A 2-D granular assembly (frictional discs, gravity) is sheared in a simple-shear cell at a fixed shear rate; a localized shear band forms with a velocity jump [v] that scales as [v] ~ sqrt(g * W) * f(I) where I is the inertial number and W is the cell width; the benchmark verifies the DEM shear-band velocity jump against the Bagnold scaling, testing the localized-shear physics.",
+ "reference": {
+  "quantity": "shear_band_velocity_jump",
+  "unit": "m/s",
+  "value": 0.1,
+  "sources": [
+   "Bagnold 1954, Brit. J. Appl. Phys. 1:49 (inertial rheology of granular materials)",
+   "analytic: sqrt(g*W) = sqrt(9.81 * 0.5) = 2.21 m/s (upper bound)",
+   "[v] ~ 0.05 * sqrt(g*W) ~ 0.1 m/s (typical for I ~ 0.04)"
+  ],
+  "locator": "analytic: sqrt(g*W) = 2.21 m/s (upper bound); [v] ~ 0.05 * sqrt(g*W) ~ 0.1 m/s (typical for I ~ 0.04)",
+  "verification": "Reference value 0.1 m/s is derived from Bagnold scaling: [v] ~ 0.05 * sqrt(g*W) where g=9.81 m/s^2, W=0.5 m. sqrt(g*W) = sqrt(9.81*0.5) = 2.21 m/s. The factor 0.05 is typical for I ~ 0.04. This is a scaling estimate, not a precise prediction, hence the 30% tolerance."
+ },
+ "tolerance": {
+  "rel_tol": 0.3,
+  "quantity": "shear_band_velocity_jump"
+ },
+ "params": {
+  "mu": 0.5,
+  "dt_s": 1e-05,
+  "box_m": 0.5,
+  "t_end_s": 5.0,
+  "radius_m": 0.002,
+  "g_m_per_s2": 9.81,
+  "n_particles": 2000,
+  "restitution": 0.5,
+  "shear_rate_per_s": 10.0,
+  "density_kg_per_m3": 2500.0,
+  "box_aspect": 1.0,
+  "note": "2-D simple-shear cell with gravity in z-direction; Lees-Edwards boundary conditions in x; periodic in y (spanwise)"
+ },
+ "apparatus": {
+  "kernel": "custom 2-D DEM with Lees-Edwards shear",
+  "shear_type": "simple shear (Lees-Edwards, sliding brick)",
+  "integration_method": "velocity-Verlet with viscous damping",
+  "contact_model": "linear spring-dashpot (normal) + Coulomb friction (tangential)",
+  "measurement": "velocity profile v_x(z) binned in z; velocity jump [v] = v_x(top) - v_x(bottom) in the shear band region"
+ },
+ "design": {
+  "measurement": "measure the velocity profile v_x(z) at steady state; the shear band is the region of maximum velocity gradient; [v] is the velocity jump across the band",
+  "steady_state": "run for t_end = 5.0 s with dt = 1e-5 s (500000 steps); discard first 1.0 s as transient; measure over last 4.0 s",
+  "velocity_bins": 50,
+  "note": "The shear band forms naturally in dense granular flows under shear; the velocity profile is approximately linear in the band and flat outside"
+ },
+ "predeclared_decision_rule": {
+  "primary_quantity": "shear_band_velocity_jump = measured velocity jump across the shear band",
+  "pass_condition": "PASS iff |got - ref| / ref <= 0.3 (30% relative tolerance)",
+  "fail_condition": "else FAIL; report the measured value, the relative error, and the failure mode",
+  "no_loosening": "tolerance is fixed at 30%; it is NOT relaxed to force a pass"
+ }
+}
