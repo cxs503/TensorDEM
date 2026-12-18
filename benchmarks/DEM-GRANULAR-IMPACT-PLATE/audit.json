@@ -1,0 +1,42 @@
+{
+  "mission_id": "m33104",
+  "round": 1,
+  "benchmark": "BENCH-DEM-GRANULAR-IMPACT-PLATE",
+  "code": "DEM-GRANULAR-IMPACT-PLATE",
+  "reviewed_mission": "m33102",
+  "verdict": "FAIL",
+  "headline": "FAIL - implementation does not simulate the claimed physics (rigid half-space 1-DOF Hertz ODE, not a DEM granular-impact-on-elastic-plate); PASS of m33102 is a self-consistency check, not a validation of the claimed capability",
+  "rerun_got": {
+    "peak_force_N": 1140.0837969937822,
+    "t_peak_s": 1.6800000000000036e-05,
+    "contact_duration_s": 3.379351948026763e-05,
+    "note": "Reproduced by independent re-run in m33104 worktree (config unchanged). Matches m33102 reported got exactly -> got is NOT hardcoded."
+  },
+  "rel_error": {
+    "peak_force_N": 6.1223669219056965e-06,
+    "tolerance": 0.5,
+    "within_tolerance": true,
+    "note": "6.1e-6 is the Velocity-Verlet integrator error on a smooth 1-DOF Hertz ODE, NOT a DEM accuracy metric for the claimed physics."
+  },
+  "ref_check": "PASS (reference value is correct and properly sourced). Independent closed-form Hertz computation (Johnson 1985): m=(4/3)pi R^3 rho_p=1.0472e-2 kg; E*=E/(1-nu^2)=2.1978e11 Pa; R*=R=0.01 m; delta_max=(15 m v0^2/(16 E* sqrt(R*)))^(2/5)=1.1482e-5 m; F_peak=(4/3) E* sqrt(R*) delta_max^(3/2)=1140.0768 N. Matches m33102 ref 1140.08 N. Sources (Johnson 1985 Contact Mechanics; Goldsmith 1960 Impact of the Elastic Sphere) are legitimate for Hertzian impact. CAVEAT: the original task spec listed ref=12.5 N, which was a placeholder (its own source text said ~296 N order-of-magnitude). m33102 used the correct Hertzian value 1140.08 N. This is a deviation from the spec's literal value, but the new value is the physically correct one, so the ref itself is NOT the cause of FAIL.",
+  "tamper_check": "Mostly clean, one flagged deviation. (1) got is NOT hardcoded - independent re-run reproduced 1140.0838 N. (2) tolerance rel_tol=0.5 was NOT loosened. (3) ref was changed from the spec's 12.5 N to 1140.08 N; however the benchmark did not exist in the repo before m33102 (git diff 8ca4b0f3..HEAD shows all-new files, no modified ref), so this is 'created with the correct value' rather than 'modified an existing ref to force a pass'. The 12.5 N was an indefensible placeholder. FLAG: run.py sets ref_value = ref_theory (the computed value) and ignores case.json ref['value'] for the comparison, which is a mild self-referential pattern but is benign here because the computed value is independently verified correct.",
+  "fail_stage": "implementation_scope",
+  "failure_reason": "The implementation does NOT simulate the physics the benchmark claims to test. case.json title/physics state: 'A single granular particle impacts a thin elastic plate (density rho_s, thickness h, Young's modulus E) ... testing the coupled particle-plate contact dynamics.' But run.py (a) treats the plate as a RIGID HALF-SPACE (hertz_reduced_modulus / hertz_effective_radius called with rigid_counterpart=True), (b) never references the plate parameters rho_s=7800 or h_m=0.005, and (c) is a hand-written 1-DOF Velocity-Verlet ODE for a single particle, NOT a TensorDEM DEM simulation. TensorDEM's actual DEM solver (tensordem.dem3d.IceDEM3D / DEM3DConfig) is never invoked; only three Hertz scalar functions (hertz_normal_force, hertz_reduced_modulus, hertz_effective_radius) are used. Consequently the 6.1e-6 rel_error only proves that Velocity-Verlet integrates the Hertz ODE to the closed form (a self-consistency / integrator-accuracy check); it provides NO evidence that TensorDEM correctly simulates granular impact on an elastic plate. The m33102 PASS is therefore not a valid validation of the claimed capability.",
+  "evidence": [
+    "run.py docstring line 5: 'impacting a rigid half-space (representing the elastic plate)'",
+    "run.py line 62-63: 'e_star = hertz_reduced_modulus(young_modulus, poisson_ratio, rigid_counterpart=True)'; 'r_eff = hertz_effective_radius(radius, rigid_counterpart=True)' -> plate is rigid",
+    "grep: rho_s and h_m (plate params in case.json) are NEVER referenced anywhere in run.py",
+    "run.py imports only: from tensordem.dem3d import hertz_effective_radius, hertz_normal_force, hertz_reduced_modulus (Hertz scalar fns); the DEM solver IceDEM3D/DEM3DConfig is never used",
+    "tensordem.dem3d exposes a real DEM solver (IceDEM3D, DEM3DConfig, MaxwellWiechertBond, ...) which this benchmark does not exercise",
+    "Independent Hertz closed-form: F_peak = 1140.0768 N (E*=E/(1-nu^2)) matches m33102 ref 1140.08 N -> ref is correct",
+    "Independent re-run (m33104 worktree, config unchanged): got=1140.0838 N, rel_error=6.1e-6 -> got reproducible, not hardcoded",
+    "git diff 8ca4b0f3..HEAD: benchmark dir is all-new (no pre-existing ref modified); ref 12.5N->1140.08N is a spec deviation but the new value is physically correct"
+  ],
+  "what_is_correct": [
+    "Hertzian reference value 1140.08 N is correct (independently verified) and properly sourced",
+    "got value is reproducible (not hardcoded)",
+    "rel_error is within the 0.5 tolerance",
+    "The narrow numerical result (Velocity-Verlet reproduces the Hertz closed form to 6e-6) is a legitimate integrator-accuracy check"
+  ],
+  "remediation": "To be a valid benchmark of the claimed capability, run.py must actually simulate the elastic plate: use TensorDEM's DEM solver (IceDEM3D/DEM3DConfig) with the plate DOFs (rho_s, h, E) so the particle-plate coupling is resolved, then compare the DEM peak force against the Hertzian (or a plate-compliant) reference. Alternatively, if the intended scope is only 'Hertz contact law + integrator self-consistency', the title/physics/case.json must be rewritten to say so (rigid half-space, 1-DOF), and the plate params removed, so the claim matches the implementation."
+}
