@@ -1,0 +1,32 @@
+{
+  "code": "DEM-VIBRATING-BED-CONVECTION",
+  "title": "Vibrating Granular Bed: Convection Roll Velocity vs Froude Scaling",
+  "physics": "A 2-D granular bed (frictional discs, gravity) is vibrated vertically at a fixed Froude number Fr = omega^2 * A / g; a steady convection roll forms with a characteristic particle velocity v_conv that scales as v_conv ~ sqrt(g * A) * f(Fr, phi); the benchmark verifies the DEM convection-roll velocity against the Froude-number scaling law, testing the coupled gravity-contact-damping physics.",
+  "params": {
+    "mu": 0.5,
+    "A_m": 0.005,
+    "dt_s": 1e-05,
+    "box_m": 0.5,
+    "t_end_s": 10.0,
+    "radius_m": 0.002,
+    "g_m_per_s2": 9.81,
+    "n_particles": 1500,
+    "restitution": 0.5,
+    "omega_rad_per_s": 20.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.07,
+      "source": "Froude-number scaling: v_conv ~ sqrt(g * A) = sqrt(9.81 * 0.005) = 0.221 m/s (order-of-magnitude); the actual convection velocity is a fraction of this set by the Froude number Fr = omega^2 * A / g = 400 * 0.005 / 9.81 = 0.204; see Tanaka & Tsukamoto, Phys. Rev. Lett. 87 (2001) 194301 (convection in vibrated granular beds)",
+      "locator": "analytic: sqrt(g*A) = 0.221 m/s (upper bound); v_conv ~ 0.3 * sqrt(g*A) ~ 0.07 m/s (typical for Fr ~ 0.2)",
+      "quantity": "convection_roll_velocity"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.3,
+    "quantity": "convection_roll_velocity"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-VIBRATING-BED-CONVECTION/run.py --output artifacts/DEM-VIBRATING-BED-CONVECTION",
+  "compute_estimate": "~20 min CPU (1500 particles, 1e6 steps, 2-D gravity bed)"
+}

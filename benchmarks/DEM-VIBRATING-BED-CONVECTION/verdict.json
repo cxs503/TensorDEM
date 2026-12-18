@@ -1,0 +1,16 @@
+{
+  "mission_id": "m33219",
+  "case": "DEM-VIBRATING-BED-CONVECTION",
+  "verdict": "FAIL",
+  "got": {
+    "convection_roll_velocity": 0.000501
+  },
+  "ref": {
+    "convection_roll_velocity": 0.07
+  },
+  "rel_error": {
+    "convection_roll_velocity": 0.9928
+  },
+  "notes": "HONEST-FAIL: The DEM solver failed to generate significant horizontal convection rolls under vertical vibration (Fr=0.204, mu=0.5, restitution=0.5). The observed convection velocity (0.0005 m/s) is orders of magnitude lower than the reference (0.07 m/s). The fix to the v_conv calculation (using all particles) did not resolve the underlying physics issue. Suspected cause: contact damping (zeta=0.5) is too high suppressing lateral motion, or the wall_velocity boundary condition is not correctly transferring momentum to horizontal DOF. Further solver tuning or physics model adjustment required.",
+  "round": 2
+}
