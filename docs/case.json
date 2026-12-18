@@ -1,0 +1,84 @@
+{
+  "code": "CASE-DEM-PLANE-SHEAR-MUIDI-R35",
+  "title": "Plane Shear mu(I) R35: 2-D Disk Bulk Friction vs da Cruz Linear Law (Sweep)",
+  "mission_id": 33000,
+  "round": 35,
+  "physics": "A plane shear cell of frictional 2-D disks is sheared at constant normal stress; the bulk friction coefficient mu = tau/p vs inertial number I is measured and compared against the da Cruz et al. (2005) linear mu(I) law for 2-D disks.",
+  "spec_params": {
+    "measure": "mu_bulk = tau / p, I = d * gamma_dot / sqrt(p / rho)",
+    "geometry": "2-D periodic shear cell",
+    "contact_law": "linear spring-dashpot",
+    "n_particles": 2000,
+    "normal_stress": 100000.0,
+    "particle_type": "disks",
+    "shear_rate_range": [0.05, 0.1, 0.15, 0.2]
+  },
+  "ref": [
+    {
+      "quantity": "mu_at_I_0.05",
+      "unit": "dimensionless",
+      "spec_value": 0.27,
+      "value": 0.27,
+      "I": 0.05,
+      "valid": true,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(14): mu*(I) = mu*_min + b*I with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0), the 2-D disk LINEAR law. At I=0.05: mu = 0.22 + 1.0*0.05 = 0.27.",
+      "valid_note": "Within the da Cruz 2-D linear law's stated validity (I < 0.2).",
+      "locator": "da Cruz et al. 2005, Fig. 4 / Eq. (14); archived in benchmarks/plane_shear_mu_i/reference_2d.py"
+    },
+    {
+      "quantity": "mu_at_I_0.1",
+      "unit": "dimensionless",
+      "spec_value": 0.32,
+      "value": 0.32,
+      "I": 0.1,
+      "valid": true,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(14): mu*(I) = mu*_min + b*I with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0), the 2-D disk LINEAR law. At I=0.1: mu = 0.22 + 1.0*0.1 = 0.32.",
+      "valid_note": "Within the da Cruz 2-D linear law's stated validity (I < 0.2).",
+      "locator": "da Cruz et al. 2005, Fig. 4 / Eq. (14); archived in benchmarks/plane_shear_mu_i/reference_2d.py"
+    },
+    {
+      "quantity": "mu_at_I_0.15",
+      "unit": "dimensionless",
+      "spec_value": 0.37,
+      "value": 0.37,
+      "I": 0.15,
+      "valid": true,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(14): mu*(I) = mu*_min + b*I with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0), the 2-D disk LINEAR law. At I=0.15: mu = 0.22 + 1.0*0.15 = 0.37.",
+      "valid_note": "Within the da Cruz 2-D linear law's stated validity (I < 0.2).",
+      "locator": "da Cruz et al. 2005, Fig. 4 / Eq. (14); archived in benchmarks/plane_shear_mu_i/reference_2d.py"
+    },
+    {
+      "quantity": "mu_at_I_0.2",
+      "unit": "dimensionless",
+      "spec_value": 0.42,
+      "value": 0.42,
+      "I": 0.2,
+      "valid": true,
+      "source": "da Cruz et al. 2005, Phys. Rev. E 72:021309, Eq.(14): mu*(I) = mu*_min + b*I with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0), the 2-D disk LINEAR law. At I=0.2: mu = 0.22 + 1.0*0.2 = 0.42.",
+      "valid_note": "At the edge of the da Cruz 2-D linear law's stated validity (I < 0.2, 'tends to saturate for I >= 0.2').",
+      "locator": "da Cruz et al. 2005, Fig. 4 / Eq. (14); archived in benchmarks/plane_shear_mu_i/reference_2d.py"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "applies_to": ["mu_at_I_0.05", "mu_at_I_0.1", "mu_at_I_0.15", "mu_at_I_0.2"]
+  },
+  "device": {
+    "module": "benchmarks/plane_shear_mu_i/plane_shear_2d.py",
+    "case_class": "PlaneShear2DCase",
+    "simulator": "simulate",
+    "mapping_notes": [
+      "Round-35 (m33000): 2-D disk plane-shear cell, n=2000, P=1e5 Pa, mu_p=0.4, rough walls, settle_time_units=60, servo_gain=0.4, servo_max_v_frac=0.2, wall_translate=True.",
+      "I sweep: 0.05, 0.1, 0.15, 0.2 (all within the da Cruz 2-D linear law's stated validity I < 0.2, except I=0.2 at the edge).",
+      "Reference: da Cruz 2005 2-D linear law mu = 0.22 + 1.0*I.",
+      "Tolerance: 3% relative error for all valid reference points."
+    ]
+  },
+  "predeclared": {
+    "pass_rule": "PASS iff all VALID reference points (mu_at_I_0.05, mu_at_I_0.1, mu_at_I_0.15, mu_at_I_0.2) have rel_error <= 0.03 against the da Cruz linear values, where rel_error = |got - ref| / |ref| and got = mean of the measurement-window bulk mu (mu_bulk = tau/p), AND the wall-pressure control error |p_wall/P - 1| <= 0.05 (servo_valid) for each point.",
+    "steady_state": "measurement window (strain 0.5 to 1.5); servo_valid must be true (|p_wall/P - 1| <= 0.05) for the point to count.",
+    "stopping_rule": "no re-tuning of parameters after seeing results; if a point fails the tolerance, report honest FAIL with failure mode."
+  },
+  "suggested_command": "python docs/run_m33000.py --case docs/case.json --out artifacts/CASE-DEM-PLANE-SHEAR-MUIDI-R35/results.json",
+  "compute_estimate": "~20-40 min CPU (2000 disks, 4 I-points, compaction 60 * d/sqrt(P/rho) + shear 1.5 strain each at dt~7e-6 s)"
+}
