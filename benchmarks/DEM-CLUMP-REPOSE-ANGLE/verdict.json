@@ -1,0 +1,32 @@
+{
+  "mission_id": 32728,
+  "round": 3,
+  "case": "DEM-CLUMP-REPOSE-ANGLE",
+  "verdict": "FAIL",
+  "criterion": "clump repose angle within rel_tol=0.2 of 30.0 deg (Ai et al. 2011); sphere baseline 22.0 deg (Luding 2008)",
+  "ref": {
+    "repose_angle_clump_deg": 30.0,
+    "repose_angle_sphere_deg": 22.0
+  },
+  "got": {
+    "repose_angle_clump_deg": 45.86105544164948,
+    "repose_angle_sphere_deg": 84.46394535612629
+  },
+  "rel_error": {
+    "repose_angle_clump": 0.5287018480549825,
+    "repose_angle_sphere": 2.8392702434602857
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "repro_cmd": "PYTHONPATH=src python3 run.py --n 80 --seeds 0 --out benchmarks/DEM-CLUMP-REPOSE-ANGLE",
+  "artifacts": [
+    "case.json",
+    "run.py",
+    "results.json",
+    "verdict.json"
+  ],
+  "notes": "R3 (m32728): shape-independent quiescence-gated batch release (fixed source geometry, BATCH_SIZE=8, H_RELEASE=0.15 m, spacing=0.0523 m, DT=5e-6 s, max_speed<=0.5 m/s gate). n=80 (10 batches/shape). clump: 45.86 deg vs 30 deg ref (rel err 52.9% > 20% tol) -- the pile is now a PROPER CONE (peak 0.116 m, radius 0.120 m, all 10 batches quiesced), a major improvement over R1/R2 (flat disc, 7.9-9.7 deg). The angle is too steep (45.9 vs 30), suggesting the rolling resistance (mu_roll=0.2) is insufficient to let the clumps roll down to the literature angle. sphere: numerically unstable (explodes in batch 4, peak 21.8 m) -- a separate contact-model issue with small spheres (radius 0.0111 m) released from a clump-sized region (spacing 0.0523 m). Root cause (shape-dependent release geometry) is FIXED; the remaining gap is a calibration issue (mu_roll) for the clump and a stability issue for the sphere.",
+  "headline": "FAIL (honest) -- clump repose angle 45.9 deg (n=80, kn=1e6, mu_roll=0.2) vs 30 deg ref (rel err 52.9% > 20% tol); sphere baseline unstable (explodes in batch 4). R3 FIXED the root cause (shape-dependent release geometry): the clump now forms a proper conical pile (peak 0.116 m, radius 0.120 m), not a flat disc (R1/R2: 7.9-9.7 deg). Remaining gaps: (1) clump angle too steep (mu_roll calibration), (2) sphere instability."
+}

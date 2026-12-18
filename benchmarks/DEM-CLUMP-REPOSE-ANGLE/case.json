@@ -1,0 +1,55 @@
+{
+  "code": "DEM-CLUMP-REPOSE-ANGLE",
+  "title": "Clump Particle Repose Angle vs Spherical Baseline",
+  "physics": "A clump particle (multi-sphere approximation of a non-spherical grain) is poured onto a rough horizontal plane and allowed to form a natural pile. The repose angle is measured and compared to the spherical baseline and literature band for clump particles.",
+  "release_protocol": {
+    "name": "shape-independent quiescence-gated batch release (R3, m32728)",
+    "description": "Both shapes are released from the SAME fixed source geometry: a small cubic region centred at (0,0,H_RELEASE) with a fixed lattice spacing derived from the larger particle (the clump). Particles are injected in small batches; after each batch the simulation is integrated until quiescence (mean body speed <= Q_TOL for at least MIN_TAIL steps) before the next batch is released. This deposits the grains quasi-statically at the centre of the growing pile, so the pile shape is set by the angle of repose, not by the release block.",
+    "root_cause_fixed": "R1/R2 released each shape from a different cubic block whose half-size was bisected to fit the target count at a spacing proportional to the particle size: the clump (bounding radius 0.0238 m) got a block ~2x wider than the sphere (0.0111 m), so the clump fell as a coherent wide slab (flat disc, ~8-10 deg) and the sphere as a coherent narrow column (~0.1 deg). Neither is a proper conical pile, and the two shapes were released from different geometries (a confound).",
+    "params": {
+      "H_RELEASE_m": 0.15,
+      "release_spacing_m": "safe_spacing(clump) = 1.10 * 2 * 0.0238 = 0.0523 m (FIXED for both shapes)",
+      "batch_size": 8,
+      "Q_TOL_m_s": 0.1,
+      "quiescence_criterion": "max_speed <= 0.5 m/s (not mean_speed, to avoid false positives while particles are still falling)",
+      "MIN_TAIL_steps": 30000,
+      "MAX_TAIL_steps_per_batch": 100000,
+      "timestep_s": 5e-06
+    }
+  },
+  "params": {
+    "density": 2650.0,
+    "gravity": 9.81,
+    "timestep": 5e-06,
+    "num_particles": 200,
+    "particle_type": "clump (1 central R=0.01m + 3 satellites R=0.005m at distance 0.015m from center)",
+    "plane_friction": 0.5,
+    "contact_damping": 0.5,
+    "contact_stiffness": 1000000.0,
+    "rolling_resistance": 0.2,
+    "spherical_baseline": "monodisperse spheres, equal-volume (R=0.01111m), same total volume as clump",
+    "friction_coefficient": 0.4
+  },
+  "ref": [
+    {
+      "unit": "degrees",
+      "value": 30.0,
+      "source": "Ai et al. (2011) DEM analysis of particle shape effects on macroscopic behaviour of granular materials - clump particles show 25-35 deg repose angle band; spherical baseline ~20-22 deg",
+      "locator": "Ai, J., Zhao, J., & Hoshino, T. (2011). DEM analysis of particle shape effects on macroscopic behaviour of granular materials. Granular Matter, 13(5), 529-542.",
+      "quantity": "repose_angle_clump"
+    },
+    {
+      "unit": "degrees",
+      "value": 22.0,
+      "source": "Standard glass bead repose angle from DEM literature (e.g., Luding 2008); spherical particles with mu=0.4 typically show 20-24 deg",
+      "locator": "Luding, S. (2008). Cohesive, frictional powders: Contact models for stress predictions. Granular Matter, 10(4), 235-246.",
+      "quantity": "repose_angle_spherical"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "suggested_command": "PYTHONPATH=src python3 benchmarks/DEM-CLUMP-REPOSE-ANGLE/run.py --n 200 --seeds 0 --out benchmarks/DEM-CLUMP-REPOSE-ANGLE",
+  "compute_estimate": "~1 h CPU (200 particles, 25 quiescence-gated batches per shape, 2 shapes)"
+}
