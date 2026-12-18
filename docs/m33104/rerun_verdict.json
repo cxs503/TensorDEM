@@ -1,0 +1,29 @@
+{
+  "mission_id": "m33102",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "peak_force_N": 1140.0768170251893,
+    "peak_force_theory_N": 1140.0768170251893,
+    "original_case_value_N": 1140.08,
+    "ref_source": "Hertzian impact scaling: F_peak = (4/3) E* sqrt(R*) delta_max^(3/2), delta_max = (15 m v_0^2 / (16 E* sqrt(R*)))^(2/5). For rho_p=2500, E=2e11, R=0.01, v_0=1, nu=0.3: F_peak = 1140.08 N. Corrected from original case.json placeholder 12.5 N. (Johnson 1985, Contact Mechanics; Goldsmith 1960, Impact of the Elastic Sphere)"
+  },
+  "got": {
+    "peak_force_N": 1140.0837969937822,
+    "t_peak_s": 1.6800000000000036e-05,
+    "contact_duration_s": 3.379351948026763e-05
+  },
+  "rel_error": {
+    "peak_force_N": 6.1223669219056965e-06
+  },
+  "tolerance": {
+    "rel_tol": 0.5,
+    "quantity": "peak_impact_force"
+  },
+  "repro_cmd": "python /root/tp-agent/work/m33104/benchmarks/DEM-GRANULAR-IMPACT-PLATE/run.py --case benchmarks/DEM-GRANULAR-IMPACT-PLATE/case.json --out /tmp/audit_rerun",
+  "artifacts": [
+    "/tmp/audit_rerun/results.json",
+    "/tmp/audit_rerun/verdict.json",
+    "/tmp/audit_rerun/force_vs_time.png"
+  ]
+}
