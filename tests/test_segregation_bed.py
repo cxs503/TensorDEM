@@ -143,3 +143,79 @@ def test_gravity_is_the_only_drive_without_vibration():
     assert abs(gamma - 2.0) < 1e-12
     bed.stop_vibration()
     assert bed.amplitude == 0.0
+
+
+def test_moving_base_velocity_is_not_applied_to_sidewall_contacts():
+    """Only the driven segment moves; nearby stationary side walls do not.
+
+    A side-wall contact close to the floor is inside the base velocity field's
+    geometric neighbourhood, but it must not inherit the floor velocity.  Doing
+    so injects spurious tangential energy at the corners and can destabilise a
+    densely packed bed.
+    """
+    cfg = DiskConfig(
+        kn=8.0e3, kt_ratio=0.5, zeta=0.2154537619662468, mu=0.5,
+        mu_rolling=0.0, density=917.0, thickness=0.03,
+        gravity=(0.0, 0.0), dt=1.0e-5,
+    )
+    walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+    bed = BidisperseBed(
+        np.array([[0.001, 0.006]]),
+        np.array([0.002]),
+        np.array([False]),
+        cfg,
+        walls=walls,
+        base_index=base,
+    )
+    bed.set_vibration(amplitude=0.005, frequency=20.0)
+    bed.time = 0.0  # floor speed is maximal, displacement is zero
+    force, _torque, _ext = bed._evaluate()
+    assert abs(force[0, 1]) < 1.0e-12, (
+        "stationary side-wall contact received the driven-floor velocity; "
+        f"spurious vertical force={force[0, 1]:.6g} N"
+    )
+
+
+def test_wall_contact_keys_use_stable_physical_identity():
+    """Tangential memory must follow (disk, segment), not contact-list order."""
+    cfg = DiskConfig(
+        kn=8.0e3, kt_ratio=0.5, zeta=0.2, mu=0.5, mu_rolling=0.0,
+        density=917.0, thickness=0.03, gravity=(0.0, 0.0), dt=1.0e-5,
+    )
+    walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+    bed = BidisperseBed(
+        np.array([[0.001, 0.006]]),
+        np.array([0.002]),
+        np.array([False]),
+        cfg,
+        walls=walls,
+        base_index=base,
+    )
+    bed._evaluate()
+    expected = bed.n * bed.n + 0 * len(bed.walls) + 1  # disk 0, left wall
+    assert int(bed._state_keys[0]) == expected
+
+
+def test_containment_follows_the_driven_base_height():
+    """A downward-moving floor legitimately carries particles below y=0."""
+    cfg = DiskConfig(
+        kn=8.0e3, kt_ratio=0.5, zeta=0.2, mu=0.5, mu_rolling=0.0,
+        density=917.0, thickness=0.03, gravity=(0.0, 0.0), dt=1.0e-5,
+    )
+    walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+    bed = BidisperseBed(
+        np.array([[0.025, -0.003]]),
+        np.array([0.002]),
+        np.array([False]),
+        cfg,
+        walls=walls,
+        base_index=base,
+    )
+    bed.set_vibration(amplitude=0.005, frequency=20.0)
+    bed.time = 3.0 * math.pi / (2.0 * 20.0)  # base at -A
+    assert math.isclose(bed.base_position(), -0.005, abs_tol=1e-15)
+    bed._move_base(bed.time)
+    bed.check_containment()  # centre is above base + radius = -0.003
+    bed.pos[0, 1] = -0.0071
+    with pytest.raises(BoxTooSmall):
+        bed.check_containment()

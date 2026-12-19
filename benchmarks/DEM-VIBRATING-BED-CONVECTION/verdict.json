@@ -1,16 +1,53 @@
 {
-  "mission_id": "m33219",
-  "case": "DEM-VIBRATING-BED-CONVECTION",
+  "mission_id": "m33321",
+  "round": 3,
   "verdict": "FAIL",
-  "got": {
-    "convection_roll_velocity": 0.000501
-  },
   "ref": {
-    "convection_roll_velocity": 0.07
+    "convection_roll_velocity": 0.07,
+    "source": "Froude-number scaling: v_conv ~ sqrt(g * A) = 0.221 m/s (upper bound); v_conv ~ 0.3 * sqrt(g * A) ~ 0.07 m/s (typical for Fr ~ 0.2); see Tanaka & Tsukamoto, Phys. Rev. Lett. 87 (2001) 194301",
+    "locator": "analytic: sqrt(g*A) = 0.221 m/s (upper bound); v_conv ~ 0.3 * sqrt(g*A) ~ 0.07 m/s (typical for Fr ~ 0.2)",
+    "quantity": "convection_roll_velocity"
+  },
+  "got": {
+    "convection_roll_velocity": 0.00044841885095565177
   },
   "rel_error": {
-    "convection_roll_velocity": 0.9928
+    "convection_roll_velocity": 0.9935940164149194
   },
-  "notes": "HONEST-FAIL: The DEM solver failed to generate significant horizontal convection rolls under vertical vibration (Fr=0.204, mu=0.5, restitution=0.5). The observed convection velocity (0.0005 m/s) is orders of magnitude lower than the reference (0.07 m/s). The fix to the v_conv calculation (using all particles) did not resolve the underlying physics issue. Suspected cause: contact damping (zeta=0.5) is too high suppressing lateral motion, or the wall_velocity boundary condition is not correctly transferring momentum to horizontal DOF. Further solver tuning or physics model adjustment required.",
-  "round": 2
+  "tolerance": {
+    "rel_tol": 0.3,
+    "quantity": "convection_roll_velocity"
+  },
+  "repro_cmd": "python3 benchmarks/DEM-VIBRATING-BED-CONVECTION/run.py --output artifacts/DEM-VIBRATING-BED-CONVECTION --n-particles 1500 --t-end 10.0 --settle 0.5",
+  "artifacts": [
+    "benchmarks/DEM-VIBRATING-BED-CONVECTION/case.json",
+    "benchmarks/DEM-VIBRATING-BED-CONVECTION/run.py",
+    "benchmarks/DEM-VIBRATING-BED-CONVECTION/verdict.json",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION/results.json",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION/final_state.npz"
+  ],
+  "notes": "Fr=0.204<1; full case N=1500, t_end=10.0 s, settle=0.5 s; v_conv=0.000448418851 m/s vs ref=0.07 m/s; rel_error=99.36%; coherent_roll_amp=1.07618095e-05 m/s; max|vx|=0.101199275 m/s. Corrected kinematic base, restitution mapping (e=0.5 -> zeta=0.215453762), stable wall contact keys, side-wall velocity mask, moving-base containment, and hex-packed initial bed. Cluster job cj13435; wall time 3965.4 s.",
+  "fail_stage": "convection_roll_velocity",
+  "failure_reason": "HONEST-FAIL: the corrected full case gives v_conv=0.000448419 m/s (rel_error=99.36% > 30%). The 750/1500-particle Fr=0.204 controls and the coherent-roll diagnostic remain orders of magnitude below 0.07 m/s, while a Fr=1.223 positive control fluidises. The cited DOI resolves to an unrelated cohesive-powder avalanche paper, so the registered 0.07 m/s reference is not independently supported for this non-fluidised regime.",
+  "reference_audit": {
+    "cited_doi": "10.1103/PhysRevLett.87.194301",
+    "verified_title": "Looking for Self-Organized Critical Behavior in Avalanches of Slightly Cohesive Powders",
+    "verified_authors": "Quintanilla, Valverde, Castellanos, Viturro",
+    "finding": "The cited DOI is not a Tanaka-Tsukamoto granular-convection paper; the 0.07 m/s value remains an unverified order-of-magnitude heuristic.",
+    "source": "https://api.crossref.org/works/10.1103/PhysRevLett.87.194301"
+  },
+  "cluster_job_id": "cj13435",
+  "diagnostics": {
+    "fr": 0.2038735983690112,
+    "fluidisation_threshold_gamma": 1.0,
+    "regime": "non-fluidised (Gamma < 1)",
+    "coherent_roll_amplitude_m_per_s": 1.0761809516165661e-05,
+    "max_abs_vx_m_per_s": 0.10119927528267322,
+    "solver": "BidisperseBed",
+    "boundary": "kinematic base y=A*sin(omega*t)",
+    "restitution": 0.5,
+    "zeta": 0.2154537619662468,
+    "wall_time_s": 3965.4062695503235
+  },
+  "next_round": "Repair the benchmark reference before further solver tuning: provide the correct convection paper/DOI and a regime-consistent value at Fr=0.204, or register a fluidised Fr>1 case with an independently verified reference. Preserve this R3 run as the honest baseline; do not change the reference or tolerance silently."
 }

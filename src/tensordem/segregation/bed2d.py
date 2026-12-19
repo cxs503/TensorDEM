@@ -319,7 +319,10 @@ class BidisperseBed(DiskSystem):
 
         keys = np.empty(m_all, dtype=np.int64)
         keys[:n_pair] = i * n + j
-        keys[n_pair:] = n * n + np.arange(n_w, dtype=np.int64)
+        # Wall contacts need stable physical identities: the number and order
+        # of active wall contacts changes as particles bounce, so contact-list
+        # indices would misassign tangential/rolling memory between segments.
+        keys[n_pair:] = n * n + disk_idx[n_pair:] * len(self.walls) + wseg
         xi, roll = self._load_state(keys)
 
         m_eff = np.empty(m_all)
@@ -341,7 +344,13 @@ class BidisperseBed(DiskSystem):
         v_j[:n_pair] = self.vel[j] + self._perp(omega_j[:n_pair][:, None] * lever_j[:n_pair])
         wsel = slice(n_pair, m_all)
         if n_w and self.wall_velocity_field is not None:
-            v_j[wsel] = self.wall_velocity_field(wp)
+            wall_velocity = self.wall_velocity_field(wp)
+            # The field is geometric (points near the driven base inherit its
+            # speed), but only the base segment actually moves.  Without this
+            # mask, stationary side-wall contacts near the floor receive a
+            # spurious tangential velocity and inject energy at the corners.
+            wall_velocity[wseg != self.base_index] = 0.0
+            v_j[wsel] = wall_velocity
         v_rel = v_i - v_j
         v_n = np.sum(v_rel * n_all, axis=1)
 
@@ -455,11 +464,12 @@ class BidisperseBed(DiskSystem):
         """Fail loudly if any particle has left the trough (numerical blow-up)."""
         x_lo = float(self.walls[1, 0, 0])
         x_hi = float(self.walls[2, 0, 0])
+        base_y = float(self.walls[self.base_index, 0, 1])
         r = self.radii
         bad = (
             (self.pos[:, 0] < x_lo - r - tol)
             | (self.pos[:, 0] > x_hi + r + tol)
-            | (self.pos[:, 1] < -r - tol)
+            | (self.pos[:, 1] < base_y - r - tol)
             | ~np.isfinite(self.pos).all(axis=1)
             | ~np.isfinite(self.vel).all(axis=1)
         )
