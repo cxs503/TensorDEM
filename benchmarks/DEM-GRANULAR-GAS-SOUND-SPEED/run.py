@@ -273,7 +273,7 @@ def run_case(args) -> dict:
     rel_adiab_vs_total = abs(c_s_total - c_s_adiab) / c_s_adiab
 
     results = {
-        "mission_id": 33406,
+        "mission_id": 33415,
         "benchmark_code": "DEM-GRANULAR-GAS-SOUND-SPEED",
         "case_name": args.case_name,
         "params": {
@@ -364,7 +364,7 @@ def write_verdict(results: dict, extra_cases: list[dict] | None, out: Path,
         f"case's dilute-gate claim (phi<0.1 => no virial correction) is only accurate to ~8 % in c_s"
     )
     v = {
-        "mission_id": 33406,
+        "mission_id": 33415,
         "round": 2,
         "benchmark_code": "DEM-GRANULAR-GAS-SOUND-SPEED",
         "anchor": "BENCH-DEM-GRANULAR-GAS-SOUND-SPEED",

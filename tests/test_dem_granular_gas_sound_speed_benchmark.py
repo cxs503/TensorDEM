@@ -83,7 +83,7 @@ def test_energy_conservation_and_verdict_file(smoke_results):
     assert verdict["verdict"] == "PASS"
     assert verdict["verdict"] in ("PASS", "FAIL")
     assert verdict["headline"].startswith(verdict["verdict"])
-    assert verdict["mission_id"] == 33406
+    assert verdict["mission_id"] == 33415
     assert verdict["tolerance"] == 0.05
     assert verdict["ref"]["sound_speed_cs_ms"] == pytest.approx(math.sqrt(2.0), rel=1e-9)
     assert "finite_phi_finding" in verdict
