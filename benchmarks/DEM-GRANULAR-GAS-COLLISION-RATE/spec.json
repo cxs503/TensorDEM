@@ -1,0 +1,33 @@
+{
+  "code": "DEM-GRANULAR-GAS-COLLISION-RATE",
+  "title": "Granular Gas Collision Rate: nu vs Kinetic Theory (2-D)",
+  "benchmark": {
+    "physics": "A dilute 2-D granular gas (frictionless elastic disks, periodic box): the per-particle collision frequency (counted by the DEM contact detector) must match the kinetic-theory (Enskog, chi=1) value nu = n * S * E|g| = n * 2 d * sqrt(pi kT/m) = 2 sqrt(2) n d v_mean, where S = 2 d is the 2-D hard-core collision cross-section (capture width) and E|g| = sqrt(pi kT/m) the 2-D Maxwellian mean relative speed; equivalently via the mean free path l = 1/(2 sqrt(2) n d). This tests the collision statistics and the mean-free-path picture.",
+    "params": {
+      "box_m": [1.0, 1.0],
+      "k_B_T_J": 1e-06,
+      "mass_kg": 1e-06,
+      "t_count_s": 1.0,
+      "diameter_m": 0.001,
+      "dilute_gate": "area fraction < 0.1 so the mean-free-path picture is exact",
+      "n_particles": 1000,
+      "restitution": 1.0,
+      "area_fraction": 0.000785
+    },
+    "ref": [
+      {
+        "unit": "s^-1",
+        "value": 3.5449077018110318,
+        "source": "Kinetic theory (2-D hard disks, Enskog chi=1): nu = n * S * E|g| = n * 2 d * sqrt(pi kT/m); n = 1000 m^-2, d = 0.001 m, kT/m = 1 => nu = 3.5449 s^-1. Cross-checked 4 independent ways (Enskog n*S*E|g|, v_mean/l_mfp with l = 1/(2 sqrt(2) n d), 2 sqrt(2) n d v_mean, and tensordem.granular_gas.theory_collision_frequency); max |delta| = 4.4e-16. NOTE: the R1/R2 reference (nu = n d v_rel_mean = 2 n d sqrt(kT/m) = 2.0 s^-1) was NOT the 2-D Enskog value (S = d instead of 2 d, v_rel_mean = 2 sqrt(kT/m) instead of sqrt(pi kT/m)); corrected in R3.",
+        "locator": "elementary kinetic theory, 2-D hard-disk gas (Enskog collision frequency, mean free path)",
+        "quantity": "collision_frequency_nu"
+      }
+    ],
+    "tolerance": {
+      "rel_tol": 0.2,
+      "quantity": "collision_frequency_nu"
+    },
+    "suggested_command": "PYTHONPATH=src python benchmarks/DEM-GRANULAR-GAS-COLLISION-RATE/run.py --out artifacts/DEM-GRANULAR-GAS-COLLISION-RATE/results.json",
+    "compute_estimate": "~3 min CPU (dilute gas, collision counting, kn=10000, 500k steps)"
+  }
+}
