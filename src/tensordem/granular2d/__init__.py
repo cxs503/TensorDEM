@@ -50,6 +50,7 @@ from .stress import (
     stress_invariants as stress_invariants,
     lattice_stress,
     stress_balance,
+    pressure_tensor,
     stress_invariants,
     virial_tensor,
 )
@@ -82,6 +83,7 @@ __all__ = [
     "hydrostatic_check",
     "lattice_stress",
     "stress_balance",
+    "pressure_tensor",
     "stress_invariants",
     "virial_tensor",
 ]
