@@ -12,7 +12,9 @@ These values differ slightly for some cases (for example, Test 103 is 480 kN in 
 
 ## Dataset
 
-`mt_uikku_level_ice.csv` contains ten level-ice cases: Tests 103, 104, 205, 206, 301, 302, 303, 401, 402 and 403. The input fields include ice thickness, flexural and compressive strength, ice elastic modulus, and ice drift speed. Where the paper does not report Table 3 force statistics for Tests 401–403 in the retrieved table, those fields are intentionally empty; they are not estimated.
+`mt_uikku_level_ice.csv` contains ten level-ice cases: Tests 103, 104, 205, 206, 301, 302, 303, 401, 402 and 403. The input fields include ice thickness, flexural and compressive strength, ice elastic modulus, and ice drift speed. The first extraction omitted the final three sets of force statistics. The complete publisher Table 3 reports standard deviation, maximum and minimum for all ten tests.
+
+`mt_uikku_channel.csv` keeps the six channel trials separate. The concentration descriptions in section 5.2 are approximate for five tests and a lower bound for 306. Table 2 does not specify a separate set of channel material properties. No precise concentration, measured force waveform or channel ice thickness is inferred. The breaking/submersion columns of Table 4 use a different vessel's fitted split and are not measured component loads.
 
 Table 8 also reports published predictions from Lindqvist, Riska, Jeong and Keinonen. These are **baseline model comparisons**, not experimental ground truth. The paper notes that different formulas have materially different errors and that thin-ice/low-speed cases may involve elastic buckling rather than the assumed bending failure.
 

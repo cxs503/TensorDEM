@@ -143,7 +143,7 @@ def test_peak_criterion_ignores_cases_without_a_measured_peak():
     rows = _rows([100.0, 200.0], [100.0, 200.0],
                  peaks=[150.0, 260.0], measured_peaks=[0.0, 240.0])
     scored = score_cases(rows)
-    assert scored["n_scored_peak"] == 1               # the 401-403 situation
+    assert scored["n_scored_peak"] == 1               # synthetic missing-data control
     assert scored["F_peak_mean_error"] == pytest.approx(abs(260.0 - 240.0) / 240.0)
 
 

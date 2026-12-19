@@ -603,7 +603,7 @@ class PlaneBoundary:
     """Half-space: the solid occupies ``n . x < offset``.
 
     ``velocity`` is the bulk velocity of the boundary (a moving hull face); it
-    enters the contact kinematics and the external-work ledger.
+    advances the unit-normal offset from t=0 and enters slip and boundary work.
     """
 
     normal: Tuple[float, float, float]
@@ -864,6 +864,8 @@ class FloeWorld:
             vel = np.asarray(list(plane.velocity), dtype=np.float64)
             if vel.shape != (3,) or not np.isfinite(vel).all():
                 raise ValueError("plane velocity must be three finite components")
+            if not math.isfinite(float(plane.offset)):
+                raise ValueError("non-finite plane offset")
             self._planes.append((nrm, float(plane.offset), vel))
         self.integrator = str(integrator)
         if self.integrator not in ("verlet", "rk4"):
@@ -929,7 +931,7 @@ class FloeWorld:
                              for x in st))
 
     # -- force assembly ----------------------------------------------------
-    def _forces(self, st):
+    def _forces(self, st, stage_time=None):
         """Per-body force assembly (plain floats; see the kernel note above)."""
         pos, vel, quat, omega = st
         n = len(self.geometries)
@@ -1002,7 +1004,7 @@ class FloeWorld:
                     w[0] * w[0] + w[1] * w[1] + w[2] * w[2])
             if self._planes:
                 cfx, cfy, cfz, cmx, cmy, cmz, pcon, pin, econs = self._plane_contacts(
-                    nodes, p, v, tuple(omega_world[b]))
+                    nodes, p, v, tuple(omega_world[b]), stage_time)
                 fx += cfx
                 fy += cfy
                 fz += cfz
@@ -1051,10 +1053,12 @@ class FloeWorld:
                 fz -= scale * tz
         return (fx, fy, fz)
 
-    def _plane_contacts(self, nodes, p, v, omega_world):
+    def _plane_contacts(self, nodes, p, v, omega_world, stage_time=None):
         fx = fy = fz = mx = my = mz = 0.0
         pcon = pin = elastic = 0.0
-        for nrm, offset, vel_plane in self._planes:
+        t = self.time if stage_time is None else stage_time
+        for nrm, offset0, vel_plane in self._planes:
+            offset = offset0 + t * float(nrm @ vel_plane)
             for node in nodes:
                 gap = node[0] * nrm[0] + node[1] * nrm[1] + node[2] * nrm[2] - offset
                 if gap >= 0.0:
@@ -1075,8 +1079,11 @@ class FloeWorld:
                 mx += ry * f[2] - rz * f[1]
                 my += rz * f[0] - rx * f[2]
                 mz += rx * f[1] - ry * f[0]
-                pcon += f[0] * vpx + f[1] * vpy + f[2] * vpz
-                pin -= f[0] * vel_plane[0] + f[1] * vel_plane[1] + f[2] * vel_plane[2]
+                # Power on the floe = work supplied by the boundary plus
+                # work in relative motion (spring storage and dissipation).
+                supplied = f[0]*vel_plane[0] + f[1]*vel_plane[1] + f[2]*vel_plane[2]
+                pin += supplied
+                pcon += f[0]*vpx + f[1]*vpy + f[2]*vpz - supplied
                 if self.contact.normal_damping <= 0.0:
                     elastic += 0.4 * self.contact.normal_stiffness * depth ** 2.5
                 if depth > self.max_penetration:
@@ -1204,8 +1211,8 @@ class FloeWorld:
         alpha = np.einsum("nij,nj->ni", self._inv_inertia_eff, torque_body - gyro)
         return acc, alpha
 
-    def _derivative(self, st):
-        forces = self._forces(st)
+    def _derivative(self, st, stage_time=None):
+        forces = self._forces(st, stage_time)
         acc, alpha = self._accelerations(st, forces)
         pos, vel, quat, omega = st
         zero = np.zeros((quat.shape[0], 1))
@@ -1238,10 +1245,14 @@ class FloeWorld:
         pos_new = pos + dt * v_half
         quat_new = _quat_integrate_np(quat, w_half, dt)
         mid = (pos_new, v_half, quat_new, w_half)
-        f1 = self._forces(mid)
+        f1 = self._forces(mid, self.time + dt)
         acc1, alpha1 = self._accelerations(mid, f1)
         self._set_np_state((pos_new, v_half + 0.5 * dt * acc1, quat_new,
                             w_half + 0.5 * dt * alpha1))
+        # The end kick uses the half-step velocity. Power for the trapezoid
+        # must use the completed velocity, especially during short impacts.
+        if self._planes:
+            f1 = self._forces(self._np_state(), self.time + dt)
         self._accumulate(f0, f1, dt)
         self.time += dt
         self.steps += 1
@@ -1251,11 +1262,11 @@ class FloeWorld:
         st = self._np_state()
         d1 = self._derivative(st)
         s2 = self._stage(st, d1[1], d1[2], 0.5 * dt)
-        d2 = self._derivative(s2)
+        d2 = self._derivative(s2, self.time + 0.5 * dt)
         s3 = self._stage(st, d2[1], d2[2], 0.5 * dt)
-        d3 = self._derivative(s3)
+        d3 = self._derivative(s3, self.time + 0.5 * dt)
         s4 = self._stage(st, d3[1], d3[2], dt)
-        d4 = self._derivative(s4)
+        d4 = self._derivative(s4, self.time + dt)
         pos, vel, quat, omega = st
         pos_new = pos + dt / 6.0 * (vel + 2.0 * s2[1] + 2.0 * s3[1] + s4[1])
         vel_new = vel + dt / 6.0 * (d1[1] + 2.0 * d2[1] + 2.0 * d3[1] + d4[1])
@@ -1263,7 +1274,7 @@ class FloeWorld:
         quat_new = _quat_norm_np(quat + dt / 6.0 * (d1[0] + 2.0 * d2[0]
                                                     + 2.0 * d3[0] + d4[0]))
         self._set_np_state((pos_new, vel_new, quat_new, w_new))
-        f1 = self._forces((pos_new, vel_new, quat_new, w_new))
+        f1 = self._forces((pos_new, vel_new, quat_new, w_new), self.time + dt)
         self._accumulate(d1[3], f1, dt)
         self.time += dt
         self.steps += 1
@@ -1285,6 +1296,7 @@ class FloeWorld:
         self._step_rk4(h)
         full = self._np_state()
         self._set_np_state(st)
+        self.time = counters[4]  # two half steps begin at the same physical time
         self._step_rk4(0.5 * h)
         self._step_rk4(0.5 * h)
         half = self._np_state()
@@ -1361,6 +1373,14 @@ class FloeWorld:
                 "potential_buoyancy": pe_b,
                 "total": ke_t + ke_r + pe_g + pe_b}
 
+    def external_input_power(self) -> float:
+        """Return instantaneous boundary and current power supplied to floes, W.
+
+        For a single translating plane in still water this equals F dot V_wall.
+        Do not infer a single face load from this scalar in multi-input scenes.
+        """
+        return float(self._forces(self._np_state())[3].sum())
+
     def contact_elastic_energy(self) -> float:
         """Elastic energy currently stored in the Hertz springs (undamped ties)."""
         if self.contact.normal_damping > 0.0:
@@ -1373,8 +1393,8 @@ class FloeWorld:
         """Kinetic + potential energy audit against the accumulated work terms.
 
         ``residual = (E - E0) - (input - dissipated + contact_work)``.  The
-        contact term is the elastic energy temporarily stored in the Hertz
-        springs (zero once all contacts separate); the input term is the work of
+        contact term includes relative contact work (negative elastic storage
+        change and any contact losses). The input term is the work of
         moving boundaries and currents.
         """
         now = self.energy()

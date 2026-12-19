@@ -32,12 +32,23 @@ class MTUikkuReferenceDataTests(unittest.TestCase):
         self.assertEqual(float(by_id["303"]["jeong_prediction_kN"]), 961.0)
         self.assertEqual(float(by_id["402"]["keinonen_prediction_kN"]), 526.0)
 
-    def test_unreported_statistics_remain_missing(self):
-        by_id = {row["test_id"]: row for row in self.rows}
-        for test_id in ("401", "402", "403"):
-            self.assertEqual(by_id[test_id]["measured_std_kN"], "")
-            self.assertEqual(by_id[test_id]["measured_max_kN"], "")
-            self.assertEqual(by_id[test_id]["measured_min_kN"], "")
+    def test_table3_last_three_level_rows_and_channel_series(self):
+        with REFERENCE.with_name("mt_uikku_channel.csv").open(newline="", encoding="utf8") as f:
+            channel = list(csv.DictReader(f))
+        self.assertEqual([row["test_id"] for row in channel], ["304","305","306","404","405","406"])
+        self.assertEqual([r["test_id"] for r in channel if r["coverage_relation"]=="greater_than"], ["306"])
+        self.assertEqual([float(r["coverage_fraction"]) for r in channel], [.4,.4,.9,.4,.4,.4])
+        expected = {401:(150,56,350,8),402:(290,84,590,48),403:(390,120,720,84),
+                    304:(220,65,420,60),305:(120,31,210,40),306:(210,65,430,40),
+                    404:(98,22,175,30),405:(81,25,160,19),406:(69,25,140,5)}
+        for row in self.rows+channel:
+            values = tuple(float(row[key]) for key in (
+                "measured_mean_resistance_table3_kN", "measured_std_kN",
+                "measured_max_kN", "measured_min_kN"))
+            mean,sd,high,low=values
+            self.assertTrue(0<=low<mean<high and sd>0)
+            if int(row["test_id"]) in expected:
+                self.assertEqual(values, expected[int(row["test_id"])])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,7 @@
+test_id,ice_sheet,ice_type,ice_drift_speed_m_s,measured_mean_resistance_table3_kN,measured_std_kN,measured_max_kN,measured_min_kN,coverage_relation,coverage_fraction
+304,III,channel,0.2,220,65,420,60,around,0.4
+305,III,channel,0.5,120,31,210,40,around,0.4
+306,III,channel,1,210,65,430,40,greater_than,0.9
+404,IV,channel,0.2,98,22,175,30,around,0.4
+405,IV,channel,0.5,81,25,160,19,around,0.4
+406,IV,channel,1,69,25,140,5,around,0.4
