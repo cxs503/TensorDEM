@@ -105,6 +105,54 @@ def virial_tensor(system, *, symmetrize: bool = True,
     return 0.5 * (sigma + sigma.T) if symmetrize else sigma
 
 
+def pressure_tensor(system, *, area: float | None = None, contacts=None,
+                    kinetic: bool = True) -> np.ndarray:
+    r"""Full 2-D momentum-flux (pressure) tensor ``(2, 2)`` in N/m, compression positive.
+
+    .. math:: P_{\alpha\beta} = \frac{1}{A}\left[\sum_i m_i v_{i\alpha} v_{i\beta}
+              - \sum_c l_{c\alpha} f^{on\,i}_{c\beta}\right]
+
+    with ``l_c = x_j - x_i`` (minimum image) the branch vector and ``f^{on i}_c``
+    the contact force on disk ``i``.  The first term is the *kinetic* (ideal-gas)
+    momentum flux; the second is the contact (collisional / Love-Weber) part,
+    which is the sign-flipped :func:`virial_tensor` because that routine stores
+    compression as negative (``stress_invariants`` flips the sign the same way).
+
+    A contact-only estimator (:func:`virial_tensor`) is *not* the physical
+    pressure: for a dilute gas it returns only the excess (``Z - 1``) part of
+    ``P = n k_B T Z`` and can even be negative at low coordination.  Both terms
+    are therefore always reported together by this function; pass
+    ``kinetic=False`` to get the contact part alone (identical to
+    ``stress_invariants(virial_tensor(...))["pressure"]`` scalar).
+
+    Boundary (wall/hull) contacts are not folded in: their contribution is the
+    boundary traction of :func:`stress_balance` (use ``system.domain_area()`` or
+    an explicit ``area`` for the doubly periodic case, where the branch vectors
+    use the minimum image).
+    """
+    if area is None:
+        area = system.domain_area()
+        if area is None:
+            raise ValueError("area must be given for a system without walls")
+    if area <= 0.0:
+        raise ValueError("area must be positive")
+    if contacts is None:
+        system.contact_forces()  # fresh force evaluation
+        table = contact_stress_table(system)
+    else:
+        table = contacts if "branch" in contacts else contact_stress_table(system)
+    if len(table["i"]):
+        w = _outer(table["branch"], table["force_on_i"])
+    else:
+        w = np.zeros((2, 2))
+    p = -w / area
+    if kinetic:
+        mass = np.asarray(system.mass, dtype=np.float64)
+        vel = np.asarray(system.vel, dtype=np.float64)
+        p = p + _outer(mass[:, None] * vel, vel) / area
+    return 0.5 * (p + p.T)
+
+
 def stress_balance(system, *, area: float | None = None) -> dict[str, float]:
     """Check the discrete Virial identity and report stress symmetry metrics.
 
