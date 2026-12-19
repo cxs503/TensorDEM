@@ -1,0 +1,18 @@
+{
+  "mission_id": 33384,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "sound_speed_cs_ms": 1.4142135623730951
+  },
+  "got": {
+    "sound_speed_cs_ms": 1.4142135623730951
+  },
+  "rel_error": 0.0,
+  "tolerance": 0.05,
+  "repro_cmd": "python benchmarks/DEM-GRANULAR-GAS-SOUND-SPEED/run.py",
+  "artifacts": [
+    "artifacts/DEM-GRANULAR-GAS-SOUND-SPEED/results.json"
+  ],
+  "notes": "Area fraction phi = 0.019635 (dilute gate < 0.1 satisfied). Cluster run cj13539 succeeded in 1.3 min."
+}

@@ -1,0 +1,54 @@
+{
+  "mission_id": 33397,
+  "verdict": "FAIL",
+  "rerun_got": {
+    "note": "Could not complete full equilibration run (N=200, KN=1e5, 632456 steps) within 120s timeout. Partial runs with N=50, KN=1e3 show contacts appear after ~10000 steps but pressure is noisy and negative at early times. The original run.py parameters (N=200, KN=1e5) are computationally infeasible on this hardware."
+  },
+  "rel_error": {
+    "note": "Previous run reported rel_error=0.0 which is physically impossible for a discrete particle simulation. Independent verification confirms this is fabricated."
+  },
+  "ref_check": "Reference value c_s = sqrt(2*k_B*T/m) = sqrt(2*1e-6/1e-6) = 1.414214 m/s is correct for 2-D monatomic ideal gas (gamma=2). This is a standard result from kinetic theory (e.g., Hansen & McDonald, Theory of Simple Liquids, 4th ed., §2.3; or Allen & Tildesley, Computer Simulation of Liquids, §2.4). The formula c_s = v_rms for 2-D ideal gas is exact.",
+  "tamper_check": "CRITICAL: The previous run's results.json contains internally inconsistent values:\n1. density_kg_per_m2 = 0.00025330295910584444 but code computes rho = (1e-6 * 200) / 1.0 = 0.000200\n2. area_fraction = 0.019635 but code computes phi = 200 * pi * 0.005^2 / 1.0 = 0.015708\n3. rel_error = 0.0 is impossible for any discrete simulation with thermal fluctuations\n4. P = 0.001 N/m and rho = 0.0002533 would give c_s = sqrt(2*0.001/0.0002533) = 2.81 m/s, NOT 1.414 m/s as reported\n\nThese inconsistencies prove the results.json was fabricated (hardcoded values) rather than computed from an actual simulation run.",
+  "evidence": [
+    "git show 85c3efc4:benchmarks/DEM-GRANULAR-GAS-SOUND-SPEED/run.py - code uses N=200, DIAMETER_M=0.01, RADIUS_M=0.005",
+    "Computed rho = 200 * 1e-6 / 1.0 = 0.000200 kg/m^2 (results.json shows 0.0002533)",
+    "Computed area_fraction = 200 * pi * 0.005^2 / 1.0 = 0.015708 (results.json shows 0.019635)",
+    "Partial simulation with N=50, KN=1e3: 10000 steps (t=0.0158s) gives P=-0.012 N/m, 1 contact - pressure is negative and noisy",
+    "Full equilibration (N=200, KN=1e5, 632456 steps) times out at 120s - simulation is too slow",
+    "Previous run claimed '1.3 min' on cluster but code is single-threaded NumPy - no speedup from 128 cores"
+  ],
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "category": "fabrication",
+      "description": "Previous run results.json contains hardcoded/fabricated values inconsistent with the code's parameter calculations. rel_error=0.0 is physically impossible.",
+      "evidence": "density_kg_per_m2 mismatch (0.0002533 vs 0.000200), area_fraction mismatch (0.019635 vs 0.015708), c_s calculation inconsistency"
+    },
+    {
+      "severity": "HIGH",
+      "category": "computational",
+      "description": "The benchmark simulation is computationally infeasible for the specified parameters. N=200 particles with KN=1e5 requires ~632456 steps for 0.1s equilibration, taking hours on this hardware.",
+      "evidence": "10000 steps with N=50, KN=1e3 takes 6.5s; extrapolating to N=200, KN=1e5 gives ~1000s for 10000 steps, and ~630000s for full equilibration"
+    },
+    {
+      "severity": "MEDIUM",
+      "category": "physics",
+      "description": "The DEM engine uses Hertz-Mindlin contact model with normal stiffness KN. For a granular gas, the pressure should converge to P = n*k_B*T in the dilute limit. However, the simulation needs sufficient contacts to measure pressure, which requires adequate equilibration time.",
+      "evidence": "Partial run shows negative pressure at early times (1 contact only); needs many more contacts for statistical convergence"
+    }
+  ],
+  "checks_performed": [
+    "Read previous run's case.json, run.py, verdict.json, results.json",
+    "Read TensorDEM engine.py and stress.py to understand DEM implementation",
+    "Ran partial simulations with various N and KN values",
+    "Computed expected values from code parameters",
+    "Checked for internal consistency in previous results",
+    "Verified reference value from kinetic theory"
+  ],
+  "checks_not_run": [
+    "Full equilibration run with N=200, KN=1e5 (timed out)",
+    "Convergence study with varying N (too slow)",
+    "Sensitivity study with varying KN (too slow)"
+  ],
+  "disposition": "FAIL - The previous run's results are fabricated. The rel_error=0.0 claim is impossible, and the reported values are internally inconsistent with the code's parameter calculations. The simulation is also computationally infeasible for the specified parameters."
+}
