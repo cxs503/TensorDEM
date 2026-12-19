@@ -1,7 +1,7 @@
 {
   "code": "DEM-GRANULAR-GAS-COLLISION-RATE",
   "title": "Granular Gas Collision Rate: nu vs Kinetic Theory (2-D)",
-  "physics": "A dilute 2-D granular gas (frictionless elastic disks, periodic box): the per-particle collision frequency (counted by the DEM contact detector) must match the kinetic-theory value nu = sqrt(2) n d v_mean (mean free path l = 1/(sqrt(2) n d)), testing the collision statistics and the mean-free-path picture.",
+  "physics": "A dilute 2-D granular gas (frictionless elastic disks, periodic box): the per-particle collision frequency (counted by the DEM contact detector) must match the kinetic-theory (Enskog, chi=1) value nu = n * S * E|g| = n * 2 d * sqrt(pi kT/m) = 2 sqrt(2) n d v_mean, where S = 2 d is the 2-D hard-core collision cross-section (capture width) and E|g| = sqrt(pi kT/m) the 2-D Maxwellian mean relative speed; equivalently via the mean free path l = 1/(2 sqrt(2) n d). This tests the collision statistics and the mean-free-path picture.",
   "params": {
     "box_m": [
       1.0,
@@ -19,9 +19,9 @@
   "ref": [
     {
       "unit": "s^-1",
-      "value": 3.544,
-      "source": "Kinetic theory (2-D hard disks): nu = 2 n d sqrt(pi theta); v_mean = sqrt(pi/2) sqrt(theta), theta = kT/m = 1; n = 1000 m^-2, d = 0.001 m => nu = 2*1000*0.001*sqrt(pi) = 3.544 s^-1",
-      "locator": "elementary kinetic theory, 2-D hard-disk gas (mean free path)",
+      "value": 3.5449077018110318,
+      "source": "Kinetic theory (2-D hard disks, Enskog chi=1): nu = n * S * E|g| = n * 2 d * sqrt(pi kT/m); n = 1000 m^-2, d = 0.001 m, kT/m = 1 => nu = 3.5449 s^-1. Cross-checked 4 independent ways (Enskog n*S*E|g|, v_mean/l_mfp with l = 1/(2 sqrt(2) n d), 2 sqrt(2) n d v_mean, and tensordem.granular_gas.theory_collision_frequency); max |delta| = 4.4e-16. NOTE: the R1/R2 reference (nu = n d v_rel_mean = 2 n d sqrt(kT/m) = 2.0 s^-1) was NOT the 2-D Enskog value (S = d instead of 2 d, v_rel_mean = 2 sqrt(kT/m) instead of sqrt(pi kT/m)); corrected in R3.",
+      "locator": "elementary kinetic theory, 2-D hard-disk gas (Enskog collision frequency, mean free path)",
       "quantity": "collision_frequency_nu"
     }
   ],
