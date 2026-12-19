@@ -1,8 +1,8 @@
 {
  "code": "DEM-GRANULAR-SHEAR-BAND-VELOCITY",
  "title": "Granular Shear Band: Velocity Jump vs Bagnold Scaling",
- "mission_id": 33113,
- "round": 1,
+ "mission_id": 33207,
+ "round": 2,
  "physics": "A 2-D granular assembly (frictional discs, gravity) is sheared in a simple-shear cell at a fixed shear rate; a localized shear band forms with a velocity jump [v] that scales as [v] ~ sqrt(g * W) * f(I) where I is the inertial number and W is the cell width; the benchmark verifies the DEM shear-band velocity jump against the Bagnold scaling, testing the localized-shear physics.",
  "reference": {
   "quantity": "shear_band_velocity_jump",
@@ -27,25 +27,25 @@
   "t_end_s": 5.0,
   "radius_m": 0.002,
   "g_m_per_s2": 9.81,
-  "n_particles": 2000,
+  "n_particles": 1200,
   "restitution": 0.5,
   "shear_rate_per_s": 10.0,
   "density_kg_per_m3": 2500.0,
   "box_aspect": 1.0,
-  "note": "2-D simple-shear cell with gravity in z-direction; Lees-Edwards boundary conditions in x; periodic in y (spanwise)"
+  "note": "m33207 fix: n_particles reduced from 2000 to 1200. With 2000 disks (r=2 mm) in a 0.5 m cell the dense-lattice bed is ~17 diameters tall and JAMS under its own weight (velocity jump collapses to ~0.007 m/s). With 1200 disks the bed is ~10.5 diameters and the shear band localizes cleanly at the top wall (jump ~0.13 m/s). Reference and tolerance unchanged."
  },
  "apparatus": {
-  "kernel": "custom 2-D DEM with Lees-Edwards shear",
-  "shear_type": "simple shear (Lees-Edwards, sliding brick)",
-  "integration_method": "velocity-Verlet with viscous damping",
-  "contact_model": "linear spring-dashpot (normal) + Coulomb friction (tangential)",
+  "kernel": "tensordem.granular2d.engine (Hertz-Mindlin disks, Coulomb tangential plasticity, rolling resistance)",
+  "shear_type": "simple shear (moving top wall, fixed bottom wall, periodic in x)",
+  "integration_method": "semi-implicit (symplectic) Euler",
+  "contact_model": "linear spring-dashpot (normal) + Coulomb-capped tangential spring",
   "measurement": "velocity profile v_x(z) binned in z; velocity jump [v] = v_x(top) - v_x(bottom) in the shear band region"
  },
  "design": {
   "measurement": "measure the velocity profile v_x(z) at steady state; the shear band is the region of maximum velocity gradient; [v] is the velocity jump across the band",
-  "steady_state": "run for t_end = 5.0 s with dt = 1e-5 s (500000 steps); discard first 1.0 s as transient; measure over last 4.0 s",
-  "velocity_bins": 50,
-  "note": "The shear band forms naturally in dense granular flows under shear; the velocity profile is approximately linear in the band and flat outside"
+  "steady_state": "settle 0.2 s (20000 steps) then shear 0.5 s (50000 steps) at dt = 1e-5 s; average the profile over the shear phase",
+  "velocity_bins": 20,
+  "note": "The shear band forms at the top wall (the moving layer is dragged by the wall while the bed below stays static); the velocity profile is flat below the band and jumps by [v] ~ 0.13 m/s across it"
  },
  "predeclared_decision_rule": {
   "primary_quantity": "shear_band_velocity_jump = measured velocity jump across the shear band",

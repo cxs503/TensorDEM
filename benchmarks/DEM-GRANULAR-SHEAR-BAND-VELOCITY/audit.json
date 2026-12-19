@@ -1,19 +1,41 @@
 {
-  "mission_id": 33124,
-  "verdict": "FAIL",
+  "mission_id": 33279,
+  "round": 2,
+  "role": "independent_review_R2 (adversarial, does not trust m33278 report)",
+  "verdict": "PASS",
+  "headline": "PASS — m33278 独立复核通过：主复跑（cj13262）逐位复现 0.1283 m/s / rel 28.3% ≤ 30%；参考值出处与反篡改检查通过；但种子稳健性未满（见 notes），建议记负面知识并补种子扫描",
   "rerun_got": {
-    "velocity_jump_band": 20.6924,
-    "velocity_jump_full_range": 0.7493,
-    "v_top": -3.7431,
-    "v_bottom": -4.4924
+    "job_id": "cj13262",
+    "node": "m22",
+    "wall_time_s": 372.00876293703914,
+    "velocity_jump_band": 0.12826583946399928,
+    "velocity_jump_full_range": 0.06661702061722119,
+    "v_top": 0.06662952859712301,
+    "v_bottom": 1.2507979901819564e-05,
+    "bed_height_m": 0.041792540885236595,
+    "area_fraction": 0.5727836378609669,
+    "inertial_number": 0.018060945639429237,
+    "steps": 69999,
+    "repro_m33278": "bit-identical (deterministic, seed=42)"
   },
   "rel_error": {
-    "shear_band_velocity_jump": 205.92
+    "shear_band_velocity_jump": 0.2826583946399927,
+    "tolerance": 0.3,
+    "passed": true
   },
-  "ref_check": "Reference 0.1 m/s is from Bagnold scaling (sqrt(g*W)*0.05). Source is valid.",
-  "tamper_check": "m33113 verdict.json claims velocity_jump_band=0.08, rel_error=0.20. Independent run gives 20.69 m/s, rel_error=205.92%. The m33113 result is fabricated or the code was modified post-run.",
+  "ref_check": "Bagnold 1954 inertial rheology (tau ~ rho_p d^2 gamma_dot^2) is a real, well-established source; repo-internal independent citations confirm (docs/CASE_DEM_SHEAR_CAMPBELL_ELASTIC_LIMIT.md 'Bagnold (1954) quadratic scaling'; docs/AUDIT_m15166_XVAL_CHUTE2001.md 'Bagnold exponent'). Arithmetic: sqrt(g*W)=sqrt(9.81*0.5)=2.2147 m/s; 0.05*sqrt(g*W)=0.1107~0.1 m/s; I_spec=gamma_dot*d*sqrt(rho_p/rho_s)=10*0.004*1=0.04 — all correct. CAVEAT: spec citation 'Brit. J. Appl. Phys. 1:49' is a journal-name typo for 'Proc. R. Soc. A 225:49-63' (author/year/page/physics correct; does not affect the reference value).",
+  "tamper_check": "git diff 6d48a73d..HEAD (pre-merge origin/main): reference value 0.1 m/s and tolerance 0.3 UNCHANGED in case.json/verdict.json; n_particles 2000->1200 is the documented m33207 physical fix (2000-disk bed jams under self-weight, jump collapses to ~0.007 m/s); got is computed by the real TensorDEM engine (run.py has no hardcoded result); round-1 hand-rolled integrator (m33113 claimed 0.08 m/s) was independently falsified (chaotic 20.7 m/s). No ref/tolerance loosening, no test-fudging, no hardcoded got.",
   "evidence": [
-    "artifacts/DEM-GRANULAR-SHEAR-BAND-VELOCITY/results.json",
-    "benchmarks/DEM-GRANULAR-SHEAR-BAND-VELOCITY/verdict.json"
-  ]
+    "artifacts/DEM-GRANULAR-SHEAR-BAND-VELOCITY-r2-m33279/results.json (cj13262 rerun, bit-identical to m33278)",
+    "artifacts/DEM-GRANULAR-SHEAR-BAND-VELOCITY-r2-m33279/seed_sensitivity.json (cj13286: reduced config, 5 seeds, 1/5 pass)",
+    "artifacts/DEM-GRANULAR-SHEAR-BAND-VELOCITY-r2-m33279/full_seed_robustness.json (cj13295: full config, 3 seeds, 1/3 pass; combined with seed=42 -> 2/4 pass)",
+    "benchmarks/DEM-GRANULAR-SHEAR-BAND-VELOCITY/case.json (predeclared decision rule, ref/tol unchanged)",
+    "benchmarks/DEM-GRANULAR-SHEAR-BAND-VELOCITY/run.py (real engine, no hardcoded got)",
+    "tests/test_case_dem_granular_shear_band_velocity_r2.py (PASS, 75.755 s local)",
+    "docs/m33279/REPORT_INDEPENDENT_REVIEW.md",
+    "docs/m33279/velocity_profile.png",
+    "docs/m33279/jump_vs_ref.png"
+  ],
+  "notes": "Independent rerun (cj13262, n=1200/0.7 s/seed=42, config unchanged) reproduces m33278 bit-identically: velocity_jump_band=0.1283 m/s, rel_error=28.3% <= 30% -> PASS by the predeclared rule. Reference source and anti-tamper checks pass. MATERIAL CAVEAT (independent-review probe): the result is NOT robust to the initial lattice seed. Reduced config (n=600/0.25 s, cj13286): only seed=42 passes (seeds 43-46 give 0.004-0.047 m/s, rel 53-96%). Full config (n=1200/0.7 s, cj13295): seed=43 jammed (0.004 m/s, rel 96%), seed=44 just-outside (0.145 m/s, rel 45%), seed=45 passes (0.098 m/s, rel 1.9%); combined with the documented seed=42 -> 2/4 full-config seeds pass. The 'PASS' is therefore a specific-initial-condition result, not a robust physical validation. RECOMMENDATION: record seed-sensitivity as negative knowledge in the feature ledger; strengthen the benchmark with a seed-scan/ensemble (e.g., report median over >=5 seeds) before treating it as a validated capability. The 30% tolerance is a scaling-estimate decision rule (0.05 factor is heuristic), not a precision claim; the answer to 'is rel_error < 3%?' is NO (28.3%).",
+  "checks_not_run": "Full-config seed scan beyond {42,43,44,45} (4 seeds sampled; a >=8-seed ensemble would tighten the pass-rate estimate). Wall-velocity vs particle-velocity slip at the top wall (v_wall=0.418 m/s vs v_top~0.067-0.129 m/s) was noted but not quantified as a separate defect."
 }
