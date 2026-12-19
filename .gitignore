@@ -55,3 +55,6 @@ runs/cj11682/
 
 # m32776: local diagnostic scripts (not deliverables; runs/ stays off GitHub)
 runs/
+
+# m33442: H1 vibrating-bed V2 raw fields/figures (regenerable; verdict and audit are committed)
+artifacts/DEM-VIBRATING-BED-CONVECTION-V2/

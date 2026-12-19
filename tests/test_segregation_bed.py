@@ -67,8 +67,8 @@ def test_candidate_cache_keeps_every_contact():
     bed, _ref, _cfg = _pair(seed=3, n=250)
     bed.step(2500)  # settle until the bed is load bearing
 
-    i, j, l = bed._candidate_pairs()
-    dist = np.linalg.norm(l, axis=1)
+    i, j, delta = bed._candidate_pairs()
+    dist = np.linalg.norm(delta, axis=1)
     overlap = bed.radii[i] + bed.radii[j] - dist
     cached = {(int(a), int(b)) for a, b in zip(i[overlap > 0.0], j[overlap > 0.0])}
     # brute force contact set
@@ -219,3 +219,73 @@ def test_containment_follows_the_driven_base_height():
     bed.pos[0, 1] = -0.0071
     with pytest.raises(BoxTooSmall):
         bed.check_containment()
+
+
+def test_container_frame_vibration_uses_exact_inertial_acceleration():
+    """A shaken cell is equivalent to fixed walls plus modulated gravity."""
+    cfg = DiskConfig(
+        kn=8.0e3,
+        kt_ratio=0.5,
+        zeta=0.2,
+        mu=0.5,
+        mu_rolling=0.0,
+        density=917.0,
+        thickness=0.03,
+        gravity=(0.0, -9.81),
+        dt=1.0e-5,
+    )
+    walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+    bed = BidisperseBed(
+        np.array([[0.025, 0.025]]),
+        np.array([0.002]),
+        np.array([False]),
+        cfg,
+        walls=walls,
+        base_index=base,
+    )
+    amplitude = 2.0 * 9.81 / (2.0 * math.pi * 30.0) ** 2
+    bed.set_vibration(
+        amplitude=amplitude,
+        frequency=2.0 * math.pi * 30.0,
+        frame="container",
+    )
+    bed.time = math.pi / (2.0 * bed.frequency)
+    force, _torque, _ext = bed._evaluate()
+    expected_acceleration = -9.81 + amplitude * bed.frequency**2
+    assert math.isclose(
+        float(force[0, 1] / bed.mass[0]),
+        expected_acceleration,
+        rel_tol=0.0,
+        abs_tol=1.0e-12,
+    )
+    assert bed.base_position() == bed.base_y0
+    assert bed.base_speed() == 0.0
+
+
+def test_container_frame_vibration_never_translates_the_walls():
+    cfg = DiskConfig(
+        kn=8.0e3,
+        kt_ratio=0.5,
+        zeta=0.2,
+        mu=0.5,
+        mu_rolling=0.0,
+        density=917.0,
+        thickness=0.03,
+        gravity=(0.0, -9.81),
+        dt=1.0e-5,
+    )
+    walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+    bed = BidisperseBed(
+        np.array([[0.025, 0.025]]),
+        np.array([0.002]),
+        np.array([False]),
+        cfg,
+        walls=walls,
+        base_index=base,
+    )
+    original = bed.walls.copy()
+    bed.set_vibration(amplitude=0.005, frequency=20.0, frame="container")
+    bed.step(100)
+    assert np.array_equal(bed.walls, original)
+    bed.stop_vibration()
+    assert bed.vibration_frame == "lab"

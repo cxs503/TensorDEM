@@ -96,6 +96,12 @@ class BidisperseBed(DiskSystem):
         self.amplitude = 0.0
         self.frequency = 0.0
         self.phase = 0.0
+        # ``lab`` translates the base through the laboratory frame (the
+        # historical behaviour).  ``container`` keeps every wall fixed and
+        # applies the exact inertial acceleration of a vertically shaken
+        # container.  The latter is needed when the whole cell, rather than
+        # only its floor, vibrates.
+        self.vibration_frame = "lab"
         self.gate_open = False
         # last-step base contact records (kinematics of the load path)
         self.base_contact_disk = np.zeros(0, dtype=np.int64)
@@ -117,7 +123,7 @@ class BidisperseBed(DiskSystem):
         def field(points: np.ndarray) -> np.ndarray:
             pts = np.asarray(points, dtype=np.float64)
             out = np.zeros_like(pts)
-            if bed.amplitude == 0.0:
+            if bed.amplitude == 0.0 or bed.vibration_frame == "container":
                 return out
             v = bed.base_speed()
             near = np.abs(pts[:, 1] - bed.base_position()) < 4.0 * float(bed.radii.min())
@@ -127,39 +133,68 @@ class BidisperseBed(DiskSystem):
         return field
 
     def base_position(self) -> float:
+        if self.vibration_frame == "container":
+            return self.base_y0
         return self.base_y0 + self.amplitude * math.sin(
             self.frequency * self.time + self.phase
         )
 
     def base_speed(self) -> float:
+        if self.vibration_frame == "container":
+            return 0.0
         return (
             self.amplitude
             * self.frequency
             * math.cos(self.frequency * self.time + self.phase)
         )
 
-    def set_vibration(self, *, amplitude: float, frequency: float, phase: float = 0.0) -> None:
-        """Prescribe the base motion ``A sin(w t + phase)``."""
+    def set_vibration(
+        self,
+        *,
+        amplitude: float,
+        frequency: float,
+        phase: float = 0.0,
+        frame: str = "lab",
+    ) -> None:
+        """Prescribe vertical vibration in the laboratory or container frame.
+
+        ``frame="lab"`` retains the historical driven-floor boundary: only the
+        base segment moves as ``A sin(w t + phase)``.  ``frame="container"``
+        represents a cell whose base and side walls vibrate together.  In that
+        non-inertial frame the walls remain fixed and the exact inertial force
+        ``+A w^2 sin(w t + phase)`` is added to the vertical acceleration.
+        """
+        if frame not in {"lab", "container"}:
+            raise ValueError("frame must be 'lab' or 'container'")
         for name, value in (("amplitude", amplitude), ("frequency", frequency)):
             if not math.isfinite(value) or value < 0.0:
                 raise ValueError(f"{name} must be finite and nonnegative")
         self.amplitude = float(amplitude)
         self.frequency = float(frequency)
         self.phase = float(phase)
+        self.vibration_frame = frame
         self._move_base(self.time)
 
-    def set_vibration_gamma(self, gamma: float, frequency: float, *, gravity: float = 9.81) -> float:
+    def set_vibration_gamma(
+        self,
+        gamma: float,
+        frequency: float,
+        *,
+        gravity: float = 9.81,
+        frame: str = "lab",
+    ) -> float:
         """Prescribe ``Gamma = A w^2 / g`` at a fixed frequency; returns ``A``."""
         if not math.isfinite(gamma) or gamma < 0.0:
             raise ValueError("gamma must be finite and nonnegative")
         omega = 2.0 * math.pi * float(frequency)
         amplitude = gamma * gravity / omega**2
-        self.set_vibration(amplitude=amplitude, frequency=omega)
+        self.set_vibration(amplitude=amplitude, frequency=omega, frame=frame)
         return amplitude
 
     def stop_vibration(self) -> None:
         self.amplitude = 0.0
         self.frequency = 0.0
+        self.vibration_frame = "lab"
         self._move_base(self.time)
 
     def open_gate(self) -> None:
@@ -170,7 +205,10 @@ class BidisperseBed(DiskSystem):
         self.walls[self.gate_index, :, 1] = -10.0
 
     def _move_base(self, t: float) -> None:
-        y = self.base_y0 + self.amplitude * math.sin(self.frequency * t + self.phase)
+        if self.vibration_frame == "container":
+            y = self.base_y0
+        else:
+            y = self.base_y0 + self.amplitude * math.sin(self.frequency * t + self.phase)
         self.walls[self.base_index, :, 1] = y
 
     # ------------------------------------------------------------ neighbours
@@ -213,6 +251,18 @@ class BidisperseBed(DiskSystem):
         return i, j, self.pos[j] - self.pos[i]
 
     # ----------------------------------------------------------------- forces
+    def _effective_gravity(self) -> np.ndarray:
+        """Acceleration in the selected frame, including shake inertia."""
+        g = np.asarray(self.config.gravity, dtype=np.float64)
+        if self.vibration_frame == "container" and self.amplitude != 0.0:
+            # Exact transformation to the frame of a vertically shaken cell:
+            # y_rel'' = y_lab'' - y_wall'' = g + A*w^2*sin(w*t).
+            g = g.copy()
+            g[1] += self.amplitude * self.frequency**2 * math.sin(
+                self.frequency * self.time + self.phase
+            )
+        return g
+
     def _wall_contacts(self):
         """Disk/segment overlaps including the owning segment index.
 
@@ -288,14 +338,14 @@ class BidisperseBed(DiskSystem):
         cfg = self.config
         n = self.n
 
-        i, j, l = self._candidate_pairs()
-        dist = np.sqrt(np.einsum("ij,ij->i", l, l))
-        n_ij = l / np.maximum(dist, 1e-30)[:, None]
+        i, j, delta = self._candidate_pairs()
+        dist = np.sqrt(np.einsum("ij,ij->i", delta, delta))
+        n_ij = delta / np.maximum(dist, 1e-30)[:, None]
         overlap = self.radii[i] + self.radii[j] - dist
         keep = overlap > 0.0
         if not keep.all():
-            i, j, l, dist, n_ij, overlap = (
-                i[keep], j[keep], l[keep], dist[keep], n_ij[keep], overlap[keep]
+            i, j, delta, dist, n_ij, overlap = (
+                i[keep], j[keep], delta[keep], dist[keep], n_ij[keep], overlap[keep]
             )
         n_pair = len(i)
 
@@ -310,7 +360,7 @@ class BidisperseBed(DiskSystem):
             self._state_keys = np.zeros(0, dtype=np.int64)
             self._state_xi = np.zeros((0, 2))
             self._state_roll = np.zeros(0)
-            force = self.mass[:, None] * np.asarray(cfg.gravity, dtype=np.float64)[None, :]
+            force = self.mass[:, None] * self._effective_gravity()[None, :]
             self.base_contact_disk = np.zeros(0, dtype=np.int64)
             self.base_contact_fn = np.zeros(0)
             self.base_contact_ft = np.zeros(0)
@@ -426,7 +476,7 @@ class BidisperseBed(DiskSystem):
             pair_tq = np.concatenate([-m_r[:n_pair], m_r[:n_pair], -m_r[n_pair:]])
             tq += self._scatter1(pair_idx, pair_tq, n)
 
-        g = np.asarray(cfg.gravity, dtype=np.float64)
+        g = self._effective_gravity()
         if np.any(g != 0.0):
             force += self.mass[:, None] * g[None, :]
         if cfg.drag_time > 0.0:
@@ -444,7 +494,7 @@ class BidisperseBed(DiskSystem):
         inv_i = 1.0 / self.inertia
         damping_time = cfg.damping_time
         for _ in range(n):
-            if self.amplitude != 0.0 or self.frequency != 0.0:
+            if (self.amplitude != 0.0 or self.frequency != 0.0) and self.vibration_frame == "lab":
                 self._move_base(self.time)
             force, torque, _ = self._evaluate()
             self.vel += self.dt * (force * inv_m[:, None])

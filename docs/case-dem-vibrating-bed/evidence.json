@@ -1,0 +1,366 @@
+{
+  "mission_id": 33442,
+  "case": "DEM-VIBRATING-BED-CONVECTION-V2",
+  "verdict": "FAIL",
+  "cluster_jobs": {
+    "h20mm": "cj13841",
+    "h30mm": "cj13842"
+  },
+  "depths": [
+    {
+      "bed_height_m": 0.02,
+      "n_particles": 1134,
+      "v_conv_got_m_per_s": 0.011234965352139022,
+      "v_conv_ref_m_per_s": 0.00570146647607548,
+      "rel_error": 0.9705395794719194,
+      "metric_pass": false,
+      "coherent": false,
+      "stationary": false,
+      "depth_pass": false,
+      "roll_count_mean_field": 8,
+      "rolls": [
+        {
+          "x_m": 0.00375,
+          "y_m": 0.017750000000000002,
+          "streamfunction_extremum_m2_per_s": 1.8212304208742995e-05,
+          "circulation_m2_per_s": 0.0003418048697275735,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01925,
+          "y_m": 0.01075,
+          "streamfunction_extremum_m2_per_s": 4.237199556546142e-06,
+          "circulation_m2_per_s": 2.6266478041155623e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01575,
+          "y_m": 0.01175,
+          "streamfunction_extremum_m2_per_s": 4.13079011061981e-06,
+          "circulation_m2_per_s": 1.4743086997732004e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.00775,
+          "y_m": 0.0072499999999999995,
+          "streamfunction_extremum_m2_per_s": 3.490159280008548e-06,
+          "circulation_m2_per_s": 8.752336058246153e-07,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01025,
+          "y_m": 0.00775,
+          "streamfunction_extremum_m2_per_s": 3.424712541080625e-06,
+          "circulation_m2_per_s": -3.327849975053068e-06,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.02125,
+          "y_m": 0.018250000000000002,
+          "streamfunction_extremum_m2_per_s": 3.2688397606465447e-06,
+          "circulation_m2_per_s": -7.420984963403376e-05,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.00875,
+          "y_m": 0.01025,
+          "streamfunction_extremum_m2_per_s": -2.7318862750956816e-06,
+          "circulation_m2_per_s": -1.5084731321993638e-05,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01075,
+          "y_m": 0.01125,
+          "streamfunction_extremum_m2_per_s": -2.7875547271726948e-06,
+          "circulation_m2_per_s": -8.45455695489489e-06,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        }
+      ],
+      "v_conv_stationarity": {
+        "mean": 0.06853665350614536,
+        "std": 0.030565516183488576,
+        "cv": 0.44597328027911237,
+        "first_half_mean": 0.07029555962051819,
+        "second_half_mean": 0.06679049308825351,
+        "half_change": 0.051141489304703136,
+        "slope_per_cycle": -3.216789957701508e-05,
+        "max_cv": 0.3,
+        "max_half_change": 0.2,
+        "stationary": false
+      },
+      "circulation_stationarity": {
+        "mean": 0.001552961714688904,
+        "std": 0.0006856751603099799,
+        "cv": 0.44152740780691896,
+        "first_half_mean": 0.0015029290942785599,
+        "second_half_mean": 0.0016026317798788835,
+        "half_change": 0.06420163784932488,
+        "slope_per_cycle": 2.1300429765767623e-07,
+        "max_cv": 0.3,
+        "max_half_change": 0.2,
+        "stationary": false
+      }
+    },
+    {
+      "bed_height_m": 0.03,
+      "n_particles": 1742,
+      "v_conv_got_m_per_s": 0.0027184919550692385,
+      "v_conv_ref_m_per_s": 0.006732618270030006,
+      "rel_error": 0.596220690667923,
+      "metric_pass": false,
+      "coherent": false,
+      "stationary": false,
+      "depth_pass": false,
+      "roll_count_mean_field": 5,
+      "rolls": [
+        {
+          "x_m": 0.02125,
+          "y_m": 0.027203389830508476,
+          "streamfunction_extremum_m2_per_s": 1.1921407194289365e-05,
+          "circulation_m2_per_s": -0.00010740319582197021,
+          "direction": "CW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.025750000000000002,
+          "y_m": 0.02771186440677966,
+          "streamfunction_extremum_m2_per_s": 1.170577308507424e-05,
+          "circulation_m2_per_s": -0.00020502720418880507,
+          "direction": "CW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.00625,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 1.1623836895649776e-05,
+          "circulation_m2_per_s": 0.00017824124461315055,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.01075,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 1.1316895568289427e-05,
+          "circulation_m2_per_s": 0.0002925946479919636,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.01575,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 5.864422782684352e-06,
+          "circulation_m2_per_s": 6.428271522571025e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        }
+      ],
+      "v_conv_stationarity": {
+        "mean": 0.05253904435331726,
+        "std": 0.0288698722478811,
+        "cv": 0.5494936690080524,
+        "first_half_mean": 0.054462100290757195,
+        "second_half_mean": 0.05062992360382978,
+        "half_change": 0.07293959633442511,
+        "slope_per_cycle": -4.024852748518423e-06,
+        "max_cv": 0.3,
+        "max_half_change": 0.2,
+        "stationary": false
+      },
+      "circulation_stationarity": {
+        "mean": 0.001768754012507498,
+        "std": 0.000739878668672776,
+        "cv": 0.41830501213895593,
+        "first_half_mean": 0.0018016273301789166,
+        "second_half_mean": 0.001736118907282974,
+        "half_change": 0.037036480162141755,
+        "slope_per_cycle": -6.808342017965483e-08,
+        "max_cv": 0.3,
+        "max_half_change": 0.2,
+        "stationary": false
+      }
+    }
+  ],
+  "scale_diagnostic": {
+    "purpose": "post-hoc scale sensitivity; verdict unchanged",
+    "depths": [
+      {
+        "artifact": "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h20mm/convection_fields.npz",
+        "rows": [
+          {
+            "gaussian_sigma_grid_cells": 1,
+            "roll_count": 7,
+            "directions": [
+              "CCW",
+              "CCW",
+              "CCW",
+              "CCW",
+              "CW",
+              "CW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.0002967480268363734,
+              1.99401869615691e-05,
+              1.081344864548098e-05,
+              8.550368009903301e-07,
+              -3.5734052521482125e-06,
+              -6.557682795212535e-05,
+              -1.0676723694052926e-05
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 2,
+            "roll_count": 4,
+            "directions": [
+              "CCW",
+              "CCW",
+              "CW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.0002673775942472396,
+              6.774671164361509e-06,
+              -5.809120972041317e-05,
+              -9.555853746668704e-06
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 3,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.0002359637786652847,
+              -4.9878946063066645e-05
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 4,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.00021644094347555672,
+              -4.518283255824835e-05
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 5,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.00019150597409450118,
+              -3.9987228024617385e-05
+            ]
+          }
+        ]
+      },
+      {
+        "artifact": "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h30mm/convection_fields.npz",
+        "rows": [
+          {
+            "gaussian_sigma_grid_cells": 1,
+            "roll_count": 5,
+            "directions": [
+              "CW",
+              "CW",
+              "CCW",
+              "CCW",
+              "CCW"
+            ],
+            "circulations_m2_per_s": [
+              -9.447291254487163e-05,
+              -0.00018312374711211533,
+              0.00016628115647117855,
+              0.00023605567005558566,
+              4.434609513450177e-05
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 2,
+            "roll_count": 5,
+            "directions": [
+              "CCW",
+              "CW",
+              "CW",
+              "CCW",
+              "CCW"
+            ],
+            "circulations_m2_per_s": [
+              0.00016413612494500646,
+              -0.00016496594575607617,
+              -8.17693700412547e-05,
+              0.00020915425788783413,
+              4.161268613013283e-05
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 3,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.00015764433671645975,
+              -0.0001409619132018831
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 4,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.00015318153448797163,
+              -0.0001243612444278331
+            ]
+          },
+          {
+            "gaussian_sigma_grid_cells": 5,
+            "roll_count": 2,
+            "directions": [
+              "CCW",
+              "CW"
+            ],
+            "circulations_m2_per_s": [
+              0.00014338395276796586,
+              -0.00010896105319154755
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "regression": {
+    "targeted_pytest": "PASS",
+    "ruff_changed_files": "PASS",
+    "broad_pytest_excluding_preexisting_collection_conflicts": {
+      "job_id": "cj13843",
+      "return_code": 0
+    },
+    "preexisting_collection_conflicts": 8
+  },
+  "published_report": {
+    "id": 34810,
+    "status": "published",
+    "readback_ok": true
+  }
+}
