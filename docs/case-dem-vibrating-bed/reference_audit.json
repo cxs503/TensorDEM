@@ -1,0 +1,41 @@
+{
+  "audited_utc": "2026-12-19T15:29:13Z",
+  "original_citation": {
+    "claimed": "Tanaka & Tsukamoto, Phys. Rev. Lett. 87 (2001) 194301",
+    "doi": "10.1103/PhysRevLett.87.194301",
+    "crossref_title": "Looking for Self-Organized Critical Behavior in Avalanches of Slightly Cohesive Powders",
+    "crossref_authors": ["M. A. S. Quintanilla", "J. M. Valverde", "A. Castellanos", "R. E. Viturro"],
+    "finding": "The DOI is unrelated to granular convection; the original 0.07 m/s reference is not supported by the cited source."
+  },
+  "adopted_citation": {
+    "authors": ["Tomoya M. Yamada", "Hiroaki Katsuragi"],
+    "title": "Scaling of convective velocity in a vertically vibrated granular bed",
+    "journal": "Planetary and Space Science",
+    "volume": 100,
+    "pages": "79-86",
+    "year": 2014,
+    "doi": "10.1016/j.pss.2014.05.019",
+    "arxiv": "1404.0136",
+    "equation": 7,
+    "formula": "v_zmax ~ (sqrt(g*d))^(1-2*alpha) * (2*pi*A*f)^(2*alpha) * (sqrt(R*H)/d)^beta",
+    "fitted_parameters": {
+      "alpha": 0.47,
+      "beta": 0.82,
+      "prefactor": 0.0036
+    },
+    "experimental_domain": {
+      "gamma": [2, 6],
+      "frequency_hz": [10, 300],
+      "diameter_m": [0.0004, 0.002],
+      "bed_height_m": [0.020, 0.110],
+      "cylinder_radius_m": [0.0165, 0.075]
+    },
+    "measurement": "PIV maximum vertical velocity on the side wall after phase matching over integer vibration periods",
+    "transfer_assumptions": [
+      "The quasi-2D cell width is identified with the cylindrical cell diameter, so R=width/2.",
+      "The V2 metric is the maximum period-averaged vertical velocity in a side-wall band, matching the paper's definition.",
+      "The 30% acceptance band is a predeclared model-transfer tolerance, not a published confidence interval.",
+      "The paper did not vary friction or restitution; V2 uses smooth-glass-like mu=0.3 and e=0.5."
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "code": "DEM-VIBRATING-BED-CONVECTION-V2",
+  "title": "Regime-corrected vertically vibrated granular-bed convection",
+  "mission_id": "m33442",
+  "status": "completed_honest_fail",
+  "physical_model": {
+    "dimension": "2-D frictional disks",
+    "width_m": 0.033,
+    "radius_m": 0.0004,
+    "diameter_m": 0.0008,
+    "bed_depths_m": [
+      0.02,
+      0.03
+    ],
+    "n_rows": [
+      28,
+      43
+    ],
+    "n_particles": [
+      1134,
+      1742
+    ],
+    "density_kg_per_m3": 2500.0,
+    "thickness_m": 0.03,
+    "mu": 0.3,
+    "mu_rolling": 0.0,
+    "restitution": 0.5,
+    "gravity_m_per_s2": 9.81,
+    "frequency_hz": 50.0,
+    "gamma": 4.0,
+    "amplitude_m": 0.00039758432461253345,
+    "dt_s": 2.5e-05,
+    "kn_n_per_m": 100.0,
+    "skin_m": 0.0002,
+    "settle_s": 0.5,
+    "vibration_s": 7.5,
+    "warmup_cycles": 100,
+    "measured_cycles": 275,
+    "frame": "container",
+    "seed": 42
+  },
+  "reference": {
+    "quantity": "maximum integer-period-averaged side-wall vertical velocity",
+    "source": "Yamada & Katsuragi, Planetary and Space Science 100 (2014) 79-86, Equation (7)",
+    "doi": "10.1016/j.pss.2014.05.019",
+    "arxiv": "1404.0136",
+    "formula": "v_zmax = 3.6e-3 * S^0.47 * L^0.82 * sqrt(g*d), S=(2*pi*A*f)^2/(g*d), L=sqrt(R*H)/d, R=width/2",
+    "coefficients": {
+      "prefactor": 0.0036,
+      "alpha": 0.47,
+      "beta": 0.82
+    },
+    "expected_values_m_per_s": {
+      "h20mm": 0.00570146647607548,
+      "h30mm": 0.006732618270030006
+    },
+    "uncertainty_note": "The paper reports an empirical scaling fit without a confidence interval. The predeclared 30% band is an acceptance tolerance for transfer to a quasi-2D frictional-disk model, not a paper confidence interval."
+  },
+  "tolerance": {
+    "rel_tol": 0.3,
+    "applies_to": "each bed depth independently"
+  },
+  "gates": {
+    "metric": "abs(v_conv-v_ref)/v_ref <= 0.30 for both depths",
+    "coherent_roll": "at least one signed streamfunction extremum in the period-averaged field; roll present in >=80% of measured cycles; dominant roll-count state in >=60% of cycles",
+    "stationary_v_conv": "CV <= 0.30 and |second_half-first_half|/mean <= 0.20",
+    "stationary_circulation": "CV <= 0.30 and |second_half-first_half|/mean <= 0.20",
+    "overall": "all metric, coherence, and stationarity gates pass for both depths"
+  },
+  "suggested_command": "python3 benchmarks/DEM-VIBRATING-BED-CONVECTION-V2/run.py",
+  "compute_estimate": "two deterministic runs, 320000 steps each, 1134/1742 particles",
+  "verdict": "FAIL",
+  "verdict_file": "verdict.json"
+}

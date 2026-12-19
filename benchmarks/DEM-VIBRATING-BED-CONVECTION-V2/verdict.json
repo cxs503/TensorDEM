@@ -1,0 +1,166 @@
+{
+  "mission_id": "m33442",
+  "round": "H1",
+  "case": "DEM-VIBRATING-BED-CONVECTION-V2",
+  "verdict": "FAIL",
+  "tolerance": {
+    "rel_tol": 0.3,
+    "quantity": "maximum integer-period-averaged side-wall vertical velocity"
+  },
+  "depths": [
+    {
+      "bed_height_m": 0.02,
+      "n_particles": 1134,
+      "got": {
+        "convection_roll_velocity": 0.011234965352139022
+      },
+      "ref": {
+        "convection_roll_velocity": 0.00570146647607548
+      },
+      "rel_error": {
+        "convection_roll_velocity": 0.9705395794719194
+      },
+      "metric_pass": false,
+      "coherent": false,
+      "stationary": false,
+      "depth_pass": false,
+      "roll_count_mean_field": 8,
+      "rolls": [
+        {
+          "x_m": 0.00375,
+          "y_m": 0.017750000000000002,
+          "streamfunction_extremum_m2_per_s": 1.8212304208742995e-05,
+          "circulation_m2_per_s": 0.0003418048697275735,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01925,
+          "y_m": 0.01075,
+          "streamfunction_extremum_m2_per_s": 4.237199556546142e-06,
+          "circulation_m2_per_s": 2.6266478041155623e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01575,
+          "y_m": 0.01175,
+          "streamfunction_extremum_m2_per_s": 4.13079011061981e-06,
+          "circulation_m2_per_s": 1.4743086997732004e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.00775,
+          "y_m": 0.0072499999999999995,
+          "streamfunction_extremum_m2_per_s": 3.490159280008548e-06,
+          "circulation_m2_per_s": 8.752336058246153e-07,
+          "direction": "CCW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01025,
+          "y_m": 0.00775,
+          "streamfunction_extremum_m2_per_s": 3.424712541080625e-06,
+          "circulation_m2_per_s": -3.327849975053068e-06,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.02125,
+          "y_m": 0.018250000000000002,
+          "streamfunction_extremum_m2_per_s": 3.2688397606465447e-06,
+          "circulation_m2_per_s": -7.420984963403376e-05,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.00875,
+          "y_m": 0.01025,
+          "streamfunction_extremum_m2_per_s": -2.7318862750956816e-06,
+          "circulation_m2_per_s": -1.5084731321993638e-05,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        },
+        {
+          "x_m": 0.01075,
+          "y_m": 0.01125,
+          "streamfunction_extremum_m2_per_s": -2.7875547271726948e-06,
+          "circulation_m2_per_s": -8.45455695489489e-06,
+          "direction": "CW",
+          "contour_radius_m": 0.00585
+        }
+      ]
+    },
+    {
+      "bed_height_m": 0.03,
+      "n_particles": 1742,
+      "got": {
+        "convection_roll_velocity": 0.0027184919550692385
+      },
+      "ref": {
+        "convection_roll_velocity": 0.006732618270030006
+      },
+      "rel_error": {
+        "convection_roll_velocity": 0.596220690667923
+      },
+      "metric_pass": false,
+      "coherent": false,
+      "stationary": false,
+      "depth_pass": false,
+      "roll_count_mean_field": 5,
+      "rolls": [
+        {
+          "x_m": 0.02125,
+          "y_m": 0.027203389830508476,
+          "streamfunction_extremum_m2_per_s": 1.1921407194289365e-05,
+          "circulation_m2_per_s": -0.00010740319582197021,
+          "direction": "CW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.025750000000000002,
+          "y_m": 0.02771186440677966,
+          "streamfunction_extremum_m2_per_s": 1.170577308507424e-05,
+          "circulation_m2_per_s": -0.00020502720418880507,
+          "direction": "CW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.00625,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 1.1623836895649776e-05,
+          "circulation_m2_per_s": 0.00017824124461315055,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.01075,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 1.1316895568289427e-05,
+          "circulation_m2_per_s": 0.0002925946479919636,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        },
+        {
+          "x_m": 0.01575,
+          "y_m": 0.028220338983050847,
+          "streamfunction_extremum_m2_per_s": 5.864422782684352e-06,
+          "circulation_m2_per_s": 6.428271522571025e-05,
+          "direction": "CCW",
+          "contour_radius_m": 0.008847457627118643
+        }
+      ]
+    }
+  ],
+  "repro_cmd": "python3 benchmarks/DEM-VIBRATING-BED-CONVECTION-V2/run.py --output artifacts/DEM-VIBRATING-BED-CONVECTION-V2",
+  "artifacts": [
+    "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h20mm/results.json",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h30mm/results.json",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h20mm/convection_fields.npz",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION-V2/h30mm/convection_fields.npz"
+  ],
+  "notes": "V2 preserves R3 unchanged. It uses Gamma=4, f=50 Hz, d=0.8 mm, mu=0.3, e=0.5, and the exact container-frame representation of a whole vertically shaken cell. The reference is Yamada--Katsuragi Eq. (7), not the mismatched R3 DOI.",
+  "failure_reason": "HONEST-FAIL: at least one depth failed the predeclared metric, coherence, or stationarity gate: H=20mm rel_error=97.054% metric=False coherent=False stationary=False; H=30mm rel_error=59.622% metric=False coherent=False stationary=False",
+  "next_round": "Do not retune the reference. Inspect the failed depth's period-averaged field and cycle history; separate contact-model transfer error from insufficient steady-state duration before changing the solver."
+}
