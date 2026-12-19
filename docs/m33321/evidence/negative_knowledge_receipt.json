@@ -1,0 +1,55 @@
+{
+  "id": 4917,
+  "entry_id": "f6f69e6e-e1e4-4a32-ba04-cf400b82539e",
+  "mission_id": 33321,
+  "plan_id": null,
+  "node_id": null,
+  "title": "DEM-VIBRATING-BED-CONVECTION 的 0.07 m/s 参考值/DOI 不可作为 Fr=0.204 门禁",
+  "hypothesis": "假设 TensorDEM 在 Fr=0.204 的振动颗粒床中应得到 v_conv≈0.07 m/s，且 Tanaka & Tsukamoto PRL 87 (2001) 194301 是该对流参考出处。",
+  "falsification_evidence": "R3 修正运动学底座、restitution->zeta、wall contact keys、侧壁速度掩码和活动底座 containment 后，全规格 N=1500/t=10 s 得 v_conv=0.000448419 m/s（rel_error=99.359%），coherent roll amplitude=1.076e-5 m/s；750/1500 粒子 Fr=0.204 控制组均为 1e-4~1e-3 m/s，而 Fr=1.223 正控制组出现清晰流化和水平运动。Crossref 核验 DOI 10.1103/PhysRevLett.87.194301 实际标题为 Looking for Self-Organized Critical Behavior in Avalanches of Slightly Cohesive Powders，作者为 Quintanilla 等，并非 Tanaka/Tsukamoto 的颗粒对流论文。",
+  "failure_reason": "参考值/出处缺陷：Fr=Gamma=0.204<1 为非流化区，0.07 m/s 的 0.3*sqrt(gA) 系数缺少可核验文献支持，且所引 DOI 指向无关论文；不是继续调求解器可合理消除的差异。",
+  "failure_kind": "hypothesis_falsified",
+  "applicable_conditions": {
+    "repo": "TensorDEM",
+    "case": "DEM-VIBRATING-BED-CONVECTION",
+    "params": {
+      "Fr": 0.2038735983690112,
+      "A_m": 0.005,
+      "omega_rad_per_s": 20.0,
+      "n_particles": 1500,
+      "t_end_s": 10.0
+    },
+    "applies_to": "以 self-computed/scaling heuristic 标注且未核验 DOI 的 benchmark 参考量"
+  },
+  "keywords": [
+    "TensorDEM",
+    "DEM",
+    "benchmark",
+    "reference-defect",
+    "granular-convection",
+    "vibrating-bed",
+    "Froude",
+    "DOI-mismatch"
+  ],
+  "domain_tags": [
+    "TensorDEM",
+    "granular",
+    "benchmark"
+  ],
+  "differentiation_required": [
+    "后续提案必须给出正确对流文献/DOI 或独立实验值，并证明参考量适用于 Fr=0.204 的非流化区；或把案例改到 Fr>1 并重新注册参考。"
+  ],
+  "source_artifacts": [
+    "benchmarks/DEM-VIBRATING-BED-CONVECTION/verdict.json",
+    "artifacts/DEM-VIBRATING-BED-CONVECTION/results.json",
+    "docs/m33321/evidence/reference_doi_check.json",
+    "docs/m33321/evidence/probes/cj13430.json",
+    "docs/m33321/report.md"
+  ],
+  "confidence": 0.97,
+  "schema_version": "1.0",
+  "registered_by": "m33321",
+  "registered_at": "2026-12-19T06:14:50.733645+00:00",
+  "updated_at": "2026-12-19T06:14:50.733645+00:00",
+  "status": "active"
+}

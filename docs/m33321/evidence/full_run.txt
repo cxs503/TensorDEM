@@ -1,0 +1,10 @@
+job_id: cj13435
+node: n330
+rc: 0
+command: PYTHONPATH=src python3 benchmarks/DEM-VIBRATING-BED-CONVECTION/run.py --output artifacts/DEM-VIBRATING-BED-CONVECTION
+wall_time_s: 3965.4062695503235
+result: FAIL
+v_conv_m_per_s: 0.00044841885095565177
+rel_error: 0.9935940164149194
+coherent_roll_amplitude_m_per_s: 1.0761809516165661e-05
+fetch_archive: /root/tp-agent/cluster/fetch/cj13435_n330.tar.gz

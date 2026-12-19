@@ -1,0 +1,50 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_moving_base_velocity_is_not_applied_to_sidewall_contacts _________
+
+    def test_moving_base_velocity_is_not_applied_to_sidewall_contacts():
+        """Only the driven segment moves; nearby stationary side walls do not.
+
+        A side-wall contact close to the floor is inside the base velocity field's
+        geometric neighbourhood, but it must not inherit the floor velocity.  Doing
+        so injects spurious tangential energy at the corners and can destabilise a
+        densely packed bed.
+        """
+        cfg = DiskConfig(
+            kn=8.0e3, kt_ratio=0.5, zeta=0.2154537619662468, mu=0.5,
+            mu_rolling=0.0, density=917.0, thickness=0.03,
+            gravity=(0.0, 0.0), dt=1.0e-5,
+        )
+        walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+        bed = BidisperseBed(
+            np.array([[0.001, 0.006]]),
+            np.array([0.002]),
+            np.array([False]),
+            cfg,
+            walls=walls,
+            base_index=base,
+        )
+        bed.set_vibration(amplitude=0.005, frequency=20.0)
+        bed.time = 0.0  # floor speed is maximal, displacement is zero
+        force, _torque, _ext = bed._evaluate()
+>       assert abs(force[0, 1]) < 1.0e-12, (
+            "stationary side-wall contact received the driven-floor velocity; "
+            f"spurious vertical force={force[0, 1]:.6g} N"
+        )
+E       AssertionError: stationary side-wall contact received the driven-floor velocity; spurious vertical force=0.004 N
+E       assert np.float64(0.00400000000000694) < 1e-12
+E        +  where np.float64(0.00400000000000694) = abs(np.float64(0.00400000000000694))
+
+tests/test_segregation_bed.py:172: AssertionError
+=============================== warnings summary ===============================
+../../../../usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14
+  /usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_segregation_bed.py::test_moving_base_velocity_is_not_applied_to_sidewall_contacts
+1 failed, 1 warning in 5.58s

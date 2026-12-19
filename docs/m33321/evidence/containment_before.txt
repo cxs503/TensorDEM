@@ -1,0 +1,63 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_containment_follows_the_driven_base_height ________________
+
+    def test_containment_follows_the_driven_base_height():
+        """A downward-moving floor legitimately carries particles below y=0."""
+        cfg = DiskConfig(
+            kn=8.0e3, kt_ratio=0.5, zeta=0.2, mu=0.5, mu_rolling=0.0,
+            density=917.0, thickness=0.03, gravity=(0.0, 0.0), dt=1.0e-5,
+        )
+        walls, base, _ = channel_walls(0.05, 0.05, margin=0.005)
+        bed = BidisperseBed(
+            np.array([[0.025, -0.003]]),
+            np.array([0.002]),
+            np.array([False]),
+            cfg,
+            walls=walls,
+            base_index=base,
+        )
+        bed.set_vibration(amplitude=0.005, frequency=20.0)
+        bed.time = 3.0 * math.pi / (2.0 * 20.0)  # base at -A
+        assert math.isclose(bed.base_position(), -0.005, abs_tol=1e-15)
+>       bed.check_containment()  # centre is above base + radius = -0.003
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_segregation_bed.py:216:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <tensordem.segregation.bed2d.BidisperseBed object at 0x7ffeb41753d0>
+tol = 0.0
+
+    def check_containment(self, tol: float = 0.0) -> None:
+        """Fail loudly if any particle has left the trough (numerical blow-up)."""
+        x_lo = float(self.walls[1, 0, 0])
+        x_hi = float(self.walls[2, 0, 0])
+        r = self.radii
+        bad = (
+            (self.pos[:, 0] < x_lo - r - tol)
+            | (self.pos[:, 0] > x_hi + r + tol)
+            | (self.pos[:, 1] < -r - tol)
+            | ~np.isfinite(self.pos).all(axis=1)
+            | ~np.isfinite(self.vel).all(axis=1)
+        )
+        if bad.any():
+>           raise BoxTooSmall(
+                f"{int(bad.sum())} particle(s) left the container or became non-finite "
+                f"(first index {int(np.flatnonzero(bad)[0])})"
+            )
+E           tensordem.segregation.bed2d.BoxTooSmall: 1 particle(s) left the container or became non-finite (first index 0)
+
+src/tensordem/segregation/bed2d.py:476: BoxTooSmall
+=============================== warnings summary ===============================
+../../../../usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14
+  /usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_segregation_bed.py::test_containment_follows_the_driven_base_height
+1 failed, 1 warning in 8.41s

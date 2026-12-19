@@ -1,0 +1,73 @@
+{
+  "doi": "10.1103/physrevlett.87.194301",
+  "title": [
+    "Looking for Self-Organized Critical Behavior in Avalanches of Slightly Cohesive Powders"
+  ],
+  "author": [
+    {
+      "given": "M. A. S.",
+      "family": "Quintanilla",
+      "sequence": "first",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "J. M.",
+      "family": "Valverde",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "A.",
+      "family": "Castellanos",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    },
+    {
+      "given": "R. E.",
+      "family": "Viturro",
+      "sequence": "additional",
+      "affiliation": [],
+      "role": [
+        {
+          "vocabulary": "crossref",
+          "role": "author"
+        }
+      ]
+    }
+  ],
+  "container_title": [
+    "Physical Review Letters"
+  ],
+  "volume": "87",
+  "issue": "19",
+  "page": null,
+  "published": {
+    "date-parts": [
+      [
+        2001,
+        10,
+        18
+      ]
+    ]
+  },
+  "source": "https://api.crossref.org/works/10.1103/PhysRevLett.87.194301",
+  "finding": "The cited DOI is not a Tanaka-Tsukamoto granular-convection paper."
+}

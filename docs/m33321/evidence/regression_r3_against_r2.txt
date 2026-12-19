@@ -1,0 +1,55 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+______________ test_case_restitution_is_mapped_to_contact_damping ______________
+
+    def test_case_restitution_is_mapped_to_contact_damping() -> None:
+        assert BENCH.RESTITUTION == 0.5
+>       assert BENCH.ZETA == restitution_to_zeta(BENCH.RESTITUTION)
+               ^^^^^^^^^^
+E       AttributeError: module 'dem_vibrating_bed_run_r3' has no attribute 'ZETA'
+
+/tmp/test_dem_vib_r3_against_r2.py:27: AttributeError
+______________ test_initial_bed_is_packed_instead_of_a_sparse_gas ______________
+
+    def test_initial_bed_is_packed_instead_of_a_sparse_gas() -> None:
+        pos, radii = BENCH._generate_particles(1500, BENCH.BOX_M, BENCH.RADIUS_M, BENCH.SEED)
+        assert pos.shape == (1500, 2)
+>       assert float(pos[:, 1].max()) < 0.05
+E       assert 0.49770682699228497 < 0.05
+E        +  where 0.49770682699228497 = float(np.float64(0.49770682699228497))
+E        +    where np.float64(0.49770682699228497) = <built-in method max of numpy.ndarray object at 0x7ffff04bb6f0>()
+E        +      where <built-in method max of numpy.ndarray object at 0x7ffff04bb6f0> = array([0.21968371, 0.34789454, 0.48590869, ..., 0.32185706, 0.13992472,\n       0.35280453], shape=(1500,)).max
+
+/tmp/test_dem_vib_r3_against_r2.py:34: AssertionError
+_____________ test_benchmark_builder_uses_validated_kinematic_base _____________
+
+    def test_benchmark_builder_uses_validated_kinematic_base() -> None:
+>       system = BENCH._build_system(8, 0.05, 0.002)
+                 ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dem_vibrating_bed_run_r3' has no attribute '_build_system'
+
+/tmp/test_dem_vib_r3_against_r2.py:43: AttributeError
+______________ test_driven_base_translates_the_boundary_each_step ______________
+
+    def test_driven_base_translates_the_boundary_each_step() -> None:
+        """The benchmark path must move the wall, not only its contact velocity."""
+>       system = BENCH._build_system(1, 0.05, 0.002)
+                 ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'dem_vibrating_bed_run_r3' has no attribute '_build_system'
+
+/tmp/test_dem_vib_r3_against_r2.py:61: AttributeError
+=============================== warnings summary ===============================
+../../../../usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14
+  /usr/lib/python3.11/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../../../tmp/test_dem_vib_r3_against_r2.py::test_case_restitution_is_mapped_to_contact_damping
+FAILED ../../../../tmp/test_dem_vib_r3_against_r2.py::test_initial_bed_is_packed_instead_of_a_sparse_gas
+FAILED ../../../../tmp/test_dem_vib_r3_against_r2.py::test_benchmark_builder_uses_validated_kinematic_base
+FAILED ../../../../tmp/test_dem_vib_r3_against_r2.py::test_driven_base_translates_the_boundary_each_step
+4 failed, 1 warning in 21.88s
