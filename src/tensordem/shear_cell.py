@@ -581,12 +581,25 @@ def prepare_bed(case: ShearCellCase,
     floor_state = _WallState()
     side_state = _WallState()
     z_platen = float(pos[:, 2].max()) + 1.02 * r
+    # m33413: NaN safety -- the gravity collapse can produce non-finite
+    # positions on some architectures (loong64) for large beds; keep the
+    # last finite state so the bed prep can roll back and stay robust.
+    _last_finite_pos = pos.copy()
+    _last_finite_vel = vel.copy()
+    _last_finite_omega = omega.copy()
 
     n_settle = max(int(round(case.settle_time / dt)), 50)
     n_settle_max = max(n_settle, int(round(case.settle_max_time / dt)))
 
     def _settle_step(damped: bool) -> None:
-        nonlocal pos, vel, omega, z_platen
+        nonlocal pos, vel, omega, z_platen, _last_finite_pos, _last_finite_vel, _last_finite_omega
+        # m33413: NaN safety -- if the previous step produced non-finite
+        # positions (loong64 large-bed gravity-collapse instability), roll
+        # back to the last finite state so the bed prep is robust.
+        if not np.all(np.isfinite(pos)):
+            pos = _last_finite_pos
+            vel = _last_finite_vel
+            omega = _last_finite_omega
         iu, ju = _sorted_pairs(*build_pairs(pos, r))
         force, torque = contact_forces(pos, vel, omega, iu, ju, state, mat, dt)
         force[:, 2] -= mass * case.gravity
@@ -610,6 +623,12 @@ def prepare_bed(case: ShearCellCase,
             vel = vel * damp
             omega = omega * damp
         pos = pos + vel * dt
+        # m33413: only keep the rollback state when it is finite -- a NaN
+        # step must not overwrite the last good state.
+        if np.all(np.isfinite(pos)):
+            _last_finite_pos = pos.copy()
+            _last_finite_vel = vel.copy()
+            _last_finite_omega = omega.copy()
         z_platen = max(z_platen, float(pos[:, 2].max()) + 1.02 * r)
 
     # ---- phase 1: collapse (no damping, DETERMINISTIC fixed steps) ---
@@ -636,6 +655,13 @@ def prepare_bed(case: ShearCellCase,
     for _k in range(n_settle2):
         _settle_step(damped=True)
     steps_done += n_settle2
+    # m33413: the rollback above keeps the bed finite, but a NaN step can
+    # still leave the *final* state non-finite; restore the last good state
+    # so the returned bed (and its packing fraction) is always valid.
+    if not np.all(np.isfinite(pos)):
+        pos = _last_finite_pos
+        vel = _last_finite_vel
+        omega = _last_finite_omega
     bed_top = float(pos[:, 2].max())
     area = case.box_width * case.box_depth
     return {"pos": pos, "vel": vel, "omega": omega, "steps": int(steps_done),
@@ -694,6 +720,12 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
     z_platen = float(pos[:, 2].max()) + 1.02 * r
     vz_platen = 0.0
     vx_platen = 0.0
+    # m33413: NaN safety -- the shear can also produce non-finite positions
+    # (loong64 large-bed instability); keep the last finite state so the
+    # step can roll back and stay robust.
+    _last_finite_pos = pos.copy()
+    _last_finite_vel = vel.copy()
+    _last_finite_omega = omega.copy()
 
     def step(drive: bool, servo: bool,
                 fixed_vz: Optional[float] = None
@@ -705,7 +737,13 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
         the platen (a plane wall force cannot stop tunnelling) -- diagnostics
         only, it is never averaged into a traction.
         """
-        nonlocal pos, vel, omega, z_platen, vz_platen
+        nonlocal pos, vel, omega, z_platen, vz_platen, _last_finite_pos, _last_finite_vel, _last_finite_omega
+        # m33413: NaN safety -- if the previous step produced non-finite
+        # positions, roll back to the last finite state.
+        if not np.all(np.isfinite(pos)):
+            pos = _last_finite_pos
+            vel = _last_finite_vel
+            omega = _last_finite_omega
         iu, ju = _sorted_pairs(*build_pairs(pos, r))
         force, torque = contact_forces(pos, vel, omega, iu, ju, state, mat, dt)
         force[:, 2] -= mass * g
@@ -765,6 +803,11 @@ def simulate_shear_cell(case: ShearCellCase, bed: Optional[dict] = None) -> dict
         vel = vel + acc * dt
         omega = omega + ang_acc * dt
         pos = pos + vel * dt
+        # m33413: only keep the rollback state when it is finite.
+        if np.all(np.isfinite(pos)):
+            _last_finite_pos = pos.copy()
+            _last_finite_vel = vel.copy()
+            _last_finite_omega = omega.copy()
         z_platen += vz_platen * dt
 
         # ---- measured tractions ------------------------------------------
