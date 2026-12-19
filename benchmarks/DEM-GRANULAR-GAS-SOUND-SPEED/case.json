@@ -1,0 +1,31 @@
+{
+  "code": "DEM-GRANULAR-GAS-SOUND-SPEED",
+  "title": "Granular Gas Sound Speed: c_s = v_rms (2-D Ideal-Gas Equation of State)",
+  "physics": "A dilute 2-D granular gas (frictionless elastic disks, periodic box, no gravity) at equilibrium: the kinetic pressure P = n k_B T and the rms velocity v_rms must satisfy the ideal-gas sound speed c_s = sqrt(2 P/rho) = v_rms (gamma = 2 for a 2-D monatomic gas), testing the equation of state and the long-wavelength acoustic response.",
+  "params": {
+    "box_m": [1.0, 1.0],
+    "k_B_T_J": 1e-06,
+    "mass_kg": 1e-06,
+    "t_equil_s": 1.0,
+    "diameter_m": 0.001,
+    "dilute_gate": "area fraction < 0.1 so the ideal-gas EOS P = n k_B T holds (no virial correction)",
+    "n_particles": 1000,
+    "restitution": 1.0,
+    "area_fraction": 0.0785
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 1.414,
+      "source": "2-D monatomic ideal-gas kinetic theory: c_s = sqrt(gamma P/rho) = sqrt(2 P/rho) = v_rms = sqrt(2 k_B T/m) = 1.414 m/s for k_B T/m = 1 m^2/s^2 (gamma = Cp/Cv = 2)",
+      "locator": "kinetic theory, 2-D ideal-gas equation of state (exact)",
+      "quantity": "sound_speed_cs"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "sound_speed_cs"
+  },
+  "suggested_command": "python benchmarks/DEM-GRANULAR-GAS-SOUND-SPEED/run.py --n 1000 --phi 0.0785 --out artifacts/DEM-GRANULAR-GAS-SOUND-SPEED/results.json",
+  "compute_estimate": "~5 min CPU (dilute gas, equilibrate + measure P and v_rms)"
+}
