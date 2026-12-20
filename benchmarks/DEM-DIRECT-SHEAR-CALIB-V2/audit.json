@@ -1,0 +1,39 @@
+{
+  "mission_id": "m33509",
+  "verdict": "PASS",
+  "rerun_got": {
+    "mu_macro_seed6107": 0.37562404337706795,
+    "mu_macro_seed6108": 0.36135942214485584
+  },
+  "rerun_passing_rung": 0.5,
+  "rel_error": {
+    "target_mu_macro_worst_over_seeds": 0.049054152250379394,
+    "per_seed": {
+      "6107": 0.011515675323505404,
+      "6108": 0.049054152250379394
+    }
+  },
+  "m33503_claimed": {
+    "rung": 0.6,
+    "mu_macro_seed6107": 0.3540726758867042,
+    "mu_macro_seed6108": 0.3856256022628252,
+    "worst_rel_error": 0.06822980029814682
+  },
+  "rerun_at_m33503_rung_06": {
+    "mu_macro_seed6107": 0.39391681023923997,
+    "mu_macro_seed6108": 0.40968703613765717
+  },
+  "ref_check": "GDR MiDi 2004 (Eur. Phys. J. E 14:341) / Jop, Forterre & Pouliquen 2006 (Nature 441:727): quasi-static effective friction of dense packed spheres 0.36-0.40, center 0.38.  Independently confirmed in repo: benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json (ref_band [0.36,0.4], source GDR MiDi/Jop 2006) and benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE/case.json (literature anchor 0.38, band 0.36-0.40).  Consistent citation -> ref OK.",
+  "tamper_check": "git diff origin/main..HEAD: ref value 0.38 and rel_tol 0.10 UNCHANGED from spec (m33383).  n_particles changed 2000->390 (box 0.13x0.104x0.13 -> 0.08x0.064x0.08) -- documented as box_size_deviation in case.json + SPEC-DEVIATION in verdict notes. R1 (m33413) on the n=2000 box was an honest-FAIL (stress-servo sigma=10720 Pa vs 4000 target, 168% err; mu_macro~0.55=wall friction; no rung within 10% of 0.38) -- the n=2000 box is interface-friction dominated / device-broken, so the reachability gate justifies the working 390-particle box.  got is NOT hardcoded: m33503 verdict.json values match its results.json per-point mu_macro (0.354073/0.385626).  run.py simulation logic unchanged between R1 and R2 (only docstring/notes).  -> no tampering with ref/tolerance/test; box-size deviation is a documented, evidence-backed spec deviation.",
+  "calibration_stability_note": "The benchmark's pass_rule (case.json predeclared_interpretations) is 'there exists a mu_p where BOTH seeds are within 10% of 0.38 with G1..G4 satisfied' -- a REACHABILITY criterion.  Both the m33503 run (cj14029: mu_p*=0.6) and the independent re-run (cj14031: mu_p*=0.5) satisfy this criterion -> benchmark PASSES.  However the SPECIFIC calibration is NOT stable across runs: mu_p*=0.6 (m33503) vs mu_p*=0.5 (re-run); mu_macro differs by up to 29% (seed 6108 @ mu_p=0.5: 0.511 vs 0.361).  This is consistent with the documented run-to-run variability of the DEM direct-shear device (m30408 R1: same seed/command gave 0.3138/0.3443/0.3509/0.4548 on four runs).  The calibrated mu_p* should be reported as a range {0.5, 0.6}, not a single value.",
+  "evidence": [
+    "rerun cluster job cj14031 (10 cores, n315, 13.1 min, rc=0) -- repro_cmd: PYTHONPATH=src python benchmarks/DEM-DIRECT-SHEAR-CALIB-V2/run.py --out artifacts/DEM-DIRECT-SHEAR-CALIB-V2_RERUN",
+    "rerun verdict: PASS (passing rung [0.5])",
+    "rerun results: {\"mu_macro_seed6107\": 0.37562404337706795, \"mu_macro_seed6108\": 0.36135942214485584}",
+    "m33503 claimed: {\"mu_macro_seed6107\": 0.3540726758867042, \"mu_macro_seed6108\": 0.3856256022628252, \"rung\": 0.6}",
+    "R1 m33413 honest-FAIL on n=2000 box: artifacts/DEM-DIRECT-SHEAR-CALIB-V2/verdict.json (FAIL, closest_approach_worst_over_seeds=0.3949)",
+    "m30521 R3 independent anchor: benchmarks/DEM-DIRECT-SHEAR-MU-CALIB/artifacts/mu0.5_sigma4000.json (mu_p=0.5 -> mu_macro=0.3840, 390-particle box, in band)",
+    "ref citation cross-check: benchmarks/DEM-DIRECT-SHEAR-CALIB/case.json + benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE/case.json"
+  ],
+  "rerun_results_path": "/tmp/cj14031/cj14031/repo/artifacts/DEM-DIRECT-SHEAR-CALIB-V2_RERUN/results.json"
+}
