@@ -1,0 +1,57 @@
+{
+  "code": "DEM-CLUMP-REPOSE-BAND-V2",
+  "title": "Clump Repose Angle vs Literature Band (v2): Converged Multi-Sphere Pile",
+  "physics": "A two-sphere touching dumbbell clump (member radius 1 mm, aspect ratio 2:1) is poured onto a rough plane. The settled pile angle must lie in the registered 25-35 deg clump band and exceed a same-radius spherical baseline, testing the shape-interlocking effect on macroscopic friction.",
+  "params": {
+    "clump_type": "2-sphere dumbbell (touching, R=1 mm, aspect 2:1)",
+    "kn_N_per_m": 100000.0,
+    "contact_law": "Hertz-Mindlin with rolling friction",
+    "n_particles": 2000,
+    "pour_height_m": 0.1,
+    "convergence_gate": "repose angle measured on a pile of >= 2000 clumps; quiescence-gated settle",
+    "rolling_friction": 0.3,
+    "surface_friction": 0.5,
+    "density_kg_per_m3": 2500.0
+  },
+  "implementation": {
+    "engine": "tensordem.particle.clump_dem.ClumpDEM",
+    "protocol": "gravity deposition of a non-overlapping release block centered at 0.1 m above the fixed rough floor (the predecessor CASE-DEM-CLUMP-REPOSE convention); random orientations; quiescence-gated settle",
+    "contact_law_available": "linear spring-dashpot normal + Cundall-Strack tangential + static Coulomb rolling resistance",
+    "contact_law_fidelity": "The requested Hertz-Mindlin law is not exposed by the existing rigid-clump granular engine. This benchmark uses the engine's linear normal branch with the registered kn=1e5 N/m and records the mismatch as ecosystem friction; it does not claim a Hertz-Mindlin validation.",
+    "dt_s": 7e-06,
+    "quiescence_mean_speed_m_s": 0.01,
+    "max_steps": 100000,
+    "floor_half_extent_m": 0.12,
+    "seed": 0,
+    "sensitivity_seed": 1,
+    "convergence_n": 1000
+  },
+  "ref": [
+    {
+      "unit": "deg",
+      "value": 30.0,
+      "source": "Registered design anchor: Ai et al. 2011, DEM simulation of angle of repose of multi-sphere particles, Powder Technology 213(1-2):1-9, Table 2 / Fig. 6; clump band 25-35 deg.",
+      "locator": "Ai et al. 2011, Table 2 / Fig. 6 (band 25-35 deg)",
+      "quantity": "repose_angle_clump",
+      "verification_status": "WITHHELD",
+      "verification_note": "Crossref lookup on 2026-12-19 did not resolve a paper matching this title/volume/pages. Powder Technology 213 is issue 1-3 and pages 1-13 correspond to a different article. The registered 30 deg value is retained unchanged as the decision anchor, but its literature provenance is not independently verified."
+    },
+    {
+      "unit": "deg",
+      "value": 22.0,
+      "source": "Registered design anchor: Luding 2008, Granular Matter 10:311; glass-bead sphere baseline ~20-22 deg.",
+      "locator": "Luding 2008, Granular Matter 10",
+      "quantity": "repose_angle_sphere_baseline",
+      "verification_status": "WITHHELD",
+      "verification_note": "Crossref did not resolve a matching Granular Matter 10:311 article; the nearest Luding 2008 Granular Matter records are pages 235-246 and 351, not a glass-bead repose-angle dataset at page 311. The registered 22 deg value is retained unchanged as the baseline anchor, but its literature provenance is not independently verified."
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "suggested_command": "python3 benchmarks/DEM-CLUMP-REPOSE-BAND-V2/run.py --clump dumbbell --aspect 2 --n 2000 --kn 1e5 --out artifacts/DEM-CLUMP-REPOSE-BAND-V2/results.json",
+  "repro_cmd": "python3 benchmarks/DEM-CLUMP-REPOSE-BAND-V2/run.py --all --jobs 4 --out artifacts/DEM-CLUMP-REPOSE-BAND-V2",
+  "compute_estimate": "~15 min CPU (2000 clumps, gravity deposition, quiescence-gated settle)",
+  "suggested_command_note": "Original design command retained for provenance; the implemented one-command runner is repro_cmd."
+}
