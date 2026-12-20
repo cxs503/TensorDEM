@@ -58,3 +58,6 @@ runs/
 
 # m33442: H1 vibrating-bed V2 raw fields/figures (regenerable; verdict and audit are committed)
 artifacts/DEM-VIBRATING-BED-CONVECTION-V2/
+
+# m33382 benchmark run artifacts (kept locally, not pushed)
+artifacts/DEM-CLUMP-REPOSE-BAND-V2/

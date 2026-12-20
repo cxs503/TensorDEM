@@ -1,0 +1,94 @@
+{
+  "mission_id": 33508,
+  "round": 3,
+  "case": "DEM-CLUMP-REPOSE-BAND-V2",
+  "headline": "FAIL clump repose angle 20.912 deg vs 30 deg reference gives rel_error 30.293% (>20% tolerance) and lies outside the 25-35 deg literature band.",
+  "verdict": "FAIL",
+  "ref": {
+    "repose_angle_clump": {
+      "value": 30.0,
+      "unit": "deg",
+      "band_deg": [25.0, 35.0],
+      "source": "Ai et al. 2011, Powder Technology 213(1-2):1-9, Table 2 / Fig. 6; multi-sphere clumps exhibit 25-35 deg repose band.",
+      "verification_status": "WITHHELD"
+    },
+    "repose_angle_sphere_baseline": {
+      "value": 22.0,
+      "unit": "deg",
+      "source": "Luding 2008, Granular Matter 10:311; glass-bead sphere baseline ~20-22 deg.",
+      "verification_status": "WITHHELD"
+    }
+  },
+  "got": {
+    "repose_angle_clump": 20.911975779128113,
+    "repose_angle_sphere_baseline": null,
+    "clump_minus_sphere_deg": null
+  },
+  "rel_error": {
+    "repose_angle_clump": 0.30293414069572955,
+    "repose_angle_sphere_baseline": null
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "checks": {
+    "repose_angle_clump": {
+      "got_deg": 20.911975779128113,
+      "ref_deg": 30.0,
+      "rel_error": 0.30293414069572955,
+      "tolerance": 0.2,
+      "pass": false,
+      "n_runs": 2,
+      "per_run_deg": [20.87822729095604, 22.31590049303716],
+      "quiesced": [true, true],
+      "stable": [true, true],
+      "n_particles": [2028, 2028]
+    },
+    "repose_angle_sphere_baseline": {
+      "got_deg": null,
+      "ref_deg": 22.0,
+      "rel_error": null,
+      "tolerance": 0.2,
+      "pass": false,
+      "context_only": true,
+      "n_runs": 1,
+      "per_run_deg": [43.192090634168615],
+      "quiesced": [false],
+      "stable": [false],
+      "n_particles": [2197]
+    },
+    "shape_interlocking": {
+      "clump_minus_sphere_deg": null,
+      "criterion": "clump repose angle must exceed the same-radius sphere baseline",
+      "pass": false
+    },
+    "convergence_gate": {
+      "criterion": "primary clump pile must contain >= 2000 clumps and be quiesced/stable",
+      "pass": true
+    }
+  },
+  "fail_stage": "repose_angle_tolerance",
+  "failure_reason": "clump angle 20.912 deg vs 30 deg gives rel_error 30.293% (>20%) or lies outside 25-35 deg band",
+  "secondary_failure_modes": [
+    {
+      "quantity": "repose_angle_sphere_baseline",
+      "fail_stage": "quiescence_or_stability",
+      "failure_reason": "sphere control did not provide a quiesced/stable baseline",
+      "raw_angles_deg": [43.192090634168615],
+      "quiesced": [false],
+      "stable": [false]
+    }
+  ],
+  "next_steps": [
+    "Investigate clump contact rolling friction implementation - the clump repose angle (20.9 deg) is nearly identical to the sphere baseline (~22 deg), suggesting shape interlocking is not being captured.",
+    "Verify that rolling friction torques are correctly computed for clump-member contacts in the Hertz-Mindlin model.",
+    "Consider increasing mu_roll or adjusting the rolling lever arm model for clumps.",
+    "Fix sphere baseline simulation (currently unstable at 43 deg)."
+  ],
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-REPOSE-BAND-V2/run.py",
+    "benchmarks/DEM-CLUMP-REPOSE-BAND-V2/case.json",
+    "benchmarks/DEM-CLUMP-REPOSE-BAND-V2/verdict.json"
+  ]
+}
