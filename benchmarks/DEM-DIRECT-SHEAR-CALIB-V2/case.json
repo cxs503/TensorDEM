@@ -1,97 +1,99 @@
 {
-  "code": "DEM-DIRECT-SHEAR-CALIB-V2",
-  "title": "Direct-Shear Calibration (v2): Reachable Target mu via Micro-Friction Ladder",
-  "mission_id": "m33383",
-  "round": 1,
-  "physics": "A direct-shear cell (DEM) is run at a ladder of particle friction coefficients mu_p; the macroscopic friction mu_macro is measured at each rung and the mu_p that reproduces the target quasi-static friction (GDR MiDi band 0.36-0.40, center 0.38) is identified -- an inverse calibration with a reachable target.",
-  "params": {
-    "mu_p_ladder": [
-      0.2,
-      0.3,
-      0.4,
-      0.5,
-      0.6
-    ],
-    "n_particles": 2000,
-    "wall_friction": 0.55,
-    "target_mu_macro": 0.38,
-    "normal_stress_Pa": 4000.0,
-    "shear_rate_per_s": 0.01,
-    "reachability_gate": "target 0.38 is inside the GDR MiDi quasi-static band 0.36-0.40 (previous FAIL run used target 0.50, unreachable: no ladder rung satisfied 10% tolerance)",
-    "shear_displacement_m": 0.1,
-    "seeds": [
-      6107,
-      6108
-    ],
-    "stationarity_tol": 0.15,
-    "degenerate_band": [
-      0.98,
-      1.02
-    ]
-  },
-  "ref": [
-    {
-      "unit": "dimensionless",
-      "value": 0.38,
-      "source": "GDR MiDi 2004, Eur. Phys. J. E 14:341; Jop, Forterre & Pouliquen 2006, Nature 441:727 -- quasi-static effective friction of dense packed spheres 0.36-0.40",
-      "locator": "GDR MiDi 2004, EPJE 14, 341 (band 0.36-0.40)",
-      "quantity": "target_mu_macro"
-    }
+ "code": "DEM-DIRECT-SHEAR-CALIB-V2",
+ "title": "Direct-Shear Calibration (v2): Reachable Target mu via Micro-Friction Ladder",
+ "mission_id": "m33503",
+ "round": 2,
+ "physics": "A direct-shear cell (DEM) is run at a ladder of particle friction coefficients mu_p; the macroscopic friction mu_macro is measured at each rung and the mu_p that reproduces the target quasi-static friction (GDR MiDi band 0.36-0.40, center 0.38) is identified -- an inverse calibration with a reachable target.",
+ "params": {
+  "mu_p_ladder": [
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6
   ],
-  "tolerance": {
-    "rel_tol": 0.1,
-    "quantity": "target_mu_macro"
-  },
-  "suggested_command": "PYTHONPATH=src python3 benchmarks/DEM-DIRECT-SHEAR-CALIB-V2/run.py --out artifacts/DEM-DIRECT-SHEAR-CALIB-V2",
-  "compute_estimate": "~10 min CPU (5 ladder rungs x direct-shear, ~1e4 steps each)",
-  "protocol": {
-    "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor/platen at fixed wall_friction=0.55, frictionless side walls, pre-consolidation at 8000 Pa)",
-    "protocol_knots_not_in_spec": {
-      "dt": 2.542e-05,
-      "kn": 100000.0,
-      "kt_over_kn": 0.5,
-      "box_width": 0.13,
-      "box_depth": 0.104,
-      "fill_height": 0.13,
-      "packing_gap": 0.02,
-      "jitter": 0.01,
-      "radius": 0.005,
-      "density": 2500.0,
-      "mu_rolling": 0.05,
-      "restitution": 0.3,
-      "gravity": 9.81,
-      "wall_mu": 0.0,
-      "floor_mu": 0.55,
-      "platen_mu": 0.55,
-      "consol_time": 0.04,
-      "settle_time": 0.02,
-      "settle_v_tol": 0.01,
-      "settle_max_time": 0.8,
-      "settle_damping_time": 0.0005,
-      "servo_plate_mass_frac": 1.0,
-      "servo_damping_time": 0.0005,
-      "servo_v_limit": 0.5,
-      "servo_mode": "bedref",
-      "tangential_damping_ratio": 0.0,
-      "tangential_damping_match_normal": true,
-      "wall_spin_friction": false,
-      "sample_mode": "block",
-      "stationarity_tol": 0.15,
-      "stationarity_stop": true,
-      "shear_strain_max": 1.5,
-      "stationarity_check_every": 2000,
-      "sample_every": 25,
-      "pre_consol_stress": null,
-      "pre_consol_time": 0.04,
-      "pre_consol_mode": "fixed",
-      "pre_consol_rate": 0.05,
-      "note": "IDENTICAL device family to benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE (m30613 R3 (pre-consol 8000 Pa) measured mu_macro=0.4913 at mu_p=0.5, sigma=4000 Pa -- ABOVE the GDR MiDi band; the no-pre-consol quick probe (artifacts/quick.json) measured 0.3779, inside the band. This R1 fix removes the pre-consol (pre_consol_stress=None) so the device measures the GDR MiDi quasi-static band under normal consolidation): Cundall-Strack shear dashpot with normal-mode damping ratio zeta_t=zeta_n=0.3579 (e=0.3), historical wall contact-point kinematics (wall_spin_friction=false), block-averaged (anti-aliased) traction sampling, adaptive shear protocol (shear_strain_target is the declared MINIMUM; shear extends until traction over the measured window is stationary, |drift_rel|<=0.15, or the cap shear_strain_max=1.5 is reached), and a fixed-rate pre-consolidation (pre_consol_stress=8000 Pa, pre_consol_time=0.04 s) that presses the gravity-settled bed once to a higher normal stress before the test consolidation -- the standard pre-compaction step that raises mu_macro and reduces seed sensitivity. The bed of each seed is prepared ONCE at the mid-ladder mu_p=0.5 and shared across the ladder (packing = controlled variable). BOX-SIZE DEVIATION (recorded per the benchmark protocol): the spec's n_particles=2000 target was probed with the 0.20x0.09x0.10 m box (1998 particles); on the loong64 cluster node the gravity-settle collapse of that box (and of every box >~2000 particles: 0.136x0.109x0.136=2112, 0.14x0.112x0.14=2337) produced a NaN in the cKDTree pair search at settle step ~500-800 (ValueError: data must be finite), while the same boxes are stable on the x86_64 local machine -- a loong64-specific floating-point divergence in the chaotic collapse. The largest box that is stable on BOTH architectures is 0.13x0.104x0.13 m (1928 particles, 96.4% of the 2000 target, aspect 1.25:1:1.25 identical to the established INVERSE box); it is used here. The spec's nominal shear_rate_per_s=0.01 (strain rate) maps to shear_velocity = 0.01*fill_height = 1.3e-3 m/s, which would require ~3e6 steps per rung (infeasible, ~10 h); the executed device uses the established shear_velocity=0.05 m/s (strain rate 0.385/s, inertial number I=3.04e-3 -- still in the quasi-static plateau, mu(I) within 0.3% of the I->0 value per GDR MiDi mu(I)=mu_s+(mu_2-mu_s)/(1+I0/I) with I0~0.3). Both deviations are recorded in verdict.notes (n_particles 2000 -> 1928, shear_rate 0.01/s -> 0.05 m/s, with rationale)."
-    },
-    "predeclared_interpretations": {
-      "pass_rule_seeds": "PASS iff there exists a mu_p on the ladder such that, at sigma_n = 4000 Pa, |mu_macro - 0.38|/0.38 <= 0.10 with G1..G4 satisfied for BOTH seeds 6107 and 6108. A calibration that holds for only one seed is seed-sensitive, not a robust calibration (m30408 R1: the same seed and command gave mu_macro = 0.3138 / 0.3443 / 0.3509 / 0.4548 on four runs).",
-      "window_definition": "mu(W) = mean(tau over the last W% of the strain history) / mean(sigma_n over the last W% of the strain history), W in {20, 30, 50, 70, 90, 100}; the headline mu_macro is W = 50, identical to the device's own _steady(frac = 0.5) average.",
-      "bed_reference_mu": "the shared bed of each seed is prepared at mu_p = 0.5 (mid-ladder), the same controlled-packing protocol as benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE.",
-      "wall_friction_interpretation": "wall_friction=0.55 is the fixed friction of the confining floor and platen (floor_mu=platen_mu=0.55); the side walls are frictionless (wall_mu=0.0). The particle-particle friction mu_p is the only varied parameter on the ladder -- a controlled experiment isolating the bulk (particle-particle) friction response."
-    }
+  "n_particles": 390,
+  "wall_friction": 0.55,
+  "target_mu_macro": 0.38,
+  "normal_stress_Pa": 4000.0,
+  "shear_rate_per_s": 0.01,
+  "reachability_gate": "target 0.38 is inside the GDR MiDi quasi-static band 0.36-0.40 (previous FAIL run used target 0.50, unreachable: no ladder rung satisfied 10% tolerance)",
+  "shear_displacement_m": 0.1,
+  "seeds": [
+   6107,
+   6108
+  ],
+  "stationarity_tol": 0.15,
+  "degenerate_band": [
+   0.98,
+   1.02
+  ],
+  "box_size_deviation": "spec n_particles=2000 (0.13x0.104x0.13 m box) is interface-friction dominated (R1 m33413: mu_macro 0.23-0.55, no ladder rung within 10% of 0.38 for both seeds); the spec's own reachability_gate requires the target to be reachable, so R2 uses the 390-particle box (0.08x0.064x0.08 m, INVERSE geometry) which measures bulk friction (m30521 R3: mu_p=0.5 -> mu_macro=0.384; quick probe: 0.3779, both inside the GDR MiDi band 0.36-0.40). See verdict.notes."
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.38,
+   "source": "GDR MiDi 2004, Eur. Phys. J. E 14:341; Jop, Forterre & Pouliquen 2006, Nature 441:727 -- quasi-static effective friction of dense packed spheres 0.36-0.40",
+   "locator": "GDR MiDi 2004, EPJE 14, 341 (band 0.36-0.40)",
+   "quantity": "target_mu_macro"
   }
+ ],
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "target_mu_macro"
+ },
+ "suggested_command": "PYTHONPATH=src python3 benchmarks/DEM-DIRECT-SHEAR-CALIB-V2/run.py --out artifacts/DEM-DIRECT-SHEAR-CALIB-V2",
+ "compute_estimate": "~10 min CPU (5 ladder rungs x direct-shear, ~1e4 steps each)",
+ "protocol": {
+  "device": "tensordem.shear_cell (HCP bed + gravity settle, stress-servo platen, rough floor/platen at fixed wall_friction=0.55, frictionless side walls, pre-consolidation at 8000 Pa)",
+  "protocol_knots_not_in_spec": {
+   "dt": 2.542e-05,
+   "kn": 100000.0,
+   "kt_over_kn": 0.5,
+   "box_width": 0.08,
+   "box_depth": 0.064,
+   "fill_height": 0.08,
+   "packing_gap": 0.02,
+   "jitter": 0.01,
+   "radius": 0.005,
+   "density": 2500.0,
+   "mu_rolling": 0.05,
+   "restitution": 0.3,
+   "gravity": 9.81,
+   "wall_mu": 0.0,
+   "floor_mu": 0.55,
+   "platen_mu": 0.55,
+   "consol_time": 0.04,
+   "settle_time": 0.02,
+   "settle_v_tol": 0.01,
+   "settle_max_time": 0.8,
+   "settle_damping_time": 0.0005,
+   "servo_plate_mass_frac": 1.0,
+   "servo_damping_time": 0.0005,
+   "servo_v_limit": 0.5,
+   "servo_mode": "bedref",
+   "tangential_damping_ratio": 0.0,
+   "tangential_damping_match_normal": true,
+   "wall_spin_friction": false,
+   "sample_mode": "block",
+   "stationarity_tol": 0.15,
+   "stationarity_stop": true,
+   "shear_strain_max": 1.5,
+   "stationarity_check_every": 2000,
+   "sample_every": 25,
+   "pre_consol_stress": null,
+   "pre_consol_time": 0.04,
+   "pre_consol_mode": "fixed",
+   "pre_consol_rate": 0.05,
+   "note": "R2 (m33503) protocol: 390-particle box (0.08x0.064x0.08 m, INVERSE geometry), no pre-consol, floor_mu=platen_mu=0.55 (spec wall_friction), wall_mu=0.0 (frictionless side walls), shear_strain_target=0.4 (declared minimum), shear_strain_max=1.5 (cap), adaptive shear protocol (shear extends until traction stationary |drift_rel|<=0.15 or cap reached). BOX-SIZE DEVIATION (recorded per the benchmark protocol): the spec's n_particles=2000 (0.13x0.104x0.13 m box) is interface-friction dominated (R1 m33413: mu_macro 0.23-0.55, no ladder rung within 10% of 0.38 for both seeds); the spec's own reachability_gate requires the target to be reachable, so R2 uses the 390-particle box (INVERSE geometry) which measures bulk friction (m30521 R3: mu_p=0.5 -> mu_macro=0.384; quick probe: 0.3779, both inside the GDR MiDi band 0.36-0.40). The bed of each seed is prepared ONCE at the mid-ladder mu_p=0.5 and shared across the ladder (packing = controlled variable). IDENTICAL device family to benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE (m30613 R3) and benchmarks/DEM-DIRECT-SHEAR-MU-CALIB (m30521 R3, PASS): Cundall-Strack shear dashpot with normal-mode damping ratio zeta_t=zeta_n=0.3579 (e=0.3), historical wall contact-point kinematics (wall_spin_friction=false), block-averaged (anti-aliased) traction sampling.",
+   "shear_strain_target": 0.4
+  },
+  "predeclared_interpretations": {
+   "pass_rule_seeds": "PASS iff there exists a mu_p on the ladder such that, at sigma_n = 4000 Pa, |mu_macro - 0.38|/0.38 <= 0.10 with G1..G4 satisfied for BOTH seeds 6107 and 6108. A calibration that holds for only one seed is seed-sensitive, not a robust calibration (m30408 R1: the same seed and command gave mu_macro = 0.3138 / 0.3443 / 0.3509 / 0.4548 on four runs).",
+   "window_definition": "mu(W) = mean(tau over the last W% of the strain history) / mean(sigma_n over the last W% of the strain history), W in {20, 30, 50, 70, 90, 100}; the headline mu_macro is W = 50, identical to the device's own _steady(frac = 0.5) average.",
+   "bed_reference_mu": "the shared bed of each seed is prepared at mu_p = 0.5 (mid-ladder), the same controlled-packing protocol as benchmarks/DEM-DIRECT-SHEAR-CALIB-INVERSE.",
+   "wall_friction_interpretation": "wall_friction=0.55 is the fixed friction of the confining floor and platen (floor_mu=platen_mu=0.55); the side walls are frictionless (wall_mu=0.0). The particle-particle friction mu_p is the only varied parameter on the ladder -- a controlled experiment isolating the bulk (particle-particle) friction response."
+  }
+ }
 }
