@@ -1,0 +1,56 @@
+{
+  "gates": {
+    "G1a_ev_source_100pct": {
+      "pass": true,
+      "hits": 251,
+      "total": 251,
+      "hit_rate": 1.0,
+      "failures": []
+    },
+    "G1b_manifest_traceable": {
+      "pass": true,
+      "entries": 338,
+      "failures": []
+    },
+    "G1c_no_unprovenanced_number": {
+      "pass": true,
+      "unprovenanced_tokens": []
+    },
+    "G2_evidence_first": {
+      "pack_md_rows": 251,
+      "pack_json_rows": 251,
+      "ledger_rows_match": true,
+      "uncited_ledger_evs": [],
+      "cited_unknown_evs": [],
+      "pass": true
+    },
+    "G3_figure_iron_rule": {
+      "figures": [
+        "fig1_particle_snapshots.png",
+        "fig2_seed_statistics.png",
+        "fig3_raw_traces.png",
+        "fig4_t2_phi_sweep.png"
+      ],
+      "referenced": [
+        "fig1_particle_snapshots.png",
+        "fig2_seed_statistics.png",
+        "fig3_raw_traces.png",
+        "fig4_t2_phi_sweep.png"
+      ],
+      "missing_referenced": [],
+      "unreferenced": [],
+      "comparison_curve_figs_present": true,
+      "generator_hash_ok": true,
+      "pass": true
+    },
+    "G4_disclosure_iron_rule": {
+      "worst_case_32pct_disclosed": true,
+      "correct_2d_16pct_disclosed": true,
+      "formula_mismatch_disclosed": true,
+      "honest_fail_wording": true,
+      "explicit_lt3pct_answer": true,
+      "pass": true
+    }
+  },
+  "verdict": "PASS"
+}

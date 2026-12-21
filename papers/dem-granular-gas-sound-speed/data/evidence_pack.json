@@ -1,0 +1,1759 @@
+[
+  {
+    "claim": "T1 primary particle count N",
+    "value": 1000,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.n_particles",
+    "note": "",
+    "id": "EV-001"
+  },
+  {
+    "claim": "T1 primary packing fraction phi",
+    "value": 0.0785,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.area_fraction_phi",
+    "note": "",
+    "id": "EV-002"
+  },
+  {
+    "claim": "T1 primary disc diameter d [m]",
+    "value": 0.009997464891746822,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.diameter_m",
+    "note": "",
+    "id": "EV-003"
+  },
+  {
+    "claim": "T1 primary thermal energy k_B T [J]",
+    "value": 1e-06,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.k_B_T_J",
+    "note": "",
+    "id": "EV-004"
+  },
+  {
+    "claim": "T1 primary particle mass m [kg]",
+    "value": 1e-06,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.mass_kg",
+    "note": "",
+    "id": "EV-005"
+  },
+  {
+    "claim": "T1 primary normal stiffness k_n [N/m]",
+    "value": 1000.0,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.kn_N_per_m",
+    "note": "",
+    "id": "EV-006"
+  },
+  {
+    "claim": "T1 primary restitution e",
+    "value": 1.0,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.restitution",
+    "note": "",
+    "id": "EV-007"
+  },
+  {
+    "claim": "T1 primary friction mu",
+    "value": 0.0,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.friction_mu",
+    "note": "",
+    "id": "EV-008"
+  },
+  {
+    "claim": "T1 primary engine time step dt [s]",
+    "value": 1.5811388300841898e-06,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.dt_s",
+    "note": "",
+    "id": "EV-009"
+  },
+  {
+    "claim": "T1 primary equilibration time [s]",
+    "value": 1.0,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.t_equil_s",
+    "note": "",
+    "id": "EV-010"
+  },
+  {
+    "claim": "T1 primary measurement time [s]",
+    "value": 0.25,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.t_meas_s",
+    "note": "",
+    "id": "EV-011"
+  },
+  {
+    "claim": "T1 primary box side [m]",
+    "value": 1.0,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.box_m[0]",
+    "note": "",
+    "id": "EV-012"
+  },
+  {
+    "claim": "T1 primary sample stride (engine steps)",
+    "value": 40,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.sample_stride",
+    "note": "",
+    "id": "EV-013"
+  },
+  {
+    "claim": "T1 primary sample interval [s]",
+    "value": 6.324555320336759e-05,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.sample_dt_s",
+    "note": "",
+    "id": "EV-014"
+  },
+  {
+    "claim": "T1 primary equilibration steps",
+    "value": 632456,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.steps_equil",
+    "note": "",
+    "id": "EV-015"
+  },
+  {
+    "claim": "T1 primary measurement steps",
+    "value": 158114,
+    "source": "json:t1_multiseed.json#cases.primary.geometry.steps_measure",
+    "note": "",
+    "id": "EV-016"
+  },
+  {
+    "claim": "T1 dilute particle count N",
+    "value": 1000,
+    "source": "json:t1_multiseed.json#cases.dilute.geometry.n_particles",
+    "note": "",
+    "id": "EV-017"
+  },
+  {
+    "claim": "T1 dilute packing fraction phi",
+    "value": 0.0007853981633974482,
+    "source": "json:t1_multiseed.json#cases.dilute.geometry.area_fraction_phi",
+    "note": "",
+    "id": "EV-018"
+  },
+  {
+    "claim": "T1 dilute disc diameter d [m]",
+    "value": 0.001,
+    "source": "json:t1_multiseed.json#cases.dilute.geometry.diameter_m",
+    "note": "",
+    "id": "EV-019"
+  },
+  {
+    "claim": "T1 seed 1 of 5",
+    "value": 101,
+    "source": "json:t1_multiseed.json#protocol.seeds[0]",
+    "note": "",
+    "id": "EV-020"
+  },
+  {
+    "claim": "T1 seed 2 of 5",
+    "value": 202,
+    "source": "json:t1_multiseed.json#protocol.seeds[1]",
+    "note": "",
+    "id": "EV-021"
+  },
+  {
+    "claim": "T1 seed 3 of 5",
+    "value": 303,
+    "source": "json:t1_multiseed.json#protocol.seeds[2]",
+    "note": "",
+    "id": "EV-022"
+  },
+  {
+    "claim": "T1 seed 4 of 5",
+    "value": 404,
+    "source": "json:t1_multiseed.json#protocol.seeds[3]",
+    "note": "",
+    "id": "EV-023"
+  },
+  {
+    "claim": "T1 seed 5 of 5",
+    "value": 505,
+    "source": "json:t1_multiseed.json#protocol.seeds[4]",
+    "note": "",
+    "id": "EV-024"
+  },
+  {
+    "claim": "T1 samples per seed (primary)",
+    "value": 3952,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[0].sample_count",
+    "note": "",
+    "id": "EV-025"
+  },
+  {
+    "claim": "T1 bootstrap block length [samples]",
+    "value": 128,
+    "source": "json:t1_multiseed.json#protocol.block_length_samples",
+    "note": "",
+    "id": "EV-026"
+  },
+  {
+    "claim": "T1 bootstrap replicates",
+    "value": 2000,
+    "source": "json:t1_multiseed.json#protocol.bootstrap_replicates",
+    "note": "",
+    "id": "EV-027"
+  },
+  {
+    "claim": "T1 bootstrap seed",
+    "value": 33498,
+    "source": "json:t1_multiseed.json#protocol.bootstrap_seed",
+    "note": "",
+    "id": "EV-028"
+  },
+  {
+    "claim": "T1 minimum seeds per case",
+    "value": 5,
+    "source": "json:t1_multiseed.json#protocol.minimum_seeds_per_case",
+    "note": "",
+    "id": "EV-029"
+  },
+  {
+    "claim": "T1 gate threshold c_s rel error",
+    "value": 0.001,
+    "source": "json:t1_multiseed.json#protocol.criteria.c_s_rel_error_max",
+    "note": "",
+    "id": "EV-030"
+  },
+  {
+    "claim": "T1 gate threshold Z rel error",
+    "value": 0.01,
+    "source": "json:t1_multiseed.json#protocol.criteria.Z_rel_error_vs_henderson_max",
+    "note": "",
+    "id": "EV-031"
+  },
+  {
+    "claim": "T1 gate threshold CI95 half width (relative)",
+    "value": 0.005,
+    "source": "json:t1_multiseed.json#protocol.criteria.ci95_half_width_relative_max",
+    "note": "",
+    "id": "EV-032"
+  },
+  {
+    "claim": "T1 mission id",
+    "value": 33498,
+    "source": "json:t1_multiseed.json#mission_id",
+    "note": "",
+    "id": "EV-033"
+  },
+  {
+    "claim": "T1 runner SHA-256",
+    "value": "1e2db873a6e63de2a0b515052c5eb67d76f64d77c89d0ab309edd97818f9b189",
+    "source": "json:t1_multiseed.json#runner.sha256",
+    "note": "",
+    "id": "EV-034"
+  },
+  {
+    "claim": "T1 runner git commit",
+    "value": "1d0841381c49ca4a187df390a02f9742ab9f119a",
+    "source": "json:t1_multiseed.json#runner.git_commit",
+    "note": "",
+    "id": "EV-035"
+  },
+  {
+    "claim": "T1 ideal-gas reference c_s [m/s]",
+    "value": 1.4142135623730951,
+    "source": "json:t1_multiseed.json#reference.ideal_gas.value_ms",
+    "note": "",
+    "id": "EV-036"
+  },
+  {
+    "claim": "T1 ideal-gas reference equation",
+    "value": "c_s = sqrt(2 P/rho) = v_rms = sqrt(2 k_B T/m)",
+    "source": "string:t1_multiseed.json#reference.ideal_gas.equation",
+    "note": "",
+    "id": "EV-037"
+  },
+  {
+    "claim": "T1 Henderson equation (2-D hard disc)",
+    "value": "Z_H(phi) = (1 + phi^2/8)/(1 - phi)^2",
+    "source": "string:t1_multiseed.json#reference.henderson_hard_disc.equation",
+    "note": "",
+    "id": "EV-038"
+  },
+  {
+    "claim": "T1 Henderson bibliography",
+    "value": "Henderson, D. (1975). A simple equation of state for hard discs. Molecular Physics, 30(3), 971-972. https://doi.org/10.1080/00268977500102511",
+    "source": "string:t1_multiseed.json#reference.henderson_hard_disc.bibliography",
+    "note": "",
+    "id": "EV-039"
+  },
+  {
+    "claim": "T1 Henderson DOI",
+    "value": "10.1080/00268977500102511",
+    "source": "string:t1_multiseed.json#reference.henderson_hard_disc.doi",
+    "note": "",
+    "id": "EV-040"
+  },
+  {
+    "claim": "T1 Henderson cross-check reprint",
+    "value": "T. Boublik, Equation of state of the hard disk and 2D convex bodies, Molecular Physics (2011), peer-reviewed manuscript, Eq. (2): Z = (1 + y^2/8)/(1 - y)^2.",
+    "source": "string:t1_multiseed.json#reference.henderson_hard_disc.cross_check_reprint",
+    "note": "",
+    "id": "EV-041"
+  },
+  {
+    "claim": "T1 primary c_s point estimate [m/s]",
+    "value": 1.4137747876180873,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-042"
+  },
+  {
+    "claim": "T1 primary c_s rel error vs ideal",
+    "value": 0.0003102606046795271,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.c_s_rel_error",
+    "note": "",
+    "id": "EV-043"
+  },
+  {
+    "claim": "T1 primary Z total point estimate",
+    "value": 1.17811098508207,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.Z_total",
+    "note": "",
+    "id": "EV-044"
+  },
+  {
+    "claim": "T1 primary Z Henderson reference",
+    "value": 1.178538355008127,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.Z_henderson_2d_hard_disc",
+    "note": "",
+    "id": "EV-045"
+  },
+  {
+    "claim": "T1 primary Z rel error vs Henderson",
+    "value": 0.00036262708315006693,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-046"
+  },
+  {
+    "claim": "T1 primary c_s CI95 low",
+    "value": 1.413764555373423,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.c_s.ci95_low",
+    "note": "",
+    "id": "EV-047"
+  },
+  {
+    "claim": "T1 primary c_s CI95 high",
+    "value": 1.413784822934568,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.c_s.ci95_high",
+    "note": "",
+    "id": "EV-048"
+  },
+  {
+    "claim": "T1 primary c_s CI95 half width (relative)",
+    "value": 7.1678888753820305e-06,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.c_s.ci95_half_width_relative",
+    "note": "",
+    "id": "EV-049"
+  },
+  {
+    "claim": "T1 primary Z CI95 low",
+    "value": 1.1757537079180567,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.Z.ci95_low",
+    "note": "",
+    "id": "EV-050"
+  },
+  {
+    "claim": "T1 primary Z CI95 high",
+    "value": 1.1805440573863752,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.Z.ci95_high",
+    "note": "",
+    "id": "EV-051"
+  },
+  {
+    "claim": "T1 primary Z CI95 half width (relative)",
+    "value": 0.002033063747378975,
+    "source": "json:t1_multiseed.json#cases.primary.bootstrap.Z.ci95_half_width_relative",
+    "note": "",
+    "id": "EV-052"
+  },
+  {
+    "claim": "T1 primary mean kinetic-energy drift across seeds",
+    "value": 0.0006204227169976512,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.kinetic_energy_rel_drift_mean_across_seeds",
+    "note": "",
+    "id": "EV-053"
+  },
+  {
+    "claim": "T1 primary worst-seed max momentum drift",
+    "value": 1.3174718481792315e-16,
+    "source": "json:t1_multiseed.json#cases.primary.point_estimates.momentum_max_rel_drift_worst_seed",
+    "note": "",
+    "id": "EV-054"
+  },
+  {
+    "claim": "T1 dilute c_s point estimate [m/s]",
+    "value": 1.41416674587819,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-055"
+  },
+  {
+    "claim": "T1 dilute c_s rel error vs ideal",
+    "value": 3.3104261018875696e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.c_s_rel_error",
+    "note": "",
+    "id": "EV-056"
+  },
+  {
+    "claim": "T1 dilute Z total point estimate",
+    "value": 1.0014567696389052,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.Z_total",
+    "note": "",
+    "id": "EV-057"
+  },
+  {
+    "claim": "T1 dilute Z Henderson reference",
+    "value": 1.0015727260449623,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.Z_henderson_2d_hard_disc",
+    "note": "",
+    "id": "EV-058"
+  },
+  {
+    "claim": "T1 dilute Z rel error vs Henderson",
+    "value": 0.00011577432476121512,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-059"
+  },
+  {
+    "claim": "T1 dilute c_s CI95 low",
+    "value": 1.4141634932929128,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.c_s.ci95_low",
+    "note": "",
+    "id": "EV-060"
+  },
+  {
+    "claim": "T1 dilute c_s CI95 high",
+    "value": 1.4141697938617463,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.c_s.ci95_high",
+    "note": "",
+    "id": "EV-061"
+  },
+  {
+    "claim": "T1 dilute c_s CI95 half width (relative)",
+    "value": 2.227661218846522e-06,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.c_s.ci95_half_width_relative",
+    "note": "",
+    "id": "EV-062"
+  },
+  {
+    "claim": "T1 dilute Z CI95 low",
+    "value": 1.001389564477341,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.Z.ci95_low",
+    "note": "",
+    "id": "EV-063"
+  },
+  {
+    "claim": "T1 dilute Z CI95 high",
+    "value": 1.0015259188353807,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.Z.ci95_high",
+    "note": "",
+    "id": "EV-064"
+  },
+  {
+    "claim": "T1 dilute Z CI95 half width (relative)",
+    "value": 6.807800504902444e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.bootstrap.Z.ci95_half_width_relative",
+    "note": "",
+    "id": "EV-065"
+  },
+  {
+    "claim": "T1 dilute mean kinetic-energy drift across seeds",
+    "value": 6.620737505475677e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.kinetic_energy_rel_drift_mean_across_seeds",
+    "note": "",
+    "id": "EV-066"
+  },
+  {
+    "claim": "T1 dilute worst-seed max momentum drift",
+    "value": 9.708530788422581e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.point_estimates.momentum_max_rel_drift_worst_seed",
+    "note": "",
+    "id": "EV-067"
+  },
+  {
+    "claim": "T1 primary seed 101 c_s [m/s]",
+    "value": 1.4138684934599963,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-068"
+  },
+  {
+    "claim": "T1 primary seed 101 c_s rel error",
+    "value": 0.000244000568428849,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].c_s_rel_error",
+    "note": "",
+    "id": "EV-069"
+  },
+  {
+    "claim": "T1 primary seed 101 Z total",
+    "value": 1.1744657789488917,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].Z_total",
+    "note": "",
+    "id": "EV-070"
+  },
+  {
+    "claim": "T1 primary seed 101 Z rel error vs Henderson",
+    "value": 0.0034556160535031497,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-071"
+  },
+  {
+    "claim": "T1 primary seed 101 kinetic-energy drift",
+    "value": 0.00048794160058002883,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-072"
+  },
+  {
+    "claim": "T1 primary seed 101 max momentum drift",
+    "value": 6.178944051602068e-17,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=101].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-073"
+  },
+  {
+    "claim": "T1 primary seed 202 c_s [m/s]",
+    "value": 1.4138318860831205,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-074"
+  },
+  {
+    "claim": "T1 primary seed 202 c_s rel error",
+    "value": 0.00026988589285920013,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].c_s_rel_error",
+    "note": "",
+    "id": "EV-075"
+  },
+  {
+    "claim": "T1 primary seed 202 Z total",
+    "value": 1.1775758587378324,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].Z_total",
+    "note": "",
+    "id": "EV-076"
+  },
+  {
+    "claim": "T1 primary seed 202 Z rel error vs Henderson",
+    "value": 0.0008166864202632647,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-077"
+  },
+  {
+    "claim": "T1 primary seed 202 kinetic-energy drift",
+    "value": 0.0005396989473233342,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-078"
+  },
+  {
+    "claim": "T1 primary seed 202 max momentum drift",
+    "value": 1.2104136010571145e-16,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=202].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-079"
+  },
+  {
+    "claim": "T1 primary seed 303 c_s [m/s]",
+    "value": 1.4136952771673086,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-080"
+  },
+  {
+    "claim": "T1 primary seed 303 c_s rel error",
+    "value": 0.000366482983600343,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].c_s_rel_error",
+    "note": "",
+    "id": "EV-081"
+  },
+  {
+    "claim": "T1 primary seed 303 Z total",
+    "value": 1.1811039350185875,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].Z_total",
+    "note": "",
+    "id": "EV-082"
+  },
+  {
+    "claim": "T1 primary seed 303 Z rel error vs Henderson",
+    "value": 0.0021769168560006567,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-083"
+  },
+  {
+    "claim": "T1 primary seed 303 kinetic-energy drift",
+    "value": 0.0007328316574235162,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-084"
+  },
+  {
+    "claim": "T1 primary seed 303 max momentum drift",
+    "value": 6.867149243631335e-17,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=303].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-085"
+  },
+  {
+    "claim": "T1 primary seed 404 c_s [m/s]",
+    "value": 1.4137656250917636,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-086"
+  },
+  {
+    "claim": "T1 primary seed 404 c_s rel error",
+    "value": 0.0003167394891757862,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].c_s_rel_error",
+    "note": "",
+    "id": "EV-087"
+  },
+  {
+    "claim": "T1 primary seed 404 Z total",
+    "value": 1.1793323093618717,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].Z_total",
+    "note": "",
+    "id": "EV-088"
+  },
+  {
+    "claim": "T1 primary seed 404 Z rel error vs Henderson",
+    "value": 0.00067367714455018,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-089"
+  },
+  {
+    "claim": "T1 primary seed 404 kinetic-energy drift",
+    "value": 0.0006333786544473075,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-090"
+  },
+  {
+    "claim": "T1 primary seed 404 max momentum drift",
+    "value": 1.110734999570035e-16,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=404].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-091"
+  },
+  {
+    "claim": "T1 primary seed 505 c_s [m/s]",
+    "value": 1.4137126562882472,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-092"
+  },
+  {
+    "claim": "T1 primary seed 505 c_s rel error",
+    "value": 0.0003541940893336144,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].c_s_rel_error",
+    "note": "",
+    "id": "EV-093"
+  },
+  {
+    "claim": "T1 primary seed 505 Z total",
+    "value": 1.1780770433431664,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].Z_total",
+    "note": "",
+    "id": "EV-094"
+  },
+  {
+    "claim": "T1 primary seed 505 Z rel error vs Henderson",
+    "value": 0.0003914269425345684,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-095"
+  },
+  {
+    "claim": "T1 primary seed 505 kinetic-energy drift",
+    "value": 0.0007082627252140688,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-096"
+  },
+  {
+    "claim": "T1 primary seed 505 max momentum drift",
+    "value": 1.3174718481792315e-16,
+    "source": "json:t1_multiseed.json#cases.primary.seed_results[seed=505].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-097"
+  },
+  {
+    "claim": "T1 dilute seed 101 c_s [m/s]",
+    "value": 1.4141762248139829,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-098"
+  },
+  {
+    "claim": "T1 dilute seed 101 c_s rel error",
+    "value": 2.6401641241248628e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].c_s_rel_error",
+    "note": "",
+    "id": "EV-099"
+  },
+  {
+    "claim": "T1 dilute seed 101 Z total",
+    "value": 1.0014319099211895,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].Z_total",
+    "note": "",
+    "id": "EV-100"
+  },
+  {
+    "claim": "T1 dilute seed 101 Z rel error vs Henderson",
+    "value": 0.00014059500634454368,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-101"
+  },
+  {
+    "claim": "T1 dilute seed 101 kinetic-energy drift",
+    "value": 5.280258543534541e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-102"
+  },
+  {
+    "claim": "T1 dilute seed 101 max momentum drift",
+    "value": 5.965954936016197e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=101].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-103"
+  },
+  {
+    "claim": "T1 dilute seed 202 c_s [m/s]",
+    "value": 1.4141675265940226,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-104"
+  },
+  {
+    "claim": "T1 dilute seed 202 c_s rel error",
+    "value": 3.255221155942993e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].c_s_rel_error",
+    "note": "",
+    "id": "EV-105"
+  },
+  {
+    "claim": "T1 dilute seed 202 Z total",
+    "value": 1.001545170976366,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].Z_total",
+    "note": "",
+    "id": "EV-106"
+  },
+  {
+    "claim": "T1 dilute seed 202 Z rel error vs Henderson",
+    "value": 2.7511800071680193e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-107"
+  },
+  {
+    "claim": "T1 dilute seed 202 kinetic-energy drift",
+    "value": 6.510336347234288e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-108"
+  },
+  {
+    "claim": "T1 dilute seed 202 max momentum drift",
+    "value": 7.067469133400064e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=202].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-109"
+  },
+  {
+    "claim": "T1 dilute seed 303 c_s [m/s]",
+    "value": 1.4141645433166796,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-110"
+  },
+  {
+    "claim": "T1 dilute seed 303 c_s rel error",
+    "value": 3.466170719878182e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].c_s_rel_error",
+    "note": "",
+    "id": "EV-111"
+  },
+  {
+    "claim": "T1 dilute seed 303 Z total",
+    "value": 1.0014688399240996,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].Z_total",
+    "note": "",
+    "id": "EV-112"
+  },
+  {
+    "claim": "T1 dilute seed 303 Z rel error vs Henderson",
+    "value": 0.0001037229930100823,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-113"
+  },
+  {
+    "claim": "T1 dilute seed 303 kinetic-energy drift",
+    "value": 6.93222129636694e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-114"
+  },
+  {
+    "claim": "T1 dilute seed 303 max momentum drift",
+    "value": 5.058048610092915e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=303].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-115"
+  },
+  {
+    "claim": "T1 dilute seed 404 c_s [m/s]",
+    "value": 1.4141765581563894,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-116"
+  },
+  {
+    "claim": "T1 dilute seed 404 c_s rel error",
+    "value": 2.6165932565108362e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].c_s_rel_error",
+    "note": "",
+    "id": "EV-117"
+  },
+  {
+    "claim": "T1 dilute seed 404 Z total",
+    "value": 1.0013219853728217,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].Z_total",
+    "note": "",
+    "id": "EV-118"
+  },
+  {
+    "claim": "T1 dilute seed 404 Z rel error vs Henderson",
+    "value": 0.0002503469449799458,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-119"
+  },
+  {
+    "claim": "T1 dilute seed 404 kinetic-energy drift",
+    "value": 5.233118047405505e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-120"
+  },
+  {
+    "claim": "T1 dilute seed 404 max momentum drift",
+    "value": 9.708530788422581e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=404].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-121"
+  },
+  {
+    "claim": "T1 dilute seed 505 c_s [m/s]",
+    "value": 1.4141488765098755,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].c_s_kinetic_pressure_ms",
+    "note": "",
+    "id": "EV-122"
+  },
+  {
+    "claim": "T1 dilute seed 505 c_s rel error",
+    "value": 4.5739812529495716e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].c_s_rel_error",
+    "note": "",
+    "id": "EV-123"
+  },
+  {
+    "claim": "T1 dilute seed 505 Z total",
+    "value": 1.0015159420000492,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].Z_total",
+    "note": "",
+    "id": "EV-124"
+  },
+  {
+    "claim": "T1 dilute seed 505 Z rel error vs Henderson",
+    "value": 5.669487939960192e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].Z_rel_error_vs_henderson",
+    "note": "",
+    "id": "EV-125"
+  },
+  {
+    "claim": "T1 dilute seed 505 kinetic-energy drift",
+    "value": 9.14775329283711e-05,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].kinetic_energy_rel_drift",
+    "note": "",
+    "id": "EV-126"
+  },
+  {
+    "claim": "T1 dilute seed 505 max momentum drift",
+    "value": 5.29373746069662e-17,
+    "source": "json:t1_multiseed.json#cases.dilute.seed_results[seed=505].momentum_max_rel_drift",
+    "note": "",
+    "id": "EV-127"
+  },
+  {
+    "claim": "T1 independent audit verdict",
+    "value": "PASS",
+    "source": "json:t1_audit.json#verdict",
+    "note": "",
+    "id": "EV-128"
+  },
+  {
+    "claim": "T1 audit seed records checked",
+    "value": 10,
+    "source": "json:t1_audit.json#n_seed_records_checked",
+    "note": "",
+    "id": "EV-129"
+  },
+  {
+    "claim": "T1 audit max abs recompute delta",
+    "value": 0.0,
+    "source": "json:t1_audit.json#max_abs_recompute_delta",
+    "note": "",
+    "id": "EV-130"
+  },
+  {
+    "claim": "T1 audit runner hash match",
+    "value": true,
+    "source": "json:t1_audit.json#runner_sha256_matches",
+    "note": "",
+    "id": "EV-131"
+  },
+  {
+    "claim": "T1 audit published gates all pass",
+    "value": true,
+    "source": "json:t1_audit.json#published_gates_all_pass",
+    "note": "",
+    "id": "EV-132"
+  },
+  {
+    "claim": "T1 acceptance verdict",
+    "value": "PASS",
+    "source": "json:t1_multiseed.json#acceptance.verdict",
+    "note": "",
+    "id": "EV-133"
+  },
+  {
+    "claim": "T1 acceptance all case gates pass",
+    "value": true,
+    "source": "json:t1_multiseed.json#acceptance.all_case_gates_pass",
+    "note": "",
+    "id": "EV-134"
+  },
+  {
+    "claim": "T1 acceptance all seeds reported",
+    "value": true,
+    "source": "json:t1_multiseed.json#acceptance.all_seeds_reported",
+    "note": "",
+    "id": "EV-135"
+  },
+  {
+    "claim": "T2 particle count N",
+    "value": 200,
+    "source": "json:t2_phi_sweep.json#metadata.n_particles",
+    "note": "",
+    "id": "EV-136"
+  },
+  {
+    "claim": "T2 normal stiffness k_n [N/m]",
+    "value": 200.0,
+    "source": "json:t2_phi_sweep.json#metadata.kn",
+    "note": "",
+    "id": "EV-137"
+  },
+  {
+    "claim": "T2 restitution e",
+    "value": 0.99,
+    "source": "json:t2_phi_sweep.json#metadata.restitution",
+    "note": "",
+    "id": "EV-138"
+  },
+  {
+    "claim": "T2 seed 1 of 3",
+    "value": 0,
+    "source": "json:t2_phi_sweep.json#metadata.seeds[0]",
+    "note": "",
+    "id": "EV-139"
+  },
+  {
+    "claim": "T2 seed 2 of 3",
+    "value": 1,
+    "source": "json:t2_phi_sweep.json#metadata.seeds[1]",
+    "note": "",
+    "id": "EV-140"
+  },
+  {
+    "claim": "T2 seed 3 of 3",
+    "value": 2,
+    "source": "json:t2_phi_sweep.json#metadata.seeds[2]",
+    "note": "",
+    "id": "EV-141"
+  },
+  {
+    "claim": "T2 phi value 1 of 8",
+    "value": 0.001,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[0]",
+    "note": "",
+    "id": "EV-142"
+  },
+  {
+    "claim": "T2 phi value 2 of 8",
+    "value": 0.005,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[1]",
+    "note": "",
+    "id": "EV-143"
+  },
+  {
+    "claim": "T2 phi value 3 of 8",
+    "value": 0.01,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[2]",
+    "note": "",
+    "id": "EV-144"
+  },
+  {
+    "claim": "T2 phi value 4 of 8",
+    "value": 0.02,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[3]",
+    "note": "",
+    "id": "EV-145"
+  },
+  {
+    "claim": "T2 phi value 5 of 8",
+    "value": 0.04,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[4]",
+    "note": "",
+    "id": "EV-146"
+  },
+  {
+    "claim": "T2 phi value 6 of 8",
+    "value": 0.06,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[5]",
+    "note": "",
+    "id": "EV-147"
+  },
+  {
+    "claim": "T2 phi value 7 of 8",
+    "value": 0.08,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[6]",
+    "note": "",
+    "id": "EV-148"
+  },
+  {
+    "claim": "T2 phi value 8 of 8",
+    "value": 0.1,
+    "source": "json:t2_phi_sweep.json#metadata.phi_values[7]",
+    "note": "",
+    "id": "EV-149"
+  },
+  {
+    "claim": "T2 phi=0.001 Z mean (3 seeds)",
+    "value": 1.000484743239613,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.001].Z_mean",
+    "note": "",
+    "id": "EV-150"
+  },
+  {
+    "claim": "T2 phi=0.001 Z std",
+    "value": 0.00015499611980194917,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.001].Z_std",
+    "note": "",
+    "id": "EV-151"
+  },
+  {
+    "claim": "T2 phi=0.001 Z theory (published in sweep artifact)",
+    "value": 1.0040100184292422,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.001].Z_theory",
+    "note": "",
+    "id": "EV-152"
+  },
+  {
+    "claim": "T2 phi=0.001 Z error vs published theory",
+    "value": 0.0035111952320401583,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.001].Z_error",
+    "note": "",
+    "id": "EV-153"
+  },
+  {
+    "claim": "T2 phi=0.001 2-D Henderson Z (correct reference, derived)",
+    "value": 1.0020031292553815,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.001",
+    "id": "EV-154"
+  },
+  {
+    "claim": "T2 phi=0.001 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.0015153505727042483,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.001",
+    "id": "EV-155"
+  },
+  {
+    "claim": "T2 phi=0.005 Z mean (3 seeds)",
+    "value": 1.001824945442353,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.005].Z_mean",
+    "note": "",
+    "id": "EV-156"
+  },
+  {
+    "claim": "T2 phi=0.005 Z std",
+    "value": 0.0005578163839520939,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.005].Z_std",
+    "note": "",
+    "id": "EV-157"
+  },
+  {
+    "claim": "T2 phi=0.005 Z theory (published in sweep artifact)",
+    "value": 1.020252318383412,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.005].Z_theory",
+    "note": "",
+    "id": "EV-158"
+  },
+  {
+    "claim": "T2 phi=0.005 Z error vs published theory",
+    "value": 0.01806158399155344,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.005].Z_error",
+    "note": "",
+    "id": "EV-159"
+  },
+  {
+    "claim": "T2 phi=0.005 2-D Henderson Z (correct reference, derived)",
+    "value": 1.0100786596298075,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.005",
+    "id": "EV-160"
+  },
+  {
+    "claim": "T2 phi=0.005 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.008171357852941425,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.005",
+    "id": "EV-161"
+  },
+  {
+    "claim": "T2 phi=0.01 Z mean (3 seeds)",
+    "value": 1.0034228271378527,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.01].Z_mean",
+    "note": "",
+    "id": "EV-162"
+  },
+  {
+    "claim": "T2 phi=0.01 Z std",
+    "value": 0.00040614957320017175,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.01].Z_std",
+    "note": "",
+    "id": "EV-163"
+  },
+  {
+    "claim": "T2 phi=0.01 Z theory (published in sweep artifact)",
+    "value": 1.0410186962987698,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.01].Z_theory",
+    "note": "",
+    "id": "EV-164"
+  },
+  {
+    "claim": "T2 phi=0.01 Z error vs published theory",
+    "value": 0.03611449947497114,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.01].Z_error",
+    "note": "",
+    "id": "EV-165"
+  },
+  {
+    "claim": "T2 phi=0.01 2-D Henderson Z (correct reference, derived)",
+    "value": 1.0203168044077136,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.01",
+    "id": "EV-166"
+  },
+  {
+    "claim": "T2 phi=0.01 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.016557580152438724,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.01",
+    "id": "EV-167"
+  },
+  {
+    "claim": "T2 phi=0.02 Z mean (3 seeds)",
+    "value": 1.006169498537173,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.02].Z_mean",
+    "note": "",
+    "id": "EV-168"
+  },
+  {
+    "claim": "T2 phi=0.02 Z std",
+    "value": 0.0007282787534860782,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.02].Z_std",
+    "note": "",
+    "id": "EV-169"
+  },
+  {
+    "claim": "T2 phi=0.02 Z theory (published in sweep artifact)",
+    "value": 1.0841520114918106,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.02].Z_theory",
+    "note": "",
+    "id": "EV-170"
+  },
+  {
+    "claim": "T2 phi=0.02 Z error vs published theory",
+    "value": 0.07192950077852317,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.02].Z_error",
+    "note": "",
+    "id": "EV-171"
+  },
+  {
+    "claim": "T2 phi=0.02 2-D Henderson Z (correct reference, derived)",
+    "value": 1.0412848812994588,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.02",
+    "id": "EV-172"
+  },
+  {
+    "claim": "T2 phi=0.02 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.033723127448526916,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.02",
+    "id": "EV-173"
+  },
+  {
+    "claim": "T2 phi=0.04 Z mean (3 seeds)",
+    "value": 1.0117229185033754,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.04].Z_mean",
+    "note": "",
+    "id": "EV-174"
+  },
+  {
+    "claim": "T2 phi=0.04 Z std",
+    "value": 0.0026399491433227898,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.04].Z_std",
+    "note": "",
+    "id": "EV-175"
+  },
+  {
+    "claim": "T2 phi=0.04 Z theory (published in sweep artifact)",
+    "value": 1.1772569444444447,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.04].Z_theory",
+    "note": "",
+    "id": "EV-176"
+  },
+  {
+    "claim": "T2 phi=0.04 Z error vs published theory",
+    "value": 0.1406099379767821,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.04].Z_error",
+    "note": "",
+    "id": "EV-177"
+  },
+  {
+    "claim": "T2 phi=0.04 2-D Henderson Z (correct reference, derived)",
+    "value": 1.0852864583333333,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.04",
+    "id": "EV-178"
+  },
+  {
+    "claim": "T2 phi=0.04 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.06778260178693181,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.04",
+    "id": "EV-179"
+  },
+  {
+    "claim": "T2 phi=0.06 Z mean (3 seeds)",
+    "value": 1.0195485627171297,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.06].Z_mean",
+    "note": "",
+    "id": "EV-180"
+  },
+  {
+    "claim": "T2 phi=0.06 Z std",
+    "value": 0.0034835670587668277,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.06].Z_std",
+    "note": "",
+    "id": "EV-181"
+  },
+  {
+    "claim": "T2 phi=0.06 Z theory (published in sweep artifact)",
+    "value": 1.2803887385261459,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.06].Z_theory",
+    "note": "",
+    "id": "EV-182"
+  },
+  {
+    "claim": "T2 phi=0.06 Z error vs published theory",
+    "value": 0.20371951733132942,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.06].Z_error",
+    "note": "",
+    "id": "EV-183"
+  },
+  {
+    "claim": "T2 phi=0.06 2-D Henderson Z (correct reference, derived)",
+    "value": 1.1322430964237213,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.06",
+    "id": "EV-184"
+  },
+  {
+    "claim": "T2 phi=0.06 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.09953210053790232,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.06",
+    "id": "EV-185"
+  },
+  {
+    "claim": "T2 phi=0.08 Z mean (3 seeds)",
+    "value": 1.022108613935121,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.08].Z_mean",
+    "note": "",
+    "id": "EV-186"
+  },
+  {
+    "claim": "T2 phi=0.08 Z std",
+    "value": 0.003786289383213897,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.08].Z_std",
+    "note": "",
+    "id": "EV-187"
+  },
+  {
+    "claim": "T2 phi=0.08 Z theory (published in sweep artifact)",
+    "value": 1.3947727459521657,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.08].Z_theory",
+    "note": "",
+    "id": "EV-188"
+  },
+  {
+    "claim": "T2 phi=0.08 Z error vs published theory",
+    "value": 0.26718627324671385,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.08].Z_error",
+    "note": "",
+    "id": "EV-189"
+  },
+  {
+    "claim": "T2 phi=0.08 2-D Henderson Z (correct reference, derived)",
+    "value": 1.1824196597353496,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.08",
+    "id": "EV-190"
+  },
+  {
+    "claim": "T2 phi=0.08 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.13557880612041717,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.08",
+    "id": "EV-191"
+  },
+  {
+    "claim": "T2 phi=0.1 Z mean (3 seeds)",
+    "value": 1.0297960847727934,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_mean",
+    "note": "",
+    "id": "EV-192"
+  },
+  {
+    "claim": "T2 phi=0.1 Z std",
+    "value": 0.0005594698277246126,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_std",
+    "note": "",
+    "id": "EV-193"
+  },
+  {
+    "claim": "T2 phi=0.1 Z theory (published in sweep artifact)",
+    "value": 1.5218106995884775,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_theory",
+    "note": "",
+    "id": "EV-194"
+  },
+  {
+    "claim": "T2 phi=0.1 Z error vs published theory",
+    "value": 0.32330868415416775,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_error",
+    "note": "",
+    "id": "EV-195"
+  },
+  {
+    "claim": "T2 phi=0.1 2-D Henderson Z (correct reference, derived)",
+    "value": 1.236111111111111,
+    "source": "derived:henderson_2d_z(phi)",
+    "note": "Z=(1+phi^2/8)/(1-phi)^2 at phi=0.1",
+    "id": "EV-196"
+  },
+  {
+    "claim": "T2 phi=0.1 Z error vs correct 2-D Henderson (derived)",
+    "value": 0.16690653816133558,
+    "source": "derived:t2_z_err_2d(phi)",
+    "note": "|Z_mean-Z_H2D|/Z_H2D at phi=0.1",
+    "id": "EV-197"
+  },
+  {
+    "claim": "T2 phi=0.001 c_s ratio measured",
+    "value": 1.0001674300915253,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.001].cs_ratio_measured",
+    "note": "",
+    "id": "EV-198"
+  },
+  {
+    "claim": "T2 phi=0.001 c_s ratio theory (published)",
+    "value": 1.0019999996040265,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.001].cs_ratio_theory",
+    "note": "",
+    "id": "EV-199"
+  },
+  {
+    "claim": "T2 phi=0.001 c_s ratio error (published)",
+    "value": 0.0018289116898457234,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.001].cs_error",
+    "note": "",
+    "id": "EV-200"
+  },
+  {
+    "claim": "T2 phi=0.001 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0010006253754387,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.001",
+    "id": "EV-201"
+  },
+  {
+    "claim": "T2 phi=0.005 c_s ratio measured",
+    "value": 1.0016279703133661,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.005].cs_ratio_measured",
+    "note": "",
+    "id": "EV-202"
+  },
+  {
+    "claim": "T2 phi=0.005 c_s ratio theory (published)",
+    "value": 1.009999952481718,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.005].cs_ratio_theory",
+    "note": "",
+    "id": "EV-203"
+  },
+  {
+    "claim": "T2 phi=0.005 c_s ratio error (published)",
+    "value": 0.008289091645777506,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.005].cs_error",
+    "note": "",
+    "id": "EV-204"
+  },
+  {
+    "claim": "T2 phi=0.005 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0050156721348769,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.005",
+    "id": "EV-205"
+  },
+  {
+    "claim": "T2 phi=0.01 c_s ratio measured",
+    "value": 1.0028823348506628,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.01].cs_ratio_measured",
+    "note": "",
+    "id": "EV-206"
+  },
+  {
+    "claim": "T2 phi=0.01 c_s ratio theory (published)",
+    "value": 1.0199996394108664,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.01].cs_ratio_theory",
+    "note": "",
+    "id": "EV-207"
+  },
+  {
+    "claim": "T2 phi=0.01 c_s ratio error (published)",
+    "value": 0.016781677070092104,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.01].cs_error",
+    "note": "",
+    "id": "EV-208"
+  },
+  {
+    "claim": "T2 phi=0.01 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0100628791761899,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.01",
+    "id": "EV-209"
+  },
+  {
+    "claim": "T2 phi=0.02 c_s ratio measured",
+    "value": 1.0054844258371731,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.02].cs_ratio_measured",
+    "note": "",
+    "id": "EV-210"
+  },
+  {
+    "claim": "T2 phi=0.02 c_s ratio theory (published)",
+    "value": 1.0399974214288308,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.02].cs_ratio_theory",
+    "note": "",
+    "id": "EV-211"
+  },
+  {
+    "claim": "T2 phi=0.02 c_s ratio error (published)",
+    "value": 0.033185654964644984,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.02].cs_error",
+    "note": "",
+    "id": "EV-212"
+  },
+  {
+    "claim": "T2 phi=0.02 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0202530673968697,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.02",
+    "id": "EV-213"
+  },
+  {
+    "claim": "T2 phi=0.04 c_s ratio measured",
+    "value": 1.013137739735958,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.04].cs_ratio_measured",
+    "note": "",
+    "id": "EV-214"
+  },
+  {
+    "claim": "T2 phi=0.04 c_s ratio theory (published)",
+    "value": 1.0799840648357233,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.04].cs_ratio_theory",
+    "note": "",
+    "id": "EV-215"
+  },
+  {
+    "claim": "T2 phi=0.04 c_s ratio error (published)",
+    "value": 0.06189565871968056,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.04].cs_error",
+    "note": "",
+    "id": "EV-216"
+  },
+  {
+    "claim": "T2 phi=0.04 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0410250973647088,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.04",
+    "id": "EV-217"
+  },
+  {
+    "claim": "T2 phi=0.06 c_s ratio measured",
+    "value": 1.0151648577012802,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.06].cs_ratio_measured",
+    "note": "",
+    "id": "EV-218"
+  },
+  {
+    "claim": "T2 phi=0.06 c_s ratio theory (published)",
+    "value": 1.1199612105198833,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.06].cs_ratio_theory",
+    "note": "",
+    "id": "EV-219"
+  },
+  {
+    "claim": "T2 phi=0.06 c_s ratio error (published)",
+    "value": 0.09357141286166232,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.06].cs_error",
+    "note": "",
+    "id": "EV-220"
+  },
+  {
+    "claim": "T2 phi=0.06 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0623366555129536,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.06",
+    "id": "EV-221"
+  },
+  {
+    "claim": "T2 phi=0.08 c_s ratio measured",
+    "value": 1.0198546251245373,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.08].cs_ratio_measured",
+    "note": "",
+    "id": "EV-222"
+  },
+  {
+    "claim": "T2 phi=0.08 c_s ratio theory (published)",
+    "value": 1.1599417721202743,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.08].cs_ratio_theory",
+    "note": "",
+    "id": "EV-223"
+  },
+  {
+    "claim": "T2 phi=0.08 c_s ratio error (published)",
+    "value": 0.12077084416028028,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.08].cs_error",
+    "note": "",
+    "id": "EV-224"
+  },
+  {
+    "claim": "T2 phi=0.08 c_s ratio 2-D Henderson (derived)",
+    "value": 1.0842102030974947,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.08",
+    "id": "EV-225"
+  },
+  {
+    "claim": "T2 phi=0.1 c_s ratio measured",
+    "value": 1.0184916342778834,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_ratio_measured",
+    "note": "",
+    "id": "EV-226"
+  },
+  {
+    "claim": "T2 phi=0.1 c_s ratio theory (published)",
+    "value": 1.1999489202630536,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_ratio_theory",
+    "note": "",
+    "id": "EV-227"
+  },
+  {
+    "claim": "T2 phi=0.1 c_s ratio error (published)",
+    "value": 0.15122084192166363,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_error",
+    "note": "",
+    "id": "EV-228"
+  },
+  {
+    "claim": "T2 phi=0.1 c_s ratio 2-D Henderson (derived)",
+    "value": 1.1066702766109016,
+    "source": "derived:henderson_2d_cs_ratio(phi)",
+    "note": "sqrt(1+phi*dZ/dphi/Z), Z=Henderson 2-D, at phi=0.1",
+    "id": "EV-229"
+  },
+  {
+    "claim": "T2 worst-case phi",
+    "value": 0.1,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].phi",
+    "note": "",
+    "id": "EV-230"
+  },
+  {
+    "claim": "T2 worst-case Z error (published theory) [honest FAIL]",
+    "value": 0.32330868415416775,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_error",
+    "note": "",
+    "id": "EV-231"
+  },
+  {
+    "claim": "T2 worst-case Z mean",
+    "value": 1.0297960847727934,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_mean",
+    "note": "",
+    "id": "EV-232"
+  },
+  {
+    "claim": "T2 worst-case Z theory (published)",
+    "value": 1.5218106995884775,
+    "source": "json:t2_phi_sweep.json#stats[phi=0.1].Z_theory",
+    "note": "",
+    "id": "EV-233"
+  },
+  {
+    "claim": "T2 worst-case c_s ratio error (published)",
+    "value": 0.15122084192166363,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_error",
+    "note": "",
+    "id": "EV-234"
+  },
+  {
+    "claim": "T2 worst-case c_s ratio measured",
+    "value": 1.0184916342778834,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_ratio_measured",
+    "note": "",
+    "id": "EV-235"
+  },
+  {
+    "claim": "T2 worst-case c_s ratio theory (published)",
+    "value": 1.1999489202630536,
+    "source": "json:t2_phi_sweep.json#cs_data[phi=0.1].cs_ratio_theory",
+    "note": "",
+    "id": "EV-236"
+  },
+  {
+    "claim": "T2 phi=0.1 seed 0 sample count",
+    "value": 13,
+    "source": "json:t2_phi_sweep.json#results[phi=0.1,seed=0].n_samples",
+    "note": "",
+    "id": "EV-237"
+  },
+  {
+    "claim": "T2 phi=0.1 seed 1 sample count",
+    "value": 11,
+    "source": "json:t2_phi_sweep.json#results[phi=0.1,seed=1].n_samples",
+    "note": "",
+    "id": "EV-238"
+  },
+  {
+    "claim": "T2 phi=0.1 seed 2 sample count",
+    "value": 14,
+    "source": "json:t2_phi_sweep.json#results[phi=0.1,seed=2].n_samples",
+    "note": "",
+    "id": "EV-239"
+  },
+  {
+    "claim": "T2 min theta across sweep (derived)",
+    "value": 0.793121937502495,
+    "source": "derived:t2_theta_min",
+    "note": "",
+    "id": "EV-240"
+  },
+  {
+    "claim": "T2 max theta across sweep (derived)",
+    "value": 1.0856706496422968,
+    "source": "derived:t2_theta_max",
+    "note": "",
+    "id": "EV-241"
+  },
+  {
+    "claim": "T1 cluster job id",
+    "value": "cj14010",
+    "source": "filetext:README.md",
+    "note": "",
+    "id": "EV-242"
+  },
+  {
+    "claim": "T1 paper-grade report id",
+    "value": "34907",
+    "source": "filetext:README.md",
+    "note": "",
+    "id": "EV-243"
+  },
+  {
+    "claim": "T2 sweep script Z numerator (as implemented)",
+    "value": "num = 1.0 + eta + eta**2 - 0.6 * eta**3",
+    "source": "filetext:run_t2_phi_sweep_final.py",
+    "note": "",
+    "id": "EV-244"
+  },
+  {
+    "claim": "T2 sweep script Z denominator (as implemented)",
+    "value": "den = (1.0 - eta)**3",
+    "source": "filetext:run_t2_phi_sweep_final.py",
+    "note": "",
+    "id": "EV-245"
+  },
+  {
+    "claim": "EV ledger row count",
+    "value": 251,
+    "source": "derived:ledger_count",
+    "note": "len(evidence_pack.json)",
+    "id": "EV-246"
+  },
+  {
+    "claim": "SHA-256 of data/t1_multiseed.json",
+    "value": "0e1ecf53a67265c1590c1e92253663528e524e3505e3493125d3b2f1e01cc39b",
+    "source": "filehash:data/t1_multiseed.json",
+    "note": "",
+    "id": "EV-247"
+  },
+  {
+    "claim": "SHA-256 of data/t1_audit.json",
+    "value": "3f68187c0c03c035fd1b124d13035b5fdd24e753b5d9a5bae11328a4130a0394",
+    "source": "filehash:data/t1_audit.json",
+    "note": "",
+    "id": "EV-248"
+  },
+  {
+    "claim": "SHA-256 of data/t2_phi_sweep.json",
+    "value": "601b43cc4e54e2c0a6ed6ddd342a7392c3e2c3c6ed062e46b6b315d1dc792e73",
+    "source": "filehash:data/t2_phi_sweep.json",
+    "note": "",
+    "id": "EV-249"
+  },
+  {
+    "claim": "SHA-256 of make_figures.py",
+    "value": "5883f768bdc32fc31b9dc83dc3135cac28693dd3cbd58f2d210d0a171e695c63",
+    "source": "filehash:make_figures.py",
+    "note": "",
+    "id": "EV-250"
+  },
+  {
+    "claim": "SHA-256 of run.py",
+    "value": "1e2db873a6e63de2a0b515052c5eb67d76f64d77c89d0ab309edd97818f9b189",
+    "source": "filehash:run.py",
+    "note": "",
+    "id": "EV-251"
+  }
+]
