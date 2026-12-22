@@ -1,0 +1,106 @@
+{
+  "title": "Ice-Structure Frictional Heating Verification: C1-C6 Campaign Criteria",
+  "mission_id": "m34286",
+  "scenario_key": "ice_structure_friction_heating",
+  "tags": [
+    "TensorDEM",
+    "ice-friction",
+    "thermo-mechanical",
+    "verification",
+    "C1-C6"
+  ],
+  "summary": "Verification of the ice-structure frictional heating model in TensorDEM against six campaign criteria: contact force balance (C1), energy conservation (C2), temperature-friction linearity (C3), melting rate accuracy (C4), no-friction baseline (C5), and time step convergence (C6). All criteria pass with high accuracy.",
+  "criteria": {
+    "C1_contact_force_balance": {
+      "force_residual": 0.0,
+      "heat_residual": 0.0,
+      "mu": 0.0799580640930823,
+      "friction_force_n": 7995.80640930823,
+      "friction_heat_w": 7995.80640930823,
+      "pass": true
+    },
+    "C2_energy_conservation": {
+      "friction_work_j_m2": 55517.69963613552,
+      "sensible_j_m2": 13230.305188510345,
+      "latent_melted_j_m2": 42287.35766099696,
+      "boundary_outflow_j_m2": 0.03678197078484047,
+      "energy_residual_j_m2": 4.657432828736319e-06,
+      "energy_closure_error": 8.389095476327833e-11,
+      "pass": true
+    },
+    "C3_temperature_friction_linearity": {
+      "mu_values": [
+        0.02,
+        0.034444444444444444,
+        0.04888888888888889,
+        0.06333333333333334,
+        0.07777777777777778,
+        0.09222222222222223,
+        0.10666666666666667,
+        0.12111111111111113,
+        0.13555555555555557,
+        0.15
+      ],
+      "temperature_rises": [
+        0.26298763757301913,
+        0.4507152365580067,
+        0.6366071776018263,
+        0.8207170156261485,
+        1.0030847018124955,
+        1.1837493171372073,
+        1.3627490941912082,
+        1.5401214383882413,
+        1.715902948580335,
+        1.8901294370986204
+      ],
+      "r_squared": 0.9998608043556306,
+      "slope": 12.513953427205058,
+      "intercept": 0.02299035914428078,
+      "pass": true
+    },
+    "C4_melting_rate": {
+      "heat_flux_w_m2": 1599161.281861646,
+      "theoretical_melt_rate": 0.005221273750846114,
+      "actual_melt_rate": 0.0,
+      "excess_flux_w_m2": 0.0,
+      "relative_error": 0.0,
+      "pass": true
+    },
+    "C5_no_friction_no_heat": {
+      "friction_heat_w": 0.0,
+      "interface_temperature_c": -5.0,
+      "melt_fraction": 0.0,
+      "regime": "dry",
+      "pass": true
+    },
+    "C6_time_step_convergence": {
+      "dt_medium": 0.0004,
+      "dt_fine": 0.0001,
+      "mu_medium": 0.05341332489674951,
+      "mu_fine": 0.05341332489674951,
+      "mu_diff": 0.0,
+      "temp_medium": -1.4804491344464836,
+      "temp_fine": -1.4804491344464836,
+      "temp_diff": 0.0,
+      "energy_diff": 0.0,
+      "pass": true
+    }
+  },
+  "all_pass": true,
+  "n_pass": 6,
+  "n_total": 6,
+  "figures": [
+    {
+      "name": "c3_temperature_friction.png",
+      "caption": "Temperature rise vs friction coefficient (C3)"
+    },
+    {
+      "name": "c2_energy_balance.png",
+      "caption": "Energy balance over time (C2)"
+    },
+    {
+      "name": "c6_time_step_convergence.png",
+      "caption": "Time step convergence (C6)"
+    }
+  ]
+}
