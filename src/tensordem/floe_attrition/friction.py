@@ -60,6 +60,7 @@ __all__ = [
     "DEFAULT_BASELINE",
     "InterlockingFriction",
     "mu_effective_from_index",
+    "phi_effective_from_index",
     "mu_effective_polygon",
     "mu_effective_cube",
 ]
@@ -191,6 +192,19 @@ class InterlockingFriction:
         z = baseline.z(concentration)
         return mu_sph + self.interlocking_term(interlocking_index, z)
 
+    def phi(self, interlocking_index: float, concentration: float,
+            baseline: SphereBaseline, *, degrees: bool = True) -> float:
+        """Effective friction *angle* (repose angle of a cohesionless pile).
+
+        ``phi_eff = atan(mu_eff)`` -- the angle at which a cohesionless
+        brash-ice pile of the same shape family settles.  ``mu_eff`` is the
+        dimensionless stress ratio ``|tau|/p`` of the field, so the angle is
+        the standard granular-mechanics conversion (``tan(phi) = mu``).
+        """
+        mu_eff = self.mu(interlocking_index, concentration, baseline)
+        phi_rad = math.atan(mu_eff)
+        return math.degrees(phi_rad) if degrees else phi_rad
+
     def mu_polygon(self, poly: RoundedPolygon, concentration: float,
                    baseline: SphereBaseline) -> float:
         return self.mu(poly.interlocking_index, concentration, baseline)
@@ -221,6 +235,21 @@ def mu_effective_from_index(interlocking_index: float, concentration: float,
     baseline = baseline or load_sphere_baseline()
     model = model or InterlockingFriction()
     return model.mu(interlocking_index, concentration, baseline)
+
+
+
+def phi_effective_from_index(interlocking_index: float, concentration: float,
+                             baseline: Optional[SphereBaseline] = None,
+                             model: Optional[InterlockingFriction] = None,
+                             *, degrees: bool = True) -> float:
+    """Effective friction angle ``phi_eff = atan(mu_eff)`` (repose angle).
+
+    Convenience wrapper over :meth:`InterlockingFriction.phi`; returns degrees
+    by default (``degrees=False`` gives radians).
+    """
+    baseline = baseline or load_sphere_baseline()
+    model = model or InterlockingFriction()
+    return model.phi(interlocking_index, concentration, baseline, degrees=degrees)
 
 
 def mu_effective_polygon(poly: RoundedPolygon, concentration: float,
