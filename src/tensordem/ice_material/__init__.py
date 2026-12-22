@@ -7,6 +7,8 @@ Modules
 -------
 brine_volume
     Cox & Weeks (1983) brine volume fraction nu_b = f(T, S).
+brine_microstructure
+    Brutscher (1967) brine volume, effective modulus, latent heat.
 compressive_strength
     Timco & Frederking (1984) FYI/MYI compressive strength sigma_c = f(T, S, nu_b).
 uncertainty
@@ -25,9 +27,18 @@ References
 - Timco, G. W. & Weeks, W. F. (2010). "A review of the engineering properties
   of sea ice in the twenty-first century." Cold Regions Science and Technology,
   60(1), 107-129.
+- Brutscher, W. (1967). "The brine volume of sea ice." J. Glaciol. 6(45), 719-724.
 """
 
 from .brine_volume import brine_volume_fraction, cox_weeks_nu_b
+from .brine_microstructure import (
+    brutscher_brine_volume,
+    brutscher_brine_volume_derivative,
+    effective_elastic_modulus,
+    phase_change_latent_heat,
+    porosity_evolution_rate,
+    brine_microstructure_model,
+)
 from .compressive_strength import (
     compressive_strength_fyi,
     compressive_strength_myi,
@@ -38,6 +49,12 @@ from .uncertainty import monte_carlo_strength, strength_confidence_band
 __all__ = [
     "brine_volume_fraction",
     "cox_weeks_nu_b",
+    "brutscher_brine_volume",
+    "brutscher_brine_volume_derivative",
+    "effective_elastic_modulus",
+    "phase_change_latent_heat",
+    "porosity_evolution_rate",
+    "brine_microstructure_model",
     "compressive_strength_fyi",
     "compressive_strength_myi",
     "pure_ice_strength",
