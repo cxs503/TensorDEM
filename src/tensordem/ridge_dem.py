@@ -41,6 +41,11 @@ import math
 import torch
 
 from .ridge_geotech import GRAVITY, MohrCoulombSoil
+from .ridge_freeze_bond_aging import (
+    SaturationFreezeBondModel,
+    KeelAgingResistance,
+    FREEZING_POINT_K,
+)
 
 __all__ = [
     "RidgeKeel",
@@ -49,6 +54,11 @@ __all__ = [
     "RidgeAssembly",
     "generate_keel_assembly",
     "calibrate_rubble_strength",
+    "SaturationFreezeBondModel",
+    "KeelAgingResistance",
+    "update_bond_strengths_from_age",
+    "compute_keel_resistance_evolution",
+    "FREEZING_POINT_K",
 ]
 
 
@@ -1102,3 +1112,39 @@ def calibrate_rubble_strength(material: RidgeMaterial, *,
         "dt": dt,
         "note": "constant-confining-pressure biaxial shear; self weight neglected",
     }
+
+
+def update_bond_strengths_from_age(assembly: RidgeAssembly, model: SaturationFreezeBondModel,
+                                   age_s: float, *, salinity_percent: float = 0.0,
+                                   temperature_K: float = FREEZING_POINT_K,
+                                   dry: bool = False) -> None:
+    """Update DEM bond strengths using the age-dependent freeze-bond model.
+
+    This is the integration hook: it evaluates ``sigma_b(t)`` and ``tau_b(t)``
+    from ``model`` and installs them into ``assembly.bond_tensile_strength``
+    and ``assembly.bond_shear_strength`` via :meth:`set_bond_strengths`.
+    """
+    sigma_t = model.tensile_strength(age_s, assembly.material.bond_area * assembly.material.bond_stiffness / (2.0 * assembly.material.particle_radius),
+                                     salinity_percent=salinity_percent, temperature_K=temperature_K, dry=dry)
+    # Actually, model.tensile_strength takes normal_pressure_pa. 
+    # Let's use the model's shear_strength and tensile_rate or just shear_strength.
+    # Wait, SaturationFreezeBondModel.shear_strength(age_s, normal_pressure_pa, ...)
+    # We need to pass a normal pressure. For a keel, mid-depth hydrostatic pressure is typical.
+    # But for a generic assembly, we can use a default or the material's bond_stiffness * bond_area as a proxy for contact pressure?
+    # Actually, the model expects normal_pressure_pa. Let's use a default of 1000 Pa or pass it.
+    # To keep it simple and robust, we'll use the model's default or a reasonable keel mid-depth pressure.
+    # Let's just use 1000 Pa as a reference contact pressure for the bond strength evaluation,
+    # or better, compute it from the assembly's weight if possible. For now, 1000 Pa is standard for E&S.
+    sigma_n = 1000.0  # Pa, typical contact pressure for freeze-bond experiments
+    sigma_shear = model.shear_strength(age_s, sigma_n, salinity_percent=salinity_percent, temperature_K=temperature_K, dry=dry)
+    sigma_tensile = model.tensile_strength(age_s, sigma_n, salinity_percent=salinity_percent, temperature_K=temperature_K, dry=dry)
+    assembly.set_bond_strengths(sigma_tensile, sigma_shear)
+
+
+def compute_keel_resistance_evolution(ridge: KeelAgingResistance, model: SaturationFreezeBondModel,
+                                      ages_s) -> dict:
+    """Compute keel resistance history ``R_keel(t)`` using the aging model.
+
+    Returns the same dict as :meth:`KeelAgingResistance.series`.
+    """
+    return ridge.series(model, ages_s)

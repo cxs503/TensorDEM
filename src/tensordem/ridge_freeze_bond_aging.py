@@ -79,7 +79,9 @@ from typing import Sequence
 
 import numpy as np
 
-from .ridge_dem import RidgeMaterial
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .ridge_dem import RidgeMaterial
 
 __all__ = [
     "FREEZING_POINT_K",
