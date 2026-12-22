@@ -63,3 +63,8 @@ artifacts/DEM-VIBRATING-BED-CONVECTION-V2/
 artifacts/DEM-CLUMP-REPOSE-BAND-V2/
 # m34346: floe_attrition verification artifacts (local evidence, regenerable via scripts/floe_attrition_verification.py)
 artifacts/floe_attrition/
+
+# p9456-n08 / p488w1-n09 PBM mesh-GCI study evidence (local, regenerable via
+# python -m tensordem.erosion_pbm.mesh_study_p9456 --out artifacts/p9456_n08)
+artifacts/p9456_n08/
+artifacts/p488w1_n09/
