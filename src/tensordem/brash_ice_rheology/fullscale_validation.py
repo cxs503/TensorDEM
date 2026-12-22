@@ -592,7 +592,7 @@ def run_full_validation(output_dir: str = None) -> Dict[str, object]:
 
     print("=" * 70)
     print("DEM Brash Ice Full-Scale Validation")
-    print("Campaign node p472w2-N04")
+    print("Campaign node P472W2-N01 (mission m34353)")
     print("=" * 70)
 
     # 1. Three-way comparison
@@ -611,7 +611,7 @@ def run_full_validation(output_dir: str = None) -> Dict[str, object]:
     print("\n[3/4] Monte Carlo uncertainty quantification...")
     mc_results = []
     for pt in FULLSCALE_DATASET:
-        mc = monte_carlo_uncertainty(pt, n_samples=200)
+        mc = monte_carlo_uncertainty(pt, n_samples=1000)
         mc_results.append(mc)
     n_cover = sum(1 for mc in mc_results if mc["CI95_covers_measured"])
     print(f"  CI_95 coverage: {n_cover}/{len(mc_results)} "
@@ -627,7 +627,8 @@ def run_full_validation(output_dir: str = None) -> Dict[str, object]:
 
     # Assemble results
     results = {
-        "campaign_node": "p472w2-N04",
+        "campaign_node": "P472W2-N01",
+        "mission_id": "m34353",
         "capability": "ice.resistance.dem_straight_ahead",
         "status_upgrade": "WITHHELD → REAL",
         "dataset": {
