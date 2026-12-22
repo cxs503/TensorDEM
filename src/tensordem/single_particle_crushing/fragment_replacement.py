@@ -14,6 +14,8 @@ This module provides:
   - Fragment generation with exact mass conservation
   - Velocity assignment with exact momentum conservation
   - A conservation ledger that tracks cumulative errors over many events
+  - Fragmentation energy tracking (E_crush)
+  - Sub-block generation with size threshold δ
 """
 from __future__ import annotations
 
@@ -44,6 +46,10 @@ class FragmentReplacement:
         Absolute mass conservation error: |Σ m_i − m_parent| (kg).
     momentum_error : np.ndarray
         Momentum conservation error vector: Σ m_i v_i − m_parent v_parent (kg·m/s).
+    e_crush : float
+        Comminution energy dissipated during fracture (J).
+    n_sub_blocks : int
+        Number of sub-blocks generated.
     """
     parent_mass: float
     parent_velocity: np.ndarray
@@ -52,6 +58,8 @@ class FragmentReplacement:
     fragment_radii: np.ndarray
     mass_error: float = 0.0
     momentum_error: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    e_crush: float = 0.0
+    n_sub_blocks: int = 0
 
     @property
     def n_fragments(self) -> int:
@@ -92,8 +100,10 @@ class ConservationLedger:
         self.total_momentum_error: np.ndarray = np.zeros(3)
         self.max_mass_error_relative: float = 0.0
         self.max_momentum_error_relative: float = 0.0
+        self.total_e_crush: float = 0.0
         self._mass_errors: list[float] = []
         self._momentum_errors: list[float] = []
+        self._e_crush_values: list[float] = []
 
     def record(self, replacement: FragmentReplacement) -> None:
         """Record a fragment replacement event."""
@@ -101,6 +111,7 @@ class ConservationLedger:
         self.total_parent_mass += replacement.parent_mass
         self.total_mass_error += replacement.mass_error
         self.total_momentum_error += replacement.momentum_error
+        self.total_e_crush += replacement.e_crush
 
         rel_mass = replacement.mass_error_relative
         rel_mom = replacement.momentum_error_relative
@@ -108,6 +119,7 @@ class ConservationLedger:
         self.max_momentum_error_relative = max(self.max_momentum_error_relative, rel_mom)
         self._mass_errors.append(rel_mass)
         self._momentum_errors.append(rel_mom)
+        self._e_crush_values.append(replacement.e_crush)
 
     @property
     def mean_mass_error_relative(self) -> float:
@@ -121,6 +133,12 @@ class ConservationLedger:
             return 0.0
         return float(np.mean(self._momentum_errors))
 
+    @property
+    def mean_e_crush(self) -> float:
+        if self.n_events == 0:
+            return 0.0
+        return float(np.mean(self._e_crush_values))
+
     def summary(self) -> dict:
         """Return a summary dictionary of the ledger statistics."""
         return {
@@ -132,6 +150,8 @@ class ConservationLedger:
             "total_momentum_error_kg_m_s": self.total_momentum_error.tolist(),
             "mean_momentum_error_relative": self.mean_momentum_error_relative,
             "max_momentum_error_relative": self.max_momentum_error_relative,
+            "total_e_crush_j": self.total_e_crush,
+            "mean_e_crush_j": self.mean_e_crush,
         }
 
 
@@ -315,6 +335,66 @@ def generate_fragment_velocities(
     return velocities
 
 
+def compute_n_sub_blocks(
+    parent_diameter: float,
+    min_diameter: float,
+) -> int:
+    """Compute number of sub-blocks for fragmentation.
+
+    N_sub = ceil((D / D_min)^3)
+
+    Parameters
+    ----------
+    parent_diameter : float
+        Parent particle diameter (m).
+    min_diameter : float
+        Minimum sub-block diameter (m).
+
+    Returns
+    -------
+    int
+        Number of sub-blocks.
+    """
+    if min_diameter <= 0:
+        raise ValueError("min_diameter must be positive")
+    if parent_diameter <= 0:
+        raise ValueError("parent_diameter must be positive")
+    return int(math.ceil((parent_diameter / min_diameter) ** 3))
+
+
+def compute_e_crush(
+    parent_mass: float,
+    parent_velocity: np.ndarray,
+    fragment_masses: np.ndarray,
+    fragment_velocities: np.ndarray,
+) -> float:
+    """Compute comminution energy dissipated during fracture.
+
+    E_crush = KE_parent - Σ KE_fragment
+
+    Parameters
+    ----------
+    parent_mass : float
+        Parent particle mass (kg).
+    parent_velocity : np.ndarray
+        Parent particle velocity (m/s), shape (3,).
+    fragment_masses : np.ndarray
+        Fragment masses (kg), shape (N,).
+    fragment_velocities : np.ndarray
+        Fragment velocities (m/s), shape (N, 3).
+
+    Returns
+    -------
+    float
+        Comminution energy (J). Non-negative by construction.
+    """
+    ke_parent = 0.5 * parent_mass * float(np.linalg.norm(parent_velocity) ** 2)
+    ke_fragments = 0.5 * np.sum(fragment_masses * np.sum(fragment_velocities ** 2, axis=1))
+    e_crush = ke_parent - ke_fragments
+    # E_crush should be non-negative (energy dissipated)
+    return max(0.0, e_crush)
+
+
 def replace_parent_with_fragments(
     parent_mass: float,
     parent_velocity: np.ndarray,
@@ -325,6 +405,7 @@ def replace_parent_with_fragments(
     alpha: float = 2.5,
     fracture_impulse: np.ndarray | None = None,
     velocity_perturbation: float = 0.0,
+    min_diameter: float = 1e-6,
     rng: np.random.Generator | None = None,
 ) -> FragmentReplacement:
     """Replace a parent particle with fragments, conserving mass and momentum.
@@ -349,6 +430,8 @@ def replace_parent_with_fragments(
         Impulse from fracture (kg·m/s).
     velocity_perturbation : float
         Random velocity perturbation magnitude (m/s).
+    min_diameter : float
+        Minimum sub-block diameter (m).
     rng : numpy.random.Generator, optional
         Random number generator.
 
@@ -384,6 +467,11 @@ def replace_parent_with_fragments(
         target_momentum = target_momentum + np.asarray(fracture_impulse)
     momentum_error = final_momentum - target_momentum
 
+    # Compute comminution energy
+    parent_diameter = 2.0 * parent_radius
+    n_sub_blocks = compute_n_sub_blocks(parent_diameter, min_diameter)
+    e_crush = compute_e_crush(parent_mass, parent_velocity, frag_masses, frag_velocities)
+
     return FragmentReplacement(
         parent_mass=parent_mass,
         parent_velocity=parent_velocity,
@@ -392,4 +480,6 @@ def replace_parent_with_fragments(
         fragment_radii=frag_radii,
         mass_error=mass_error,
         momentum_error=momentum_error,
+        e_crush=e_crush,
+        n_sub_blocks=n_sub_blocks,
     )
