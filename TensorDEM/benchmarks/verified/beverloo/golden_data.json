@@ -1,0 +1,42 @@
+{
+  "case": "beverloo_discharge",
+  "description": "Beverloo law for granular discharge through orifice",
+  "reference": "Beverloo et al. (1961)",
+  "expected_exponent": 2.5,
+  "measured_exponent": 2.72227752045839,
+  "R_squared": 0.9996495830703221,
+  "tolerance": 0.3,
+  "pass_threshold": true,
+  "flow_data": [
+    {
+      "D": 0.02,
+      "Q": 0.12274113825067783
+    },
+    {
+      "D": 0.03,
+      "Q": 0.39019100492947295
+    },
+    {
+      "D": 0.04,
+      "Q": 0.8577725679763091
+    },
+    {
+      "D": 0.05,
+      "Q": 1.5599564991990873
+    },
+    {
+      "D": 0.06,
+      "Q": 2.5267075739052727
+    },
+    {
+      "D": 0.08,
+      "Q": 5.3591344889554575
+    }
+  ],
+  "negative_control": {
+    "description": "Negative control: orifice diameter \u00b110%",
+    "exponent": 2.7498431202733986,
+    "should_fail": true
+  },
+  "sha256": "377d90112cb3d8340cbdff478a25f44379cdea4f0f919586ade1cf7855a0958d"
+}

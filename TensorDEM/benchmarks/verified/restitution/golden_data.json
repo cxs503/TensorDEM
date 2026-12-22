@@ -1,0 +1,39 @@
+{
+  "case": "restitution_coefficient",
+  "description": "Coefficient of restitution for sphere-sphere collision",
+  "reference": "Stronge (2000), Thornton & Ning (1998)",
+  "damping_ratio": 0.1,
+  "e_theoretical": 0.7292476142876709,
+  "e_measured": 0.6923767695385875,
+  "tolerance": 0.1,
+  "pass_threshold": true,
+  "negative_control": {
+    "description": "Negative control: damping ratio \u00b110%",
+    "results": [
+      {
+        "damping_ratio": 0.09000000000000001,
+        "e_measured": 0.6973318267311585,
+        "e_theoretical": 0.7528453481763624,
+        "v_before": 0.5,
+        "v_after": 0.3486659133655792,
+        "n_steps_used": 52,
+        "max_overlap": 1.2945586243294946e-05,
+        "k_eff": 2568767.932852207,
+        "c": 7.380559033685889
+      },
+      {
+        "damping_ratio": 0.11000000000000001,
+        "e_measured": 0.6874677885857714,
+        "e_theoretical": 0.7063212698559551,
+        "v_before": 0.5,
+        "v_after": 0.3437338942928857,
+        "n_steps_used": 52,
+        "max_overlap": 1.2926534236947918e-05,
+        "k_eff": 2568767.932852207,
+        "c": 9.020683263393863
+      }
+    ],
+    "should_fail": true
+  },
+  "sha256": "de2a1c26b59dc3b183145b1a2ea26b63cd37977e7eb9f206d19c8431d44cd1bb"
+}

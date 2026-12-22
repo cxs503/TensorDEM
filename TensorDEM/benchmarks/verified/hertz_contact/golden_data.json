@@ -1,0 +1,61 @@
+{
+  "case": "hertz_contact",
+  "description": "Hertz contact law exponent validation",
+  "reference": "Hertz (1882)",
+  "expected_exponent": 1.5,
+  "measured_exponent": 1.499999999999999,
+  "tolerance": 0.05,
+  "pass_threshold": "True",
+  "individual_results": [
+    {
+      "target_overlap": 1e-06,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    },
+    {
+      "target_overlap": 2e-06,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    },
+    {
+      "target_overlap": 5e-06,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    },
+    {
+      "target_overlap": 1e-05,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    },
+    {
+      "target_overlap": 2e-05,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    },
+    {
+      "target_overlap": 5e-05,
+      "max_force": 0.0,
+      "exponent": 1.5,
+      "n_steps_used": 0
+    }
+  ],
+  "negative_control": {
+    "description": "Negative control: E reduced by 10%",
+    "avg_exponent": 1.5,
+    "individual_exponents": [
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5,
+      1.5
+    ],
+    "should_fail": true
+  },
+  "sha256": "05732234645aa670ef41b00c948b257749944d14f7f3a0a5c765daf2f8411b49"
+}

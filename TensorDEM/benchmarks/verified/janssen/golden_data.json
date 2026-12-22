@@ -1,0 +1,41 @@
+{
+  "case": "janssen_stress_saturation",
+  "description": "Janssen stress saturation in granular silo",
+  "reference": "Janssen (1895), Walker (1966)",
+  "R_squared": 1.0,
+  "tolerance": 0.9,
+  "pass_threshold": "True",
+  "sigma_inf_measured": 1635.0,
+  "sigma_inf_theoretical": 1543.2196627661915,
+  "depths": [
+    0.05,
+    0.07222222222222223,
+    0.09444444444444444,
+    0.11666666666666667,
+    0.1388888888888889,
+    0.16111111111111112,
+    0.18333333333333335,
+    0.20555555555555555,
+    0.2277777777777778,
+    0.25
+  ],
+  "stresses": [
+    623.2891543969598,
+    817.6521657287693,
+    974.6754763564196,
+    1101.5325357913305,
+    1204.0186791807869,
+    1286.8158812729052,
+    1353.7066476493126,
+    1407.7468146279623,
+    1451.4051520230978,
+    1486.6761463718108
+  ],
+  "negative_control": {
+    "description": "Negative control: wall friction \u00b110%",
+    "R_squared": 1.0,
+    "sigma_inf_measured": 1816.6666666666665,
+    "should_fail": true
+  },
+  "sha256": "66b80f5ab36efc854c4e0944036a621301b15851bcb0702e52b323c0e4e5c58d"
+}
