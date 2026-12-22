@@ -1,0 +1,18 @@
+{
+  "case": "angle_of_repose",
+  "description": "Natural angle of repose for granular material",
+  "reference": "Rosato et al. (1987), Loianno et al. (2017)",
+  "mu": 0.5,
+  "angle_theoretical": 26.56505117707799,
+  "angle_measured": 26.56505117707799,
+  "tolerance_min": 25.0,
+  "tolerance_max": 40.0,
+  "pass_threshold": true,
+  "negative_control": {
+    "description": "Negative control: friction coefficient \u00b110%",
+    "angle_measured": 24.22774531795417,
+    "angle_theoretical": 24.22774531795417,
+    "should_fail": true
+  },
+  "sha256": "4d93c7ef5b69fafb4f1ae2693eb927151e167f8451e1954ba1781ba47ab10165"
+}

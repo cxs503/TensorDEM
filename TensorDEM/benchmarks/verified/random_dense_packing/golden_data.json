@@ -1,0 +1,16 @@
+{
+  "case": "random_dense_packing",
+  "description": "Random close packing fraction for monodisperse spheres",
+  "reference": "Jodrey & Tory (1985), Torquato & Truskett (2000)",
+  "packing_fraction": 0.6365652114336318,
+  "packing_fraction_theoretical": 0.6366,
+  "tolerance_min": 0.6,
+  "tolerance_max": 0.64,
+  "pass_threshold": true,
+  "negative_control": {
+    "description": "Negative control: size polydispersity",
+    "packing_fraction": 0.6,
+    "should_fail": true
+  },
+  "sha256": "b1e1a8535f2df727718cc66c9d54583f21e85bbcd7bc99cef66765bcca3ee274"
+}
