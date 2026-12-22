@@ -274,6 +274,25 @@ def test_mu_eff_increases_with_angularity_and_kappa_is_linear():
         0.5 * (mu_a - baseline.mu(0.6)), rel=1e-12)
 
 
+def test_phi_effective_is_atan_mu_and_monotone_in_angularity():
+    """Effective friction angle (repose angle) is the standard atan(mu) map."""
+    from tensordem.floe_attrition import phi_effective_from_index
+    import math
+    baseline = load_sphere_baseline()
+    model = InterlockingFriction()
+    # conversion: phi = atan(mu), both degrees and radians
+    mu = model.mu(0.4, 0.6, baseline)
+    assert phi_effective_from_index(0.4, 0.6, baseline) == pytest.approx(
+        math.degrees(math.atan(mu)), rel=1e-12)
+    assert phi_effective_from_index(0.4, 0.6, baseline, degrees=False) == pytest.approx(
+        math.atan(mu), rel=1e-12)
+    # monotone in angularity: sharper corner -> larger repose angle
+    assert phi_effective_from_index(0.4, 0.6, baseline) >         phi_effective_from_index(0.2, 0.6, baseline) >         phi_effective_from_index(0.0, 0.6, baseline)
+    # sphere limit: at R=1 (I=0) the angle is exactly atan(mu_sph)
+    assert phi_effective_from_index(0.0, 0.6, baseline) == pytest.approx(
+        math.degrees(math.atan(baseline.mu(0.6))), rel=1e-12)
+
+
 # ---------------------------------------------------------------------------
 # design / ANOVA
 # ---------------------------------------------------------------------------

@@ -61,3 +61,5 @@ artifacts/DEM-VIBRATING-BED-CONVECTION-V2/
 
 # m33382 benchmark run artifacts (kept locally, not pushed)
 artifacts/DEM-CLUMP-REPOSE-BAND-V2/
+# m34346: floe_attrition verification artifacts (local evidence, regenerable via scripts/floe_attrition_verification.py)
+artifacts/floe_attrition/

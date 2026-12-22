@@ -27,7 +27,8 @@ from __future__ import annotations
 from .design import DesignCell, build_design_matrix, two_way_anova
 from .friction import (DEFAULT_BASELINE, InterlockingFriction, SphereBaseline,
                        load_sphere_baseline, mu_effective_cube,
-                       mu_effective_from_index, mu_effective_polygon)
+                       mu_effective_from_index, mu_effective_polygon,
+                       phi_effective_from_index)
 from .geometry import (RoundedCube, RoundedPolygon, fillet_radius_for_roundness,
                        polygon_metrics_boundary_integral, rounded_polygon_vertices,
                        sphericity_3d, wadell_roundness_2d, wadell_roundness_3d)
@@ -44,7 +45,7 @@ __all__ = [
     "integrate_cube_attrition", "wear_volume_closed_form",
     "SphereBaseline", "InterlockingFriction", "load_sphere_baseline",
     "DEFAULT_BASELINE", "mu_effective_from_index", "mu_effective_polygon",
-    "mu_effective_cube",
+    "mu_effective_cube", "phi_effective_from_index",
     "DesignCell", "build_design_matrix", "two_way_anova",
     "TransitScenario", "simulate_multi_pass", "decay_shares",
     "PRODUCTION", "criteria",
