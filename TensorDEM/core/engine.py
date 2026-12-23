@@ -280,8 +280,51 @@ class DEMEngine:
         
         return E_kinetic + E_thermal + E_elastic + E_latent
     
+    def _validate_dt(self):
+        """Validate time step for stability.
+        
+        Raises:
+            ValueError: If dt exceeds critical value for any contact.
+        """
+        if self.dt <= 0:
+            raise ValueError(f"Invalid dt: {self.dt} (must be positive)")
+        
+        # Calculate critical dt based on maximum contact stiffness
+        max_k_n = 0
+        for i, p1 in enumerate(self.particles):
+            if p1.broken or p1.melted or p1.radius <= 0:
+                continue
+            for j, p2 in enumerate(self.particles):
+                if j <= i or p2.broken or p2.melted or p2.radius <= 0:
+                    continue
+                
+                dx = p2.x - p1.x
+                dy = p2.y - p1.y
+                dz = p2.z - p1.z
+                dist = np.sqrt(dx**2 + dy**2 + dz**2)
+                min_dist = p1.radius + p2.radius
+                
+                if dist < min_dist:
+                    # Calculate contact stiffness
+                    k_n = min(p1.mass, p2.mass) * 1000
+                    max_k_n = max(max_k_n, k_n)
+        
+        if max_k_n > 0:
+            m_eff = min(p.mass for p in self.particles if not p.is_wall and not p.melted and p.radius > 0) / 2
+            dt_crit = 0.5 * np.sqrt(m_eff / max_k_n)
+            
+            if self.dt > dt_crit:
+                raise ValueError(
+                    f"Time step {self.dt:.2e} exceeds critical value {dt_crit:.2e} "
+                    f"(dt > 0.5*sqrt(m_eff/k_n)). Simulation unstable. "
+                    f"Reduce dt or increase damping."
+                )
+    
     def step(self):
         """Perform one simulation step."""
+        # Validate dt for stability (fail-closed)
+        self._validate_dt()
+        
         contacts = self.detect_contacts()
         self.calculate_forces(contacts)
         self.integrate()
