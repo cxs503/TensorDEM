@@ -1,0 +1,29 @@
+{
+ "mission_id": 34827,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "mu_wall_at_I_0.1": 0.32,
+  "phi_gap_at_I_0.1": 0.78
+ },
+ "got": {
+  "mu_wall_mean": 0.3288140813854738,
+  "phi_gap_mean": 0.8449067059929991,
+  "mu_bulk_mean_consistency": 0.3071462070440485
+ },
+ "rel_error": {
+  "mu_wall_at_I_0.1": 0.027544004329605604,
+  "phi_gap_at_I_0.1": 0.0832137256320501
+ },
+ "tolerance": {
+  "rel_tol": 0.1
+ },
+ "repro_cmd": "python benchmarks/DEM-PLANE-SHEAR-MUI-THIN/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-THIN/results.json",
+ "artifacts": [
+  "artifacts/DEM-PLANE-SHEAR-MUI-THIN/results.json",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-THIN/case.json",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-THIN/run.py",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-THIN/run_all.sh"
+ ],
+ "notes": "Formal judgment per the spec's ref list: I=0.1 only (mu_wall primary, phi_gap primary, rel_tol 0.10); mu_bulk is a consistency check. Spec ref values verified against the archived law (reference_archive.archived_law, da Cruz 2005 PDF excerpts): mu(0.1)=0.32, phi(0.1)=0.78 \u2014 unchanged. Full-curve context (mean over seeds 0-2): I=0.005: mu +36.1 %; phi +10.0 %; I=0.01: mu +55.8 %; phi +10.5 %; I=0.02: mu +34.1 %; phi +9.5 %; I=0.05: mu +17.6 %; phi +7.5 %; I=0.1: mu +2.8 %; phi +8.3 %; I=0.2: mu +27.4 %; phi +13.5 %. The device's mu_wall is nearly flat (~0.30-0.36) over I=0.01-0.3 while the law rises 0.23->0.52: under a stricter 'judge all six I values' reading this case would FAIL (known device limitation, rounds 24-35; quasi-static mu above da Cruz mu_min, weak I-dependence). Thin/thick branch ambiguity (R32): phi vs thin-branch ref 0.75 at I=0.1 is reported in the mission report; the friction law is branch-independent per the archived paper. Measured I_bulk runs above nominal (servo under-pressure, p_wall/P<1 at low I) \u2014 abscissa drift, R34 pairing-audit convention reported as sensitivity, not used for the formal judgment."
+}
