@@ -16,9 +16,12 @@ class DEMEngine:
     """Core DEM simulation engine with thermomechanical coupling."""
     
     def __init__(self, dt: float = 1e-5, damping: float = 0.5,
-                 thermal_enabled: bool = False):
+                 thermal_enabled: bool = False, mu: float = 0.5,
+                 k_n_override: float = None):
         self.dt = dt
         self.damping = damping
+        self.mu = mu
+        self.k_n_override = k_n_override
         self.particles: List[Particle] = []
         self.bonds: Dict[int, CohesiveBond] = {}
         self.creep_law: CreepLaw = None
@@ -34,6 +37,7 @@ class DEMEngine:
             self.phase_change = PhaseChangeModel()
         
         self.time: float = 0.0
+        self.body_forces: list = []  # [(pid, fx, fy, fz), ...]
         self.step_count: int = 0
         
         # Statistics
@@ -93,6 +97,13 @@ class DEMEngine:
             p.fy = 0.0
             p.fz = 0.0
         
+        # Apply body forces
+        for pid, fx, fy, fz in self.body_forces:
+            if 0 <= pid < len(self.particles):
+                self.particles[pid].fx += fx
+                self.particles[pid].fy += fy
+                self.particles[pid].fz += fz
+        
         for i, j in contacts:
             p1 = self.particles[i]
             p2 = self.particles[j]
@@ -112,7 +123,10 @@ class DEMEngine:
             normal_z = dz / dist
             
             # Normal force (Hertz-Mindlin simplified)
-            k_n = min(p1.mass, p2.mass) * 1000  # Simplified stiffness
+            if self.k_n_override is not None:
+                k_n = self.k_n_override
+            else:
+                k_n = min(p1.mass, p2.mass) * 1e8  # Default stiffness
             c_n = 2 * np.sqrt(k_n * min(p1.mass, p2.mass)) * self.damping
             
             rel_vx = p2.vx - p1.vx
@@ -146,8 +160,7 @@ class DEMEngine:
                 f_t = k_t * f_t_mag * self.dt
                 
                 # Coulomb friction
-                mu = 0.5
-                f_t = min(f_t, mu * abs(f_n))
+                f_t = min(f_t, self.mu * abs(f_n))
                 friction_force = f_t
                 
                 p1.fx -= f_t * tx
@@ -280,6 +293,14 @@ class DEMEngine:
         
         return E_kinetic + E_thermal + E_elastic + E_latent
     
+
+    def apply_body_force(self, pid: int, fx: float = 0.0, fy: float = 0.0, fz: float = 0.0):
+        """Apply a body force to a particle (applied after contact forces in each step)."""
+        self.body_forces.append((pid, fx, fy, fz))
+    
+    def clear_body_forces(self):
+        """Clear all body forces."""
+        self.body_forces.clear()
     def _validate_dt(self):
         """Validate time step for stability.
         
