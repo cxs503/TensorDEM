@@ -1,0 +1,35 @@
+{
+  "code": "DEM-SHEAR-CAMPBELL-R1-STRICT",
+  "title": "Campbell Elastic Limit: Bagnold Exponent with Strict Inertial-Regime Gate",
+  "physics": "Measure the Bagnold shear-rate exponent n = d ln tau / d ln gdot in the inertial branch (tau ~ rho d^2 gdot^2, n = 2) at reduced area fraction phi = 0.05 (the only route Campbell 2002 states can reach the inertial branch), with a strict dual gate (kinetic stress share >= 0.5 AND max overlap < 0.05) and a wider gdot sweep (1-64) for a pre-declared log-log fit quality (R^2 >= 0.95).",
+  "params": {
+    "mu": 0.5,
+    "kn": 10000.0,
+    "phi": 0.05,
+    "seed": 20261112,
+    "fit_gate": "R^2 of log-log fit >= 0.95",
+    "gamma_dot": [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0],
+    "contact_law": "linear spring-dashpot",
+    "n_particles": 400,
+    "strain_from": 0.7,
+    "overlap_gate": "< 0.05 (linear-spring validity band)",
+    "strain_total": 1.4,
+    "dimensionality": "2-D",
+    "kinetic_share_gate": ">= 0.5 (inertial = collision-borne, per Campbell abstract)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "Bagnold (1954) quadratic scaling + Campbell (2002) JFM 465:261 abstract (inertial branch): tau ~ rho d^2 gdot^2 => n = 2",
+      "locator": "benchmarks/case_dem_shear_campbell_elastic_limit/reference_anchors.json",
+      "quantity": "bagnold_exponent"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "bagnold_exponent"
+  },
+  "suggested_command": "python benchmarks/DEM-SHEAR-CAMPBELL-R1-STRICT/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R1-STRICT/results.json",
+  "compute_estimate": "~25 min CPU (7 gddot points x ~3-4 s each)"
+}
