@@ -106,6 +106,7 @@ def main():
             strain_average_from=strain_from,
             dt_factor=dt_factor,
             seed=seed,
+            allow_dilute=True,
         )
         
         res = run_point(case)
