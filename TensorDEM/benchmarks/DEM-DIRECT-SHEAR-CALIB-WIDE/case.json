@@ -1,0 +1,29 @@
+{
+  "code": "DEM-DIRECT-SHEAR-CALIB-WIDE",
+  "title": "Direct-Shear Inverse Calibration: Wider Ladder vs GDR MiDi Target",
+  "physics": "Inverse calibration of a DEM direct-shear cell (Yoon 2007 method): given a pre-declared target macroscopic friction mu_macro = 0.38 (GDR MiDi quasi-static band 0.36-0.40 for dense packed spheres), find the contact friction mu_p that reproduces it, using a wider calibration ladder (mu_p = 0.2-1.0 in 0.1 steps) with a pre-declared monotonicity/saturation gate.",
+  "params": {
+   "cell": "HCP packed spheres, stress-servo platen, rough floor",
+   "gate": "mu_macro(mu_p) monotone non-decreasing AND saturating (plateau) at high mu_p; ladder point accepted only if |mu_macro - target| <= 0.1*target",
+   "seed": 20261112,
+   "ladder": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+   "sigma_n_Pa": 4000.0,
+   "n_particles": 1000,
+   "target_mu_macro": 0.38
+  },
+  "ref": [
+   {
+    "unit": "dimensionless",
+    "value": 0.38,
+    "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
+    "locator": "GDR MiDi 2004 / Jop 2006 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106",
+    "quantity": "mu_macro_target"
+   }
+  ],
+  "tolerance": {
+   "rel_tol": 0.1,
+   "quantity": "mu_macro_target"
+  },
+  "suggested_command": "python benchmarks/DEM-DIRECT-SHEAR-CALIB-WIDE/run.py --out artifacts/DEM-DIRECT-SHEAR-CALIB-WIDE/results.json",
+  "compute_estimate": "~20 min CPU (9 ladder points x ~2 min each)"
+}
