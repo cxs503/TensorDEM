@@ -1,0 +1,56 @@
+{
+ "mission_id": 34864,
+ "round": 1,
+ "role": "independent_reviewer_R1",
+ "reviewed_mission": 34827,
+ "verdict": "PASS",
+ "rerun": {
+  "job_id": "cj14948",
+  "node": "n330",
+  "cmd": "bash benchmarks/DEM-PLANE-SHEAR-MUI-THIN/run_all.sh",
+  "note": "Full sweep (7 I-values x 3 seeds) submitted to cluster; judged point I=0.1 (shard I_4.json) completed and independently read. Other I-values are context (not judged per spec).",
+  "config_unchanged": true
+ },
+ "rerun_got": {
+  "I_judged": 0.1,
+  "seeds": [0, 1, 2],
+  "mu_wall_mean": 0.3288140814,
+  "phi_gap_mean": 0.8449067060,
+  "mu_bulk_mean_consistency": 0.3071462070,
+  "per_seed": {
+   "0": {"mu_wall": 0.317612, "phi_gap": 0.843231, "mu_bulk": 0.305678, "I_bulk": 0.112732},
+   "1": {"mu_wall": 0.317590, "phi_gap": 0.841897, "mu_bulk": 0.331220, "I_bulk": 0.108306},
+   "2": {"mu_wall": 0.351239, "phi_gap": 0.849593, "mu_bulk": 0.284540, "I_bulk": 0.106495}
+  },
+  "exact_match_with_previous_round": true
+ },
+ "rel_error": {
+  "mu_wall_at_I_0.1": 0.027544,
+  "phi_gap_at_I_0.1": 0.083214,
+  "mu_bulk_at_I_0.1": 0.040168,
+  "sensitivity_phi_vs_thin_branch_ref_0.75": 0.126542
+ },
+ "tolerance": {"rel_tol": 0.1, "quantity": "mu_bulk_at_I_0.1"},
+ "within": {
+  "mu_wall_at_I_0.1": true,
+  "phi_gap_at_I_0.1": true,
+  "mu_bulk_at_I_0.1": true,
+  "phi_gap_vs_thin_branch_ref_0.75": false
+ },
+ "ref_check": "PASS. Independently downloaded arXiv cond-mat/0503682 (da Cruz 2005); SHA-256 c3635a0d481ef35100d4d04a4ac3bf1c724b7e2ca8bff5fef994398117537358 matches the archived PDF exactly (1264160 bytes). Parsed from verbatim PDF text: Eq.(14) mu_min=0.22, b=1.0 -> mu(0.1)=0.32 (matches spec ref); Eq.(13) nu_max=0.81, a=0.3 -> phi(0.1)=0.78 (matches spec ref); saturation I>=0.2. Ref source is correct per the cited equations.",
+ "tamper_check": "PASS. git diff origin/main...HEAD shows ONLY new files (886 insertions, 0 deletions): benchmarks/DEM-PLANE-SHEAR-MUI-THIN/{case.json,run.py,run_all.sh,verdict.json,build_report.py,make_figures.py} + docs/m34827/README.md. No modification to reference_archive.py, plane_shear_2d.py, or any existing test. No hardcoded got values (code computes them from the deterministic simulation). My independent re-run (cj14948) reproduces the previous round's got values EXACTLY (to 10 decimal places), confirming no tampering with the simulation output.",
+ "caveats": [
+  "Thin/thick branch ambiguity (R32): the case is a THIN cell (30-diameter gap). The paper explicitly states that for thin layers nu_max=0.78 (not 0.81) for mu_p=0.4, which would make the correct phi ref at I=0.1 equal to 0.75 (not 0.78). Under the thin-branch ref, phi_gap=0.8449 gives rel_error=12.65% > 10% -> FAIL. The spec's contract uses Eq.(13) (thick branch, 0.78), so the formal judgment per the spec is PASS, but this is a material physical caveat: the spec's phi ref may be the wrong branch for a thin cell.",
+  "The spec's quantity is named mu_bulk_at_I_0.1, but the previous round judged mu_wall as primary (mu_bulk as consistency check). Both are within 10% (mu_wall 2.75%, mu_bulk 4.02%), so the verdict is robust to this choice.",
+  "Full-curve context: the device's mu_wall is nearly flat (~0.30-0.36) over I=0.01-0.3 while the law rises 0.23->0.52. Under a stricter 'judge all six I values' reading this case would FAIL (known device limitation, rounds 24-35). The spec anchors the formal judgment at I=0.1 only.",
+  "Measured I_bulk runs above nominal (0.106-0.113 vs target 0.1) due to servo under-pressure (p_wall/P<1) - abscissa drift, reported as sensitivity, not used for the formal judgment."
+ ],
+ "evidence": [
+  "Independent arXiv PDF download: SHA-256 c3635a0d... matches archived PDF exactly",
+  "Verbatim PDF text: Eq.(13) nu_max=0.81, a=0.3; Eq.(14) mu_min=0.22, b=1.0; thin-layer nu_max=0.78",
+  "git diff origin/main...HEAD: only new files (886 insertions, 0 deletions), no tampering",
+  "Independent re-run cj14948 (n330): judged point I=0.1 reproduces previous round's got values EXACTLY (10 decimal places)",
+  "Independent rel_error recompute: mu_wall 2.75%, phi_gap 8.32%, mu_bulk 4.02% (all < 10% per spec refs)",
+  "Sensitivity: phi vs thin-branch ref 0.75 = 12.65% (> 10%, would FAIL under thin-branch reading)"
+ ]
+}
