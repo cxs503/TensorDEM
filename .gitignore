@@ -68,3 +68,6 @@ artifacts/floe_attrition/
 # python -m tensordem.erosion_pbm.mesh_study_p9456 --out artifacts/p9456_n08)
 artifacts/p9456_n08/
 artifacts/p488w1_n09/
+
+# m34828: R4-PLATEAU benchmark outputs (regenerable via benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py)
+artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/

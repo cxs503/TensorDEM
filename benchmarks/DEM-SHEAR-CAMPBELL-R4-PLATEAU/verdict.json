@@ -1,0 +1,52 @@
+{
+  "mission_id": 34828,
+  "round": 1,
+  "verdict": "FAIL",
+  "fail_stage": "case_construction",
+  "failure_reason": "Solver regression blocks the specified bed: ElasticLimitShearCase rejects solid_fraction=0.05 with 'solid_fraction must lie in [0.2, 0.84) for a dilute (granular-gas) 2-D bed'. The R4 spec fixes phi=0.05 (the dilute, inertial-branch concentration that R1B/m30237 validated). The R1B fix lowered the phi floor to 0.03, but a later refactor (m30291) introduced the allow_dilute mechanism with floors 0.20 (dilute) / 0.30 (confined), overwriting the 0.03 floor and re-blocking phi=0.05. The R1B regression test tests/test_elastic_limit_shear.py::test_dilute_bed_reaches_inertial_branch now FAILS for the same reason. No physics point could be produced for the specified case.",
+  "ref": {
+    "tau_star_plateau_flatness": {
+      "value": 0.0,
+      "source": "Bagnold (1954) Proc. R. Soc. Lond. A 225, 49, Sec. 5: tau ~ rho d^2 gdot^2 in the grain-inertia regime => tau* = tau/(rho d^2 gdot^2) is a constant (coefficient independent of gdot). Campbell 2002 JFM 465:261 tables WITHHELD (no OA copy) -- no specific coefficient value is fabricated; the correctness criterion is plateau flatness.",
+      "quantity": "tau_star_plateau_flatness = max |tau* - mean| / mean"
+    }
+  },
+  "got": {
+    "n_points": 0,
+    "n_gated": 0,
+    "tau_star_plateau_flatness": null,
+    "mean_tau_star": null,
+    "phi": 0.05,
+    "construct_error": "solid_fraction must lie in [0.2, 0.84) for a dilute (granular-gas) 2-D bed"
+  },
+  "rel_error": {
+    "tau_star_plateau_flatness": null,
+    "note": "undefined -- no physics point produced (case rejected at construction)"
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "tau_star_plateau_flatness"
+  },
+  "repro_cmd": "python benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/results.json",
+  "artifacts": [
+    "artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/results.json",
+    "artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/results_diagnostic_phi020.json",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/case.json",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/verdict.json"
+  ],
+  "diagnostic_phi020": {
+    "note": "DIAGNOSTIC ONLY (not the specified case): run at the closest allowed dilute phi=0.20 (allow_dilute=True) to confirm the apparatus works and the blocker is the phi floor, not the device. Result: apparatus runs; the overlap gate (<0.05) admits only gdot=1,2 (2/7 points); over those 2 points tau* is flat (flatness 0.019 < 0.15, mean tau*=0.0290) but a 2-point / 2x-gdot 'plateau' is not a meaningful constancy test. At gdot>=4 the overlap exceeds 0.05 (0.052..0.424) and the kinetic share falls below 0.5 by gdot=32 (0.492) -- the bed leaves the dilute collision-borne regime as gdot rises.",
+    "n_gated": 2,
+    "n_points": 7,
+    "flatness": 0.0188784034323756,
+    "mean_tau_star": 0.0289605
+  },
+  "next_steps": [
+    "Restore the dilute-bed phi floor to 0.03 in src/tensordem/elastic_limit_shear.py (the R1B/m30237 value) -- e.g. set the allow_dilute floor to 0.03 instead of 0.20, or re-admit phi in [0.03, 0.20) for the granular-gas branch. This is a solver change and is explicitly OUT OF SCOPE for this verification ticket.",
+    "Re-run the R1B regression test tests/test_elastic_limit_shear.py::test_dilute_bed_reaches_inertial_branch (currently FAILING) to certify the floor restore.",
+    "Re-run this R4 benchmark at the specified phi=0.05; the plateau criterion (max|tau*-mean|/mean < 0.15 over gated points) can then be evaluated.",
+    "Consider whether the overlap gate (<0.05) is too tight for the inertial branch: at phi=0.20 it admits only gdot=1,2, and at phi=0.05 (R1B) the overlap was 0.019-0.071 over gdot=1..16, so the high-gdot end of the sweep will likely be gate-excluded and the plateau should be interpreted over the gated (low-gdot) subset."
+  ],
+  "notes": "Honest FAIL of the specified R4-PLATEAU case: it cannot be run because the current solver rejects the specified phi=0.05 (regression from the R1B dilute-bed fix, overwritten by the m30291 allow_dilute refactor). No reference value, tolerance, or gate was altered to force a pass; no solver code was modified in this ticket (out of scope). The diagnostic at phi=0.20 shows the apparatus is healthy and isolates the blocker to the phi floor."
+}
