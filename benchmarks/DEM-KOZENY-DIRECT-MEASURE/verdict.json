@@ -1,0 +1,35 @@
+{
+  "mission_id": "m34638",
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "kozeny_constant_C_phi_0.32": 180.0,
+    "kozeny_constant_C_phi_0.36": 180.0,
+    "kozeny_constant_C_phi_0.4": 180.0,
+    "kozeny_constant_C_phi_0.44": 180.0,
+    "kozeny_constant_C_phi_0.48": 180.0
+  },
+  "got": {
+    "kozeny_constant_C_phi_0.32": 267.13350183009516,
+    "kozeny_constant_C_phi_0.36": 226.20578861805674,
+    "kozeny_constant_C_phi_0.4": 224.67965456855376,
+    "kozeny_constant_C_phi_0.44": 204.68294841611925,
+    "kozeny_constant_C_phi_0.48": 179.20172498637717
+  },
+  "rel_error": {
+    "kozeny_constant_C_phi_0.32": 0.4840750101671953,
+    "kozeny_constant_C_phi_0.36": 0.2566988256558708,
+    "kozeny_constant_C_phi_0.4": 0.248220303158632,
+    "kozeny_constant_C_phi_0.44": 0.13712749120066248,
+    "kozeny_constant_C_phi_0.48": 0.004434861186793487
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "kozeny_constant_C (all porosities)"
+  },
+  "repro_cmd": "python benchmarks/DEM-KOZENY-DIRECT-MEASURE/run.py --output artifacts/DEM-KOZENY-DIRECT-MEASURE --n-particles 100 --cells-per-diameter 16 --max-steps 5000 --blending simple --seed 20261222 --mission-id m34638 --round 1",
+  "artifacts": [
+    "/root/tp-agent/work/m34638/artifacts/DEM-KOZENY-DIRECT-MEASURE/results.json"
+  ],
+  "notes": "Verdict: FAIL (gate: |C-180|/180 <= 0.15 at all porosities). Direct measurement of the Kozeny constant C(phi) from pore-scale D3Q19 LBM Stokes flow through 100-particle monodisperse DEM packings (d_lat=16 cells/d, tau0=0.8, blending=simple). Per-porosity C: phi=0.32: C=267.1 (err=0.484), phi=0.36: C=226.2 (err=0.257), phi=0.40: C=224.7 (err=0.248), phi=0.44: C=204.7 (err=0.137), phi=0.48: C=179.2 (err=0.004). Jobs: cj14841 (phi 0.32-0.40), cj14842 (phi 0.44-0.48)."
+}

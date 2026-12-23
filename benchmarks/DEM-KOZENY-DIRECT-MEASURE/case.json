@@ -1,0 +1,58 @@
+{
+  "code": "DEM-KOZENY-DIRECT-MEASURE",
+  "title": "Direct Measurement of the Kozeny Constant vs Porosity (DEM packing + pore-scale LBM Stokes flow)",
+  "physics": "The Kozeny-Carman equation k_int = phi^3 d^2 / (C (1-phi)^2) is inverted to measure the Kozeny constant C directly: a DEM-generated monodisperse sphere packing at target porosity is voxelised onto a D3Q19 lattice, a body-force-driven pore-scale Stokes flow is solved (no-slip bounce-back on the grain surfaces), the intrinsic permeability k_int is read off the converged Darcy velocity, and C = phi^3 d^2 / (k_int (1-phi)^2) is inverted. The classical Kozeny constant C = 180 (k0 = 5, Kozeny 1927) is the comparison yardstick only. This is the C3 link that tensordem.seepage.dem_measure reports as withheld for lack of a pore-scale solve; it extends the verified benchmark DEM-SEEPAGE-KOZENY-CARMAN (m32218, which gates k_int at one porosity) to a direct C(φ) measurement across five packing densities.",
+  "params": {
+    "metric": "Kozeny constant C(phi) = phi^3 d^2 / (k_int (1-phi)^2) vs classical C = 180",
+    "porosities": [0.32, 0.36, 0.4, 0.44, 0.48],
+    "kozeny_constant_C_classical": 180.0,
+    "particle_diameter_m": 0.001,
+    "n_particles": 100,
+    "lattice_cells_per_diameter": 16,
+    "lbm_tau0": 0.8,
+    "seed": 20261222
+  },
+  "ref": [
+    {
+      "unit": "-",
+      "value": 180.0,
+      "source": "Kozeny (1927): classical Kozeny constant for packed spheres, k0 = C/36 = 5",
+      "locator": "src/tensordem/kozeny_direct/measure.py:KOZENY_CONSTANT_CLASSICAL",
+      "quantity": "kozeny_constant_C_phi_0.32"
+    },
+    {
+      "unit": "-",
+      "value": 180.0,
+      "source": "Kozeny (1927): classical Kozeny constant for packed spheres, k0 = C/36 = 5",
+      "locator": "src/tensordem/kozeny_direct/measure.py:KOZENY_CONSTANT_CLASSICAL",
+      "quantity": "kozeny_constant_C_phi_0.36"
+    },
+    {
+      "unit": "-",
+      "value": 180.0,
+      "source": "Kozeny (1927): classical Kozeny constant for packed spheres, k0 = C/36 = 5",
+      "locator": "src/tensordem/kozeny_direct/measure.py:KOZENY_CONSTANT_CLASSICAL",
+      "quantity": "kozeny_constant_C_phi_0.4"
+    },
+    {
+      "unit": "-",
+      "value": 180.0,
+      "source": "Kozeny (1927): classical Kozeny constant for packed spheres, k0 = C/36 = 5",
+      "locator": "src/tensordem/kozeny_direct/measure.py:KOZENY_CONSTANT_CLASSICAL",
+      "quantity": "kozeny_constant_C_phi_0.44"
+    },
+    {
+      "unit": "-",
+      "value": 180.0,
+      "source": "Kozeny (1927): classical Kozeny constant for packed spheres, k0 = C/36 = 5",
+      "locator": "src/tensordem/kozeny_direct/measure.py:KOZENY_CONSTANT_CLASSICAL",
+      "quantity": "kozeny_constant_C_phi_0.48"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "kozeny_constant_C (all porosities)"
+  },
+  "suggested_command": "python benchmarks/DEM-KOZENY-DIRECT-MEASURE/run.py --output artifacts/DEM-KOZENY-DIRECT-MEASURE --n-particles 100 --cells-per-diameter 16 --max-steps 5000",
+  "compute_estimate": "~2-4 h CPU (5 porosity levels, 100-particle packings at 16 cells/d, D3Q19 LBM to steady state)"
+}
