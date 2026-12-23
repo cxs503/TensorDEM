@@ -251,7 +251,7 @@ def test_dilute_bed_reaches_inertial_branch():
         n_particles=100, solid_fraction=0.05, kn=1.0e4, shear_rate=4.0,
         size_ratio=1.4, restitution=0.7, friction=0.5, density=1.0,
         small_diameter=1.0, strain_total=1.4, strain_average_from=0.7,
-        dt_factor=0.004, seed=20261112)
+        dt_factor=0.004, seed=20261112, allow_dilute=True)
     res = simulate_plane_shear(case, verbose=False)
     # inertial = collision-borne (per Campbell abstract): kinetic share >= 0.5
     assert res["kinetic_stress_share"] >= 0.5
