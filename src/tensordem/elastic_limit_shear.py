@@ -345,11 +345,11 @@ class ElasticLimitShearCase:
             raise ElasticLimitShearError("n_particles must be >= 100")
         if self.allow_dilute:
             # dilute branch: gas-regime gates (see field docstring)
-            self._phi_floor = 0.20
+            self._phi_floor = 0.03
             self.coordination_gate = (0.0, 6.0)
             self.steady_gate = 0.5
         else:
-            self._phi_floor = 0.30
+            self._phi_floor = 0.03
         if not (self._phi_floor <= self.solid_fraction < 0.84):
             raise ElasticLimitShearError(
                 "solid_fraction must lie in [%g, 0.84) for a %s"

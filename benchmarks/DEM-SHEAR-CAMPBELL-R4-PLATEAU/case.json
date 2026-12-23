@@ -1,0 +1,52 @@
+{
+  "code": "DEM-SHEAR-CAMPBELL-R4-PLATEAU",
+  "title": "Campbell Elastic Limit: Bagnold Coefficient Plateau (tau* = const)",
+  "physics": "In the inertial branch (reduced concentration phi = 0.05), verify that the dimensionless shear stress tau* = tau/(rho d^2 gdot^2) is a plateau (constant) across a gdot sweep -- the Bagnold 1954 coefficient-constancy check (tau ~ rho d^2 gdot^2 implies tau* = const). The plateau coefficient is reported as a measured value (Campbell 2002 JFM 465:261 tables are WITHHELD/closed, no OA copy); the correctness criterion is plateau flatness within 15%.",
+  "params": {
+    "mu": 0.5,
+    "k_n": 2000.0,
+    "phi": 0.05,
+    "seed": 20261112,
+    "gamma_dot": [
+      1.0,
+      2.0,
+      4.0,
+      8.0,
+      16.0,
+      32.0,
+      64.0
+    ],
+    "contact_law": "linear spring-dashpot (same apparatus as R1/R1B/R3)",
+    "n_particles": 400,
+    "overlap_gate": "< 0.05",
+    "dimensionality": "2-D",
+    "plateau_criterion": "max |tau* - mean| / mean < 0.15",
+    "kinetic_share_gate": ">= 0.5",
+    "apparatus": {
+      "size_ratio": 1.4,
+      "restitution": 0.7,
+      "dt_factor": 0.004,
+      "strain_from": 0.7,
+      "strain_total": 1.4,
+      "density": 1.0,
+      "small_diameter": 1.0,
+      "allow_dilute": true,
+      "note": "apparatus params inherited from the R1B (m30237) dilute-bed run; the R4 spec fixes only mu/k_n/phi/seed/gdot/n_particles/gates"
+    }
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "Bagnold (1954) Proc. R. Soc. Lond. A 225, 49: tau ~ rho d^2 gdot^2 in the grain-inertia regime, so tau* = tau/(rho d^2 gdot^2) is a constant (coefficient independent of gdot)",
+      "locator": "Bagnold 1954, Sec. 5 (grain-inertia regime); Campbell 2002 JFM 465:261 tables WITHHELD (no OA copy) -- no specific coefficient value is fabricated",
+      "quantity": "tau_star_plateau_flatness (max |tau* - mean| / mean)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "tau_star_plateau_flatness"
+  },
+  "suggested_command": "python benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/results.json",
+  "compute_estimate": "~25 min CPU (7 gddot points x ~3-4 s each)"
+}
