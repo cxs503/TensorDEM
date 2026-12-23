@@ -146,6 +146,57 @@ class ClumpDEM:
         self.last_contacts: Dict[str, np.ndarray] = {}
         self.energy_initial: Optional[float] = self.total_energy()
 
+    def add_particle(self, particle: "ClumpParticle", position, quaternion=None):
+        """Append a body at runtime (slow-release / rain protocols).
+
+        Mirrors the bookkeeping of :meth:`__init__` for a single new body so
+        that particles can be injected one-by-one (hopper / rain release)
+        without rebuilding the whole simulation.  ``quaternion`` defaults to
+        the identity.  Returns the new body index.
+        """
+        k = len(self.particles)
+        self.particles.append(particle)
+        self.n_bodies = k + 1
+        self.local_centers = np.concatenate(
+            [self.local_centers, particle.local_centers]
+        )
+        self.member_radius = np.concatenate(
+            [self.member_radius, particle.radii]
+        )
+        self.body_of_member = np.concatenate(
+            [self.body_of_member, np.full(particle.n_members, k, dtype=int)]
+        )
+        self.n_members = len(self.member_radius)
+        self.member_mass = np.concatenate(
+            [self.member_mass,
+             np.full(particle.n_members, particle.density)
+             * 4.0 / 3.0 * math.pi * particle.radii ** 3]
+        )
+        self.mass = np.concatenate([self.mass, [particle.mass]])
+        self.inv_mass = 1.0 / self.mass
+        self.inertia_body = np.vstack(
+            [self.inertia_body, particle.inertia.reshape(1, 3, 3)]
+        )
+        self.inv_inertia_body = np.linalg.inv(self.inertia_body)
+        self.mean_inertia = np.trace(self.inertia_body, axis1=1, axis2=2) / 3.0
+        pos = np.asarray(position, dtype=float).reshape(3)
+        if quaternion is None:
+            q = np.array([1.0, 0.0, 0.0, 0.0])
+        else:
+            q = np.asarray(quaternion, dtype=float).reshape(4)
+            q = q / np.linalg.norm(q)
+        if len(self.pos) == 0:
+            self.pos = pos.reshape(1, 3)
+            self.quat = q.reshape(1, 4)
+            self.vel = np.zeros((1, 3))
+            self.omega = np.zeros((1, 3))
+        else:
+            self.pos = np.vstack([self.pos, pos])
+            self.quat = np.vstack([self.quat, q])
+            self.vel = np.vstack([self.vel, np.zeros(3)])
+            self.omega = np.vstack([self.omega, np.zeros(3)])
+        return k
+
     # -- geometry helpers --------------------------------------------------
     def rotation_matrices(self) -> np.ndarray:
         return quat_to_matrix(self.quat)
