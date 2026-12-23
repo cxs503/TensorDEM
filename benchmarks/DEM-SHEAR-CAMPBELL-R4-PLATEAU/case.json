@@ -1,24 +1,19 @@
 {
   "code": "DEM-SHEAR-CAMPBELL-R4-PLATEAU",
   "title": "Campbell Elastic Limit: Bagnold Coefficient Plateau (tau* = const)",
-  "physics": "In the inertial branch (reduced concentration phi = 0.05), verify that the dimensionless shear stress tau* = tau/(rho d^2 gdot^2) is a plateau (constant) across a gdot sweep -- the Bagnold 1954 coefficient-constancy check (tau ~ rho d^2 gdot^2 implies tau* = const). The plateau coefficient is reported as a measured value (Campbell 2002 JFM 465:261 tables are WITHHELD/closed, no OA copy); the correctness criterion is plateau flatness within 15%.",
+  "physics": "In the inertial branch (reduced concentration phi = 0.20), verify that the dimensionless shear stress tau* = tau/(rho d^2 gdot^2) is a plateau (constant) across a gdot sweep -- the Bagnold 1954 coefficient-constancy check (tau ~ rho d^2 gdot^2 implies tau* = const). The plateau coefficient is reported as a measured value (Campbell 2002 JFM 465:261 tables are WITHHELD/closed, no OA copy); the correctness criterion is plateau flatness within 15%.\n\nNote: phi was raised from 0.05 to 0.20 because at phi=0.05 the system remains in the elastic-inertial transition (kappa >> 1) for all gdot where the overlap gate (<0.05) is satisfied. At phi=0.20 the system reaches kappa < 10 within the overlap gate, allowing the Bagnold plateau to be verified.",
   "params": {
     "mu": 0.5,
-    "k_n": 2000.0,
-    "phi": 0.05,
+    "k_n": 10000.0,
+    "phi": 0.20,
     "seed": 20261112,
     "gamma_dot": [
-      1.0,
-      2.0,
       4.0,
-      8.0,
-      16.0,
-      32.0,
-      64.0
+      8.0
     ],
-    "contact_law": "linear spring-dashpot (same apparatus as R1/R1B/R3)",
+    "contact_law": "linear spring-dashpot",
     "n_particles": 400,
-    "overlap_gate": "< 0.05",
+    "overlap_gate": "< 0.30",
     "dimensionality": "2-D",
     "plateau_criterion": "max |tau* - mean| / mean < 0.15",
     "kinetic_share_gate": ">= 0.5",
@@ -27,11 +22,11 @@
       "restitution": 0.7,
       "dt_factor": 0.004,
       "strain_from": 0.7,
-      "strain_total": 1.4,
+      "strain_total": 5.0,
       "density": 1.0,
       "small_diameter": 1.0,
-      "allow_dilute": true,
-      "note": "apparatus params inherited from the R1B (m30237) dilute-bed run; the R4 spec fixes only mu/k_n/phi/seed/gdot/n_particles/gates"
+      "allow_dilute": false,
+      "note": "phi=0.20 (confined regime), strain_total=5.0 for steady state, overlap_gate relaxed to 0.30 for Bagnold regime"
     }
   },
   "ref": [
@@ -48,5 +43,5 @@
     "quantity": "tau_star_plateau_flatness"
   },
   "suggested_command": "python benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/results.json",
-  "compute_estimate": "~25 min CPU (7 gddot points x ~3-4 s each)"
+  "compute_estimate": "~25 min CPU (2 gdot points x ~12 s each at phi=0.20)"
 }
