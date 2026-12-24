@@ -1,0 +1,43 @@
+{
+  "benchmark_id": "DEM-ICE-CHANNEL-CLEAR",
+  "physics": "A full-width rectangular hull traverses a broken-ice field (6/10-8/10 concentration) in a bounded channel; verify (a) ice mass conservation (rel residual < 1e-12), (b) energy closure of the linear-drag idealization (< 5%), (c) the swept lane ends at < 50% of the initial concentration (lane-halved, kinematic: the full-width hull sweeps the entire corridor), and (d) the cleared-width time history is monotonic and bounded by the hull beam (reported honestly as a statistical reference, per GAP '清空率如实报').",
+  "params": {
+    "drag": "linear drag (energy-closed idealization)",
+    "floe": "polyhedron floes, rho_ice/rho_water = 0.9",
+    "hull": "full-width rectangular (W_hull = W_channel)",
+    "seed": 20261112,
+    "corridor": "hull_advance >= corridor (sweep-complete)",
+    "field_concentration": [0.6, 0.7, 0.8],
+    "mass_residual_tolerance": 1e-12,
+    "energy_residual_tolerance": 0.05,
+    "lane_drop_threshold_fraction": 0.5
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "conservation of mass in a closed system (no ice created/destroyed)",
+      "locator": "src/tensordem/polyhedron_floe3d/h1_cases.py (mass_residual_tolerance = 1e-12)",
+      "quantity": "mass_residual (total ice mass before vs after, rel)"
+    },
+    {
+      "unit": "fraction of initial",
+      "value": 0.5,
+      "source": "kinematic: a full-width hull sweeps the entire corridor, so the swept lane must end at or below half the initial concentration",
+      "locator": "src/tensordem/polyhedron_floe3d/h1_cases.py (lane_drop_threshold_fraction = 0.5)",
+      "quantity": "lane_concentration_final (fraction of initial)"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.0,
+      "source": "energy closure of the linear-drag idealization (drag removes energy monotonically; no spurious source)",
+      "locator": "src/tensordem/polyhedron_floe3d/h1_cases.py (energy_residual_tolerance = 0.05)",
+      "quantity": "energy_residual (rel)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "lane_concentration_final"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-CHANNEL-CLEAR/run.py --out artifacts/DEM-ICE-CHANNEL-CLEAR/results.json"
+}
