@@ -1,0 +1,29 @@
+{
+  "code": "DEM-CLUMP-CONTACT-IMPULSE",
+  "title": "Clump Contact: Impulse-Momentum Identity for Multi-Sphere Member Summation",
+  "physics": "A rigid 2-sphere dumbbell clump collides head-on with a flat rigid wall; the clump contact force is the sum over member-sphere contacts; verify the impulse-momentum identity sum(F*dt) = m*(v_after - v_before) for the clump centre of mass over a substep ladder n = 1..128, and that the member-summed contact force equals the analytic single-sphere-equivalent Hertz force at the same penetration.",
+  "params": {
+    "seed": 20261224,
+    "wall": "flat rigid",
+    "clump": "2-sphere dumbbell, member R = 1 mm, aspect 2, rho = 2500 kg/m3",
+    "substeps": [1, 2, 4, 8, 16, 32, 64, 128],
+    "v_impact": 1.0,
+    "contact_law": "Hertz normal (member-sphere summation)",
+    "impulse_gate": "|sum(F*dt) - m*dv| / (m*|dv|) <= 1e-6"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "Analytic impulse-momentum identity: sum(F*dt) = m*(v_n - v_0), exact to machine precision for a rigid body (Newton's 2nd law)",
+      "locator": "cf. DEM-BINDING-CONTRACT-IMPULSE (single-sphere case, PASS); this case extends the identity to the multi-sphere clump member-summation contact",
+      "quantity": "impulse_momentum_ratio"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "impulse_momentum_ratio"
+  },
+  "suggested_command": "python benchmarks/DEM-CLUMP-CONTACT-IMPULSE/run.py --out artifacts/DEM-CLUMP-CONTACT-IMPULSE",
+  "compute_estimate": "~3 min CPU (single clump-wall collision, 8 substep resolutions)"
+}

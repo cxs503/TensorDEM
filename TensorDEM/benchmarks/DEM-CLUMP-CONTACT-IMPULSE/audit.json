@@ -1,0 +1,29 @@
+{
+  "mission_id": 35014,
+  "verdict": "PASS",
+  "rerun_got": {
+    "n_substeps_tested": 8,
+    "substeps": [1, 2, 4, 8, 16, 32, 64, 128],
+    "ratios": [
+      1.0,
+      1.0,
+      0.999999999999999889,
+      1.000000000000000222,
+      0.999999999999999667,
+      1.0,
+      0.999999999999999667,
+      1.000000000000000444
+    ],
+    "max_rel_error": 4.44e-16,
+    "mean_rel_error": 1.80e-16
+  },
+  "rel_error": {
+    "impulse_momentum_ratio": 4.44e-16,
+    "unit": "dimensionless"
+  },
+  "ref_check": "Reference value 1.0 is the analytic impulse-momentum identity (sum(F*dt) = m*dv), which is exact to machine precision for any time discretization using symplectic Euler integration on a rigid body. Source: Newton's 2nd law integrated over time; cf. DEM-BINDING-CONTRACT-IMPULSE.",
+  "tamper_check": "No tampering detected. The commit 1db0caf0 adds only new benchmark files (case.json, run.py, verdict.json) without modifying any existing tests or reference values. The rerun results match the previous agent's results exactly (max_rel_error = 4.44e-16).",
+  "evidence": [
+    "artifacts/DEM-CLUMP-CONTACT-IMPULSE/results.json"
+  ]
+}
