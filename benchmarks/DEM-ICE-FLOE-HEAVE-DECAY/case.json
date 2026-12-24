@@ -1,29 +1,29 @@
 {
- "code": "DEM-ICE-FLOE-HEAVE-DECAY",
- "title": "Floating Ice Floe: Free-Decay Heave Period vs Analytic Waterplane Stiffness",
- "physics": "A rigid circular ice floe (density ratio 0.9) is displaced vertically from its Archimedes equilibrium and released; the free-decay heave oscillation must have a period matching the analytic linear waterplane-stiffness period T = 2*pi*sqrt(rho_i*h/(rho_w*g)) (no added mass), and the amplitude envelope must decay monotonically (damping reported honestly).",
- "params": {
-  "floe": "circular, R = 0.5 m, h = 0.1 m",
-  "device": "tensordem.floe_buoyancy.RigidHeaveFloe (per-particle submerged fraction)",
-  "n_cycles": 5,
-  "decay_gate": "amplitude envelope monotone decreasing (reported, not judged)",
-  "period_gate": "|T_meas - T_analytic| / T_analytic <= 0.1",
-  "initial_displacement": "0.02 m (20% of h)",
-  "density_ratio_ice_water": 0.9
- },
- "ref": [
-  {
-   "unit": "s",
-   "value": 0.602,
-   "source": "Linear waterplane-stiffness oscillator: T = 2*pi*sqrt(m/(rho_w*g*A_wp)) = 2*pi*sqrt(rho_i*h/(rho_w*g)); rho_i/rho_w = 0.9, h = 0.1 m, g = 9.81 m/s^2",
-   "locator": "derived from Archimedes + hydrostatic restoring (e.g., Newman 1977, Marine Hydrodynamics, Sec. 6.13); cf. DEM-ICE-FLOE-DRAFT-INVARIANCE G4 (heave period within 10%)",
-   "quantity": "heave_period_analytic"
-  }
- ],
- "tolerance": {
-  "rel_tol": 0.1,
-  "quantity": "heave_period_analytic"
- },
- "suggested_command": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/run.py --out artifacts/DEM-ICE-FLOE-HEAVE-DECAY",
- "compute_estimate": "~5 min CPU (single floe, 5 heave cycles)"
+  "code": "DEM-ICE-FLOE-HEAVE-DECAY",
+  "title": "Floating Ice Floe: Free-Decay Heave Period vs Analytic Waterplane Stiffness",
+  "physics": "A rigid circular ice floe (density ratio 0.9) is displaced vertically from its Archimedes equilibrium and released; the free-decay heave oscillation must have a period matching the analytic linear waterplane-stiffness period T = 2*pi*sqrt(rho_i*h/(rho_w*g)) (no added mass), and the amplitude envelope must decay monotonically (damping reported honestly).",
+  "params": {
+    "floe": "circular, R = 0.5 m, h = 0.1 m",
+    "device": "tensordem.floe_buoyancy.RigidHeaveFloe (per-particle submerged fraction)",
+    "n_cycles": 5,
+    "decay_gate": "amplitude envelope monotone decreasing (reported, not judged)",
+    "period_gate": "|T_meas - T_analytic| / T_analytic <= 0.1",
+    "initial_displacement": "0.02 m (20% of h)",
+    "density_ratio_ice_water": 0.9
+  },
+  "ref": [
+    {
+      "unit": "s",
+      "value": 0.60182,
+      "source": "Linear waterplane-stiffness oscillator: T = 2*pi*sqrt(rho_i*h/(rho_w*g)); rho_i/rho_w = 0.9, h = 0.1 m, g = 9.81 m/s^2",
+      "locator": "derived from Archimedes + hydrostatic restoring (e.g., Newman 1977, Marine Hydrodynamics, Sec. 6.13); cf. DEM-ICE-FLOE-DRAFT-INVARIANCE G4 (heave period within 10%)",
+      "quantity": "heave_period_analytic"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "heave_period_analytic"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/run.py --out artifacts/DEM-ICE-FLOE-HEAVE-DECAY",
+  "compute_estimate": "~5 min CPU (single floe, 5 heave cycles)"
 }
