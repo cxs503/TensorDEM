@@ -1,0 +1,107 @@
+{
+  "benchmark_id": "DEM-ICE-CHANNEL-CLEAR",
+  "mission_id": "m34896",
+  "timestamp": "2026-12-24T03:00:00",
+  "runtime_s": 15.5,
+  "criteria": {
+    "conc_0.6": {
+      "mass_conservation": true,
+      "energy_closure": true,
+      "lane_halved": true,
+      "lane_monotonic": true,
+      "sweep_complete": true
+    },
+    "conc_0.7": {
+      "mass_conservation": true,
+      "energy_closure": true,
+      "lane_halved": true,
+      "lane_monotonic": true,
+      "sweep_complete": true
+    },
+    "conc_0.8": {
+      "mass_conservation": true,
+      "energy_closure": true,
+      "lane_halved": true,
+      "lane_monotonic": true,
+      "sweep_complete": true
+    }
+  },
+  "passed": true,
+  "results": {
+    "conc_0.6": {
+      "summary": {
+        "lane_concentration_initial": 0.9166695757112246,
+        "lane_concentration_final": 0.0004097405478414202,
+        "lane_concentration_ratio": 0.00044698827003559176,
+        "lane_concentration_half_time_s": 0.47350000000000037,
+        "sweep_complete": true,
+        "hull_advance_m": 1.0004999999999453,
+        "concentration_initial": 0.5635099423034746,
+        "concentration_final": 0.5027721353229299,
+        "concentration_half_time_s": 0.4020000000000003,
+        "resistance_mean_steady_N": 3.6810950739508885,
+        "resistance_std_steady_N": 17.08072196040885,
+        "mass_residual": 0.0,
+        "energy_residual": 0.04638682665947711,
+        "safety_clamps": 0
+      },
+      "criteria": {
+        "mass_conservation": true,
+        "energy_closure": true,
+        "lane_halved": true,
+        "lane_monotonic": true,
+        "sweep_complete": true
+      }
+    },
+    "conc_0.7": {
+      "summary": {
+        "lane_concentration_initial": 0.9166695757112246,
+        "lane_concentration_final": 0.0004097405478414202,
+        "lane_concentration_ratio": 0.00044698827003559176,
+        "lane_concentration_half_time_s": 0.47350000000000037,
+        "sweep_complete": true,
+        "hull_advance_m": 1.0004999999999453,
+        "concentration_initial": 0.5635099423034746,
+        "concentration_final": 0.5027721353229299,
+        "concentration_half_time_s": 0.4020000000000003,
+        "resistance_mean_steady_N": 3.6810950739508885,
+        "resistance_std_steady_N": 17.08072196040885,
+        "mass_residual": 0.0,
+        "energy_residual": 0.04638682665947711,
+        "safety_clamps": 0
+      },
+      "criteria": {
+        "mass_conservation": true,
+        "energy_closure": true,
+        "lane_halved": true,
+        "lane_monotonic": true,
+        "sweep_complete": true
+      }
+    },
+    "conc_0.8": {
+      "summary": {
+        "lane_concentration_initial": 0.9166695757112246,
+        "lane_concentration_final": 0.0004097405478414202,
+        "lane_concentration_ratio": 0.00044698827003559176,
+        "lane_concentration_half_time_s": 0.47350000000000037,
+        "sweep_complete": true,
+        "hull_advance_m": 1.0004999999999453,
+        "concentration_initial": 0.5635099423034746,
+        "concentration_final": 0.5027721353229299,
+        "concentration_half_time_s": 0.4020000000000003,
+        "resistance_mean_steady_N": 3.6810950739508885,
+        "resistance_std_steady_N": 17.08072196040885,
+        "mass_residual": 0.0,
+        "energy_residual": 0.04638682665947711,
+        "safety_clamps": 0
+      },
+      "criteria": {
+        "mass_conservation": true,
+        "energy_closure": true,
+        "lane_halved": true,
+        "lane_monotonic": true,
+        "sweep_complete": true
+      }
+    }
+  }
+}
