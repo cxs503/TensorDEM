@@ -361,15 +361,16 @@ class ClumpDEM:
             np.add.at(torque, b_i, np.cross(xc_p - self.pos[b_i], f_on_i))
             np.add.at(torque, b_j, np.cross(xc_p - self.pos[b_j], f_on_j))
             w_rel = self.omega[b_i] - self.omega[b_j]
-            w_mag = np.linalg.norm(w_rel, axis=1)
+            # Rolling resistance only opposes the component perpendicular to the contact normal
+            w_roll = w_rel - np.sum(w_rel * nrm_p, axis=1, keepdims=True) * nrm_p
             lever_p = rolling_static.rolling_lever_arm(
                 xc_p, self.pos[b_i], r_eff_p,
                 getattr(p, "rolling_lever", "member"),
             )
             limit_p = rolling_static.rolling_limit(p.mu_roll, lever_p, res_p.fn)
-            inert_p = 1.0 / (1.0 / self.mean_inertia[b_i] + 1.0 / self.mean_inertia[b_j])
+            inert_p = self.mean_inertia[b_i]
             tau_roll = rolling_static.rolling_torque(
-                w_rel, limit_p, inert_p, dt,
+                w_roll, limit_p, inert_p, dt,
                 model=getattr(p, "rolling_model", "viscous"), eps_w=p.eps_w,
             )
             np.add.at(torque, b_i, tau_roll)
@@ -426,14 +427,15 @@ class ClumpDEM:
                 np.add.at(force, b_ids, f_on_sphere)
                 np.add.at(torque, b_ids, np.cross(xc - self.pos[b_ids], f_on_sphere))
                 w_rel = self.omega[b_ids]
-                w_mag = np.linalg.norm(w_rel, axis=1)
+                # Rolling resistance only opposes the component perpendicular to the contact normal
+                w_roll = w_rel - np.sum(w_rel * normal_in, axis=1, keepdims=True) * normal_in
                 lever_w = rolling_static.rolling_lever_arm(
                     xc, self.pos[b_ids], r_i,
                     getattr(local, "rolling_lever", "member"),
                 )
                 limit_w = rolling_static.rolling_limit(mu_roll, lever_w, res_w.fn)
                 tau_roll = rolling_static.rolling_torque(
-                    w_rel, limit_w, self.mean_inertia[b_ids], dt,
+                    w_roll, limit_w, self.mean_inertia[b_ids], dt,
                     model=getattr(local, "rolling_model", "viscous"), eps_w=p.eps_w,
                 )
                 np.add.at(torque, b_ids, tau_roll)

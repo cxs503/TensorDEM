@@ -1,0 +1,49 @@
+{
+  "code": "DEM-CLUMP-REPOSE-CALIB-BAND",
+  "title": "Clump Repose Angle: Rolling-Resistance Reachability vs Ai et al. 2011 Band",
+  "physics": "Multi-sphere clump particles (2-sphere dumbbell, aspect 2) are poured through a narrow tall drop column onto a rough plane; the rolling-resistance coefficient mu_roll is swept from 0 to 1.0 and the steady-state repose angle is measured at each point, verifying (a) the repose angle increases monotonically with mu_roll and (b) there exists a mu_roll in [0,1] that produces a repose angle inside the Ai et al. 2011 clump band (25-35 deg).",
+  "params": {
+    "mu": 0.5,
+    "pour": "narrow tall drop column (height >= 20 d, d = member diameter) -- NOT a wide cubic release block",
+    "seed": 20261224,
+    "surface": "rough plane (wall friction mu_wall = 0.5)",
+    "clump_shape": "2-sphere dumbbell (member R = 1 mm, rho = 2500 kg/m3, aspect 2)",
+    "measurement": "flank angle of the conical pile: best-fit line over the upper 2/3 of the flank",
+    "n_particles": 200,
+    "mu_roll_sweep": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    "quiescence_gate": "mean body speed < 0.01 m/s before measuring (not a fixed tail)"
+  },
+  "ref": [
+    {
+      "unit": "degrees",
+      "value": 25.0,
+      "source": "Ai et al. 2011, DEM simulation of angle of repose of multi-sphere particles, Powder Technology 213(1-2):1-9",
+      "locator": "Ai et al. 2011, Table 2 / Fig. 6 (clump band 25-35 deg)",
+      "quantity": "repose_angle_clump_band_low",
+      "verification_status": "WITHHELD",
+      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band; external Crossref record not independently resolved."
+    },
+    {
+      "unit": "degrees",
+      "value": 35.0,
+      "source": "Ai et al. 2011, Powder Technology 213(1-2):1-9",
+      "locator": "Ai et al. 2011, Table 2 / Fig. 6 (clump band 25-35 deg)",
+      "quantity": "repose_angle_clump_band_high",
+      "verification_status": "WITHHELD",
+      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band; external Crossref record not independently resolved."
+    },
+    {
+      "unit": "dimensionless (trend)",
+      "value": 1.0,
+      "source": "DEM rolling-resistance mechanism (Ai et al. 2011; Luding 2008, Granular Matter 10:311): higher rolling resistance -> steeper stable free-surface pile",
+      "locator": "Ai et al. 2011, Sec. 4 (rolling resistance as the shape-effect mechanism); Luding 2008 (glass-bead baseline ~22 deg)",
+      "quantity": "repose_angle_monotonic_in_mu_roll"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump (reachability: exists mu_roll with angle in [25, 35] deg)"
+  },
+  "suggested_command": "python benchmarks/DEM-CLUMP-REPOSE-CALIB-BAND/run.py --out artifacts/DEM-CLUMP-REPOSE-CALIB-BAND",
+  "compute_estimate": "~30 min CPU (6 mu_roll points x 200 clumps; cluster_queue if >10 min)"
+}
