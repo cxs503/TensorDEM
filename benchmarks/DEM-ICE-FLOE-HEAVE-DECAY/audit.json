@@ -1,0 +1,50 @@
+{
+  "mission_id": "m35058",
+  "round": 2,
+  "role": "independent_reviewer",
+  "verdict": "PASS",
+  "rerun_got": {
+    "heave_period_meas": {
+      "unit": "s",
+      "value": 0.6489675418039836
+    },
+    "estimators": {
+      "zero_crossing_up": 0.6489675418039836,
+      "peak_to_peak": 0.6489666666666666,
+      "n_upward_crossings": 4,
+      "fft_dominant_NOT_reliable": 0.60184,
+      "fft_note": "only ~5 cycles -> DFT bin width 0.33 Hz (21% of the signal frequency); the Hanning-windowed peak lands on the nearest bin and is NOT the fundamental. The two time-domain estimators (zero-crossing, peak-to-peak) agree and are the reliable ones."
+    },
+    "repro_cmd": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/run.py --out artifacts/DEM-ICE-FLOE-HEAVE-DECAY",
+    "reproduces_m35054": true
+  },
+  "independent_ode": {
+    "method": "scipy solve_ivp RK45, rtol=1e-10, atol=1e-13, max_step=1e-3; exact piecewise-linear force law re-typed independently, no TensorDEM import",
+    "results": {
+      "damped_zeta_0.02": {
+        "T_zero_crossing": 0.6489749518624458,
+        "T_peak_to_peak": 0.6491802369245819,
+        "n_upward_crossings": 4
+      },
+      "undamped_zeta_0": {
+        "T_zero_crossing": 0.7330140950582473,
+        "T_peak_to_peak": 0.733066371761724,
+        "n_upward_crossings": 4
+      }
+    },
+    "agrees_with_dem": true
+  },
+  "rel_error": {
+    "heave_period_analytic": 0.07834159260363754
+  },
+  "ref_check": "T = 2*pi*sqrt(rho_i*h/(rho_w*g)) = 2*pi*sqrt(0.9*0.1/9.81) = 0.60182 s, re-derived independently (Archimedes + hydrostatic restoring, vertical-wall waterplane, no added mass; standard result, cf. Newman 1977 Sec. 6.13). Independent scipy RK45 (rtol=1e-10) integration of the exact piecewise-linear ODE reproduces the measured period, confirming the integrator/force law. case.json ref 0.602 -> 0.60182 is a precision refinement of the same formula (0.602 is the 3-decimal rounding of 0.60182); tolerance 0.1 unchanged. Locator cross-ref 'DRAFT-INVARIANCE G4 (heave period within 10%)' is inaccurate: that case's G4 is freeboard within 5% (checked its verdict.json); the analytic formula stands on its own.",
+  "tamper_check": "git diff origin/main...HEAD: only case.json (ref 0.602->0.60182 precision + reindent, tolerance unchanged), new artifacts/, new benchmarks verdict.json, submit_report.py. run.py and TensorDEM/models/floe_buoyancy.py untouched (already in main). T_analytic computed at runtime from the formula, not hardcoded; got comes from zero-crossing measurement of the simulated series. No tolerance loosening, no ref manipulation, no test edits.",
+  "error_attribution": "Linear damped period = 0.60194 s (err +0.020%); the 7.83% measured excess is a finite-amplitude effect: with x0=0.02 m the first trough reaches submerged depth 0.110 m > h = 0.1 m, i.e. the floe is fully submerged at the trough where the restoring force goes flat (constant buoyancy), lengthening the period. Independent undamped/damped ODE integrations reproduce ~0.649 s. Not a code defect; within the declared 10% gate.",
+  "evidence": [
+    "artifacts/DEM-ICE-FLOE-HEAVE-DECAY/time_series.npz (re-run, m35058)",
+    "artifacts/DEM-ICE-FLOE-HEAVE-DECAY/heave_decay.png (re-run)",
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/verdict.json (m35054 R2, read-only)",
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/audit_m35058.py (this script)",
+    "benchmarks/CASE-DEM-ICE-FLOE-DRAFT-INVARIANCE/verdict.json (cross-ref)"
+  ]
+}

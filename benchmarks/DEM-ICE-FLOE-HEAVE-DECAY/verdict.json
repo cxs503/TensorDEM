@@ -1,0 +1,32 @@
+{
+  "mission_id": "m35054",
+  "round": 2,
+  "verdict": "PASS",
+  "ref": {
+    "heave_period_analytic": {
+      "unit": "s",
+      "value": 0.60182,
+      "source": "Linear waterplane-stiffness oscillator: T = 2*pi*sqrt(rho_i*h/(rho_w*g)); rho_i/rho_w = 0.9, h = 0.1 m, g = 9.81 m/s^2"
+    }
+  },
+  "got": {
+    "heave_period_meas": {
+      "unit": "s",
+      "value": 0.64897
+    }
+  },
+  "rel_error": {
+    "heave_period_analytic": 0.0783
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "heave_period_analytic"
+  },
+  "repro_cmd": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY/run.py --out artifacts/DEM-ICE-FLOE-HEAVE-DECAY",
+  "artifacts": [
+    "artifacts/DEM-ICE-FLOE-HEAVE-DECAY/time_series.npz",
+    "artifacts/DEM-ICE-FLOE-HEAVE-DECAY/heave_decay.png",
+    "artifacts/DEM-ICE-FLOE-HEAVE-DECAY/verdict.json"
+  ],
+  "notes": "Rigid single-DOF heave. y_eq=-0.04000 m, k_wp=7704.76 N/m, zeta=0.02, c=29.5193 N s/m, m=70.686 kg. Period from upward zero-crossings. Amplitude decay monotone: True (reported, not judged). Error 7.83% < 10% gate. PASS."
+}
