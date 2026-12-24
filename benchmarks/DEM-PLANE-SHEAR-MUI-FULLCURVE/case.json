@@ -1,0 +1,53 @@
+{
+  "code": "DEM-PLANE-SHEAR-MUI-FULLCURVE",
+  "title": "Plane-Shear mu(I): Full-Curve 2-D Disk vs da Cruz 2005 Linear Law",
+  "physics": "2-D monodisperse disk plane-shear cell: measure the bulk friction mu(I) and packing fraction phi(I) over a full inertial-number sweep I = 0.005-0.2 and compare the whole curve against the da Cruz et al. 2005 linear law mu = 0.22 + 1.00 I, phi = 0.81 - 0.30 I.",
+  "params": {
+    "cell": "W = 0.40 m (40 d) x gap = 0.30 m (30 d), ~1220 free disks",
+    "disks": "monodisperse d = 10 mm",
+    "seeds": [0, 1, 2],
+    "I_sweep": [0.005, 0.01, 0.02, 0.05, 0.1, 0.2],
+    "ordinate": "mu_wall (pinned-row traction, primary) + phi_gap (free-disk area, primary); mu_bulk (Love-Weber virial) reported as consistency check only",
+    "protocol": "compaction at constant P (40-60 d/sqrt(P/rho)), then 0.5 strain transient, then 1.0 strain measurement window",
+    "kn_N_per_m": 100000.0,
+    "mu_rolling": 0.0,
+    "normal_stress_Pa": 10000.0,
+    "mu_particle_particle": 0.4
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "da Cruz, Emam, Prochnow, Roux & Chevoir 2005, Phys. Rev. E 72:021309, Eq. (14): mu = 0.22 + 1.00 I",
+      "locator": "da Cruz 2005, Eq. (14)",
+      "quantity": "mu_law_slope"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.22,
+      "source": "da Cruz, Emam, Prochnow, Roux & Chevoir 2005, Phys. Rev. E 72:021309, Eq. (14)",
+      "locator": "da Cruz 2005, Eq. (14)",
+      "quantity": "mu_law_intercept"
+    },
+    {
+      "unit": "dimensionless",
+      "value": -0.3,
+      "source": "da Cruz, Emam, Prochnow, Roux & Chevoir 2005, Phys. Rev. E 72:021309, Eq. (13): phi = 0.81 - 0.30 I",
+      "locator": "da Cruz 2005, Eq. (13)",
+      "quantity": "phi_law_slope"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.81,
+      "source": "da Cruz, Emam, Prochnow, Roux & Chevoir 2005, Phys. Rev. E 72:021309, Eq. (13)",
+      "locator": "da Cruz 2005, Eq. (13)",
+      "quantity": "phi_law_intercept"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_bulk_at_I_0.1 (and slope/intercept of the mu(I) and phi(I) fits over the I sweep)"
+  },
+  "suggested_command": "python benchmarks/DEM-PLANE-SHEAR-MUI-FULLCURVE/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-FULLCURVE",
+  "compute_estimate": "~25 min CPU (6 I points x ~4 min; cluster_queue if >10 min)"
+}

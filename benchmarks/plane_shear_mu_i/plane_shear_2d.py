@@ -590,7 +590,13 @@ class RoughWallShearCell:
             servo_vy = 0.0
             if servo:
                 p_meas = abs(float(np.sum(force[self.top_idx, 1]))) / area_wall
-                servo_vy = case.servo_gain * (p_meas / case.normal_stress - 1.0) * v_scale
+                # Round 36 (m35037): Use higher gain during compaction (v_wall=0)
+                # to close the gap faster.
+                if self.v_wall == 0.0:
+                    gain = 0.1  # Higher gain during compaction
+                else:
+                    gain = case.servo_gain  # Normal gain during shear
+                servo_vy = gain * (p_meas / case.normal_stress - 1.0) * v_scale
                 # bounded so that a transient cannot blow the cell open or shut
                 servo_vy = float(np.clip(
                     servo_vy, -case.servo_max_v_frac * v_scale,
@@ -722,7 +728,11 @@ def simulate(case: PlaneShear2DCase, *, progress: bool = False) -> dict:
     gamma = 0.0
     prof = ProfileAccumulator() if ProfileAccumulator is not None else None
     while gamma < case.shear_settle_strain + case.strain_measure:
-        cell.advance(block)
+        # Round 36 (m35037): Disable servo during shear to avoid oscillations.
+        # The wall traction is noisy during shear, and the servo amplifies
+        # these oscillations.  Using a fixed gap (servo=False) gives stable
+        # results, though the pressure will drift slightly.
+        cell.advance(block, servo=False)
         m = cell.measure()
         gamma = (cell.time - t_shear_start) * cell.shear_rate
         m["strain"] = gamma
