@@ -1,0 +1,127 @@
+{
+ "mission_id": "m35007",
+ "round": 1,
+ "verdict": "FAIL",
+ "ref": {
+  "mu_law_slope": 1.0,
+  "mu_law_intercept": 0.22,
+  "phi_law_slope": -0.3,
+  "phi_law_intercept": 0.81,
+  "mu_bulk_at_I_0.1": 0.32,
+  "source": "da Cruz et al. 2005 Phys. Rev. E 72:021309 Eqs. (13)-(14); archived in benchmarks/plane_shear_mu_i/reference_archive.py"
+ },
+ "got": {
+  "curve": [
+   {
+    "I_target": 0.005,
+    "I_bulk_mean": 0.006463646361811724,
+    "mu_wall_mean": 0.3549245238844287,
+    "mu_ref": 0.225,
+    "rel_err_mu": 0.5774423283752386,
+    "phi_gap_mean": 0.8941459013032288,
+    "phi_ref": 0.8085000000000001,
+    "rel_err_phi": 0.10593185071518699,
+    "mu_bulk_mean": 0.2701246110238042
+   },
+   {
+    "I_target": 0.01,
+    "I_bulk_mean": 0.012880024760013131,
+    "mu_wall_mean": 0.33520158008997275,
+    "mu_ref": 0.23,
+    "rel_err_mu": 0.4573981743042293,
+    "phi_gap_mean": 0.8917135672063194,
+    "phi_ref": 0.807,
+    "rel_err_phi": 0.10497344139568697,
+    "mu_bulk_mean": 0.32259006034880927
+   },
+   {
+    "I_target": 0.02,
+    "I_bulk_mean": 0.026339752532906945,
+    "mu_wall_mean": 0.3217308609236968,
+    "mu_ref": 0.24,
+    "rel_err_mu": 0.3405452538487367,
+    "phi_gap_mean": 0.8800066673399867,
+    "phi_ref": 0.804,
+    "rel_err_phi": 0.09453565589550575,
+    "mu_bulk_mean": 0.2884667033562535
+   },
+   {
+    "I_target": 0.05,
+    "I_bulk_mean": 0.05968540921869342,
+    "mu_wall_mean": 0.31748173687219106,
+    "mu_ref": 0.27,
+    "rel_err_mu": 0.17585828471181864,
+    "phi_gap_mean": 0.8543930953514777,
+    "phi_ref": 0.795,
+    "rel_err_phi": 0.0747082960395945,
+    "mu_bulk_mean": 0.30413167355974613
+   },
+   {
+    "I_target": 0.1,
+    "I_bulk_mean": 0.10917760157638645,
+    "mu_wall_mean": 0.3288140813854738,
+    "mu_ref": 0.32,
+    "rel_err_mu": 0.027544004329605604,
+    "phi_gap_mean": 0.8449067059929991,
+    "phi_ref": 0.78,
+    "rel_err_phi": 0.0832137256320501,
+    "mu_bulk_mean": 0.3071462070440485
+   },
+   {
+    "I_target": 0.2,
+    "I_bulk_mean": 0.14878530136784293,
+    "mu_wall_mean": 0.3050460953929058,
+    "mu_ref": 0.42000000000000004,
+    "rel_err_mu": 0.2736997728740339,
+    "phi_gap_mean": 0.8516001061340562,
+    "phi_ref": 0.75,
+    "rel_err_phi": 0.13546680817874165,
+    "mu_bulk_mean": 0.2998008624781225
+   }
+  ],
+  "fit_mu_wall": {
+   "intercept": 0.3402563774616753,
+   "slope": -0.21561393761842812,
+   "intercept_se": 0.008143162830485903,
+   "slope_se": 0.10163004447130264,
+   "n": 6,
+   "chi2": 0.0006824753033372064
+  },
+  "fit_phi_gap": {
+   "intercept": 0.8896728476169332,
+   "slope": -0.33377497867236294,
+   "intercept_se": 0.007138017701617624,
+   "slope_se": 0.08908541699995182,
+   "n": 6,
+   "chi2": 0.0005243918621945492
+  },
+  "fit_mu_bulk": {
+   "intercept": 0.29409132210150446,
+   "slope": 0.0762724047195958,
+   "intercept_se": 0.012064243267256613,
+   "slope_se": 0.15056675216830243,
+   "n": 6,
+   "chi2": 0.0014979622673479557
+  },
+  "mu_bulk_at_I_0.1": 0.3071462070440485
+ },
+ "rel_error": {
+  "mu_bulk_at_I_0.1": 0.040168102987348485,
+  "mu_fit_slope": 1.215613937618428,
+  "mu_fit_intercept": 0.5466198975530696,
+  "phi_fit_slope": 0.11258326224120985,
+  "phi_fit_intercept": 0.09836154026781871
+ },
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "mu_bulk_at_I_0.1 and slope/intercept of the mu(I) and phi(I) fits over the I sweep"
+ },
+ "repro_cmd": "bash benchmarks/DEM-PLANE-SHEAR-MUI-FULLCURVE/run_all.sh",
+ "artifacts": [
+  "artifacts/DEM-PLANE-SHEAR-MUI-FULLCURVE/results.json",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-FULLCURVE/case.json",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-FULLCURVE/run.py",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-FULLCURVE/run_all.sh"
+ ],
+ "notes": "Full-curve judgment (m35007): mu_bulk at I=0.1 (mean over seeds [0, 1, 2]) = 0.3071 vs law 0.32 (rel_err 4.0 %); mu_wall(I) fit slope=-0.216 intercept=0.340 vs law (1.0, 0.22); phi_gap(I) fit slope=-0.334 intercept=0.890 vs law (-0.3, 0.81). Per-point curve (mean over seeds, nominal abscissa): I=0.005: mu +57.7 % (I_bulk 0.006), phi +10.6 %; I=0.01: mu +45.7 % (I_bulk 0.013), phi +10.5 %; I=0.02: mu +34.1 % (I_bulk 0.026), phi +9.5 %; I=0.05: mu +17.6 % (I_bulk 0.060), phi +7.5 %; I=0.1: mu +2.8 % (I_bulk 0.109), phi +8.3 %; I=0.2: mu +27.4 % (I_bulk 0.149), phi +13.5 %. Reference values verified against the archived law (reference_archive.archived_law, da Cruz 2005 PDF excerpts; reference_2d.verify_provenance digest cf6c4b0930ef14c9): mu=0.22+1.00 I, phi=0.81-0.30 I \u2014 unchanged. Known device limitation (rounds 24-35, m34827 audit): the device's mu_wall is nearly flat (~0.30-0.36) over I=0.01-0.3 while the law rises 0.23->0.52, so the full-curve slope gate fails; this is the honest FAIL this benchmark exists to record. Measured I_bulk runs above nominal (servo under-pressure, p_wall/P<1 at low I) \u2014 abscissa drift, R34 pairing-audit convention reported as sensitivity; the fits use the measured I_bulk."
+}
