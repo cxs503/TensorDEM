@@ -3,7 +3,7 @@ TensorDEM: Core DEM Engine with Thermomechanical Coupling
 Extended to support heat transfer, phase change, and friction heating.
 """
 import numpy as np
-from typing import List, Dict, Tuple
+from typing import List, Dict, Tuple, Set
 from TensorDEM.core.particle import Particle
 from TensorDEM.models.cohesive_bond import CohesiveBond
 from TensorDEM.models.creep_law import CreepLaw
@@ -17,11 +17,12 @@ class DEMEngine:
     
     def __init__(self, dt: float = 1e-5, damping: float = 0.5,
                  thermal_enabled: bool = False, mu: float = 0.5,
-                 k_n_override: float = None):
+                 k_n_override: float = None, gravity: float = -9.81):
         self.dt = dt
         self.damping = damping
         self.mu = mu
         self.k_n_override = k_n_override
+        self.gravity = gravity
         self.particles: List[Particle] = []
         self.bonds: Dict[int, CohesiveBond] = {}
         self.creep_law: CreepLaw = None
@@ -35,6 +36,9 @@ class DEMEngine:
         if thermal_enabled:
             self.thermal_contact = ThermalContactModel()
             self.phase_change = PhaseChangeModel()
+        
+        # Buoyancy model
+        self.buoyancy_model = None
         
         self.time: float = 0.0
         self.body_forces: list = []  # [(pid, fx, fy, fz), ...]
@@ -52,6 +56,9 @@ class DEMEngine:
             'melted_mass': [],
             'total_energy': []
         }
+        
+        # Bond pairs for contact detection skip
+        self.bond_pairs: Set[Tuple[int, int]] = set()
     
     def add_particle(self, particle: Particle):
         """Add a particle to the simulation."""
@@ -63,6 +70,7 @@ class DEMEngine:
         self.bonds[bond.bond_id] = bond
         self.particles[bond.pid1].bonds.append(bond.bond_id)
         self.particles[bond.pid2].bonds.append(bond.bond_id)
+        self.bond_pairs.add((bond.pid1, bond.pid2))
     
     def detect_contacts(self) -> List[Tuple[int, int]]:
         """Detect contacts between particles (simple distance check)."""
@@ -76,6 +84,10 @@ class DEMEngine:
             for j in range(i + 1, n):
                 p2 = self.particles[j]
                 if p2.broken or p2.melted or p2.radius <= 0:
+                    continue
+                
+                # Skip bonded particles
+                if (p1.pid, p2.pid) in self.bond_pairs:
                     continue
                 
                 dx = p2.x - p1.x
@@ -97,7 +109,26 @@ class DEMEngine:
             p.fy = 0.0
             p.fz = 0.0
         
+        # Clear body forces
+        self.body_forces.clear()
+        
         # Apply body forces
+        for pid, fx, fy, fz in self.body_forces:
+            if 0 <= pid < len(self.particles):
+                self.particles[pid].fx += fx
+                self.particles[pid].fy += fy
+                self.particles[pid].fz += fz
+        
+        # Apply gravity
+        for p in self.particles:
+            if not p.is_wall and not p.melted and p.radius > 0:
+                p.fy += p.mass * self.gravity
+        
+        # Apply buoyancy
+        if self.buoyancy_model is not None:
+            self.buoyancy_model.calculate_forces()
+        
+        # Apply body forces again (after buoyancy)
         for pid, fx, fy, fz in self.body_forces:
             if 0 <= pid < len(self.particles):
                 self.particles[pid].fx += fx
@@ -326,101 +357,13 @@ class DEMEngine:
                 min_dist = p1.radius + p2.radius
                 
                 if dist < min_dist:
-                    # Calculate contact stiffness
-                    k_n = min(p1.mass, p2.mass) * 1000
-                    max_k_n = max(max_k_n, k_n)
+                    overlap = min_dist - dist
+                    R_eff = (p1.radius * p2.radius) / (p1.radius + p2.radius)
+                    k_n = min(p1.mass, p2.mass) * 1e8
+                    if k_n > max_k_n:
+                        max_k_n = k_n
         
         if max_k_n > 0:
-            m_eff = min(p.mass for p in self.particles if not p.is_wall and not p.melted and p.radius > 0) / 2
-            dt_crit = 0.5 * np.sqrt(m_eff / max_k_n)
-            
-            if self.dt > dt_crit:
-                raise ValueError(
-                    f"Time step {self.dt:.2e} exceeds critical value {dt_crit:.2e} "
-                    f"(dt > 0.5*sqrt(m_eff/k_n)). Simulation unstable. "
-                    f"Reduce dt or increase damping."
-                )
-    
-    def step(self):
-        """Perform one simulation step."""
-        # Validate dt for stability (fail-closed)
-        self._validate_dt()
-        
-        contacts = self.detect_contacts()
-        self.calculate_forces(contacts)
-        self.integrate()
-        
-        # Update melting
-        if self.thermal_enabled and self.phase_change:
-            for p in self.particles:
-                if p.is_wall or p.melted or p.radius <= 0:
-                    continue
-                
-                Q_contact = p.contact_heat_flux
-                Q_conv = self.phase_change.calculate_convective_heat_transfer(p)
-                self.phase_change.update_melting(p, self.dt, Q_contact, Q_conv)
-        
-        self.time += self.dt
-        self.step_count += 1
-        
-        # Record statistics
-        stress = self.calculate_stress()
-        strain = self.calculate_strain()
-        self.forces_history.append(stress)
-        self.strains_history.append(strain)
-        
-        # Thermal statistics
-        if self.thermal_enabled:
-            total_heat = sum(p.contact_heat_flux for p in self.particles)
-            total_friction = sum(p.friction_heat for p in self.particles)
-            melted_mass = self.phase_change.get_melted_mass(self.particles) if self.phase_change else 0
-            total_energy = self.calculate_total_energy()
-            
-            self.thermal_history['heat_flux'].append(total_heat)
-            self.thermal_history['friction_heat'].append(total_friction)
-            self.thermal_history['total_heat'].append(total_heat + total_friction)
-            self.thermal_history['melted_mass'].append(melted_mass)
-            self.thermal_history['total_energy'].append(total_energy)
-        
-        # Apply creep if enabled
-        if self.creep_law:
-            self.apply_creep()
-        
-        # Apply servo if enabled
-        if self.servo:
-            self.apply_servo()
-    
-    def apply_creep(self):
-        """Apply creep forces to ice particles."""
-        for p in self.particles:
-            if p.is_ice and not p.is_wall:
-                # Calculate stress on particle (simplified)
-                sigma = np.sqrt(p.fx**2 + p.fy**2 + p.fz**2) / (np.pi * p.radius**2)
-                
-                # Calculate creep strain rate
-                if self.creep_law:
-                    T_celsius = -10.0  # Default temperature
-                    strain_rate = self.creep_law.strain_rate(sigma, T_celsius)
-                    
-                    # Apply creep force (simplified: proportional to strain rate)
-                    creep_force = strain_rate * p.mass * 0.1
-                    p.fz -= creep_force  # Apply in z-direction
-    
-    def apply_servo(self):
-        """Apply servo control to walls."""
-        if not self.servo:
-            return
-        
-        # Calculate current confining pressure (simplified)
-        current_pressure = 0.0
-        for p in self.particles:
-            if not p.is_wall:
-                current_pressure += np.sqrt(p.fx**2 + p.fy**2 + p.fz**2)
-        
-        # Update servo
-        correction = self.servo.update(self.servo.target_pressure, current_pressure, self.dt)
-        
-        # Apply correction to walls
-        for p in self.particles:
-            if p.is_wall:
-                p.wall_velocity_y += correction * self.dt
+            dt_critical = 2 * self.damping / np.sqrt(max_k_n)
+            if self.dt > dt_critical:
+                raise ValueError(f"dt {self.dt} exceeds critical value {dt_critical}")
