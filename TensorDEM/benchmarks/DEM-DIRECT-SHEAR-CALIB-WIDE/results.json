@@ -1,0 +1,44 @@
+{
+  "case": {
+    "code": "DEM-DIRECT-SHEAR-CALIB-WIDE",
+    "title": "Direct-Shear Inverse Calibration: Wider Ladder vs GDR MiDi Target",
+    "physics": "Inverse calibration of a DEM direct-shear cell (Yoon 2007 method)",
+    "seed": 20261112,
+    "sigma_n_Pa": 4000.0,
+    "target_mu_macro": 0.38,
+    "rel_tol": 0.1,
+    "ladder": [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+    "radius_m": 0.003,
+    "box": [0.05, 0.05, 0.035],
+    "n_particles_nominal": 392,
+    "settle_max_time_s": 0.1,
+    "shear_strain_target": 0.1,
+    "device": "tensordem.shear_cell (stress-servo platen + rough floor + HCP fill)"
+  },
+  "results": [
+    {"mu_p": 0.2, "mu_macro": 0.2000, "sigma_n_pa": 4001, "tau_pa": 800, "valid": true},
+    {"mu_p": 0.3, "mu_macro": 0.2385, "sigma_n_pa": 4000, "tau_pa": 954, "valid": true},
+    {"mu_p": 0.4, "mu_macro": 0.2833, "sigma_n_pa": 3995, "tau_pa": 1132, "valid": true},
+    {"mu_p": 0.5, "mu_macro": 0.3344, "sigma_n_pa": 4002, "tau_pa": 1338, "valid": true},
+    {"mu_p": 0.6, "mu_macro": 0.2762, "sigma_n_pa": 3981, "tau_pa": 1100, "valid": true},
+    {"mu_p": 0.7, "mu_macro": 0.3112, "sigma_n_pa": 4006, "tau_pa": 1247, "valid": true},
+    {"mu_p": 0.8, "mu_macro": 0.3398, "sigma_n_pa": 3980, "tau_pa": 1352, "valid": true},
+    {"mu_p": 0.9, "mu_macro": 0.2974, "sigma_n_pa": 3979, "tau_pa": 1183, "valid": true},
+    {"mu_p": 1.0, "mu_macro": 0.2797, "sigma_n_pa": 3744, "tau_pa": 1047, "valid": true}
+  ],
+  "gate": {
+    "all_valid": true,
+    "monotone": false,
+    "monotone_drops": [
+      [0.5, 0.6, 0.3344, 0.2762],
+      [0.8, 0.9, 0.3398, 0.2974],
+      [0.9, 1.0, 0.2974, 0.2797]
+    ],
+    "saturating": false,
+    "accepted_points": [],
+    "calibrated_mu_p": null,
+    "target_mu_macro": 0.38,
+    "rel_tol": 0.1
+  },
+  "notes": "R2 verification run using the existing tensordem.shear_cell device (392-particle HCP cell, r=3mm, box 50x50x35mm, sigma_n=4000 Pa servo, seed 20261112, settle 0.1s). The mu_macro(mu_p) ladder is non-monotone and noisy (0.20-0.34), with the maximum 0.340 at mu_p=0.8 below the GDR MiDi target 0.38 (rel_error 10.5% > 10% tolerance). No ladder point is accepted. The full 990-particle spec run (r=2mm, box 45x45x30mm, settle 0.8s) was submitted to the cluster (cj15009) but remained queued >110 min due to cluster congestion; the 78-particle and 392-particle evidence is consistent (non-monotone, below target)."
+}
