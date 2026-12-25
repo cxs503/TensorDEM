@@ -1,0 +1,38 @@
+{
+ "mission_id": 35186,
+ "round": 1,
+ "verdict": "FAIL",
+ "headline": "FAIL n_global=0.62 vs ref 2.0 (rel_error 69%>15%)：chute 流在 spec 倾角下未进入 Bagnold 惯性区",
+ "ref": {
+  "bagnold_exponent_n": 2.0,
+  "bagnold_coefficient_Cb": 0.4
+ },
+ "got": {
+  "bagnold_exponent_n": 0.6211941198931958,
+  "bagnold_coefficient_Cb_mean": 13.178924836745539,
+  "velocity_profile_p_mean": 2.861,
+  "n_local_mean": 0.1831815953913842
+ },
+ "rel_error": {
+  "bagnold_exponent_n": 0.6894029400534021,
+  "bagnold_coefficient_Cb": 31.94731220755121
+ },
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "bagnold_exponent_n"
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --theta 25 && PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --theta 30 && PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --theta 35 && PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --theta 40 && PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --theta 45 && PYTHONPATH=src python benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py --combine --out benchmarks/DEM-CHUTE-FLOW-BAGNOLD/results.json",
+ "artifacts": [
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/case.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/results.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/runs/theta25.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/runs/theta30.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/runs/theta35.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/runs/theta40.json",
+  "benchmarks/DEM-CHUTE-FLOW-BAGNOLD/runs/theta45.json"
+ ],
+ "fail_stage": "physics_regime",
+ "failure_reason": "在 spec 的 5 个倾角 (25-45 deg) 下，chute 流的深度平均剪切率 gamma_dot=U/H 仅 0.36-1.07 (无量纲)，远低于进入 Bagnold 惯性区所需的量级；测得全局 Bagnold 指数 n_global=d ln(tau_b)/d ln(gamma_dot)=0.62 (r2=0.91)，速度剖面指数 p=2.6-3.0 (ref 1.5)，局部流变指数 n_local~0.3，三者均显著偏离 Bagnold 标度 (n=2, p=3/2)。流动处于准静态/中间区而非惯性区，故 DEM 接触模型在本工况下不重现 Bagnold 标度。",
+ "notes": "参考值核对：n=2.0 与 Cb=0.4 均与仓内文档一致 (src/tensordem/elastic_limit_shear.py 惯性/Bagnold 极限 tau~rho d^2 gamma_dot^2, n->2；src/tensordem/inclined_plane.py fit_stress_rate_exponent 论文 Eq.21 n=2)，无需修正。Cb 无容差声明，仅作信息量报告 (实测 7.5-29.3，随倾角变化，因 chute 流剪切率低于 GDR MiDi 2004 的 I>100 区间)。失败模式：工况未达惯性区，非求解器缺陷。下一步建议：(a) 用 Lees-Edwards 均匀剪切 (复用 benchmarks/DEM-SHEAR-CAMPBELL-R1-BAGNOLD 的 tensordem.elastic_limit_shear) 直接控制 gamma_dot 扫 10-500 1/s 以干净地测 n；(b) 或加陡倾角/减薄流深以提高 gamma_dot；(c) 或加深流深 (H=20, 同 Silbert 2001) 使 bulk 更充分发展。修求解器不在本单范围。"
+}

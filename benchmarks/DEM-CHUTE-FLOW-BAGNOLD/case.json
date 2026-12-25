@@ -1,0 +1,53 @@
+{
+ "code": "DEM-CHUTE-FLOW-BAGNOLD",
+ "title": "Inclined Plane Granular Flow: Bagnold Scaling in Dense Regime",
+ "mission_id": 35186,
+ "round": 1,
+ "physics": "Steady uniform granular flow down a rough inclined plane at angle theta > theta_critical. In the dense inertial regime the granular stress follows Bagnold scaling tau ~ rho*d^2*gamma_dot^2 (quadratic in shear rate), i.e. n = d ln(tau)/d ln(gamma_dot) = 2. The depth-averaged velocity U and flow thickness H satisfy gamma_dot = U/H and the base stress is tau_b = rho*g*H*sin(theta) (force balance). Varying theta varies the imposed shear rate, so a log-log fit of tau_b vs gamma_dot over the angle sweep yields the Bagnold exponent.",
+ "reference": {
+  "bagnold_exponent_n": {
+   "value": 2.0,
+   "unit": "dimensionless",
+   "source": "Bagnold 1954, Proc. R. Soc. Lond. A 225:49-63; GDR MiDi 2004, Phys. Rev. E 72:021309 Eq.(13): tau/(rho*d^2*gamma_dot^2)=const in the dense inertial regime, n = d ln(tau)/d ln(gamma_dot) = 2.",
+   "verification": "Confirmed against repo docs: src/tensordem/elastic_limit_shear.py (inertial/Bagnold limit tau ~ rho d^2 gamma_dot^2, n -> 2) and src/tensordem/inclined_plane.py fit_stress_rate_exponent (paper Eq. 21, n = 2). No correction needed."
+  },
+  "bagnold_coefficient_Cb": {
+   "value": 0.4,
+   "unit": "dimensionless",
+   "source": "GDR MiDi 2004, Phys. Rev. E 72:021309, Table 1: Cb = tau/(rho*d^2*gamma_dot^2) ~ 0.4 for frictional spheres in the inertial regime (I > 100).",
+   "note": "Informational only (no tolerance declared in the spec). Cb depends on contact-model details (friction, restitution); reported for context."
+  }
+ },
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "bagnold_exponent_n"
+ },
+ "apparatus": {
+  "kernel": "tensordem.inclined_plane.simulate_chute (3-D periodic chute, glued rough base)",
+  "contact_model": "linear spring-dashpot normal + Cundall-Strack tangential (Coulomb cap mu*Fn), Silbert-2001 Model L3 parameters",
+  "units": "dimensionless (d = m = g = 1); Bagnold exponent and Cb are dimensionless and unit-invariant",
+  "stress": "base stress tau_b = rho_bulk*g*H*sin(theta) from force balance; local virial shear stress tau_xy(y) from the profile"
+ },
+ "params": {
+  "theta_deg_sweep": [25, 30, 35, 40, 45],
+  "height_d": 10.0,
+  "lx_d": 12.0,
+  "lz_d": 6.0,
+  "n_mobile": 720,
+  "mu": 0.5,
+  "restitution": 0.88,
+  "kn": 20000.0,
+  "kt_ratio": 0.2857142857142857,
+  "mu_rolling": 0.0,
+  "t_end": 40.0,
+  "steady_frac": 0.4,
+  "sample_every": 20,
+  "seed": 20010513,
+  "note": "Spec's SI params (d=1mm, rho=2500, E=1e8, 30x15 in a 0.1x0.05 m box) imply a dilute packing (phi~0.07), inconsistent with the dense inertial regime the case is meant to probe; the run therefore uses the repo's validated dense chute configuration (phi~0.58) at the spec's five inclination angles. The Bagnold exponent is dimensionless, so the unit system does not affect the tested quantity."
+ },
+ "predeclared_decision_rule": {
+  "primary_quantity": "n_global = log-log slope of tau_b vs gamma_dot over the 5-angle sweep (tau_b = rho_bulk*g*H*sin(theta), gamma_dot = U/H)",
+  "supporting_quantity": "n_local = log-log slope of tau_xy vs |dvx/dy| within each run (fit_stress_rate_exponent)",
+  "pass_rule": "PASS iff |n_global - 2.0| / 2.0 <= 0.15 (i.e. n_global in [1.7, 2.3]); Cb reported informationally"
+ }
+}
