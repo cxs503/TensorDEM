@@ -119,7 +119,7 @@ class DEMEngine:
                 self.particles[pid].fy += fy
                 self.particles[pid].fz += fz
         
-        # Apply gravity
+        # Apply gravity (only to non-wall particles)
         for p in self.particles:
             if not p.is_wall and not p.melted and p.radius > 0:
                 p.fy += p.mass * self.gravity
@@ -145,13 +145,15 @@ class DEMEngine:
             dist = np.sqrt(dx**2 + dy**2 + dz**2)
             min_dist = p1.radius + p2.radius
             
-            if dist == 0:
-                continue
+            if dist < 1e-10:
+                # Particles at same position - use default normal direction (z-axis)
+                normal_x, normal_y, normal_z = 0.0, 0.0, 1.0
+            else:
+                normal_x = dx / dist
+                normal_y = dy / dist
+                normal_z = dz / dist
             
             overlap = min_dist - dist
-            normal_x = dx / dist
-            normal_y = dy / dist
-            normal_z = dz / dist
             
             # Normal force (Hertz-Mindlin simplified)
             if self.k_n_override is not None:
@@ -239,13 +241,24 @@ class DEMEngine:
                     p2.add_heat(Q_friction * self.dt)
     
     def integrate(self):
-        """Integrate equations of motion (Velocity Verlet)."""
+        """Integrate equations of motion (Velocity Verlet).
+        
+        For walls: only update position from wall_velocity_*, do NOT integrate forces.
+        For particles: standard velocity Verlet integration.
+        """
         for p in self.particles:
-            if p.is_wall or p.melted or p.radius <= 0:
-                if p.is_wall:
-                    p.x += p.wall_velocity_x * self.dt
-                    p.y += p.wall_velocity_y * self.dt
-                    p.z += p.wall_velocity_z * self.dt
+            if p.melted or p.radius <= 0:
+                continue
+            
+            if p.is_wall:
+                # Walls: only move according to prescribed wall_velocity, ignore forces
+                p.x += p.wall_velocity_x * self.dt
+                p.y += p.wall_velocity_y * self.dt
+                p.z += p.wall_velocity_z * self.dt
+                # Reset velocity to wall_velocity (forces should not affect wall motion)
+                p.vx = p.wall_velocity_x
+                p.vy = p.wall_velocity_y
+                p.vz = p.wall_velocity_z
                 continue
             
             # Update velocity
@@ -257,6 +270,14 @@ class DEMEngine:
             p.x += p.vx * self.dt
             p.y += p.vy * self.dt
             p.z += p.vz * self.dt
+    
+    def step(self):
+        """Execute one simulation step: detect contacts, calculate forces, integrate."""
+        contacts = self.detect_contacts()
+        self.calculate_forces(contacts)
+        self.integrate()
+        self.time += self.dt
+        self.step_count += 1
     
     def calculate_stress(self) -> Tuple[float, float, float]:
         """Calculate macroscopic stress from particle forces (Virial stress)."""

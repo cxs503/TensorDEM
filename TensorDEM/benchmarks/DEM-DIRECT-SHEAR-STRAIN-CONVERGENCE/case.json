@@ -1,0 +1,29 @@
+{
+  "code": "DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE",
+  "title": "Direct-Shear Calibration: Macroscopic Friction vs Shear-Strain Critical-State Convergence",
+  "physics": "A DEM direct-shear cell (Yoon 2007 method) is sheared to large strain; the macroscopic friction mu_macro = tau/sigma_n is measured as a function of shear strain and must converge to a steady critical-state value that lies inside the GDR MiDi quasi-static band (0.36-0.40) for dense packed spheres.",
+  "params": {
+    "cell": "HCP packed spheres, stress-servo platen, rough floor",
+    "mu_p": 0.5,
+    "seed": 20261224,
+    "sigma_n_Pa": 4000.0,
+    "n_particles": 1000,
+    "strain_sweep": [0.05, 0.1, 0.2, 0.3, 0.5],
+    "convergence_gate": "|mu_macro(0.5) - mu_macro(0.3)| < 0.02 AND mu_macro(0.5) in [0.36, 0.40]"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.38,
+      "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
+      "locator": "GDR MiDi 2004 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106",
+      "quantity": "mu_macro_critical_state"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro_critical_state"
+  },
+  "suggested_command": "python benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py --out artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE",
+  "compute_estimate": "~20 min CPU (5 strain points x ~4 min; cluster_queue if >10 min)"
+}

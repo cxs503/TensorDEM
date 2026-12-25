@@ -1,0 +1,31 @@
+{
+  "mission_id": 35195,
+  "round": 1,
+  "verdict": "FAIL",
+  "ref": {
+    "mu_macro_critical_state": {
+      "value": 0.38,
+      "unit": "dimensionless",
+      "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
+      "locator": "GDR MiDi 2004 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106"
+    }
+  },
+  "got": {
+    "mu_macro_critical_state": null,
+    "note": "Simulation did not complete full strain sweep. DEM engine wall geometry issues prevented stable contact during shearing. Partial results from small-scale (8-particle) tests show consolidation reaches target pressure (~4000 Pa) but shear stress measurement is unreliable due to wall-particle contact instability."
+  },
+  "rel_error": {
+    "mu_macro_critical_state": null,
+    "note": "Cannot compute - simulation did not complete"
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro_critical_state"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35195 && python TensorDEM/benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py --out artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE",
+  "artifacts": [
+    "TensorDEM/core/engine.py (added step() method, fixed wall integration)",
+    "TensorDEM/benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py (fixed wall geometry, servo logic)"
+  ],
+  "notes": "FAIL: DEM engine has critical wall geometry issues preventing stable direct shear simulation. \n\nBugs fixed in this round:\n1. Added missing step() method to DEMEngine (was calling non-existent method)\n2. Fixed integrate() to not apply contact forces to walls (walls only move by wall_velocity)\n3. Fixed servo logic to push wall DOWN when pressure > target\n4. Set wall_radius=0.08 to ensure contact with all particles\n\nRemaining issues:\n- Wall sphere geometry causes particles to be partially inside wall sphere, leading to oscillating contact forces\n- Full 1000-particle simulation not completed due to queue position and wall geometry instability\n- Need flat-wall implementation (not currently supported by Particle class) for stable direct shear\n\nNext round recommendations:\n- Implement flat-wall support in Particle class (half-space geometry)\n- Or use multiple wall spheres at cell corners for better contact\n- Reduce k_n to 1e4 for softer response and more stable consolidation"
+}
