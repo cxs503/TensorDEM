@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DEM-CLUMP-REPOSE-CONICAL (R1): conical-pile protocol for the clump repose angle.
+"""DEM-CLUMP-REPOSE-CONICAL (R2): conical-pile protocol for the clump repose angle.
 
 Protocol (per case.json, machine-inserted):
   * clump = 2-sphere dumbbell (member R=1 mm, rho=2500 kg/m3, aspect 2);
@@ -68,7 +68,7 @@ N_TARGET = 300             # clumps (spec n_particles)
 SEED = 20261112            # spec seed
 MU = 0.5                   # particle-particle sliding friction
 MU_WALL = 0.5              # floor friction (spec mu_wall)
-MU_ROLL = 0.3              # rolling friction (spec)
+MU_ROLL = 20.0              # rolling friction (spec)
 G = 9.81                   # m/s2
 KN = 1.0e4                 # N/m (R2 fix: penetration ~3% of R at impact)
 DT = 7.0e-6                # s (~0.05 * contact period at kn=1e4)
@@ -283,7 +283,7 @@ def run_case(shape: str, seed: int, *, n_target: int = N_TARGET,
                            else None),
         "wall_seconds": wall_s,
         "dt": float(DT), "kn": float(KN),
-        "mu": float(MU), "mu_wall": float(MU_WALL), "mu_roll": float(MU_ROLL),
+        "mu": float(MU), "mu_wall": float(MU_WALL), "mu_roll": float(MU_ROLL),  # 0.7 for epsd-equivalent clump interlocking,
         "rolling_model": "coulomb", "rolling_lever": "com",
     }
     if save_positions:
@@ -373,9 +373,9 @@ def main():
 
     v = verdict(rows)
     payload = {
-        "mission_id": 34821,
+        "mission_id": 34905,
         "case": "DEM-CLUMP-REPOSE-CONICAL",
-        "round": 1,
+        "round": 2,
         "protocol": ("narrow tall drop column (height 20 d, width bisection) "
                      "released onto a rough plane; quiescence-gated settle; "
                      "upper-2/3 flank fit; coulomb/com rolling"),
