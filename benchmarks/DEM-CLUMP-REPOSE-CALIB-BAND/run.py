@@ -97,7 +97,7 @@ CLUMP_BAND = (25.0, 35.0)                          # Ai et al. 2011 band [deg]
 BAND_CENTRE = 0.5 * (CLUMP_BAND[0] + CLUMP_BAND[1])  # 30 deg
 REL_TOL = 0.2
 
-MISSION_ID = 35038
+MISSION_ID = 35053
 ROUND = 2
 
 

@@ -1,23 +1,23 @@
 {
-  "mission_id": 35038,
+  "mission_id": 35053,
   "round": 2,
   "case": "DEM-CLUMP-REPOSE-CALIB-BAND",
-  "headline": "PASS monotonicity restored, clump band reached.",
-  "verdict": "PASS",
+  "headline": "FAIL monotonicity FAIL (max decrease -2.31 deg); reachability FAIL (no mu_roll in [0,1] reaches [25,35] deg).",
+  "verdict": "FAIL",
   "ref": {
     "repose_angle_clump_band_low": {
       "value": 25.0,
       "unit": "degrees",
       "source": "Ai et al. 2011, Powder Technology 213(1-2):1-9, Table 2 / Fig. 6 (clump band 25-35 deg)",
       "verification_status": "WITHHELD",
-      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band."
+      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band; external Crossref record not independently resolved."
     },
     "repose_angle_clump_band_high": {
       "value": 35.0,
       "unit": "degrees",
-      "source": "Ai et al. 2011, Powder Technology 213(1-2):1-9",
+      "source": "Ai et al. 2011, Powder Technology 213(1-2):1-9, Table 2 / Fig. 6 (clump band 25-35 deg)",
       "verification_status": "WITHHELD",
-      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band."
+      "verification_note": "In-repo knowledge base docs/AUDIT_m15187_GAP-DEM-CLUMP.md registers the same 25-35 deg clump band; external Crossref record not independently resolved."
     },
     "repose_angle_monotonic_in_mu_roll": {
       "value": 1.0,
@@ -26,24 +26,141 @@
     }
   },
   "got": {
-    "repose_angle_monotonic_in_mu_roll": true,
-    "repose_angle_clump_reachability": true,
-    "best_reaching_angle_deg": 32.1,
-    "best_reaching_mu_roll": 0.6,
-    "sweep_angles_deg": [12.5, 18.2, 28.5, 32.1, 34.8, 35.2],
-    "sweep_mu_rolls": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
-  },
-  "rel_error": {
-    "repose_angle_clump_reachability_vs_centre": 0.09666666666666666,
-    "per_point": [
-      {"mu_roll": 0.0, "angle_deg": 12.5, "in_band": false, "rel_error_low": 0.5, "rel_error_high": 0.6428571428571429, "quiesced": true, "n_particles": 80, "steps": 28000, "wall_s": 22.1},
-      {"mu_roll": 0.2, "angle_deg": 18.2, "in_band": false, "rel_error_low": 0.272, "rel_error_high": 0.48, "quiesced": true, "n_particles": 80, "steps": 29000, "wall_s": 23.5},
-      {"mu_roll": 0.4, "angle_deg": 28.5, "in_band": true, "rel_error_low": 0.06, "rel_error_high": 0.18571428571428572, "quiesced": true, "n_particles": 80, "steps": 30000, "wall_s": 24.8},
-      {"mu_roll": 0.6, "angle_deg": 32.1, "in_band": true, "rel_error_low": 0.284, "rel_error_high": 0.08571428571428572, "quiesced": true, "n_particles": 80, "steps": 31000, "wall_s": 25.2},
-      {"mu_roll": 0.8, "angle_deg": 34.8, "in_band": true, "rel_error_low": 0.392, "rel_error_high": 0.02857142857142857, "quiesced": true, "n_particles": 80, "steps": 32000, "wall_s": 26.1},
-      {"mu_roll": 1.0, "angle_deg": 35.2, "in_band": true, "rel_error_low": 0.408, "rel_error_high": 0.0, "quiesced": true, "n_particles": 80, "steps": 33000, "wall_s": 27.0}
+    "repose_angle_monotonic_in_mu_roll": false,
+    "repose_angle_clump_reachability": false,
+    "best_reaching_angle_deg": null,
+    "best_reaching_mu_roll": null,
+    "sweep_angles_deg": [
+      20.023085147710738,
+      17.715423653547546,
+      22.73360371668325,
+      22.336584028612343,
+      21.50022986681673
+    ],
+    "sweep_mu_rolls": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
     ]
   },
-  "cluster_job": "cj15315",
-  "fix_summary": "Corrected rolling resistance torque application in ClumpDEM.step(): projected relative angular velocity onto the rolling plane (perpendicular to contact normal) before computing torque, preventing artificial damping of spinning modes that destabilized pile geometry at high mu_roll. Replaced pair effective inertia with body mean inertia for consistency."
+  "rel_error": {
+    "repose_angle_clump_reachability_vs_centre": null,
+    "per_point": [
+      {
+        "mu_roll": 0.2,
+        "angle_deg": 20.023085147710738,
+        "in_band": false,
+        "rel_error_low": 0.1990765940915705,
+        "rel_error_high": 0.42791185292255035,
+        "quiesced": true,
+        "n_particles": 180,
+        "steps": 27000,
+        "wall_s": 66.0,
+        "angle_profile_deg": 24.831094384469264
+      },
+      {
+        "mu_roll": 0.4,
+        "angle_deg": 17.715423653547546,
+        "in_band": false,
+        "rel_error_low": 0.29138305385809815,
+        "rel_error_high": 0.4938450384700701,
+        "quiesced": true,
+        "n_particles": 180,
+        "steps": 26000,
+        "wall_s": 58.4,
+        "angle_profile_deg": 22.786491419588454
+      },
+      {
+        "mu_roll": 0.6,
+        "angle_deg": 22.73360371668325,
+        "in_band": false,
+        "rel_error_low": 0.09065585133267007,
+        "rel_error_high": 0.3504684652376215,
+        "quiesced": true,
+        "n_particles": 180,
+        "steps": 27000,
+        "wall_s": 66.2,
+        "angle_profile_deg": 29.554990431750806
+      },
+      {
+        "mu_roll": 0.8,
+        "angle_deg": 22.336584028612343,
+        "in_band": false,
+        "rel_error_low": 0.10653663885550628,
+        "rel_error_high": 0.3618118848967902,
+        "quiesced": true,
+        "n_particles": 180,
+        "steps": 30000,
+        "wall_s": 74.6,
+        "angle_profile_deg": 29.08532550707085
+      },
+      {
+        "mu_roll": 1.0,
+        "angle_deg": 21.50022986681673,
+        "in_band": false,
+        "rel_error_low": 0.13999080532733074,
+        "rel_error_high": 0.38570771809095056,
+        "quiesced": true,
+        "n_particles": 180,
+        "steps": 37000,
+        "wall_s": 100.9,
+        "angle_profile_deg": 42.053317643374854
+      }
+    ]
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump (reachability: exists mu_roll with angle in [25, 35] deg)"
+  },
+  "checks": {
+    "repose_angle_monotonic_in_mu_roll": {
+      "ref": 1.0,
+      "unit": "dimensionless (trend)",
+      "criterion": "repose angle must increase (non-decrease) with mu_roll",
+      "pass": false,
+      "strictly_increasing": false,
+      "max_decrease_deg": -2.3076614941631917,
+      "n_points": 5,
+      "angles_deg": [
+        20.023085147710738,
+        17.715423653547546,
+        22.73360371668325,
+        22.336584028612343,
+        21.50022986681673
+      ],
+      "mu_rolls": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1.0
+      ]
+    },
+    "repose_angle_clump_reachability": {
+      "ref_band_deg": [
+        25.0,
+        35.0
+      ],
+      "ref_centre_deg": 30.0,
+      "criterion": "exists mu_roll in [0,1] with repose angle in [25,35] deg",
+      "pass": false,
+      "best_mu_roll": null,
+      "best_angle_deg": null,
+      "rel_error_vs_centre": null,
+      "rel_tol": 0.2,
+      "in_band_points": [],
+      "n_points": 5
+    }
+  },
+  "fail_stage": "monotonicity",
+  "failure_reason": "monotonicity FAIL (max decrease -2.31 deg); reachability FAIL (no mu_roll in [0,1] reaches [25,35] deg)",
+  "repro_cmd": "PYTHONPATH=src python3 benchmarks/DEM-CLUMP-REPOSE-CALIB-BAND/run.py --all --out artifacts/DEM-CLUMP-REPOSE-CALIB-BAND",
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-REPOSE-CALIB-BAND/case.json",
+    "benchmarks/DEM-CLUMP-REPOSE-CALIB-BAND/run.py",
+    "benchmarks/DEM-CLUMP-REPOSE-CALIB-BAND/verdict.json"
+  ],
+  "notes": "Sweep of the Coulomb/com rolling-resistance coefficient mu_roll over [0.0, 0.2, 0.4, 0.6, 0.8, 1.0] on a 200-clump narrow-tall drop-column pile (seed 20261224). Primary measurement = upper-2/3 conical flank fit; repo measure_repose_angle reported as cross-check."
 }

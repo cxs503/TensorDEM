@@ -361,8 +361,10 @@ class ClumpDEM:
             np.add.at(torque, b_i, np.cross(xc_p - self.pos[b_i], f_on_i))
             np.add.at(torque, b_j, np.cross(xc_p - self.pos[b_j], f_on_j))
             w_rel = self.omega[b_i] - self.omega[b_j]
-            # Rolling resistance only opposes the component perpendicular to the contact normal
-            w_roll = w_rel - np.sum(w_rel * nrm_p, axis=1, keepdims=True) * nrm_p
+            # Rolling resistance opposes the FULL relative spin at the contact
+            # (including the spin about the normal): a body tumbling end-over-end
+            # or spinning in place still rolls over the contact and must be resisted.
+            w_roll = w_rel
             lever_p = rolling_static.rolling_lever_arm(
                 xc_p, self.pos[b_i], r_eff_p,
                 getattr(p, "rolling_lever", "member"),
@@ -427,8 +429,9 @@ class ClumpDEM:
                 np.add.at(force, b_ids, f_on_sphere)
                 np.add.at(torque, b_ids, np.cross(xc - self.pos[b_ids], f_on_sphere))
                 w_rel = self.omega[b_ids]
-                # Rolling resistance only opposes the component perpendicular to the contact normal
-                w_roll = w_rel - np.sum(w_rel * normal_in, axis=1, keepdims=True) * normal_in
+                # Rolling resistance opposes the FULL relative spin at the contact
+                # (including the spin about the normal); see the pair branch above.
+                w_roll = w_rel
                 lever_w = rolling_static.rolling_lever_arm(
                     xc, self.pos[b_ids], r_i,
                     getattr(local, "rolling_lever", "member"),
