@@ -242,3 +242,15 @@ The DEM therefore brackets a mean pressure coefficient of 0.26-0.75 `sigma_c`; t
   `report.json`, `thickness.csv`, `design_load_scan.csv` and five figures.
 * Force/area closure: realised weighted contact area = nominal loaded area
   within 0.360 m^2 (100 % of nominal).
+## 7. Spatial contact-pressure field (m35092)
+
+`scripts/extract_rudder_pressure_field.py` re-runs the reference case and maps
+the per-grain blade forces onto the blade surfaces
+(`p_i = |F_i| / ((2r)^2 w_i)`, face vs chord-edge classification by contact
+normal). Quasi-steady result: the ice-facing patch (0.27 m^2, 12 grain cells)
+carries a spatially uniform 3.21 MPa = f_res x p_crush at 100 % duty, while
+the 8 chord-edge grains (0.09 m^2) transmit 289 kN of self-cancelling
+transverse force; all closure checks close at machine precision. Artifacts:
+`artifacts/rudder_ice_load/pressure_field_reference.json` +
+`pressure_field_grains.csv` + fig1-fig5; report:
+`docs/m35092/rudder_ice_pressure_field.md`.

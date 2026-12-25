@@ -1,0 +1,2099 @@
+{
+  "case": {
+    "mission": "m35092",
+    "reference": "W5-N01 campaign reference case (report #831)",
+    "ice_thickness_m": 0.6,
+    "radius_m": 0.075,
+    "nx": 9,
+    "ny": 11,
+    "nz": 4,
+    "particle_count": 396,
+    "dt_s": 3.7092763426953385e-05,
+    "density_scale": 100.0,
+    "blade": {
+      "span_m": 0.9,
+      "chord_m": 0.6,
+      "thickness_m": 0.08,
+      "rudder_angle_deg": 30.0
+    },
+    "temperature_c": -10.0,
+    "ship_speed_m_s": 2.0,
+    "normal_approach_speed_m_s": 0.9999999999999999,
+    "travel_m": 0.14,
+    "record_every": 10,
+    "ice_strength_MPa": 5.35,
+    "crush_cap_MPa": 5.35,
+    "cleared_force_fraction": 0.6,
+    "loaded_area_m2": 0.36,
+    "wall_time_s": 69.41637468338013
+  },
+  "load": {
+    "plateau_mean_kN": 866.7,
+    "envelope_peak_kN": 866.7,
+    "instantaneous_peak_kN": 866.7,
+    "rule_design_kN": 1059.3000000000002,
+    "rel_error_plateau_vs_rule": -0.181818181818182,
+    "rel_error_envelope_vs_rule": -0.181818181818182,
+    "quasi_steady_from_advance_m": 0.095,
+    "plateau_snapshots": 61
+  },
+  "closure": {
+    "vector_closure_max_rel": 0.0,
+    "area_closure_max_rel": 3.0839528461809903e-16,
+    "face_force_vs_normal_load_max_rel": 1.3432020517703337e-16,
+    "mean_pressure_MPa": 3.210000000000001,
+    "module_effective_pressure_MPa": 2.4074999999999993,
+    "edge_normal_effect_rel": 0.33333333333333376,
+    "contact_area_m2": 0.3599999999999997,
+    "nominal_loaded_area_m2": 0.36
+  },
+  "decomposition": {
+    "face_grains": 12,
+    "face_area_m2": 0.26999999999999996,
+    "face_pressure_MPa": 3.2100000000000004,
+    "face_pressure_over_rule": 0.09090909090909093,
+    "edge_grains": 8,
+    "edge_area_m2": 0.09000000000000002,
+    "edge_transverse_force_kN": 288.9000000000001,
+    "edge_note": "chord-edge grains press on the b = +/- half-chord faces; their force is transverse and self-cancelling, so it adds nothing to the normal load",
+    "expected_cleared_pressure_MPa": 3.2099999999999995
+  },
+  "field": {
+    "b_centers_m": [
+      -0.15,
+      0.0,
+      0.15
+    ],
+    "z_centers_m": [
+      -0.225,
+      -0.075,
+      0.075,
+      0.225
+    ],
+    "cell_m": 0.15,
+    "p_mean_MPa": [
+      [
+        3.210000000000001,
+        3.210000000000001,
+        3.210000000000001
+      ],
+      [
+        3.210000000000001,
+        3.210000000000001,
+        3.210000000000001
+      ],
+      [
+        3.210000000000001,
+        3.210000000000001,
+        3.210000000000001
+      ],
+      [
+        3.210000000000001,
+        3.210000000000001,
+        3.210000000000001
+      ]
+    ],
+    "duty": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        1.0
+      ]
+    ],
+    "n_plateau_snapshots": 61,
+    "rule_design_pressure_MPa": 2.9425000000000003,
+    "rule_design_pressure_fullspeed_MPa": 3.3800449095787766,
+    "crush_cap_MPa": 5.35
+  },
+  "snapshot_peak": {
+    "time_s": 0.04822059245504013,
+    "blade_advance_m": 0.09644118491008026,
+    "normal_force_kN": 866.7,
+    "n_active": 20,
+    "n_elastic": 0,
+    "n_crushing": 0,
+    "n_cleared": 20,
+    "grains": [
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": -0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.49999999997,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.21,
+        "n_a": 0.0,
+        "n_b": 1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": -0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.245004513516506e-17,
+        "z_m": -0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.14999999999999994,
+        "z_m": -0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": -0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.50000000006,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.2100000000000004,
+        "n_a": 5.037007694138743e-17,
+        "n_b": -1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": -0.07499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.49999999997,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.21,
+        "n_a": 0.0,
+        "n_b": 1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": -0.07499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.245004513516506e-17,
+        "z_m": -0.07499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.14999999999999994,
+        "z_m": -0.07499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": -0.07499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.50000000006,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.2100000000000004,
+        "n_a": 5.037007694138743e-17,
+        "n_b": -1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": 0.07500000000000001,
+        "state": "CLEARED",
+        "force_N": 36112.49999999997,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.21,
+        "n_a": 0.0,
+        "n_b": 1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": 0.07500000000000001,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.245004513516506e-17,
+        "z_m": 0.07500000000000001,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.14999999999999994,
+        "z_m": 0.07500000000000001,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": 0.07500000000000001,
+        "state": "CLEARED",
+        "force_N": 36112.50000000006,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.2100000000000004,
+        "n_a": 5.037007694138743e-17,
+        "n_b": -1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": 0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.49999999997,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.21,
+        "n_a": 0.0,
+        "n_b": 1.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": 0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.245004513516506e-17,
+        "z_m": 0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.14999999999999994,
+        "z_m": 0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 72225.0,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 3.21,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": 0.22499999999999998,
+        "state": "CLEARED",
+        "force_N": 36112.50000000006,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.2100000000000004,
+        "n_a": 5.037007694138743e-17,
+        "n_b": -1.0,
+        "n_z": 0.0
+      }
+    ]
+  },
+  "snapshot_mixed": {
+    "time_s": 0.010385973759546904,
+    "blade_advance_m": 0.02077194751909381,
+    "normal_force_kN": 742.1209502581743,
+    "n_active": 20,
+    "n_elastic": 20,
+    "n_crushing": 0,
+    "n_cleared": 0,
+    "grains": [
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": -0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38880.21866715652,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.456019437080583,
+        "n_a": -0.7071067811865475,
+        "n_b": 0.7071067811865476,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": -0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954683295,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970354,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.938893903907228e-17,
+        "z_m": -0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954684685,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970971,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.1499999999999999,
+        "z_m": -0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468746,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090972204,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": -0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468607,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.4664334181943115,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": -0.07499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38880.21866715652,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.456019437080583,
+        "n_a": -0.7071067811865475,
+        "n_b": 0.7071067811865476,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": -0.07499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954683295,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970354,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.938893903907228e-17,
+        "z_m": -0.07499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954684685,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970971,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.1499999999999999,
+        "z_m": -0.07499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468746,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090972204,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": -0.07499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468607,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.4664334181943115,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": 0.07500000000000001,
+        "state": "ELASTIC",
+        "force_N": 38880.21866715652,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.456019437080583,
+        "n_a": -0.7071067811865475,
+        "n_b": 0.7071067811865476,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": 0.07500000000000001,
+        "state": "ELASTIC",
+        "force_N": 38997.375954683295,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970354,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.938893903907228e-17,
+        "z_m": 0.07500000000000001,
+        "state": "ELASTIC",
+        "force_N": 38997.375954684685,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970971,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.1499999999999999,
+        "z_m": 0.07500000000000001,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468746,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090972204,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": 0.07500000000000001,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468607,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.4664334181943115,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.30000000000000004,
+        "z_m": 0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38880.21866715652,
+        "footprint_m2": 0.011249999999999991,
+        "pressure_MPa": 3.456019437080583,
+        "n_a": -0.7071067811865475,
+        "n_b": 0.7071067811865476,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 0.15000000000000005,
+        "z_m": 0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954683295,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970354,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": 6.938893903907228e-17,
+        "z_m": 0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.375954684685,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090970971,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.1499999999999999,
+        "z_m": 0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468746,
+        "footprint_m2": 0.0225,
+        "pressure_MPa": 1.7332167090972204,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      },
+      {
+        "b_m": -0.2999999999999999,
+        "z_m": 0.22499999999999998,
+        "state": "ELASTIC",
+        "force_N": 38997.37595468607,
+        "footprint_m2": 0.011250000000000017,
+        "pressure_MPa": 3.4664334181943115,
+        "n_a": -1.0,
+        "n_b": 0.0,
+        "n_z": 0.0
+      }
+    ]
+  },
+  "history": [
+    {
+      "time_s": 0.00037092763426953393,
+      "advance_m": 0.0007418552685390679,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0007418552685390675,
+      "advance_m": 0.001483710537078135,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0011127829028086014,
+      "advance_m": 0.002225565805617203,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.001483710537078136,
+      "advance_m": 0.002967421074156272,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0018546381713476705,
+      "advance_m": 0.003709276342695341,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.002225565805617205,
+      "advance_m": 0.00445113161123441,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0025964934398867395,
+      "advance_m": 0.005192986879773479,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.002967421074156274,
+      "advance_m": 0.005934842148312548,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0033383487084258086,
+      "advance_m": 0.006676697416851617,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.003709276342695343,
+      "advance_m": 0.007418552685390686,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.004080203976964877,
+      "advance_m": 0.008160407953929754,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.004451131611234412,
+      "advance_m": 0.008902263222468823,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.004822059245503946,
+      "advance_m": 0.009644118491007892,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.005192986879773481,
+      "advance_m": 0.010385973759546962,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.005563914514043015,
+      "advance_m": 0.01112782902808603,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.00593484214831255,
+      "advance_m": 0.0118696842966251,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.006305769782582084,
+      "advance_m": 0.012611539565164169,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.006676697416851619,
+      "advance_m": 0.013353394833703238,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.007047625051121153,
+      "advance_m": 0.014095250102242307,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.007418552685390688,
+      "advance_m": 0.014837105370781376,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0077894803196602224,
+      "advance_m": 0.015578960639320445,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.00816040795392975,
+      "advance_m": 0.0163208159078595,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.008531335588199275,
+      "advance_m": 0.01706267117639855,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.0089022632224688,
+      "advance_m": 0.0178045264449376,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.009273190856738327,
+      "advance_m": 0.018546381713476653,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.009644118491007853,
+      "advance_m": 0.019288236982015705,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.010015046125277378,
+      "advance_m": 0.020030092250554757,
+      "normal_force_kN": 0.0,
+      "n_contact": 0,
+      "contact_area_m2": 0.0,
+      "effective_pressure_MPa": 0.0
+    },
+    {
+      "time_s": 0.010385973759546904,
+      "advance_m": 0.02077194751909381,
+      "normal_force_kN": 671.4974964643026,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 1.8652708235119515
+    },
+    {
+      "time_s": 0.01075690139381643,
+      "advance_m": 0.02151380278763286,
+      "normal_force_kN": 1290.8309889541808,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.585641635983836
+    },
+    {
+      "time_s": 0.011127829028085956,
+      "advance_m": 0.022255658056171912,
+      "normal_force_kN": 1733.050801276028,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 4.814030003544523
+    },
+    {
+      "time_s": 0.011498756662355482,
+      "advance_m": 0.022997513324710964,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087607
+    },
+    {
+      "time_s": 0.011869684296625008,
+      "advance_m": 0.023739368593250015,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.012240611930894534,
+      "advance_m": 0.024481223861789067,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087607
+    },
+    {
+      "time_s": 0.01261153956516406,
+      "advance_m": 0.02522307913032812,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.012982467199433585,
+      "advance_m": 0.02596493439886717,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.013353394833703111,
+      "advance_m": 0.026706789667406222,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.013724322467972637,
+      "advance_m": 0.027448644935945274,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.014095250102242163,
+      "advance_m": 0.028190500204484326,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087607
+    },
+    {
+      "time_s": 0.014466177736511689,
+      "advance_m": 0.028932355473023377,
+      "normal_force_kN": 1863.2789431515387,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 5.175774842087608
+    },
+    {
+      "time_s": 0.014837105370781214,
+      "advance_m": 0.02967421074156243,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.01520803300505074,
+      "advance_m": 0.03041606601010148,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.015578960639320266,
+      "advance_m": 0.031157921278640532,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.015949888273589792,
+      "advance_m": 0.031899776547179584,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.016320815907859318,
+      "advance_m": 0.032641631815718636,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.016691743542128844,
+      "advance_m": 0.03338348708425769,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.01706267117639837,
+      "advance_m": 0.03412534235279674,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.017433598810667895,
+      "advance_m": 0.03486719762133579,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.01780452644493742,
+      "advance_m": 0.03560905288987484,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.018175454079206947,
+      "advance_m": 0.036350908158413894,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.018546381713476473,
+      "advance_m": 0.037092763426952946,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.018917309347746,
+      "advance_m": 0.037834618695492,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.019288236982015525,
+      "advance_m": 0.03857647396403105,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.01965916461628505,
+      "advance_m": 0.0393183292325701,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.020030092250554576,
+      "advance_m": 0.04006018450110915,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.020401019884824102,
+      "advance_m": 0.040802039769648205,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.020771947519093628,
+      "advance_m": 0.041543895038187256,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.021142875153363154,
+      "advance_m": 0.04228575030672631,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02151380278763268,
+      "advance_m": 0.04302760557526536,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.021884730421902206,
+      "advance_m": 0.04376946084380441,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02225565805617173,
+      "advance_m": 0.04451131611234346,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.022626585690441257,
+      "advance_m": 0.045253171380882515,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.022997513324710783,
+      "advance_m": 0.045995026649421566,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02336844095898031,
+      "advance_m": 0.04673688191796062,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.023739368593249835,
+      "advance_m": 0.04747873718649967,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02411029622751936,
+      "advance_m": 0.04822059245503872,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.024481223861788887,
+      "advance_m": 0.04896244772357777,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.024852151496058413,
+      "advance_m": 0.049704302992116825,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02522307913032794,
+      "advance_m": 0.05044615826065588,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.025594006764597464,
+      "advance_m": 0.05118801352919493,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02596493439886699,
+      "advance_m": 0.05192986879773398,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.026335862033136516,
+      "advance_m": 0.05267172406627303,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.026706789667406042,
+      "advance_m": 0.053413579334812084,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.027077717301675568,
+      "advance_m": 0.054155434603351135,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.027448644935945093,
+      "advance_m": 0.05489728987189019,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02781957257021462,
+      "advance_m": 0.05563914514042924,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.028190500204484145,
+      "advance_m": 0.05638100040896829,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02856142783875367,
+      "advance_m": 0.05712285567750734,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.028932355473023197,
+      "advance_m": 0.057864710946046394,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.029303283107292723,
+      "advance_m": 0.058606566214585445,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.02967421074156225,
+      "advance_m": 0.0593484214831245,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.030045138375831774,
+      "advance_m": 0.06009027675166355,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.0304160660101013,
+      "advance_m": 0.0608321320202026,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.030786993644370826,
+      "advance_m": 0.06157398728874165,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.031157921278640352,
+      "advance_m": 0.062315842557280704,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.031528848912909906,
+      "advance_m": 0.06305769782581981,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.031899776547179466,
+      "advance_m": 0.06379955309435893,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03227070418144903,
+      "advance_m": 0.06454140836289805,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03264163181571859,
+      "advance_m": 0.06528326363143717,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03301255944998815,
+      "advance_m": 0.0660251188999763,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03338348708425771,
+      "advance_m": 0.06676697416851542,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03375441471852727,
+      "advance_m": 0.06750882943705454,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03412534235279683,
+      "advance_m": 0.06825068470559366,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03449626998706639,
+      "advance_m": 0.06899253997413278,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03486719762133595,
+      "advance_m": 0.0697343952426719,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03523812525560551,
+      "advance_m": 0.07047625051121102,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03560905288987507,
+      "advance_m": 0.07121810577975014,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03597998052414463,
+      "advance_m": 0.07195996104828926,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03635090815841419,
+      "advance_m": 0.07270181631682839,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03672183579268375,
+      "advance_m": 0.0734436715853675,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.037092763426953314,
+      "advance_m": 0.07418552685390663,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.037463691061222874,
+      "advance_m": 0.07492738212244575,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.037834618695492435,
+      "advance_m": 0.07566923739098487,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.038205546329761995,
+      "advance_m": 0.07641109265952399,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.038576473964031556,
+      "advance_m": 0.07715294792806311,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03894740159830112,
+      "advance_m": 0.07789480319660223,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03931832923257068,
+      "advance_m": 0.07863665846514135,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.03968925686684024,
+      "advance_m": 0.07937851373368048,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.0400601845011098,
+      "advance_m": 0.0801203690022196,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04043111213537936,
+      "advance_m": 0.08086222427075872,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04080203976964892,
+      "advance_m": 0.08160407953929784,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04117296740391848,
+      "advance_m": 0.08234593480783696,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04154389503818804,
+      "advance_m": 0.08308779007637608,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.0419148226724576,
+      "advance_m": 0.0838296453449152,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04228575030672716,
+      "advance_m": 0.08457150061345432,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04265667794099672,
+      "advance_m": 0.08531335588199344,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04302760557526628,
+      "advance_m": 0.08605521115053257,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04339853320953584,
+      "advance_m": 0.08679706641907169,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.043769460843805404,
+      "advance_m": 0.08753892168761081,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.044140388478074964,
+      "advance_m": 0.08828077695614993,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.044511316112344525,
+      "advance_m": 0.08902263222468905,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.044882243746614085,
+      "advance_m": 0.08976448749322817,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.045253171380883646,
+      "advance_m": 0.09050634276176729,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.045624099015153206,
+      "advance_m": 0.09124819803030641,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04599502664942277,
+      "advance_m": 0.09199005329884553,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04636595428369233,
+      "advance_m": 0.09273190856738465,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04673688191796189,
+      "advance_m": 0.09347376383592378,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04710780955223145,
+      "advance_m": 0.0942156191044629,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04747873718650101,
+      "advance_m": 0.09495747437300202,
+      "normal_force_kN": 1117.9673658909232,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 3.105464905252565
+    },
+    {
+      "time_s": 0.04784966482077057,
+      "advance_m": 0.09569932964154114,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.04822059245504013,
+      "advance_m": 0.09644118491008026,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.04859152008930969,
+      "advance_m": 0.09718304017861938,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.04896244772357925,
+      "advance_m": 0.0979248954471585,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.04933337535784881,
+      "advance_m": 0.09866675071569762,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.04970430299211837,
+      "advance_m": 0.09940860598423674,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05007523062638793,
+      "advance_m": 0.10015046125277587,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.050446158260657493,
+      "advance_m": 0.10089231652131499,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.050817085894927054,
+      "advance_m": 0.10163417178985411,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.051188013529196615,
+      "advance_m": 0.10237602705839323,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.051558941163466175,
+      "advance_m": 0.10311788232693235,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.051929868797735736,
+      "advance_m": 0.10385973759547147,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.052300796432005296,
+      "advance_m": 0.10460159286401059,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05267172406627486,
+      "advance_m": 0.10534344813254971,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05304265170054442,
+      "advance_m": 0.10608530340108883,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05341357933481398,
+      "advance_m": 0.10682715866962796,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05378450696908354,
+      "advance_m": 0.10756901393816708,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.0541554346033531,
+      "advance_m": 0.1083108692067062,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05452636223762266,
+      "advance_m": 0.10905272447524532,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05489728987189222,
+      "advance_m": 0.10979457974378444,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05526821750616178,
+      "advance_m": 0.11053643501232356,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05563914514043134,
+      "advance_m": 0.11127829028086268,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.0560100727747009,
+      "advance_m": 0.1120201455494018,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05638100040897046,
+      "advance_m": 0.11276200081794092,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.3600000000000001,
+      "effective_pressure_MPa": 2.407499999999999
+    },
+    {
+      "time_s": 0.05675192804324002,
+      "advance_m": 0.11350385608648005,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05712285567750958,
+      "advance_m": 0.11424571135501917,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.057493783311779144,
+      "advance_m": 0.11498756662355829,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.057864710946048704,
+      "advance_m": 0.11572942189209741,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.058235638580318265,
+      "advance_m": 0.11647127716063653,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.058606566214587826,
+      "advance_m": 0.11721313242917565,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.058977493848857386,
+      "advance_m": 0.11795498769771477,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.05934842148312695,
+      "advance_m": 0.1186968429662539,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.3600000000000001,
+      "effective_pressure_MPa": 2.407499999999999
+    },
+    {
+      "time_s": 0.05971934911739651,
+      "advance_m": 0.11943869823479301,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06009027675166607,
+      "advance_m": 0.12018055350333214,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.3600000000000001,
+      "effective_pressure_MPa": 2.407499999999999
+    },
+    {
+      "time_s": 0.06046120438593563,
+      "advance_m": 0.12092240877187126,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06083213202020519,
+      "advance_m": 0.12166426404041038,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06120305965447475,
+      "advance_m": 0.1224061193089495,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06157398728874431,
+      "advance_m": 0.12314797457748862,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.3600000000000001,
+      "effective_pressure_MPa": 2.407499999999999
+    },
+    {
+      "time_s": 0.06194491492301387,
+      "advance_m": 0.12388982984602774,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06231584255728343,
+      "advance_m": 0.12463168511456686,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4074999999999998
+    },
+    {
+      "time_s": 0.06268677019155296,
+      "advance_m": 0.1253735403831059,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06305769782582245,
+      "advance_m": 0.1261153956516449,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06342862546009194,
+      "advance_m": 0.12685725092018388,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4074999999999998
+    },
+    {
+      "time_s": 0.06379955309436143,
+      "advance_m": 0.12759910618872286,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06417048072863092,
+      "advance_m": 0.12834096145726184,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06454140836290041,
+      "advance_m": 0.12908281672580083,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4074999999999998
+    },
+    {
+      "time_s": 0.0649123359971699,
+      "advance_m": 0.1298246719943398,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.0652832636314394,
+      "advance_m": 0.1305665272628788,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06565419126570889,
+      "advance_m": 0.13130838253141777,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4074999999999998
+    },
+    {
+      "time_s": 0.06602511889997838,
+      "advance_m": 0.13205023779995675,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06639604653424787,
+      "advance_m": 0.13279209306849574,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06676697416851736,
+      "advance_m": 0.13353394833703472,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4074999999999998
+    },
+    {
+      "time_s": 0.06713790180278685,
+      "advance_m": 0.1342758036055737,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06750882943705634,
+      "advance_m": 0.13501765887411268,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06787975707132583,
+      "advance_m": 0.13575951414265167,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06825068470559532,
+      "advance_m": 0.13650136941119065,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06862161233986482,
+      "advance_m": 0.13724322467972963,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.0689925399741343,
+      "advance_m": 0.1379850799482686,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.0693634676084038,
+      "advance_m": 0.1387269352168076,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.06973439524267329,
+      "advance_m": 0.13946879048534658,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    },
+    {
+      "time_s": 0.07003113735008888,
+      "advance_m": 0.14006227470017776,
+      "normal_force_kN": 866.7,
+      "n_contact": 20,
+      "contact_area_m2": 0.36,
+      "effective_pressure_MPa": 2.4075
+    }
+  ]
+}
