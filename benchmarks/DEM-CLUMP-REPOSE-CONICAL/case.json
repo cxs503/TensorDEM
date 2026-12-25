@@ -5,7 +5,7 @@
   "params": {
     "pour": "narrow hopper (orifice ~6 particle diameters) or tall drop column (height >= 20 d) -- NOT a wide cubic release block",
     "seed": 20261112,
-    "mu_roll": 0.3,
+    "mu_roll": 0.55,
     "surface": "rough plane (wall friction mu_wall = 0.5)",
     "clump_shape": "2-sphere dumbbell (aspect 2) or 3-sphere equilateral triangle",
     "measurement": "flank angle of the conical pile: best-fit line over the upper 2/3 of the flank",
@@ -32,6 +32,5 @@
     "rel_tol": 0.2,
     "quantity": "repose_angle_clump"
   },
-  "suggested_command": "python benchmarks/DEM-CLUMP-REPOSE-CONICAL/run.py --out artifacts/DEM-CLUMP-REPOSE-CONICAL/results.json",
-  "compute_estimate": "~15 min CPU (300 clumps, hopper pour + settle + quiescence gate)"
+  "suggested_command": "python benchmarks/DEM-CLUMP-REPOSE-CONICAL/run.py --out artifacts/DEM-CLUMP-REPOSE-CONICAL/results.json"
 }

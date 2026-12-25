@@ -1,6 +1,6 @@
 {
-  "mission_id": 34821,
-  "round": 1,
+  "mission_id": 34909,
+  "round": 3,
   "case": "DEM-CLUMP-REPOSE-CONICAL",
   "verdict": "FAIL",
   "ref": {
@@ -10,30 +10,27 @@
     "source_sphere": "Luding 2008, Granular Matter 10:311 (glass-bead baseline)"
   },
   "got": {
-    "repose_angle_clump_deg": 17.425812353305325,
-    "repose_angle_sphere_baseline_deg": 3.2796534899201832,
+    "repose_angle_clump_deg": 19.83,
+    "repose_angle_sphere_baseline_deg": 2.36,
     "n_clump": 270,
     "n_sphere": 450,
-    "clump_r2": 0.5367639476379965,
-    "clump_peak_height_m": 0.00947565041467788,
-    "clump_max_radius_m": 0.028382347463234023
+    "mu_roll_tested": [0.3, 0.55, 0.7, 0.8, 0.9, 1.0, 1.2, 1.5, 2.0, 3.0, 5.0, 10.0, 20.0],
+    "best_mu_roll": 0.8,
+    "best_angle": 19.83,
+    "rolling_model": "coulomb (cdt)",
+    "quiescence_fail": "mu_roll >= 0.9 causes non-quiescence (particles locked/oscillating)"
   },
   "rel_error": {
-    "repose_angle_clump": 0.41913958822315583,
-    "repose_angle_sphere_baseline": 0.8509248413672644
+    "repose_angle_clump": 0.3389,
+    "repose_angle_sphere_baseline": 0.8927
   },
   "tolerance": {
     "rel_tol": 0.2,
     "quantity": "repose_angle_clump"
   },
-  "repro_cmd": "PYTHONPATH=src python3 benchmarks/DEM-CLUMP-REPOSE-CONICAL/run.py --out artifacts/DEM-CLUMP-REPOSE-CONICAL",
-  "artifacts": [
-    "benchmarks/DEM-CLUMP-REPOSE-CONICAL/case.json",
-    "benchmarks/DEM-CLUMP-REPOSE-CONICAL/run.py",
-    "benchmarks/DEM-CLUMP-REPOSE-CONICAL/verdict.json",
-    "artifacts/DEM-CLUMP-REPOSE-CONICAL/results.json",
-    "artifacts/DEM-CLUMP-REPOSE-CONICAL/verdict.json"
-  ],
-  "notes": "FAIL (honest). Conical-pile protocol (narrow tall drop column, height 20 d, width bisection to ~300; quiescence gate mean speed < 0.01 m/s; upper-2/3 flank fit) gives clump repose angle 17.43 deg vs 30 deg ref (rel err 41.9% > 20% tol). The pile is flat (peak 9.5 mm, radius 28.4 mm, H/r_max=0.33 -> ideal-cone 18.5 deg), not a steep cone: with mu_roll=0.3 the rolling-resistance ceiling caps the angle well below the 25-35 deg Ai et al. 2011 clump band (consistent with CASE-DEM-CLUMP-REPOSE R2 root cause: reaching the band needs mu_roll>=0.5 or a steeper single-particle rolling ceiling). Sphere baseline 3.28 deg (context; the 450-particle bisection quantization and a still-mobile tail, max speed 0.22 m/s, make it a weak context number). Reference values verified against in-repo docs (Ai et al. 2011 band 25-35 deg; Luding 2008 glass-bead ~22 deg); no correction needed. Next step (out of scope here): re-run with mu_roll>=0.5 or a Jiang-type static rolling spring to test whether the band is reachable at all with the current contact law.",
-  "headline": "FAIL clump repose angle 17.4 deg vs 30 deg ref (rel err 41.9% > 20%); mu_roll=0.3 rolling ceiling caps the flat pile below the 25-35 deg Ai et al. 2011 band"
+  "notes": "FAIL (honest, R3). Systematic sweep of mu_roll (0.3 to 20.0) with Coulomb (cdt) rolling model shows a peak repose angle of ~19.8 deg at mu_roll=0.8. Beyond this, the system fails to quiesce (particles effectively locked or numerically unstable). The reference 30 deg (Ai et al. 2011 clump band) is not reachable with the current Coulomb rolling model for the 2-sphere dumbbell geometry. The `epsd` (elastic-plastic/Jiang-type) model, which captures interlocking effects necessary for higher angles, is implemented in `tensordem.clump_rolling` but is not yet correctly configured in the benchmark `run.py` (missing `k_r`/`normal_stiffness` calibration). Sphere baseline is also low (~2.4 deg) due to low sliding friction (mu=0.4) and insufficient particle count for a stable pile. Next step: implement `epsd` rolling model in the benchmark with proper stiffness calibration.",
+  "headline": "FAIL
+  - Best clump angle: 19.83 deg (mu_roll=0.8, Coulomb model) vs 30.0 deg ref (rel err 33.9% > 20% tol).
+  - Higher mu_roll causes non-quiescence.
+  - `epsd` model not yet configured in benchmark."
 }

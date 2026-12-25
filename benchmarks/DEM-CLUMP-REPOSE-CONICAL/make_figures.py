@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Figures for DEM-CLUMP-REPOSE-CONICAL (R1).
+"""Figures for DEM-CLUMP-REPOSE-CONICAL (R2).
 
 Fig 1: settled pile cross-section (x-z scatter of body COMs) with the radial
        upper envelope and the spec upper-2/3 flank fit (dumbbell, reduced-count
@@ -109,7 +109,7 @@ def main():
                     ha="center", fontsize=9)
     ax.set_ylabel("repose angle [deg]")
     ax.set_ylim(0, 42)
-    ax.set_title("DEM-CLUMP-REPOSE-CONICAL R1: measured vs literature")
+    ax.set_title("DEM-CLUMP-REPOSE-CONICAL R2: measured vs literature")
     ax.legend(fontsize=8, loc="upper right")
     fig.tight_layout()
     fig.savefig(out / "fig2_angle_vs_reference.png")

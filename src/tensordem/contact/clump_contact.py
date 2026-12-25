@@ -75,7 +75,7 @@ class ContactParams:
     mu_roll: float = 0.3          # rolling resistance coefficient [-]
     merge_angle_deg: float = 30.0 # junction merge normal tolerance
     eps_w: float = 1.0            # rolling-torque regularisation [rad/s] (stability-bounded viscous branch)
-    rolling_model: str = "viscous"  # "viscous" (legacy) | "coulomb" (static-capable, see rolling_static)
+    rolling_model: str = "viscous"  # "viscous" (legacy) | "coulomb" (static-capable) | "epsd" (elastic-plastic, Jiang-type)
     rolling_lever: str = "member"   # "member" (legacy) | "com" (shape aware: |x_contact - x_com|)
 
     @property
