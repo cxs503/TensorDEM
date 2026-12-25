@@ -1,0 +1,79 @@
+{
+  "mission_id": 35191,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "heave_natural_period_analytic_s": 0.6000232787905667,
+    "added_mass_caseA_truth_kg": 0.0,
+    "added_mass_caseB_truth_kg": 40.25165587411922
+  },
+  "got": {
+    "heave_natural_period_s": 0.6000232787905667,
+    "added_mass_caseA_cal_kg": -0.0012067846991641318,
+    "added_mass_caseB_cal_kg": 40.25045040169232,
+    "damping_caseA_cal_Ns_per_m": 45.24810052172206,
+    "damping_caseB_cal_Ns_per_m": 45.24838944580963
+  },
+  "checks": {
+    "caseA_added_mass_abs": {
+      "got": -0.0012067846991641318,
+      "ref": 0.0,
+      "abs_err": 0.0012067846991641318,
+      "gate": "abs(A_cal) <= 0.05*displaced_water_mass",
+      "pass": true
+    },
+    "caseA_damping_rel": {
+      "got": 45.24810052172206,
+      "ref": 45.250380555441346,
+      "rel_err": 5.0387061750654615e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseA_period_rel": {
+      "got": 0.600288419661565,
+      "ref": 0.600293471659894,
+      "rel_err": 8.415880844146515e-06,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_added_mass_rel": {
+      "got": 40.25045040169232,
+      "ref": 40.25165587411922,
+      "rel_err": 2.9948393444320027e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_damping_rel": {
+      "got": 45.24838944580963,
+      "ref": 45.250380555441346,
+      "rel_err": 4.400205274025935e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_period_rel": {
+      "got": 0.7493739181256195,
+      "ref": 0.7493779578984618,
+      "rel_err": 5.390834891495806e-06,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "heave_period_analytic": {
+      "got": 0.6000232787905667,
+      "ref": 0.6000232787905667,
+      "rel_err": 0.0,
+      "gate": "identity (formula evaluated at runtime)",
+      "pass": true
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.03
+  },
+  "repro_cmd": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/run.py --out benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts",
+  "artifacts": [
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts/results.json",
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts/heave_decay.png",
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts/envelope.png",
+    "benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts/calibration.png"
+  ],
+  "notes": "Flat-disk free decay, x0=0.008 m (linear regime: submerged depth stays in [0.0815, 0.0975] m inside [0, 0.1] m). Case A (A_true=0): A_cal=-0.0012 kg, c_cal=45.2481 Ns/m (true 45.2504). Case B (A_true=40.2517 kg): A_cal=40.2505 kg, c_cal=45.2484 Ns/m (true 45.2504). Standard design parameter T_n=0.60002 s."
+}

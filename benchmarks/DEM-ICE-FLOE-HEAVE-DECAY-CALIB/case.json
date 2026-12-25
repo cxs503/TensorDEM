@@ -1,0 +1,48 @@
+{
+  "code": "DEM-ICE-FLOE-HEAVE-DECAY-CALIB",
+  "title": "Floating Ice Floe: Free-Decay Calibration of Added Mass and Damping, Connected to Standard Design Parameters",
+  "mission_id": 35191,
+  "physics": "A rigid flat-disk (vertical-cylinder) ice floe is displaced vertically from its Archimedes equilibrium and released. The free-decay heave response is analysed as a linear damped oscillator (m+A) x'' + c x' + K x = 0 with K = rho_w g pi R^2 (exact, constant waterplane for a flat disk). The damped period T_d (zero-crossings) and the damping ratio zeta (log decrement) are extracted from the simulated time series, and the added mass A and damping coefficient c are CALIBRATED from them: A = K/omega_n^2 - m, c = 2 zeta (m+A) omega_n, omega_n = omega_d/sqrt(1-zeta^2). Two cases: (A) the shipped pure-hydrostatic model (A_true = 0, c_true = C_wet f_sub) -- the calibration must recover A ~ 0 and c ~ C_wet f_sub; (B) the same model with a known parametric added mass A_true = 0.5 rho_w pi R^2 t -- the calibration must recover A ~ A_true, proving the procedure is valid. Calibrated quantities are connected to the standard design parameters: heave natural period T_n = 2 pi sqrt(rho_i t / (rho_w g)) (R-independent waterplane-stiffness period), added-mass coefficient C_A = A/m, and damping ratio zeta.",
+  "params": {
+    "floe": "flat disk (vertical cylinder), R = 0.5 m, t = 0.1 m",
+    "device": "tensordem.floe_buoyancy.FlatDiskHeaveFloe (exact flat-disk buoyancy + linear wet drag + optional added mass)",
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "g": 9.81,
+    "dt": 1e-4,
+    "initial_displacement_m": 0.008,
+    "n_periods": 12,
+    "zeta_target": 0.03,
+    "case_A_added_mass": 0.0,
+    "case_B_added_mass": "0.5 * rho_w * pi * R^2 * t"
+  },
+  "ref": [
+    {
+      "unit": "s",
+      "value": 0.6001,
+      "source": "Standard waterplane-stiffness heave period (no added mass): T_n = 2*pi*sqrt(rho_i*t/(rho_w*g)); rho_i=917, t=0.1, rho_w=1025, g=9.81. R-independent for a flat disk (exact constant waterplane).",
+      "locator": "Archimedes + hydrostatic restoring, cf. Newman 1977, Marine Hydrodynamics, Sec. 6.13; consistent with DEM-ICE-FLOE-HEAVE-DECAY (m35058) analytic anchor.",
+      "quantity": "heave_natural_period_analytic"
+    },
+    {
+      "unit": "kg",
+      "value": 0.0,
+      "source": "Case A ground truth: the shipped pure-hydrostatic model has no added mass (explicit model scope), so the calibrated added mass must be ~0.",
+      "locator": "tensordem.floe_buoyancy.FlatDiskHeaveFloe model scope (no added mass by default).",
+      "quantity": "added_mass_caseA_truth"
+    },
+    {
+      "unit": "kg",
+      "value": 40.83,
+      "source": "Case B ground truth: parametric added mass A_true = 0.5 * rho_w * pi * R^2 * t = 0.5 * 1025 * pi * 0.25 * 0.1 (half the displaced-water mass).",
+      "locator": "parametric ground truth for calibration-procedure validation.",
+      "quantity": "added_mass_caseB_truth"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "calibrated_added_mass_and_damping vs ground truth; heave period vs analytic"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/run.py --out benchmarks/DEM-ICE-FLOE-HEAVE-DECAY-CALIB/artifacts",
+  "compute_estimate": "~2 min CPU (single floe, 12 heave periods, dt=1e-4 s)"
+}

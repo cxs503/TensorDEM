@@ -442,13 +442,19 @@ class FlatDiskHeaveFloe:
 
     def __init__(self, radius: float, thickness: float, density_ice: float,
                  cfg: WetCouplingConfig, dt: float,
-                 y0: float | None = None) -> None:
+                 y0: float | None = None, added_mass: float = 0.0) -> None:
         self.radius = float(radius)
         self.thickness = float(thickness)
         self.density_ice = float(density_ice)
         self.cfg = cfg
         self.dt = float(dt)
         self.mass = self.density_ice * math.pi * self.radius ** 2 * self.thickness
+        # Optional hydrodynamic added mass (heave, constant in the linear
+        # model).  Default 0.0 = the original pure-hydrostatic scope; the
+        # free-decay calibration study (DEM-ICE-FLOE-HEAVE-DECAY-CALIB)
+        # exercises the non-zero branch to prove the calibration procedure
+        # recovers a known added mass.
+        self.added_mass = float(added_mass)
         self.water_level = float(cfg.water_level)
         self.y = float(self.water_level if y0 is None else y0)
         self.v = 0.0
@@ -472,7 +478,13 @@ class FlatDiskHeaveFloe:
         return -self.cfg.wet_drag_coeff * f_sub * v
 
     def acceleration(self, y: float, v: float) -> float:
-        return (self.buoyancy_force(y) + self.wet_drag_force(y, v)) / self.mass - self.cfg.gravity
+        # (m + A) a = F_buoyancy + F_drag - m g  (A = added mass, 0 by default)
+        # Gravity acts on the body mass m only, NOT on the hydrodynamic
+        # added mass A (A is the inertia of the surrounding water).  This
+        # keeps the static equilibrium at Archimedes' draft, independent of A.
+        return ((self.buoyancy_force(y) + self.wet_drag_force(y, v)
+                 - self.mass * self.cfg.gravity)
+                / (self.mass + self.added_mass))
 
     # -- time stepping --------------------------------------------------
     def step(self) -> None:

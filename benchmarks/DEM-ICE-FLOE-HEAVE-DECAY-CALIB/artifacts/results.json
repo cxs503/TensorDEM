@@ -1,0 +1,153 @@
+{
+  "mission_id": 35191,
+  "round": 1,
+  "params": {
+    "R_m": 0.5,
+    "t_m": 0.1,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "g": 9.81,
+    "dt_s": 0.0001,
+    "x0_m": 0.008,
+    "zeta_target": 0.03,
+    "n_periods": 12
+  },
+  "derived": {
+    "mass_kg": 72.02101158354601,
+    "stiffness_N_per_m": 7897.374882502192,
+    "f_sub_eq": 0.8946341463414634,
+    "omega_n0_rad_s": 10.471569236187387,
+    "T_n0_s": 0.6000232787905667,
+    "C_wet_Ns_per_m": 50.57976016284338,
+    "A_true_B_kg": 40.25165587411922
+  },
+  "cases": {
+    "A": {
+      "added_mass_true": 0.0,
+      "c_true": 45.250380555441346,
+      "zeta_true": 0.03,
+      "T_d_true": 0.600293471659894,
+      "omega_n_true": 10.471569236187387,
+      "T_d_meas": 0.600288419661565,
+      "zeta_meas": 0.029998739718772687,
+      "omega_d_meas": 10.46694405786133,
+      "omega_n_meas": 10.471656968142709,
+      "A_cal": -0.0012067846991641318,
+      "c_cal": 45.24810052172206,
+      "n_periods_measured": 11,
+      "n_steps": 72002,
+      "t_end": 7.200200000000001,
+      "y_eq": -0.03946341463414635
+    },
+    "B": {
+      "added_mass_true": 40.25165587411922,
+      "c_true": 45.250380555441346,
+      "zeta_true": 0.02402779083527914,
+      "T_d_true": 0.7493779578984618,
+      "omega_n_true": 8.386955844141811,
+      "T_d_meas": 0.7493739181256195,
+      "zeta_meas": 0.02402686255180264,
+      "omega_d_meas": 8.384579654033702,
+      "omega_n_meas": 8.387000869906588,
+      "A_cal": 40.25045040169232,
+      "c_cal": 45.24838944580963,
+      "n_periods_measured": 8,
+      "n_steps": 72002,
+      "t_end": 7.200200000000001,
+      "y_eq": -0.03946341463414635
+    }
+  },
+  "design_parameters": {
+    "heave_natural_period_Tn_s": 0.6000232787905667,
+    "heave_natural_period_formula": "T_n = 2*pi*sqrt(rho_i*t/(rho_w*g))",
+    "added_mass_coeff_caseA": -1.6756008734537616e-05,
+    "added_mass_coeff_caseB": 0.5588709394202396,
+    "damping_ratio_caseA": 0.029998739718772687,
+    "damping_ratio_caseB": 0.02402686255180264,
+    "damped_period_caseA_s": 0.600288419661565,
+    "damped_period_caseB_s": 0.7493739181256195
+  },
+  "dt_convergence_caseB": {
+    "rows": [
+      {
+        "dt": 0.0001,
+        "T_d": 0.7493739181256195,
+        "zeta": 0.02402686255180264,
+        "A_cal": 40.25045040169232,
+        "c_cal": 45.24838944580963,
+        "n_steps": 72002
+      },
+      {
+        "dt": 5e-05,
+        "T_d": 0.7493758186267556,
+        "zeta": 0.0240268010184813,
+        "A_cal": 40.25102020207075,
+        "c_cal": 45.24838838561762,
+        "n_steps": 144005
+      },
+      {
+        "dt": 2.5e-05,
+        "T_d": 0.7493767647643346,
+        "zeta": 0.02402676996379879,
+        "A_cal": 40.25130387193359,
+        "c_cal": 45.24838706484976,
+        "n_steps": 288011
+      }
+    ],
+    "A_spread_kg": 0.0008534702412674733,
+    "c_spread_Ns_per_m": 2.3809598701518553e-06
+  },
+  "checks": {
+    "caseA_added_mass_abs": {
+      "got": -0.0012067846991641318,
+      "ref": 0.0,
+      "abs_err": 0.0012067846991641318,
+      "gate": "abs(A_cal) <= 0.05*displaced_water_mass",
+      "pass": true
+    },
+    "caseA_damping_rel": {
+      "got": 45.24810052172206,
+      "ref": 45.250380555441346,
+      "rel_err": 5.0387061750654615e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseA_period_rel": {
+      "got": 0.600288419661565,
+      "ref": 0.600293471659894,
+      "rel_err": 8.415880844146515e-06,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_added_mass_rel": {
+      "got": 40.25045040169232,
+      "ref": 40.25165587411922,
+      "rel_err": 2.9948393444320027e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_damping_rel": {
+      "got": 45.24838944580963,
+      "ref": 45.250380555441346,
+      "rel_err": 4.400205274025935e-05,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "caseB_period_rel": {
+      "got": 0.7493739181256195,
+      "ref": 0.7493779578984618,
+      "rel_err": 5.390834891495806e-06,
+      "gate": "rel_err <= 0.03",
+      "pass": true
+    },
+    "heave_period_analytic": {
+      "got": 0.6000232787905667,
+      "ref": 0.6000232787905667,
+      "rel_err": 0.0,
+      "gate": "identity (formula evaluated at runtime)",
+      "pass": true
+    }
+  },
+  "verdict": "PASS",
+  "wall_time_s": 2.551957607269287
+}
