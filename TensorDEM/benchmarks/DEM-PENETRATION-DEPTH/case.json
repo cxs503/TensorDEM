@@ -1,0 +1,52 @@
+{
+  "code": "DEM-PENETRATION-DEPTH",
+  "title": "Sphere Penetration into Granular Bed: Penetration Depth vs Impact Velocity",
+  "physics": "A single sphere is dropped from rest onto a flat granular bed from various heights, resulting in different impact velocities v0. The sphere penetrates into the bed and comes to rest at a depth h below the surface. For moderate impact velocities (where inertial drag dominates over friction and cohesion), the penetration depth scales as h ~ v0^2 / (g * (rho_p/rho_b - 1)), following the impulse-momentum balance with quadratic drag. Tests impact dynamics and single-particle penetration into a granular medium.",
+  "params": {
+    "mu": 0.5,
+    "nu": 0.3,
+    "E_Pa": 100000000.0,
+    "dt_s": 1e-06,
+    "box_m": [
+      0.1,
+      0.15
+    ],
+    "g_m_s2": 9.81,
+    "damping": 0.5,
+    "t_end_s": 1.0,
+    "diameter_m": 0.002,
+    "density_kg_m3": 2500.0,
+    "bed_n_particles_x": 40,
+    "bed_n_particles_y": 50,
+    "impact_velocities_m_s": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 8.0,
+      "source": "Warren 2002, Phys. Rev. E 65:051304: For a sphere penetrating a granular bed, h/d ~ 8 for v0 ~ 1 m/s, rho_p/rho_b ~ 2.5; scaling h ~ v0^2 is confirmed.",
+      "locator": "Warren 2002 Phys. Rev. E 65:051304, Fig. 3 and Sec. III",
+      "quantity": "penetration_depth_h_over_d"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "Warren 2002 Phys. Rev. E 65:051304; Lohse et al. 2004 Phys. Rev. Lett. 93:198003: h ~ v0^2 (quadratic scaling) for inertial-dominated penetration.",
+      "locator": "Warren 2002 Phys. Rev. E 65:051304, Fig. 3 (h vs v0^2 linear fit)",
+      "quantity": "penetration_scaling_exponent"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "penetration_scaling_exponent"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-PENETRATION-DEPTH/run.py --out artifacts/DEM-PENETRATION-DEPTH/results.json",
+  "compute_estimate": "~25 min CPU (6 impact velocities, 40x50 bed + 1 projectile, 1s physical time, dt=1e-6)"
+}
