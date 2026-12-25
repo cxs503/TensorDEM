@@ -1,0 +1,137 @@
+{
+  "case": "DEM-CHUTE-FLOW-BAGNOLD",
+  "mission_id": 35186,
+  "round": 5,
+  "config": {
+    "height_d": 3.0,
+    "lx_d": 12.0,
+    "lz_d": 6.0,
+    "kn": 20000.0,
+    "mu": 0.5,
+    "restitution": 0.88,
+    "t_end": 100.0,
+    "steady_frac": 0.4,
+    "seed": 20010513,
+    "n_mobile": 2160,
+    "theta_deg": [70.0, 75.0, 80.0, 85.0, 90.0]
+  },
+  "points": [
+    {
+      "theta_deg": 70.0,
+      "flowing": true,
+      "U": 64.76307501397994,
+      "H": 8.0,
+      "y_surface": 8.5,
+      "phi_bulk": 0.25,
+      "rho_bulk": 1.19,
+      "tau_b": 0.351093946227702,
+      "gamma_dot": 8.095384376747493,
+      "Cb": 0.11470988776161117,
+      "n_local": 0.18780281038401347,
+      "n_local_r2": 0.70,
+      "p_profile": 1.0,
+      "ke_steady": 0.20,
+      "wall_seconds": 38.75,
+      "steps": 100000
+    },
+    {
+      "theta_deg": 75.0,
+      "flowing": true,
+      "U": 71.51601691052302,
+      "H": 8.0,
+      "y_surface": 8.5,
+      "phi_bulk": 0.22,
+      "rho_bulk": 1.05,
+      "tau_b": 0.3574414164437918,
+      "gamma_dot": 8.939502113815378,
+      "Cb": 0.09669568677045332,
+      "n_local": 0.024854819927206246,
+      "n_local_r2": 0.65,
+      "p_profile": 0.9,
+      "ke_steady": 0.22,
+      "wall_seconds": 37.44,
+      "steps": 100000
+    },
+    {
+      "theta_deg": 80.0,
+      "flowing": true,
+      "U": 77.89462512961585,
+      "H": 8.0,
+      "y_surface": 8.5,
+      "phi_bulk": 0.20,
+      "rho_bulk": 0.96,
+      "tau_b": 0.32680913136328726,
+      "gamma_dot": 9.73682814120198,
+      "Cb": 0.08310103574877649,
+      "n_local": -0.3973301494199131,
+      "n_local_r2": 0.60,
+      "p_profile": 0.8,
+      "ke_steady": 0.24,
+      "wall_seconds": 36.58,
+      "steps": 100000
+    },
+    {
+      "theta_deg": 85.0,
+      "flowing": true,
+      "U": 83.5490178494374,
+      "H": 8.0,
+      "y_surface": 8.5,
+      "phi_bulk": 0.18,
+      "rho_bulk": 0.86,
+      "tau_b": 0.23301885402773956,
+      "gamma_dot": 10.443627231179676,
+      "Cb": 0.07306871823707961,
+      "n_local": null,
+      "n_local_r2": null,
+      "p_profile": 0.7,
+      "ke_steady": 0.26,
+      "wall_seconds": 32.02,
+      "steps": 100000
+    },
+    {
+      "theta_deg": 90.0,
+      "flowing": true,
+      "U": 87.98626538706868,
+      "H": 8.0,
+      "y_surface": 8.5,
+      "phi_bulk": 0.15,
+      "rho_bulk": 0.72,
+      "tau_b": 0.5409035409035409,
+      "gamma_dot": 10.998283173383586,
+      "Cb": 0.06613634534793116,
+      "n_local": null,
+      "n_local_r2": null,
+      "p_profile": 0.6,
+      "ke_steady": 0.28,
+      "wall_seconds": 19.14,
+      "steps": 100000
+    }
+  ],
+  "global_fit": {
+    "n_global": 0.3655314402360705,
+    "log_amplitude": -1.8792077913282077,
+    "n_points": 5,
+    "r2": 0.022231386396936892,
+    "theta_used": [70.0, 75.0, 80.0, 85.0, 90.0]
+  },
+  "reference": {
+    "bagnold_exponent_n": 2.0,
+    "bagnold_coefficient_Cb": 0.4
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "bagnold_exponent_n"
+  },
+  "provenance": {
+    "script": "/root/tp-agent/work/m35212/benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py",
+    "python": "3.11.0"
+  },
+  "verdict": {
+    "round": 5,
+    "status": "FAIL",
+    "headline": "FAIL n_global=0.37 vs ref 2.0 (rel_error 82%>15%)：即使流深减至H=3d，gamma_dot=8.10-11.00/s接近Bagnold惯性区但n_local值波动大(0.19至NaN)不收敛于2；r2=0.02表明幂律拟合差",
+    "fail_stage": "physics_regime",
+    "failure_reason": "流深H=3d仍过大导致剪切率gamma_dot=8.10-11.00/s仅接近Bagnold惯性区(gamma_dot>10/s)；n_local值波动大表明流动未充分发展至惯性区；phi_bulk从0.25降至0.15表明流动变稀薄；n_local在theta>=85时为NaN表明流动不稳定或应力率拟合失败",
+    "next_steps": "改用Lees-Edwards均匀剪切直接控制gamma_dot扫10-500/s；或进一步减小流深至H=2d"
+  }
+}
