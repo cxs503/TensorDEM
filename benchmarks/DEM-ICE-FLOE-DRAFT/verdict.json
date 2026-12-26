@@ -1,0 +1,28 @@
+{
+  "mission_id": 35488,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "draft_ratio": 0.895,
+    "heave_period_s": 1.42
+  },
+  "got": {
+    "draft_ratio": 0.8946341463414634,
+    "heave_period_s": 1.4209675039286298
+  },
+  "rel_error": {
+    "draft_ratio": 0.0004087750374710455,
+    "heave_period_s": 0.0006813407948097718
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "draft_ratio and heave_period_s"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT/run.py",
+  "artifacts": [
+    "benchmarks/DEM-ICE-FLOE-DRAFT/results.json",
+    "benchmarks/DEM-ICE-FLOE-DRAFT/artifacts/heave_trajectory.png",
+    "benchmarks/DEM-ICE-FLOE-DRAFT/artifacts/convergence.png"
+  ],
+  "notes": "Reference audit: draft_ratio design value 0.895 OK (917/1025=0.894634, 0.04% off). heave_period design value 1.42 s retained, but the spec's stated formula T=2*pi*sqrt(m/(rho_w*g*A_wp)) omits the heave added mass and gives 0.6000 s; 1.42 s is reproduced by the finite-thickness spheroid added mass A33=331.90 kg (T=1.4210 s, 0.07% off; thin-disc limit 1.4381 s, 1.27% off). Solver = production FlatDiskHeaveFloe with added_mass=A33_spheroid, zero wet drag, released 0.01 m above equilibrium; period from production upward_crossing_periods/mean_period (first cycle skipped). dt convergence 1e-3..2e-5 s: period stable to 8e-7 rel. Amplitude: x0=0.005/0.01 m stay in the linear regime (d_max=0.0945/0.0995 m < H) and give an identical period (amplitude-independent, exact for a cylinder); x0=0.02 m drives the floe fully submerged at the oscillation bottom (d_max=0.1095 m > H), where the restoring force saturates and the period lengthens to 1.691 s -- a genuine nonlinear effect, not a solver defect. The spec initial_displacement=0.01 m is inside the linear regime. Free-surface-corrected added mass is WITHHELD in this repo (needs a free-surface radiation solve); the unbounded-fluid spheroid value is the leading-order anchor."
+}

@@ -1,0 +1,23 @@
+{
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.895,
+      "source": "Archimedes principle: draft/thickness = rho_ice/rho_water = 917/1025 = 0.895",
+      "locator": "ISO 19906:2010, Annex A: hydrostatic draft for floating ice; rho_ice=917 kg/m³, rho_seawater=1025 kg/m³",
+      "quantity": "draft_ratio"
+    },
+    {
+      "unit": "seconds",
+      "value": 1.42,
+      "source": "Linear wave theory: T_heave = 2*pi*sqrt(m/(rho_water*g*A_wp)), where A_wp = pi*R²",
+      "locator": "Faltinsen, Ocean Hydrodynamics for Offshore and Marine Structures, 1990, Ch. 4: heave natural period of floating body",
+      "quantity": "heave_period_s"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "draft_ratio"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-FLOE-DRAFT/run.py --out artifacts/DEM-ICE-FLOE-DRAFT"
+}

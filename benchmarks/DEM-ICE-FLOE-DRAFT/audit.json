@@ -1,0 +1,20 @@
+{
+  "mission_id": 35494,
+  "verdict": "PASS",
+  "rerun_got": {
+    "draft_ratio": 0.8946341463414634,
+    "heave_period_s": 1.4209675039286298
+  },
+  "rel_error": {
+    "draft_ratio": 0.0004087750374710455,
+    "heave_period_s": 0.0006813407948097718
+  },
+  "ref_check": "draft_ratio 0.895 matches Archimedes (917/1025=0.8946, 0.04% off). heave_period 1.42 s matches spheroid added mass theory (1.4210 s, 0.07% off); spec formula omitted added mass (gives 0.600 s). Reference values are physically sound and correctly retained.",
+  "tamper_check": "No tampering detected. git diff main...HEAD shows only new files added (run.py, case.json, verdict.json, results.json). No modification of existing references or tolerances. Results match independent rerun exactly.",
+  "evidence": [
+    "benchmarks/DEM-ICE-FLOE-DRAFT/results.json",
+    "benchmarks/DEM-ICE-FLOE-DRAFT/verdict.json",
+    "benchmarks/DEM-ICE-FLOE-DRAFT/artifacts/heave_trajectory.png",
+    "benchmarks/DEM-ICE-FLOE-DRAFT/artifacts/convergence.png"
+  ]
+}
