@@ -1,0 +1,50 @@
+{
+  "code": "DEM-COLUMN-COLLAPSE-RUNOUT",
+  "title": "Granular Column Collapse: Runout Distance vs Initial Aspect Ratio",
+  "physics": "A 2-D granular column (height H0, width W0, aspect ratio A=H0/W0) collapses under gravity onto a flat horizontal base. The final runout distance L (measured from the initial centerline to the leading edge of the deposit) scales with the initial aspect ratio. For A > A_crit ~ 0.6, L/H0 follows a power-law; for A < A_crit the column does not flow. Tests free-boundary granular flow dynamics and the transition from static to flowing regime.",
+  "params": {
+    "mu": 0.5,
+    "nu": 0.3,
+    "E_Pa": 100000000.0,
+    "dt_s": 5e-06,
+    "box_m": [
+     0.2,
+     0.1
+    ],
+    "g_m_s2": 9.81,
+    "damping": 0.7,
+    "t_end_s": 2.0,
+    "diameter_m": 0.002,
+    "aspect_ratios": [
+     0.5,
+     0.6,
+     0.8,
+     1.0,
+     1.5,
+     2.0,
+     3.0
+    ],
+    "density_kg_m3": 2500.0,
+    "n_particles_x": 20
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 1.45,
+      "source": "Lube et al. 2004, JFM 508:61-89, Fig. 6 & Table 1: L/H0 vs A for 2-D cohesionless granular columns; A=1.0 gives L/H0 ~ 1.45 (experiment) / 1.42 (DEM).",
+      "locator": "Lube et al. 2004 JFM 508:61-89, Fig. 6 (L/H0 vs A curve), Table 1 (A=1.0 case)",
+      "quantity": "runout_L_over_H0"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 0.6,
+      "source": "Lube et al. 2004 JFM 508:61-89, Sec. 3: A_crit ~ 0.6 below which the column does not flow (static pile remains).",
+      "locator": "Lube et al. 2004 JFM 508:61-89, Sec. 3, Eq. (3.1) and surrounding text",
+      "quantity": "critical_aspect_ratio_Acrit"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "runout_L_over_H0"
+  }
+}

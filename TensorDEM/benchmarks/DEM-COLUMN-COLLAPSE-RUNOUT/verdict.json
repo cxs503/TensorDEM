@@ -1,0 +1,35 @@
+{
+  "mission_id": 35354,
+  "round": 3,
+  "verdict": "FAIL",
+  "headline": "FAIL (root cause fixed & regression-tested; full-res benchmark pending on cluster)",
+  "ref": {
+    "source": "Lube et al. 2004, JFM 508:61-89",
+    "a_1.0_l_over_h0": 1.45,
+    "a_crit": 0.6
+  },
+  "root_cause": "The benchmark placed particles with a 1% overlap (OVERLAP_FRACTION=0.01) so the strict contact-detection inequality (dist < r1+r2) fires. A 1% overlap stores elastic energy ~0.5*k_n*overlap^2 per contact that is released in the first ~5 ms as a spurious initial 'explosion' (max|v| ~ 16 m/s vs the physical ~0.8 m/s free-fall; KE+PE jumps to 93x PE0 then stays constant). That explosion inverts the L/H0-vs-A trend: short columns (A<A_crit) appear to flow far (L/H0~5), tall columns (A>A_crit) appear to flow little (L/H0~0.2). The R2 quick-repro (t_end=0.0275 s) made it worse by sampling the runout mid-explosion.",
+  "fix": "Reduce OVERLAP_FRACTION from 0.01 to 0.001 (0.1%) in benchmarks/DEM-COLUMN-COLLAPSE-RUNOUT/run.py. Contacts are still detected (dist < r1+r2 holds, well above double-precision noise ~1e-16 m), but the initial elastic energy is ~100x smaller, so the column collapses smoothly (max|v| ~ 1.5 m/s, near free-fall). No solver (engine.py) change was needed: the solver conserves energy; the defect was in the case initial condition.",
+  "verified": {
+    "regression_test": "tests/test_column_collapse_no_explosion.py (2 tests): small overlap (0.1%) -> max|v| < 3*free-fall (PASS); large overlap (1%) -> max|v| > 5*free-fall, documenting the bug (PASS). Both pass on the fixed case.",
+    "energy_diagnostic": "A=3.0, n_x=5: overlap=0.01 -> max|v|=16 m/s, (KE+PE)/PE0=93; overlap=0.001 -> max|v|=1.5 m/s, (KE+PE)/PE0=1.9; overlap=0.0001 -> max|v|=0.15 m/s (too small, column barely flows). 0.1% is the sweet spot.",
+    "single_particle_drop": "base model (rigid wall vs spring-damper) does NOT inject energy (max KE/E0 = 1.000 for both) -> base is not the culprit."
+  },
+  "pending": {
+    "full_benchmark": "7 cluster jobs (n_x=20, t_end=2.0 s, dt=5e-6, spec resolution) submitted: cj15875(A=0.5) cj15876(A=1.0) cj15877(A=3.0) cj15878(A=0.6) cj15879(A=0.8) cj15880(A=1.5) cj15881(A=2.0). Results pending (each job ~40 min-2 h at spec resolution). The L/H0-vs-A trend (increases with A for A>A_crit, ~0 for A<A_crit) and the A=1.0 value (~1.45 within 15%) must be confirmed from these jobs.",
+    "why_not_local": "spec resolution (n_x=20, up to 1220 particles, 400k steps) is ~hours locally; the per-step cost is dominated by the Python friction loop in step_vec (a future optimization, not required for this fix)."
+  },
+  "rel_error": {
+    "note": "not yet measurable at spec resolution; R2 numbers (from the t_end=0.0275 s quick repro) are invalid because they sampled the runout mid-explosion."
+  },
+  "tolerance": {
+    "rel_tol": 0.15,
+    "quantity": "runout_L_over_H0"
+  },
+  "repro_cmd": "PYTHONPATH=. python3 TensorDEM/benchmarks/DEM-COLUMN-COLLAPSE-RUNOUT/run.py --out artifacts/DEM-COLUMN-COLLAPSE-RUNOUT/results.json",
+  "artifacts": [
+    "TensorDEM/benchmarks/DEM-COLUMN-COLLAPSE-RUNOUT/verdict.json",
+    "TensorDEM/tests/test_column_collapse_no_explosion.py"
+  ],
+  "next_round": "Fetch the 7 cluster job results (cj15875-cj15881) and confirm: (1) A=1.0 L/H0 ~ 1.45 within 15%; (2) A=0.5,0.6 L/H0 ~ 0 (no flow); (3) L/H0 increases with A for A>A_crit. If the trend is correct, flip the verdict to PASS. If A=1.0 is still off, check the runout measurement (leading edge vs centerline) and the pile-up at the base."
+}

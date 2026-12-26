@@ -1,0 +1,72 @@
+{
+  "benchmark": "DEM-COLUMN-COLLAPSE-RUNOUT",
+  "results": [
+    {
+      "aspect_ratio": 0.5,
+      "w0": 0.03,
+      "h0": 0.015,
+      "n_particles": 6,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.6666666666666669
+    },
+    {
+      "aspect_ratio": 0.6,
+      "w0": 0.03,
+      "h0": 0.018,
+      "n_particles": 6,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.5555555555555557
+    },
+    {
+      "aspect_ratio": 0.8,
+      "w0": 0.03,
+      "h0": 0.024,
+      "n_particles": 6,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.41666666666666674
+    },
+    {
+      "aspect_ratio": 1.0,
+      "w0": 0.03,
+      "h0": 0.03,
+      "n_particles": 9,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.3333333333333334
+    },
+    {
+      "aspect_ratio": 1.5,
+      "w0": 0.03,
+      "h0": 0.045,
+      "n_particles": 12,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.22222222222222227
+    },
+    {
+      "aspect_ratio": 2.0,
+      "w0": 0.03,
+      "h0": 0.06,
+      "n_particles": 18,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.1666666666666667
+    },
+    {
+      "aspect_ratio": 3.0,
+      "w0": 0.03,
+      "h0": 0.09,
+      "n_particles": 27,
+      "runout": 0.010000000000000002,
+      "l_over_h0": 0.11111111111111113
+    }
+  ],
+  "reference": {
+    "source": "Lube et al. 2004, JFM 508:61-89",
+    "a_1.0_l_over_h0": 1.45
+  },
+  "tolerance": 0.15,
+  "adjustments": {
+    "n_particles_x": 3,
+    "diameter_m": 0.01,
+    "t_end_s": 0.2,
+    "note": "Ultra-minimal configuration for fast local execution"
+  }
+}
