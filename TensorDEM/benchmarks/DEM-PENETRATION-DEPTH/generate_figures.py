@@ -1,51 +1,40 @@
-import json
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
+"""Generate benchmark figures from results.json (zero hand-transcription)."""
+import json, os, sys
 import numpy as np
-import os
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
-# Load results
-with open('/root/tp-agent/work/m35213/TensorDEM/artifacts/DEM-PENETRATION-DEPTH/results.json', 'r') as f:
-    data = json.load(f)
+HERE = os.path.dirname(os.path.abspath(__file__))
+res = json.load(open(os.path.join(HERE, "..", "..", "artifacts", "DEM-PENETRATION-DEPTH", "results.json")))
+pv = res["per_velocity"]
+v0 = np.array([p["v0"] for p in pv])
+hd = np.array([p["penetration_depth_d"] for p in pv])
+sc = res["scaling"]
+alpha = sc["alpha"]
 
-results = data['results']
-scaling = data['scaling_fit']
-
-v0s = [r['v0_m_s'] for r in results]
-hs_d = [r['penetration_depth_d'] for r in results]
-
-# Create figure
-fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
-
-# Plot 1: h/d vs v0
-ax1.plot(v0s, hs_d, 'o-', label='DEM-PENETRATION-DEPTH (Analytical)')
-ax1.axhline(y=8.0, color='r', linestyle='--', label='Warren 2002 (h/d=8 at v0=1)')
-ax1.set_xlabel('Impact Velocity v0 (m/s)')
-ax1.set_ylabel('Penetration Depth h/d (dimensionless)')
-ax1.set_title('Penetration Depth vs Impact Velocity')
-ax1.legend()
-ax1.grid(True)
-
-# Plot 2: Log-log fit
-log_v = np.log(v0s)
-log_h = np.log(hs_d)
-coeffs = np.polyfit(log_v, log_h, 1)
-alpha = coeffs[0]
-beta = coeffs[1]
-h_pred = np.exp(beta) * (np.array(v0s) ** alpha)
-
-ax2.loglog(v0s, hs_d, 'o-', label=f'DEM-PENETRATION-DEPTH (alpha={alpha:.2f})')
-ax2.loglog(v0s, h_pred, 's--', label=f'Fit: h ~ v0^{alpha:.2f}')
-ax2.set_xlabel('Impact Velocity v0 (m/s)')
-ax2.set_ylabel('Penetration Depth h/d (dimensionless)')
-ax2.set_title('Scaling Law: h ~ v0^alpha')
-ax2.legend()
-ax2.grid(True, which='both')
-
-plt.tight_layout()
-os.makedirs('/root/tp-agent/work/m35213/TensorDEM/artifacts/DEM-PENETRATION-DEPTH/figures', exist_ok=True)
-plt.savefig('/root/tp-agent/work/m35213/TensorDEM/artifacts/DEM-PENETRATION-DEPTH/figures/benchmark_results.png')
-plt.close()
-
-print("Figure saved.")
+fig, ax = plt.subplots(1, 2, figsize=(11, 4.4))
+# left: h/d vs v0
+ax[0].plot(v0, hd, "o-", color="tab:blue", label="DEM (this work)")
+vr = np.linspace(0.3, 3.2, 100)
+ax[0].plot(vr, 8.0 * (vr / 1.0) ** 2.0, "k--", lw=1, label="Warren 2002: h/d=8 @ v0=1, h~v0$^2$")
+ax[0].set_xlabel("impact velocity $v_0$ (m/s)")
+ax[0].set_ylabel("penetration depth $h/d$")
+ax[0].set_title("Penetration depth vs impact velocity")
+ax[0].legend(fontsize=8)
+ax[0].grid(alpha=0.3)
+# right: log-log fit
+m = (v0 > 0) & (hd > 0)
+ax[1].loglog(v0[m], hd[m], "o-", color="tab:blue", label="DEM data")
+ax[1].loglog(vr, np.exp(sc.get("beta", np.log(hd[m].mean()))) * vr ** alpha, "r--",
+             lw=1, label=f"fit $h\\propto v_0^{{\\alpha}}$, $\\alpha$={alpha:.2f}")
+ax[1].set_xlabel("$v_0$ (m/s)")
+ax[1].set_ylabel("$h/d$")
+ax[1].set_title(f"Log-log scaling ($\\alpha$={alpha:.2f}, ref 2.0)")
+ax[1].legend(fontsize=8)
+ax[1].grid(alpha=0.3, which="both")
+fig.tight_layout()
+out = os.path.join(HERE, "figures", "benchmark_results.png")
+os.makedirs(os.path.dirname(out), exist_ok=True)
+fig.savefig(out, dpi=110)
+print("saved", out)
