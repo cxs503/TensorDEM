@@ -63,7 +63,7 @@
   },
   "rel_tol": 0.1,
   "routes": {
-    "plate_fem/mesh_30": {
+    "plate_fem/baseline": {
       "solver": "tensordem.fem_dem_fracture.plate_fem.solve_plate (Kirchhoff/ACM plate + Winkler foundation, free edges)",
       "patch": "square",
       "r_over_l": 5.0,
@@ -71,7 +71,7 @@
       "n_cells": 90000,
       "n_dof": 271803,
       "cell_size_m": 0.10029643463012192,
-      "wall_s": 48.20533537864685,
+      "wall_s": 47.09611654281616,
       "foundation_reaction_N": 10000.000007409624,
       "reaction_over_load": 1.0000000007409624,
       "probes": {

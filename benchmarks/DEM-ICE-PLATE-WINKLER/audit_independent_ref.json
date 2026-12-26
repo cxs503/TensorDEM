@@ -1,0 +1,95 @@
+{
+  "inputs": {
+    "E_Pa": 9000000000.0,
+    "h_m": 0.1,
+    "nu": 0.3,
+    "rho_water": 1025.0,
+    "g": 9.81,
+    "P_N": 10000.0
+  },
+  "derived": {
+    "D_Nm": 824175.8241758243,
+    "k_N_per_m3": 10055.25,
+    "l_plate_m": 3.0088930389036577,
+    "l_design_m": 4.2552173433475495,
+    "a_plate_m": 0.1504446519451829,
+    "a_design_m": 0.2127608671673775
+  },
+  "design_sheet_check": {
+    "prefactor_P_over_4kD": 3.016666252289434e-07,
+    "prefactor_units": "m^2/N  (NOT a length -> formula cannot be a deflection)",
+    "w_at_r_l_claimed_m": 1.2726e-07,
+    "w_at_r_l_recomputed_from_claimed_formula_m": 1.2700902142298612e-07,
+    "arithmetic_consistent": false,
+    "shape_ratio_claimed": 2.19565,
+    "shape_ratio_recomputed_K0": 2.1956423125708366,
+    "K0_is_green_of": "(lap - 1/l^2) second-order (membrane), NOT D lap^2 + k (plate)",
+    "l_design_is": "Hetenyi BEAM length (4D/k)^(1/4); plate length is (D/k)^(1/4)"
+  },
+  "greens_function_verification": {
+    "r=0.5": {
+      "hankel_integral": 8.406644117805937e-06,
+      "minus_l2_over_D_kei": 8.406644246899884e-06,
+      "rel_diff": 1.5356180553427826e-08
+    },
+    "r=1.0": {
+      "hankel_integral": 7.95320271752431e-06,
+      "minus_l2_over_D_kei": 7.953203165508956e-06,
+      "rel_diff": 5.632757463817602e-08
+    },
+    "r=1.5": {
+      "hankel_integral": 7.382622550908466e-06,
+      "minus_l2_over_D_kei": 7.382622363806257e-06,
+      "rel_diff": 2.5343597388796897e-08
+    },
+    "r=2.0": {
+      "hankel_integral": 6.752573590393066e-06,
+      "minus_l2_over_D_kei": 6.752575455387395e-06,
+      "rel_diff": 2.7619007605255114e-07
+    },
+    "r=3.0": {
+      "hankel_integral": 5.448879708812992e-06,
+      "minus_l2_over_D_kei": 5.448878934424772e-06,
+      "rel_diff": 1.421188153956919e-07
+    }
+  },
+  "reference": {
+    "r_l_plate": {
+      "r_m": 3.0088930389036577,
+      "point_kelvin_m": 0.008653947434826047,
+      "patch_2d_a_plate_m": 0.0086523807552378,
+      "patch_2d_a_design_m": 0.008650813512288594,
+      "patch_tan_a_plate_m": 0.00865238075960537,
+      "patch_tan_a_design_m": 0.008650813521027688
+    },
+    "r_half_l_plate": {
+      "r_m": 1.5044465194518288,
+      "point_kelvin_m": 0.011741203356085729,
+      "patch_2d_a_plate_m": 0.011736526796301735,
+      "patch_2d_a_design_m": 0.011731849472263384,
+      "patch_tan_a_plate_m": 0.011736526809337124,
+      "patch_tan_a_design_m": 0.011731849498336994
+    },
+    "r_l_design": {
+      "r_m": 4.2552173433475495,
+      "point_kelvin_m": 0.006246250209999035,
+      "patch_2d_a_plate_m": 0.006245811852398949,
+      "patch_2d_a_design_m": 0.006245373088153381,
+      "patch_tan_a_plate_m": 0.0062458118536215124,
+      "patch_tan_a_design_m": 0.006245373090601342
+    },
+    "r_half_l_design": {
+      "r_m": 2.1276086716737748,
+      "point_kelvin_m": 0.010483487120110282,
+      "patch_2d_a_plate_m": 0.010480465656074044,
+      "patch_2d_a_design_m": 0.01047744350961271,
+      "patch_tan_a_plate_m": 0.010480465664496438,
+      "patch_tan_a_design_m": 0.010477443526462243
+    }
+  },
+  "shape_ratios": {
+    "patch_2d_a_plate_at_design_radii": 1.6779989381282132,
+    "patch_2d_a_design_at_design_radii": 1.6776329230814069,
+    "patch_2d_a_plate_at_plate_radii": 1.3564505687289499
+  }
+}

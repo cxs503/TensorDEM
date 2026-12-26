@@ -1,0 +1,112 @@
+{
+  "mission_id": 35450,
+  "case": "DEM-ICE-PLATE-WINKLER",
+  "role": "independent re-review of m35441 (round-2 PASS report)",
+  "verdict": "PASS",
+  "fail_stage": null,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "shape_ratio_w_half_over_w_l",
+    "applies_to": "all three probes, at BOTH plate and design radii"
+  },
+  "rerun_got": {
+    "solver": "tensordem.fem_dem_fracture.plate_fem.solve_plate (Kirchhoff/ACM plate + Winkler foundation, free edges)",
+    "patch": "square",
+    "r_over_l": 5.0,
+    "cells_per_l": 30,
+    "n_dof": 271803,
+    "wall_s": 47.1,
+    "reaction_over_load": 1.0000000007409624,
+    "at_design_radii": {
+      "w_at_r_l": 0.006283548207750256,
+      "w_at_r_half_l": 0.010510685812130837,
+      "shape_ratio_w_half_over_w_l": 1.6727309896607052
+    },
+    "at_plate_radii": {
+      "w_at_r_l": 0.008716210140174,
+      "w_at_r_half_l": 0.011787695095180942,
+      "shape_ratio_w_half_over_w_l": 1.3523876668427395
+    },
+    "w_centre": 0.01374516730646212,
+    "note": "fresh m35450 run of run.py --route plate --quick; reproduces the m35441 round-2 'got' values to <1e-9 (got_matches_prev_round2)"
+  },
+  "rel_error": {
+    "vs_independent_ref_at_design_radii": {
+      "w_at_r_l": 0.006112544288072791,
+      "w_at_r_half_l": 0.003172749391359561,
+      "shape_ratio_w_half_over_w_l": 0.0029219344430234453
+    },
+    "vs_independent_ref_at_plate_radii": {
+      "w_at_r_l": 0.007377089236111013,
+      "w_at_r_half_l": 0.004359747970356132,
+      "shape_ratio_w_half_over_w_l": 0.0029952450755485302
+    },
+    "pass_at_design_radii": {
+      "w_at_r_l": true,
+      "w_at_r_half_l": true,
+      "shape_ratio_w_half_over_w_l": true
+    },
+    "pass_at_plate_radii": {
+      "w_at_r_l": true,
+      "w_at_r_half_l": true,
+      "shape_ratio_w_half_over_w_l": true
+    },
+    "all_pass": true
+  },
+  "ref_check": {
+    "design_sheet_reference": "WRONG (independently confirmed): prefactor P/(4kD)=3.017e-07 has units m^2/N (not a length); the sheet's own arithmetic gives 1.2701e-07 m, not the quoted 1.2726e-7 m; K0 is the Green's function of (lap-1/l^2) (membrane), not of D lap^2 + k; l_design=(4D/k)^(1/4) is Hetenyi's BEAM length, the plate length is (D/k)^(1/4).",
+    "correct_solution": "w(r) = -(P l^2/(2 pi D)) kei(r/l), l=(D/k)^(1/4)=3.0089 m",
+    "greens_function_independently_verified": "Hankel integral int k J0(k r)/(D k^4+k) dk matches -(l^2/D) kei(r/l) to max rel diff 2.8e-07 at r=0.5..3.0 m",
+    "independent_reference": {
+      "method": "2-D quadrature over the loaded disc of the independently verified Green's function (no reuse of ref_check.py)",
+      "at_design_radii_a_design": {
+        "w_at_r_l": 0.006245373088153381,
+        "w_at_r_half_l": 0.01047744350961271,
+        "shape_ratio_w_half_over_w_l": 1.6776329230814069
+      },
+      "at_plate_radii_a_plate": {
+        "w_at_r_l": 0.0086523807552378,
+        "w_at_r_half_l": 0.011736526796301735,
+        "shape_ratio_w_half_over_w_l": 1.3564505687289499
+      }
+    },
+    "matches_previous_round2_reference": {
+      "w_at_r_l": true,
+      "w_at_r_half_l": true,
+      "shape_ratio": true
+    },
+    "matches_previous_refcheck_R2": {
+      "w_at_r_l_plate": true,
+      "w_at_r_l_design": true
+    }
+  },
+  "tamper_check": {
+    "m35441_net_delta_vs_main": "only 4 figure PNGs + verdict.json (round1->round2); run.py / ref_check.py / write_verdict.py / case.json tolerance UNCHANGED",
+    "ref_changed": "yes, but justified: the design-sheet ref is dimensionally and physically wrong; the replacement Kelvin ref is independently verified correct",
+    "tolerance_loosened": false,
+    "tests_modified_to_pass": false,
+    "got_hardcoded": false,
+    "got_reproduced_by_fresh_run": {
+      "w_at_r_l": true,
+      "w_at_r_half_l": true,
+      "shape_ratio": true
+    },
+    "provenance_defect": "the round-2 verdict.json (mission_id=35441, round=2, design radii, a=0.05*l_design) is NOT reproducible from the committed repro_cmd: run.py ends with 'import write_verdict; write_verdict.main()' and the committed write_verdict.py is hardcoded to MISSION_ID=35431, ROUND=1 and uses the plate-radius reference, so the repro_cmd reproduces a ROUND-1 verdict instead. The round-2 verdict was produced by an uncommitted process. This is a reproducibility/documentation defect, NOT fabrication: the 'got' values are genuine (fresh run reproduces them to <1e-9) and the reference is correct (independent 2-D quadrature matches to <1e-6)."
+  },
+  "evidence": [
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_independent_ref.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_independent_ref.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_diag_patch.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_gen_figures.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_fig_profile.png",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/audit_fig_refagree.png",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/results.json (fresh m35450 FEM run)",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/verdict.json (m35441 round-2 report, restored)",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/ref_check.json (previous 4-route reference)"
+  ],
+  "convergence": {
+    "source": "benchmarks/DEM-ICE-PLATE-WINKLER/audit_convergence.json",
+    "independent_domain_size_check": "rel_error of w(l_design) vs the independent 2-D reference decreases as the free domain grows: baseline R=5l -> 0.6113%, domain_r6 R=6l -> 0.0699% (converging to the infinite-plate solution)"
+  },
+  "recommendation": "parameterise write_verdict.py (mission_id, round, probe-radius convention, patch-radius convention) and commit it so the reported verdict is byte-reproducible from the repro_cmd; until then treat the round-2 verdict.json as a report whose numbers are correct but whose generation path is not in the repo."
+}
