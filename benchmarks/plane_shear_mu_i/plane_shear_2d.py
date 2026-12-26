@@ -728,11 +728,15 @@ def simulate(case: PlaneShear2DCase, *, progress: bool = False) -> dict:
     gamma = 0.0
     prof = ProfileAccumulator() if ProfileAccumulator is not None else None
     while gamma < case.shear_settle_strain + case.strain_measure:
-        # Round 36 (m35037): Disable servo during shear to avoid oscillations.
-        # The wall traction is noisy during shear, and the servo amplifies
-        # these oscillations.  Using a fixed gap (servo=False) gives stable
-        # results, though the pressure will drift slightly.
-        cell.advance(block, servo=False)
+        # Round 37 (m35463): Re-enable servo during shear with very low gain.
+        # Round 36 disabled servo to avoid oscillations, but this caused
+        # pressure drift that corrupted mu_wall and phi_gap measurements.
+        # The servo now uses a very low gain (0.005) during shear to maintain
+        # constant P while minimizing oscillations.
+        case_shear = replace(case, servo_gain=0.01)
+        cell.case = case_shear
+        cell.advance(block, servo=True)
+        cell.case = case  # restore original case
         m = cell.measure()
         gamma = (cell.time - t_shear_start) * cell.shear_rate
         m["strain"] = gamma
