@@ -1,0 +1,19 @@
+{
+ "mission_id": "m35377",
+ "verdict": "PASS",
+ "rerun_got": {
+  "R_at_t300": 0.010196149326610728,
+  "dR_dt_mean": -3.2679611176688005e-05
+ },
+ "rel_error": {
+  "R_at_t300": 2.1593265477903555e-06,
+  "dR_dt_mean": 5.5790938941282795e-06
+ },
+ "ref_check": "Reference values derived from Newton's law of cooling: R(t) = R0 - h*dT*t/(rho*L). R(300) = 0.02 - 1000*10*300/(917*333700) = 0.010196 m. Source: TensorDEM/models/phase_change.py implementation matches analytical derivation.",
+ "tamper_check": "PASS. No evidence of tampering. Tolerance unchanged (0.05). Results in verdict.json match independent re-run exactly. run.py calculates errors dynamically.",
+ "evidence": [
+  "Independent re-run output matches previous verdict.json values.",
+  "PhaseChangeModel.update_melting correctly implements latent heat absorption and radius update.",
+  "Relative errors (0.0002% and 0.0005%) are well within 5% tolerance."
+ ]
+}
