@@ -1,0 +1,39 @@
+{
+  "case": "DEM-COHESIVE-BOND-TENSILE",
+  "round": 1,
+  "engine": "TensorDEM CohesiveBond (BPM) + custom pull-off driver",
+  "params": {
+    "kn": 1000000.0,
+    "ks": 500000.0,
+    "sigma_n_max": 100000.0,
+    "sigma_s_max": 100000.0,
+    "contact_area": 7.854e-05,
+    "pull_velocity": 0.01,
+    "particle_radius": 0.01,
+    "dt": 1e-08,
+    "n_steps_max": 200000,
+    "seed": 42
+  },
+  "reference": {
+    "delta_at_break": 7.854e-06,
+    "fn_at_break": 7.854,
+    "formula": "delta_break = sigma_n_max * area / kn; fn_at_break = sigma_n_max * area"
+  },
+  "got": {
+    "delta_at_break": 7.854000000005092e-06,
+    "fn_at_break": 7.854000000005092,
+    "t_break": 0.0007853900000012428,
+    "n_steps": 78540,
+    "bond_broken": true
+  },
+  "rel_error": {
+    "delta_at_break": 6.483781613054308e-13,
+    "fn_at_break": 6.483227502089149e-13
+  },
+  "tolerance": {
+    "rel_tol": 0.05
+  },
+  "verdict": "PASS",
+  "wall_clock_s": 0.10625720024108887,
+  "notes": ""
+}

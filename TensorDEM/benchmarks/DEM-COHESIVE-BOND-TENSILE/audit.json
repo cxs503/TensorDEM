@@ -1,0 +1,76 @@
+{
+  "mission_id": 35391,
+  "case": "DEM-COHESIVE-BOND-TENSILE",
+  "round": "R1 independent audit of m35369",
+  "verdict": "PASS",
+  "rerun_cmd": "python TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/run.py --kn 1e6 --sigma-n-max 1e5 --v 0.01 --out /tmp/r35391/results_rerun.json",
+  "rerun_got": {
+    "delta_at_break": 7.854000000005092e-06,
+    "fn_at_break": 7.854000000005092,
+    "t_break": 0.0007853900000012428,
+    "n_steps": 78540,
+    "bond_broken": true
+  },
+  "reproducibility": {
+    "byte_identical_got_vs_repo_results": true,
+    "delta_at_break": 7.854000000005092e-06,
+    "fn_at_break": 7.854000000005092
+  },
+  "reference": {
+    "delta_at_break": 7.854e-06,
+    "fn_at_break": 7.854,
+    "independent_recompute": "sigma_n_max*area/kn = 1e5*7.854e-5/1e6 = 7.854e-6 m; sigma_n_max*area = 7.854 N",
+    "pi_radius_variant": {
+      "area": 7.853981633974483e-05,
+      "delta_at_break": 7.853981633974482e-06,
+      "rel_offset_vs_spec_ref": 2.33842952860113e-06
+    }
+  },
+  "rel_error": {
+    "delta_at_break": 6.483781613054308e-13,
+    "fn_at_break": 6.483227502089149e-13,
+    "tolerance": 0.05,
+    "within_tol": true
+  },
+  "ref_check": "PASS. Reference is a closed-form consequence of the model definition: TensorDEM/models/cohesive_bond.py CohesiveBond.update sets fn=kn*delta_n and sigma_n=fn/area and breaks when |sigma_n|>sigma_n_max, giving delta_break=sigma_n_max*area/kn=7.854e-6 m and fn_at_break=sigma_n_max*area=7.854 N. Independent corroboration: (1) pre-existing unit test tests/test_dem_core.py::TestCohesiveBond::test_bond_failure asserts the same criterion (stress=kn*delta/area vs sigma_n_max); (2) standard bonded-particle-model strength criterion sigma_bar=F_n/A vs sigma_bar_c (Potyondy & Cundall 2004, Int. J. Rock Mech. Min. Sci. 41(8):1329-1364; literature not re-fetched, no network). Spec area 7.854e-5 m^2 equals pi*0.005^2 to 2.3e-6 relative; using exact pi*0.005^2 shifts the reference by only 2.3e-6 relative.",
+  "tamper_check": "PASS. git diff origin/main...HEAD --name-only = 5 files, all newly added under TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/ (case.json, run.py, results.json, verdict.json, figures/force_displacement.png); no modification to models/cohesive_bond.py, tests/, reference values or tolerance. tolerance rel_tol=0.05 equals the spec tolerance (not loosened). case.json reference matches spec numbers. got is not hardcoded: rerun reproduces identical values; re-running with kn=2e6 gives delta_break=3.9271e-6 m (1/2, as expected) and a separate re-implementation with different (v,dt) also lands at delta=7.854e-6 m (steps 157080 at v=0.01->0.005). Driver feeds displacement increments directly into bond.update() rather than integrating particle dynamics - a unit-level test of the criterion, noted as a scope limitation (not a defect of the claim).",
+  "independent_checks": {
+    "different_dt_v": {
+      "v0.01_dt1e-8": 7.854000000005092e-06,
+      "v0.005_dt1e-8": 7.854e-06,
+      "v0.02_dt5e-9": 7.854e-06
+    },
+    "kn_2e6": {
+      "delta_at_break": 3.927099999996482e-06,
+      "fn_at_break": 7.854199999992964,
+      "rel_error_delta": 2.5464730451360184e-05
+    },
+    "boundary_strict_inequality": {
+      "at_exact_threshold_broken": false,
+      "just_past_threshold_broken": true
+    },
+    "shear_channel_isolated": {
+      "sigma_s_max_breach_breaks_bond": true
+    }
+  },
+  "limitations": [
+    "Coarse stepping quantizes the break point: overshoot in delta <= v*dt (1e-10 m here), rel error bound <= kn*v*dt/(sigma_n_max*area)=1.27e-5 at these settings; at kn=2e6 the relative error rises to 2.55e-5 (7.8542 N vs 7.854 N), still 3 orders inside the 5% tolerance.",
+    "Default particle_radius=0.01 m in run.py is inconsistent with contact_area=pi*0.005^2 m^2; radius is not used by the bond physics and does not affect the reported quantities.",
+    "The driver is a single-bond displacement-controlled unit test, not a full DEM force/equation-of-motion integration; it verifies the failure criterion bookkeeping only.",
+    "Knowledge-base engine (127.0.0.1:8021) was offline during this audit; KB keyword lookup keywords='TensorDEM' unavailable (friction noted)."
+  ],
+  "evidence": [
+    "TensorDEM/models/cohesive_bond.py CohesiveBond.update (fn=kn*delta_n; sigma_n=fn/area; broken if |sigma_n|>sigma_n_max)",
+    "TensorDEM/tests/test_dem_core.py TestCohesiveBond::test_bond_failure",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/run.py",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/results.json",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/verdict.json",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/case.json",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/figures/force_displacement.png",
+    "rerun at /tmp/r35391/results_rerun.json, independent checks /tmp/r35391/independent_check.py, kn=2e6 at /tmp/r35391/res_kn2e6.json"
+  ],
+  "checks_not_run": [
+    "full DEM dynamics integration of two bonded spheres",
+    "KB knowledge_search (engine offline)"
+  ]
+}

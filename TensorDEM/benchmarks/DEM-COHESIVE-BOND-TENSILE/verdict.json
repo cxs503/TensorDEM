@@ -1,0 +1,41 @@
+{
+  "mission_id": 35369,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "delta_at_break": {
+      "value": 7.854e-06,
+      "unit": "m",
+      "source": "Bond breaks when fn/area > sigma_n_max; fn = kn*delta_n, so delta_break = sigma_n_max*area/kn = 1e5*7.854e-5/1e6 = 7.854e-6 m (area = pi*(0.005)^2).",
+      "locator": "TensorDEM/models/cohesive_bond.py CohesiveBond.update failure criterion (sigma_n = fn/area vs sigma_n_max)"
+    },
+    "fn_at_break": {
+      "value": 7.854,
+      "unit": "N",
+      "source": "fn_at_break = sigma_n_max*area = 1e5*7.854e-5 = 7.854 N.",
+      "locator": "same as delta_at_break"
+    }
+  },
+  "got": {
+    "delta_at_break": 7.854000000005092e-06,
+    "fn_at_break": 7.854000000005092,
+    "t_break": 0.0007853900000012428,
+    "n_steps": 78540,
+    "bond_broken": true
+  },
+  "rel_error": {
+    "delta_at_break": 6.483781613054308e-13,
+    "fn_at_break": 6.483227502089149e-13
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "delta_at_break"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35369 && python TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/run.py --out TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/results.json",
+  "artifacts": [
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/case.json",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/run.py",
+    "TensorDEM/benchmarks/DEM-COHESIVE-BOND-TENSILE/results.json"
+  ],
+  "notes": "PASS with machine-precision accuracy (rel_error ~6.5e-13). The CohesiveBond.update() correctly accumulates normal displacement and triggers failure when sigma_n = fn/area exceeds sigma_n_max. The bond bookkeeping (delta_n accumulation, fn = kn*delta_n, sigma_n = fn/area check) is verified correct."
+}

@@ -1,0 +1,42 @@
+{
+  "code": "DEM-COHESIVE-BOND-TENSILE",
+  "title": "Cohesive Bond (BPM) Tensile Pull-Off: Break Displacement vs sigma_n_max*Area/kn",
+  "physics": "Two particles joined by a parallel-bond-model (BPM) cohesive bond are pulled apart at constant velocity; the bond must break exactly when the normal stress reaches the threshold, i.e. at displacement delta_break = sigma_n_max*area/kn. Tests the cohesive_bond.py force-accumulation + failure-threshold path (a correctness check of the bond bookkeeping, not just the threshold constant) - no existing case exercises CohesiveBond (JKR/capillary cases use different adhesive models).",
+  "params": {
+    "kn": 1000000.0,
+    "ks": 500000.0,
+    "probes": [
+      "delta_at_break",
+      "fn_at_break",
+      "t_break"
+    ],
+    "solver": "TensorDEM core engine + CohesiveBond (add_bond), 2-particle pair, quasi-static pull",
+    "sigma_n_max": 100000.0,
+    "sigma_s_max": 100000.0,
+    "contact_area": 7.854e-05,
+    "pull_velocity": 0.01,
+    "particle_radius": 0.01
+  },
+  "ref": [
+    {
+      "unit": "m",
+      "value": 7.854e-06,
+      "source": "Bond breaks when fn/area > sigma_n_max; fn = kn*delta_n, so delta_break = sigma_n_max*area/kn = 1e5*7.854e-5/1e6 = 7.854e-6 m (area = pi*(0.005)^2).",
+      "locator": "TensorDEM/models/cohesive_bond.py CohesiveBond.update failure criterion (sigma_n = fn/area vs sigma_n_max)",
+      "quantity": "delta_at_break"
+    },
+    {
+      "unit": "N",
+      "value": 7.854,
+      "source": "fn_at_break = sigma_n_max*area = 1e5*7.854e-5 = 7.854 N.",
+      "locator": "same as delta_at_break",
+      "quantity": "fn_at_break"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "delta_at_break"
+  },
+  "suggested_command": "python benchmarks/DEM-COHESIVE-BOND-TENSILE/run.py --kn 1e6 --sigma-n-max 1e5 --v 0.01 --out benchmarks/DEM-COHESIVE-BOND-TENSILE",
+  "compute_estimate": "~1 min CPU (2 particles, ~1e3 steps at dt = 1e-6 s)"
+}
