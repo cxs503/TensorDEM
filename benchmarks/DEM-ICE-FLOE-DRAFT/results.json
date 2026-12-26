@@ -1,0 +1,145 @@
+{
+  "code": "DEM-ICE-FLOE-DRAFT",
+  "mission_id": 35488,
+  "round": 1,
+  "seed": 20261224,
+  "params": {
+    "seed": 20261224,
+    "damping": 0.0,
+    "gravity": 9.81,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "floe_shape": "cylinder, R=0.5 m, H=0.1 m (flat disk, vertical axis)",
+    "n_particles": 500,
+    "initial_displacement": 0.01,
+    "bond_type": "rigid (floe is rigid body)",
+    "R_m": 0.5,
+    "H_m": 0.1,
+    "mass_kg": 72.02101158354601,
+    "C33_N_m": 7897.374882502192,
+    "A33_thin_disc_kg": 341.66666666666663,
+    "A33_spheroid_kg": 331.8952302025991,
+    "dt_main_s": 0.0001,
+    "n_cycles": 12
+  },
+  "reference_audit": {
+    "draft_ratio": {
+      "design_value": 0.895,
+      "checked_value": 0.8946341463414634,
+      "rel_diff": 0.000408942202835333,
+      "note": "design value OK, retained"
+    },
+    "heave_period_s": {
+      "design_value": 1.42,
+      "stated_formula_value_no_added_mass": 0.6000232787905667,
+      "spheroid_added_mass_value": 1.420967515504792,
+      "thin_disc_added_mass_value": 1.4380526411838752,
+      "note": "design value 1.42 s retained; the spec's stated formula (no added mass) gives 0.6000 s, i.e. the formula is incomplete; 1.42 s is reproduced by the finite-thickness spheroid added mass (0.07% off)"
+    }
+  },
+  "reference": {
+    "draft_ratio": {
+      "A_closed_form": 0.8946341463414634,
+      "B_production_anchor": 0.8946341463414634,
+      "C_simpson_quadrature": 0.8946341463414637,
+      "D_independent_force_balance": 0.8946341463414634,
+      "max_spread_rel": 2.4819598696636543e-16,
+      "value": 0.8946341463414634
+    },
+    "heave_period_s": {
+      "A_closed_form_thin_disc": 1.4380526411838752,
+      "B_energy_method": 1.4209675155047936,
+      "C_closed_form_spheroid": 1.420967515504792,
+      "D_rk4_linear": 1.420967515502145,
+      "A33_thin_disc_kg": 341.66666666666663,
+      "A33_spheroid_kg": 331.8952302025991,
+      "max_spread_rel": 0.012023586391200904,
+      "value": 1.420967515504792
+    }
+  },
+  "solver": {
+    "path": "tensordem.floe_buoyancy.FlatDiskHeaveFloe",
+    "added_mass_model": "oblate_spheroid_axial_added_mass (h/R=0.1)",
+    "static": {
+      "y_eq_m": -0.03946341463414635,
+      "draft_m": 0.08946341463414635,
+      "draft_ratio": 0.8946341463414634,
+      "residual_N": 0.0
+    },
+    "dynamic": {
+      "period_s": 1.4209675039286298,
+      "n_periods": 11,
+      "n_steps": 170517,
+      "dt": 0.0001,
+      "x0_m": 0.01,
+      "wall_s": 0.5096218585968018,
+      "amp_first_m": 0.009999999022399442,
+      "amp_last_m": 0.009999999208972765
+    },
+    "n_particles_note": "spec n_particles=500 is a design-phase placeholder; bond_type=rigid -> the production rigid 1-DOF model is the applicable capability (no particle discretisation for a rigid flat floe)"
+  },
+  "got": {
+    "draft_ratio": 0.8946341463414634,
+    "heave_period_s": 1.4209675039286298
+  },
+  "ref": {
+    "draft_ratio": 0.895,
+    "heave_period_s": 1.42
+  },
+  "rel_error": {
+    "draft_ratio": 0.0004087750374710455,
+    "heave_period_s": 0.0006813407948097718
+  },
+  "tolerance": {
+    "rel_tol": 0.05
+  },
+  "verdict": "PASS",
+  "convergence_dt": [
+    {
+      "dt_s": 0.001,
+      "period_s": 1.4209664246384932,
+      "n_periods": 7,
+      "wall_s": 0.03158307075500488
+    },
+    {
+      "dt_s": 0.0005,
+      "period_s": 1.4209672251884928,
+      "n_periods": 7,
+      "wall_s": 0.06356239318847656
+    },
+    {
+      "dt_s": 0.0001,
+      "period_s": 1.4209675039286573,
+      "n_periods": 7,
+      "wall_s": 0.34348034858703613
+    },
+    {
+      "dt_s": 2e-05,
+      "period_s": 1.42096751504174,
+      "n_periods": 7,
+      "wall_s": 1.7007386684417725
+    }
+  ],
+  "sensitivity_amplitude": [
+    {
+      "x0_m": 0.005,
+      "period_s": 1.420967503928653,
+      "n_periods": 7
+    },
+    {
+      "x0_m": 0.01,
+      "period_s": 1.4209675039286573,
+      "n_periods": 7
+    },
+    {
+      "x0_m": 0.02,
+      "period_s": 1.691194665121238,
+      "n_periods": 5
+    }
+  ],
+  "ablation_added_mass_zero": {
+    "period_s": 0.6000232513756323,
+    "note": "A33=0 reproduces the spec's stated (incomplete) formula value 0.6000 s"
+  },
+  "wall_s": 5.083921194076538
+}

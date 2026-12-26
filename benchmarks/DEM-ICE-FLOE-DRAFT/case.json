@@ -1,0 +1,41 @@
+{
+  "code": "DEM-ICE-FLOE-DRAFT",
+  "title": "Floating Ice Floe: Archimedes Draft + Free-Decay Heave",
+  "mission_id": 35488,
+  "round": 1,
+  "physics": "A flat ice floe (vertical cylinder, R=0.5 m, H=0.1 m) floats in water (rho_w=1025 kg/m3, g=9.81 m/s2). The hydrostatic draft is compared to Archimedes' principle (draft/thickness = rho_ice/rho_water), and the free-decay heave period is compared to linear (potential-flow) theory including the thin-disc heave added mass.",
+  "params": {
+    "seed": 20261224,
+    "damping": 0.0,
+    "gravity": 9.81,
+    "rho_ice": 917.0,
+    "rho_water": 1025.0,
+    "floe_shape": "cylinder, R=0.5 m, H=0.1 m (flat disk, vertical axis)",
+    "n_particles": 500,
+    "initial_displacement": 0.01,
+    "bond_type": "rigid (floe is rigid body)"
+  },
+  "reference": [
+    {
+      "quantity": "draft_ratio",
+      "value": 0.895,
+      "unit": "dimensionless",
+      "source": "Archimedes principle: draft/thickness = rho_ice/rho_water = 917/1025 = 0.8946",
+      "locator": "ISO 19906:2010, Annex A: hydrostatic draft for floating ice"
+    },
+    {
+      "quantity": "heave_period_s",
+      "value": 1.42,
+      "unit": "seconds",
+      "source": "Linear wave theory: T_heave = 2*pi*sqrt((m+A33)/(rho_water*g*A_wp)), A_wp=pi*R^2, A33=(8/3)*rho_water*R^3 (thin-disc heave added mass, Lamb 1932 s114). NOTE: the design spec's stated formula omits A33 and would give 0.600 s; the design value 1.42 s is consistent with the thin-disc added mass (gives 1.438 s, 1.26% off).",
+      "locator": "Faltinsen, Ocean Hydrodynamics, 1990, Ch.4; Lamb, Hydrodynamics, 1932, s114; repo anchor benchmarks/case_floe_rao_thin_disc_anchor.py"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "draft_ratio and heave_period_s"
+  },
+  "production_path": "tensordem.floe_buoyancy.FlatDiskHeaveFloe (rigid 1-DOF heave, exact flat-disk buoyancy, velocity-Verlet) + tensordem.floe_buoyancy.flat_disk_draft (production anchor) + tensordem.buoyancy_wet.WetCouplingConfig",
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-DRAFT/run.py",
+  "compute_estimate": "~1 min CPU (static bisection + ~15 heave cycles at dt=1e-4 s)"
+}
