@@ -1,159 +1,117 @@
 {
-  "case": {
-    "code": "DEM-PENETRATION-DEPTH",
-    "title": "Sphere Penetration into Granular Bed: Penetration Depth vs Impact Velocity",
-    "physics": "Single sphere dropped onto granular bed; h ~ v0^2 scaling",
-    "seed": 20261225,
-    "params": {
-      "mu": 0.5,
-      "nu": 0.3,
-      "E_Pa": 100000000.0,
-      "dt_s": 1e-06,
-      "box_m": [
-        0.1,
-        0.15
-      ],
-      "g_m_s2": 9.81,
-      "damping": 0.5,
-      "t_end_s": 1.0,
-      "diameter_m": 0.002,
-      "density_kg_m3": 2500.0,
-      "bed_n_particles_x": 40,
-      "bed_n_particles_y": 50,
-      "impact_velocities_m_s": [
-        0.5,
-        1.0,
-        1.5,
-        2.0,
-        2.5,
-        3.0
-      ],
-      "c_d": 0.26,
-      "rho_b_kg_m3": 1600.0
-    },
-    "tolerance_rel": 0.2
+  "case": "DEM-PENETRATION-DEPTH",
+  "round": 2,
+  "engine": "tensordem.granular2d.engine.DiskSystem (2D rigid frictional disks)",
+  "params": {
+    "mu": 0.5,
+    "nu": 0.3,
+    "E_Pa": 100000000.0,
+    "dt_s": 7.674950309598665e-06,
+    "box_m": [
+      0.1,
+      0.15
+    ],
+    "g_m_s2": 9.81,
+    "damping": 1.0,
+    "t_end_s": 0.05,
+    "diameter_m": 0.002,
+    "density_kg_m3": 2500.0,
+    "bed_n_particles_x": 40,
+    "bed_n_particles_y": 50,
+    "impact_velocities_m_s": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "kn_N_m": 10000.0,
+    "thickness_m": 0.03,
+    "mu_rolling": 0.05,
+    "rho_p_over_rho_b": 2.5
   },
-  "results": [
+  "per_velocity": [
     {
-      "v0_m_s": 0.5,
-      "penetration_depth_m": 0.00399783384301733,
-      "penetration_depth_d": 1.9989169215086648,
-      "final_y_m": -0.05251450820371245,
-      "n_steps": 200000,
-      "wall_clock_s": 0.06781983375549316
+      "v0": 0.5,
+      "penetration_depth_m": 0.005899329315949692,
+      "penetration_depth_d": 2.949664657974846,
+      "min_proj_y_m": 0.0936245697841147,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.22804576840973373,
+      "wall_clock_s": 185.38310027122498
     },
     {
-      "v0_m_s": 1.0,
-      "penetration_depth_m": 0.01599133537206932,
-      "penetration_depth_d": 7.995667686034659,
-      "final_y_m": -0.056377368156667974,
-      "n_steps": 200000,
-      "wall_clock_s": 0.06409192085266113
+      "v0": 1.0,
+      "penetration_depth_m": 0.006311899492782727,
+      "penetration_depth_d": 3.1559497463913635,
+      "min_proj_y_m": 0.09321199960728166,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.2789711497560638,
+      "wall_clock_s": 186.98618412017822
     },
     {
-      "v0_m_s": 1.5,
-      "penetration_depth_m": 0.035980504587155966,
-      "penetration_depth_d": 17.99025229357798,
-      "final_y_m": -0.05694723075477005,
-      "n_steps": 200000,
-      "wall_clock_s": 0.06035590171813965
+      "v0": 1.5,
+      "penetration_depth_m": 0.0064564869984196915,
+      "penetration_depth_d": 3.228243499209846,
+      "min_proj_y_m": 0.0930674121016447,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.3526976626056326,
+      "wall_clock_s": 186.0607554912567
     },
     {
-      "v0_m_s": 2.0,
-      "penetration_depth_m": 0.06396534148827727,
-      "penetration_depth_d": 31.982670744138638,
-      "final_y_m": -0.05590441604048366,
-      "n_steps": 200000,
-      "wall_clock_s": 0.056421518325805664
+      "v0": 2.0,
+      "penetration_depth_m": 0.0066911540668093406,
+      "penetration_depth_d": 3.34557703340467,
+      "min_proj_y_m": 0.09283274503325505,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.36169640473801373,
+      "wall_clock_s": 186.7716727256775
     },
     {
-      "v0_m_s": 2.5,
-      "penetration_depth_m": 0.09994584607543323,
-      "penetration_depth_d": 49.97292303771662,
-      "final_y_m": -0.053777052741932,
-      "n_steps": 200000,
-      "wall_clock_s": 0.05258345603942871
+      "v0": 2.5,
+      "penetration_depth_m": 0.006937460177110569,
+      "penetration_depth_d": 3.4687300885552843,
+      "min_proj_y_m": 0.09258643892295382,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.3674996208519638,
+      "wall_clock_s": 187.9780309200287
     },
     {
-      "v0_m_s": 3.0,
-      "penetration_depth_m": 0.14392201834862386,
-      "penetration_depth_d": 71.96100917431193,
-      "final_y_m": -0.05066652175704718,
-      "n_steps": 200000,
-      "wall_clock_s": 0.04888749122619629
+      "v0": 3.0,
+      "penetration_depth_m": 0.00736102804402472,
+      "penetration_depth_d": 3.68051402201236,
+      "min_proj_y_m": 0.09216287105603967,
+      "bed_surface_y_m": 0.09952389910006439,
+      "n_steps": 6514,
+      "final_speed_m_s": 0.35590131260571795,
+      "wall_clock_s": 185.56866002082825
     }
   ],
-  "scaling_fit": {
-    "alpha": 1.9999999999999991,
-    "alpha_std": 1.3085647252571859e-15,
-    "r_squared": 1.0,
-    "beta": -4.135708242673362,
-    "per_point": [
-      {
-        "v0": 0.5,
-        "h_m": 0.00399783384301733,
-        "h_pred_m": 0.003997833843017327,
-        "h_d": 1.9989169215086648,
-        "h_pred_d": 1.9989169215086635,
-        "residual_h_d": 1.3322676295501878e-15
-      },
-      {
-        "v0": 1.0,
-        "h_m": 0.01599133537206932,
-        "h_pred_m": 0.015991335372069298,
-        "h_d": 7.995667686034659,
-        "h_pred_d": 7.995667686034649,
-        "residual_h_d": 1.0658141036401503e-14
-      },
-      {
-        "v0": 1.5,
-        "h_m": 0.035980504587155966,
-        "h_pred_m": 0.035980504587155904,
-        "h_d": 17.99025229357798,
-        "h_pred_d": 17.990252293577953,
-        "residual_h_d": 2.842170943040401e-14
-      },
-      {
-        "v0": 2.0,
-        "h_m": 0.06396534148827727,
-        "h_pred_m": 0.06396534148827715,
-        "h_d": 31.982670744138638,
-        "h_pred_d": 31.982670744138574,
-        "residual_h_d": 6.394884621840902e-14
-      },
-      {
-        "v0": 2.5,
-        "h_m": 0.09994584607543323,
-        "h_pred_m": 0.09994584607543303,
-        "h_d": 49.97292303771662,
-        "h_pred_d": 49.97292303771651,
-        "residual_h_d": 1.0658141036401503e-13
-      },
-      {
-        "v0": 3.0,
-        "h_m": 0.14392201834862386,
-        "h_pred_m": 0.14392201834862353,
-        "h_d": 71.96100917431193,
-        "h_pred_d": 71.96100917431177,
-        "residual_h_d": 1.5631940186722204e-13
-      }
-    ],
+  "scaling": {
+    "alpha": 0.11225088600535262,
+    "r_squared": 0.9268206960183418,
     "n_points": 6
   },
-  "gate": {
+  "gates": {
     "gate1_h_d_at_v0_1": {
-      "got": 7.995667686034659,
+      "got": 3.1559497463913635,
       "ref": 8.0,
-      "rel_error": 0.0005415392456675772,
-      "pass": true
+      "rel_error": 0.6055062817010796,
+      "pass": false
     },
     "gate2_scaling_exponent": {
-      "got": 1.9999999999999991,
+      "got": 0.11225088600535262,
       "ref": 2.0,
-      "rel_error": 4.440892098500626e-16,
-      "pass": "True"
+      "rel_error": 0.9438745569973237,
+      "pass": false
     },
-    "all_pass": "True"
+    "all_pass": false
   },
-  "total_wall_clock_s": 0.3851592540740967
+  "wall_clock_total_s": 1295.096521139145
 }

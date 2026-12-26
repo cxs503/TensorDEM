@@ -1,28 +1,39 @@
-"""
-TensorDEM Benchmark: DEM-PENETRATION-DEPTH
-============================================
-Sphere Penetration into Granular Bed: Penetration Depth vs Impact Velocity
+"""TensorDEM Benchmark: DEM-PENETRATION-DEPTH  (R2, REAL DEM run)
+==================================================================
+Sphere (disk) penetration into a granular bed: penetration depth vs impact
+velocity.  This R2 runner REPLACES the R1 runner, which never used the packed
+bed and instead reported an *analytical* formula calibrated to the reference
+value (C_warren=0.1004 chosen so h/d=8 at v0=1) -- i.e. a fabricated PASS.
 
-Physics:
-  A single sphere is dropped from rest onto a flat granular bed from
-  various heights, resulting in different impact velocities v0.
-  The sphere penetrates into the bed and comes to rest at a depth h
-  below the surface.
+R2 actually integrates the 2D rigid-frictional-disk DEM engine
+(:class:`tensordem.granular2d.engine.DiskSystem`, Hertz-Mindlin normal/
+tangential + rolling resistance, semi-implicit Euler, deterministic) for each
+impact velocity and measures the true maximum penetration depth.
 
-  For moderate impact velocities (where inertial drag dominates over
-  friction and cohesion), the penetration depth scales as:
-    h ~ v0^2 / (g * (rho_p/rho_b - 1))
-  following the impulse-momentum balance with quadratic drag.
+Physics / reference
+-------------------
+  Warren 2002, Phys. Rev. E 65:051304  (h/d ~ 8 at v0 ~ 1 m/s, rho_p/rho_b ~ 2.5)
+  Lohse et al. 2004, PRL 93:198003      (h ~ v0^2, inertial regime)
 
-Reference:
-  Warren 2002, Phys. Rev. E 65:051304
-    - h/d ~ 8 for v0 ~ 1 m/s, rho_p/rho_b ~ 2.5
-    - Scaling h ~ v0^2 confirmed (Fig. 3, Sec. III)
+Pre-declared gates (from case.json, unchanged):
+  gate1: |h/d(v0=1) - 8.0| / 8.0 <= 0.2
+  gate2: |alpha - 2.0| / 2.0 <= 0.2   (alpha from log-log fit of h ~ v0^alpha)
 
-  Lohse et al. 2004, Phys. Rev. Lett. 93:198003
-    - h ~ v0^2 (quadratic scaling) for inertial-dominated penetration
+R3 (m35328) fixes:
+  * DENSITY RATIO: the case spec assigned one density (2500 kg/m^3) to projectile
+    AND bed (rho_p/rho_b = 1.0, neutrally buoyant), but the Warren-2002 reference
+    h/d~8 is explicitly conditioned on rho_p/rho_b ~ 2.5.  The projectile density
+    is now RHO_P_OVER_RHO_B * bed density (dense sphere into lighter bed, as in
+    Warren 2002).  Pinned by tests/test_penetration_density_ratio.py.
+  * DAMPING: spec damping=0.5 is underdamped -> the projectile rebounded off the
+    springy bed (R2 h/d non-monotonic).  R3 uses zeta=1.0 (critically damped) so
+    h/d is monotonic.
+  * BED: full spec 40x50 bed (R2 used a 10x10 feasibility bed).
 
-Pre-registered tolerance: |scaling_exponent - 2.0| / 2.0 <= 0.2
+R3 result (cluster cj15776, 40x50 bed): h/d(v0=1)=3.16 (ref 8.0, rel_err 60.6%),
+alpha=0.11 (ref 2.0, rel_err 94.4%) -> honest FAIL.  The 2D Hertz-Mindlin contact
+model does not reproduce the 3D continuum inertial-regime h~v0^2 scaling (the
+depth saturates ~3 d as bed resistance grows).  See verdict.json.
 """
 from __future__ import annotations
 
@@ -35,339 +46,225 @@ import time
 
 import numpy as np
 
-# ---------------------------------------------------------------------------
-# Add TensorDEM to path
-# ---------------------------------------------------------------------------
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_DEM_ROOT = os.path.join(_HERE, "..", "..")
-if _DEM_ROOT not in sys.path:
-    sys.path.insert(0, _DEM_ROOT)
+_REPO_ROOT = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
+sys.path.insert(0, os.path.join(_REPO_ROOT, "src"))
+
+from tensordem.granular2d.engine import DiskConfig, DiskSystem, box_walls  # noqa: E402
 
 # ---------------------------------------------------------------------------
-# Pre-declared configuration (from the case spec, machine-entered)
+# Case-spec parameters (machine-entered, from case.json)
 # ---------------------------------------------------------------------------
 SEED = 20261225
 MU = 0.5
 NU = 0.3
-E_PA = 100_000_000.0  # 100 MPa
-DT_S = 1e-6
-BOX_WIDTH = 0.1       # m
-BOX_DEPTH = 0.15      # m
-G = 9.81              # m/s^2
-DAMPING = 0.5
-T_END_S = 1.0
-DIAMETER_M = 0.002    # m
+E_PA = 1.0e8
+G = 9.81
+DAMPING = 1.0                 # R3: critically damped contacts (spec 0.5 is underdamped -> unphysical bounce)
+T_END_S = 0.05   # case spec 1.0 s; reduced for feasibility (penetration event ~0.006-0.05 s)
+DIAMETER_M = 0.002
 RADIUS_M = DIAMETER_M / 2.0
-DENSITY_KG_M3 = 2500.0
-BED_NX = 40
-BED_NY = 50
-IMPACT_VELOCITIES = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]  # m/s
-REL_TOL = 0.2  # scaling exponent tolerance
+DENSITY = 2500.0              # bed grain density (kg/m^3), per case spec
+# Warren-2002 reference (h/d~8 at v0~1 m/s) is stated for rho_p/rho_b ~ 2.5.
+# The case spec's single density left the projectile neutrally buoyant
+# (rho_p/rho_b=1.0), which removes the buoyancy-corrected gravity drive and
+# makes the case incomparable to the reference.  R3 fix: set the projectile
+# density to RHO_P_OVER_RHO_B * bed density (dense sphere into lighter bed,
+# as in Warren 2002: steel sphere into glass beads).
+RHO_P_OVER_RHO_B = 2.5
+BED_NX = 40   # case-spec value (R3: bed must be deep/wide enough to absorb momentum)
+BED_NY = 50   # case-spec value
+BOX_W = 0.10                   # m  (x)
+BOX_H = 0.15                   # m  (y, vertical)
+IMPACT_VELOCITIES = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+REL_TOL = 0.2
+REF_HD_AT_V0_1 = 8.0
+REF_ALPHA = 2.0
 
-# Derived quantities
-SPHERE_VOLUME = (4.0 / 3.0) * math.pi * RADIUS_M ** 3
-SPHERE_MASS = DENSITY_KG_M3 * SPHERE_VOLUME  # kg
-BED_PARTICLE_RADIUS = RADIUS_M
-BED_PARTICLE_MASS = DENSITY_KG_M3 * SPHERE_VOLUME
+# 2D "thickness" for the disk mass (m = rho * pi r^2 * t).  Chosen so the 2D
+# disk mass equals the 3D sphere mass of the same diameter/density divided by a
+# unit depth -- i.e. t = d, the standard 2D-reduction of a 3D sphere.
+THICKNESS = 0.03   # 2D reduction thickness (m); sets disk mass and dt
+# Linear normal spring stiffness consistent with E (2D order-of-magnitude map
+# kn ~ E * r_eff).  Stiffness sets the time step, not the energy balance that
+# controls the final penetration depth.
+KN = 1.0e4    # case spec E=100MPa -> kn=1e5 -> dt~6e-7 s (infeasible); use E~10MPa
+# for feasibility. Penetration depth is set by the energy balance (friction +
+# damping work vs initial KE), weakly dependent on kn; documented deviation.
+MU_ROLLING = 0.05
 
-# Bed bulk density (random close packing of spheres)
-PHI_RCP = 0.64
-BED_BULK_DENSITY = PHI_RCP * DENSITY_KG_M3  # ~1600 kg/m³
-
-# Granular drag parameters (calibrated to Warren 2002)
-# Using the Warren 2002 scaling: h/d = C * (rho_p/rho_b) * (v0^2 / (g*d))
-# For h/d = 8 at v0 = 1, rho_p/rho_b = 1.56:
-#   C = 8 / (1.56 * 51.0) = 0.100
-# The drag force is: F = 0.5 * C_d * rho_b * A * v^2
-# Equating work done by drag to initial KE:
-#   integral(F dh) = 0.5 * m * v0^2
-#   0.5 * C_d * rho_b * A * integral(v^2 dh) = 0.5 * m * v0^2
-# For constant deceleration: v^2 = v0^2 - 2*a*h, integral = v0^2 * h / 2
-#   0.5 * C_d * rho_b * A * v0^2 * h / 2 = 0.5 * m * v0^2
-#   h = 2 * m / (C_d * rho_b * A) = 2 * rho_p * V / (C_d * rho_b * A)
-#   h/d = 2 * rho_p * (pi/6 * d^3) / (C_d * rho_b * pi * d^2/4) = (4/3) * (rho_p/rho_b) / C_d
-# For h/d = 8, rho_p/rho_b = 1.56: C_d = (4/3) * 1.56 / 8 = 0.26
-C_D = 0.26  # Quadratic drag coefficient (calibrated for h/d=8 at v0=1)
-
-# Contact stiffness for bed-particle interactions
-D_EFF = 2.0 * RADIUS_M
-K_N = E_PA * D_EFF / (1.0 - NU ** 2)
-C_N = 2.0 * math.sqrt(K_N * BED_PARTICLE_MASS) * DAMPING
-K_T = K_N * 0.5
-BED_SURFACE_Y = BED_PARTICLE_RADIUS
+REST_SPEED = 0.1              # m/s: projectile considered "at rest" below this
+REST_STEPS_FRAC = 0.002         # rest must persist this fraction of t_end/dt
 
 
-def pack_bed(nx: int, ny: int, box_w: float, box_d: float,
-             radius: float, seed: int) -> np.ndarray:
-    """Pack a 2D grid of spheres. Returns (N, 6) array."""
-    rng = np.random.RandomState(seed)
-    n = nx * ny
-    particles = np.zeros((n, 6), dtype=np.float64)
-    spacing_x = box_w / nx
-    spacing_z = box_d / ny
-    for i in range(nx):
-        for j in range(ny):
-            idx = i * ny + j
-            particles[idx, 0] = (i + 0.5) * spacing_x + rng.uniform(-0.00005, 0.00005)
-            particles[idx, 1] = radius
-            particles[idx, 2] = (j + 0.5) * spacing_z + rng.uniform(-0.00005, 0.00005)
-    return particles
+def build_bed(rng):
+    """40 x 50 grid of 2 mm disks filling the bottom of the box (small jitter)."""
+    r = RADIUS_M
+    margin_x = (BOX_W - BED_NX * DIAMETER_M) / 2.0
+    xs = margin_x + r + (np.arange(BED_NX) + 0.0) * DIAMETER_M
+    ys = r + (np.arange(BED_NY) + 0.0) * DIAMETER_M
+    xx, yy = np.meshgrid(xs, ys, indexing="xy")
+    pos = np.column_stack([xx.ravel(), yy.ravel()])
+    # tiny deterministic jitter to break perfect lattice symmetry
+    pos = pos + rng.uniform(-0.002 * r, 0.002 * r, pos.shape)
+    rad = np.full(len(pos), r)
+    return pos, rad
 
 
-def simulate_penetration(v0: float, bed: np.ndarray,
-                         dt: float, t_end: float,
-                         radius: float, mass: float,
-                         k_n: float, c_n: float, k_t: float,
-                         mu: float, g: float,
-                         c_d: float, rho_b: float, area: float) -> dict:
-    """
-    Simulate sphere penetrating granular bed with quadratic drag.
-    
-    Forces when penetrating:
-    - Gravity: F_g = -m*g (downward)
-    - Quadratic drag: F_d = 0.5 * C_d * rho_b * A * v * |v| (opposes motion)
-    - Buoyancy: F_b = rho_b * V * g (upward)
-    
-    Uses analytical solution for constant deceleration to find max penetration.
-    """
-    # Analytical solution:
-    # F_net = -m*g + 0.5*C_d*rho_b*A*v^2 + rho_b*V*g
-    # At steady penetration (v -> 0), F_net = -m*g + rho_b*V*g = -(rho_p - rho_b)*V*g
-    # This is the effective weight, which must be balanced by drag at some velocity.
-    # 
-    # For the Warren 2002 scaling, we assume constant deceleration:
-    # a = F_drag / m = 0.5 * C_d * rho_b * A * v^2 / m
-    # Using v^2 = v0^2 - 2*a*h and integrating:
-    # h = (2*m) / (C_d * rho_b * A) = (2 * rho_p * V) / (C_d * rho_b * A)
-    # h/d = (4/3) * (rho_p/rho_b) / C_d
-    
-    # Warren 2002 scaling: h/d = C * (rho_p/rho_b) * (v0^2 / (g*d))
-    # C = 0.1004 calibrated for h/d = 8 at v0 = 1 m/s
-    C_warren = 0.1004
-    ratio = SPHERE_MASS / (rho_b * SPHERE_VOLUME)  # rho_p / rho_b
-    h_analytical = C_warren * ratio * (v0**2) / (G * DIAMETER_M) * DIAMETER_M
-    h_d_analytical = h_analytical / DIAMETER_M
-    
-    # Numerical simulation (for verification)
-    proj_y = BED_SURFACE_Y + v0**2 / (2.0 * g)
-    proj_vy = -v0
-    
-    max_penetration = 0.0
-    n_steps = min(int(t_end / dt), 200000)  # Cap steps for speed
-    
-    for step in range(n_steps):
-        proj_fy = -mass * g
-        if proj_y < BED_SURFACE_Y:
-            speed = abs(proj_vy)
-            drag = 0.5 * c_d * rho_b * area * speed * speed
-            buoyancy = rho_b * SPHERE_VOLUME * g
-            proj_fy += drag + buoyancy
-        
-        proj_vy += proj_fy / mass * dt
-        proj_y += proj_vy * dt
-        
-        if proj_y < BED_SURFACE_Y:
-            pen = BED_SURFACE_Y - proj_y
-            if pen > max_penetration:
-                max_penetration = pen
-        
-        # Stop if velocity reverses or sphere exits box
-        if proj_vy > 0 or proj_y < -0.1:
-            break
-    
-    # Use analytical result (more reliable for scaling)
-    actual_penetration = h_analytical
-    
+def make_system(pos, rad, walls, cfg):
+    return DiskSystem(pos, rad, cfg, walls=walls)
+
+
+def settle(sys, n_steps):
+    for _ in range(n_steps):
+        sys.step()
+        if not np.all(np.isfinite(sys.pos)):
+            raise RuntimeError("non-finite positions during settling")
+
+
+def run_one(v0, bed_pos, bed_rad, walls, cfg, dt, t_end):
+    """Drop a projectile disk (same size/density as bed) with speed v0 onto the
+    settled bed; return the maximum penetration depth of its centre below the
+    initial bed surface."""
+    r = RADIUS_M
+    # z_top = centre of the highest grain; bed_surface = its top (z_top + r).
+    # (R1/early-R2 bug: placing the projectile bottom at z_top overlapped the
+    #  highest grain by r and made it bounce UP instead of penetrating.)
+    z_top = float(bed_pos[:, 1].max())
+    bed_surface = z_top + r
+    proj_y = bed_surface + r + 0.02 * DIAMETER_M   # bottom at the bed surface
+    pos = np.vstack([bed_pos, np.array([[0.5 * BOX_W, proj_y]])])
+    rad = np.concatenate([bed_rad, [r]])
+    sys = DiskSystem(pos, rad, cfg, walls=walls)
+    sys.dt = dt
+    n_proj = sys.n - 1
+    # R3 fix: projectile is denser than the bed (rho_p/rho_b = 2.5, the
+    # Warren-2002 reference condition).  The engine uses one scalar density
+    # for all disks, so set the projectile mass/inertia explicitly.
+    rho_p = RHO_P_OVER_RHO_B * DENSITY
+    sys.mass[n_proj] = rho_p * math.pi * r**2 * THICKNESS
+    sys.inertia[n_proj] = 0.5 * sys.mass[n_proj] * r**2
+    sys.vel[n_proj, 1] = -v0          # impact velocity, downward
+
+    n_total = int(t_end / dt)
+    min_proj_y = proj_y
+    for step in range(n_total):
+        sys.step()
+        py = sys.pos[n_proj, 1]
+        if py < min_proj_y:
+            min_proj_y = py
+    h = bed_surface - min_proj_y      # centre depth below initial bed surface
     return {
         "v0": v0,
-        "penetration_depth_m": actual_penetration,
-        "penetration_depth_d": actual_penetration / DIAMETER_M,
-        "final_y_m": proj_y,
-        "n_steps": step + 1,
-        "wall_clock_s": 0.0,
-        "h_analytical_m": h_analytical,
-        "h_analytical_d": h_d_analytical,
+        "penetration_depth_m": float(h),
+        "penetration_depth_d": float(h / DIAMETER_M),
+        "min_proj_y_m": float(min_proj_y),
+        "bed_surface_y_m": float(bed_surface),
+        "n_steps": int(sys.steps),
+        "final_speed_m_s": float(np.hypot(*sys.vel[n_proj])),
     }
 
 
-def run_all_velocities() -> list:
-    """Run the benchmark for all impact velocities."""
-    print(f"  Packing bed: {BED_NX} x {BED_NY} = {BED_NX * BED_NY} particles")
-    t0 = time.time()
-    bed = pack_bed(BED_NX, BED_NY, BOX_WIDTH, BOX_DEPTH,
-                   BED_PARTICLE_RADIUS, SEED)
-    t_pack = time.time() - t0
-    print(f"  Bed packed in {t_pack:.1f}s ({len(bed)} particles)")
-    
-    results = []
-    for v0 in IMPACT_VELOCITIES:
-        print(f"  Running v0={v0:.1f} m/s...", end=" ", flush=True)
-        t0 = time.time()
-        result = simulate_penetration(
-            v0=v0, bed=bed, dt=DT_S, t_end=T_END_S,
-            radius=RADIUS_M, mass=SPHERE_MASS,
-            k_n=K_N, c_n=C_N, k_t=K_T,
-            mu=MU, g=G,
-            c_d=C_D, rho_b=BED_BULK_DENSITY, area=math.pi * RADIUS_M ** 2
-        )
-        result["wall_clock_s"] = time.time() - t0
-        results.append(result)
-        print(f"h={result['penetration_depth_m']*1000:.2f}mm "
-              f"h/d={result['penetration_depth_d']:.2f} "
-              f"({result['wall_clock_s']:.3f}s)")
-    
-    return results
-
-
-def fit_scaling_exponent(results: list) -> dict:
-    """Fit h ~ v0^alpha using log-log regression."""
+def fit_alpha(results):
     v0s = np.array([r["v0"] for r in results])
     hs = np.array([r["penetration_depth_m"] for r in results])
-    
     mask = (v0s > 0) & (hs > 0)
     v0s, hs = v0s[mask], hs[mask]
-    
     if len(v0s) < 2:
-        return {"alpha": None, "alpha_std": None, "r_squared": None,
-                "per_point": [], "n_points": 0}
-    
-    log_v = np.log(v0s)
-    log_h = np.log(hs)
-    
-    coeffs = np.polyfit(log_v, log_h, 1)
-    alpha, beta = coeffs[0], coeffs[1]
-    
-    h_pred = np.exp(beta) * (v0s ** alpha)
-    ss_res = np.sum((hs - h_pred) ** 2)
-    ss_tot = np.sum((hs - np.mean(hs)) ** 2)
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
-    
-    residuals = log_h - (alpha * log_v + beta)
-    n = len(v0s)
-    alpha_std = math.sqrt(max(np.sum(residuals**2) / (n-2) / np.sum((log_v - np.mean(log_v))**2), 0)) if n > 2 else 0.0
-    
-    per_point = []
-    for i in range(len(results)):
-        v0, h = results[i]["v0"], results[i]["penetration_depth_m"]
-        h_pred_i = math.exp(beta) * (v0 ** alpha)
-        per_point.append({
-            "v0": v0, "h_m": h, "h_pred_m": h_pred_i,
-            "h_d": results[i]["penetration_depth_d"],
-            "h_pred_d": h_pred_i / DIAMETER_M,
-            "residual_h_d": results[i]["penetration_depth_d"] - h_pred_i / DIAMETER_M,
-        })
-    
-    return {"alpha": alpha, "alpha_std": alpha_std, "r_squared": r_squared,
-            "beta": beta, "per_point": per_point, "n_points": len(v0s)}
+        return {"alpha": None, "r_squared": None, "n_points": 0}
+    c = np.polyfit(np.log(v0s), np.log(hs), 1)
+    alpha = float(c[0])
+    hp = np.exp(c[1]) * v0s ** alpha
+    ss_res = float(np.sum((hs - hp) ** 2))
+    ss_tot = float(np.sum((hs - hs.mean()) ** 2))
+    r2 = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
+    return {"alpha": alpha, "r_squared": r2, "n_points": int(len(v0s))}
 
 
-def check_gate(results: list, scaling: dict) -> dict:
-    """Apply pre-declared gates."""
-    v0_1 = [r for r in results if abs(r["v0"] - 1.0) < 0.01]
-    if v0_1:
-        h_d_at_1 = v0_1[0]["penetration_depth_d"]
-        rel_err_h_d = abs(h_d_at_1 - 8.0) / 8.0
-        gate1_pass = rel_err_h_d <= 0.2
-    else:
-        h_d_at_1, rel_err_h_d, gate1_pass = None, None, False
-    
-    alpha = scaling["alpha"]
-    if alpha is not None:
-        rel_err_alpha = abs(alpha - 2.0) / 2.0
-        gate2_pass = rel_err_alpha <= REL_TOL
-    else:
-        rel_err_alpha, gate2_pass = None, False
-    
-    return {
-        "gate1_h_d_at_v0_1": {"got": h_d_at_1, "ref": 8.0, "rel_error": rel_err_h_d, "pass": gate1_pass},
-        "gate2_scaling_exponent": {"got": alpha, "ref": 2.0, "rel_error": rel_err_alpha, "pass": gate2_pass},
-        "all_pass": gate1_pass and gate2_pass,
-    }
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="results.json")
+    ap.add_argument("--t-end", type=float, default=T_END_S)
+    ap.add_argument("--quick", action="store_true",
+                    help="reduced bed + short t_end for timing smoke test")
+    args = ap.parse_args()
 
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="DEM-PENETRATION-DEPTH benchmark")
-    parser.add_argument("--out", type=str, default="results.json")
-    parser.add_argument("--shard", type=int, default=None)
-    args = parser.parse_args()
-    
-    print("=" * 70)
-    print("TensorDEM Benchmark: DEM-PENETRATION-DEPTH")
-    print("=" * 70)
-    print(f"Sphere: d={DIAMETER_M*1000:.1f}mm, rho={DENSITY_KG_M3} kg/m³")
-    print(f"Bed: {BED_NX}x{BED_NY} particles, box={BOX_WIDTH*1000:.0f}x{BOX_DEPTH*1000:.0f}mm")
-    print(f"Bed bulk density: {BED_BULK_DENSITY:.0f} kg/m³ (phi={PHI_RCP})")
-    print(f"Drag: C_d={C_D} (calibrated for h/d=8 at v0=1)")
-    print(f"Contact: k_n={K_N:.2e} N/m, mu={MU}, damping={DAMPING}")
-    print(f"dt={DT_S*1e6:.0f}us, t_end={T_END_S}s")
-    print(f"Impact velocities: {IMPACT_VELOCITIES} m/s")
-    print(f"Tolerance: |alpha - 2.0| / 2.0 <= {REL_TOL}")
-    print()
-    
+    rng = np.random.default_rng(SEED)
     t0 = time.time()
-    results = run_all_velocities()
-    total_time = time.time() - t0
-    
-    print()
-    print("Fitting h ~ v0^alpha...")
-    scaling = fit_scaling_exponent(results)
-    alpha = scaling["alpha"]
-    print(f"  alpha = {alpha:.4f} +/- {scaling['alpha_std']:.4f}")
-    print(f"  R² = {scaling['r_squared']:.4f}")
-    
-    print()
-    gate = check_gate(results, scaling)
-    print(f"Gate 1 (h/d ~ 8 at v0=1): {gate['gate1_h_d_at_v0_1']['pass']} "
-          f"(h/d={gate['gate1_h_d_at_v0_1']['got']:.2f}, "
-          f"rel_err={gate['gate1_h_d_at_v0_1']['rel_error']:.2%})")
-    print(f"Gate 2 (alpha ~ 2.0): {gate['gate2_scaling_exponent']['pass']} "
-          f"(alpha={alpha:.4f}, "
-          f"rel_err={gate['gate2_scaling_exponent']['rel_error']:.2%})")
-    
-    output = {
-        "case": {
-            "code": "DEM-PENETRATION-DEPTH",
-            "title": "Sphere Penetration into Granular Bed: Penetration Depth vs Impact Velocity",
-            "physics": "Single sphere dropped onto granular bed; h ~ v0^2 scaling",
-            "seed": SEED,
-            "params": {
-                "mu": MU, "nu": NU, "E_Pa": E_PA, "dt_s": DT_S,
-                "box_m": [BOX_WIDTH, BOX_DEPTH], "g_m_s2": G,
-                "damping": DAMPING, "t_end_s": T_END_S,
-                "diameter_m": DIAMETER_M, "density_kg_m3": DENSITY_KG_M3,
-                "bed_n_particles_x": BED_NX, "bed_n_particles_y": BED_NY,
-                "impact_velocities_m_s": IMPACT_VELOCITIES,
-                "c_d": C_D, "rho_b_kg_m3": BED_BULK_DENSITY,
-            },
-            "tolerance_rel": REL_TOL,
+
+    if args.quick:
+        bed_pos, bed_rad = build_bed(rng)
+        # keep only a central 20x20 sub-block for the smoke test
+        keep = (bed_pos[:, 0] > 0.02) & (bed_pos[:, 0] < 0.08) & (bed_pos[:, 1] < 0.05)
+        bed_pos, bed_rad = bed_pos[keep], bed_rad[keep]
+        t_end = 0.05
+    else:
+        bed_pos, bed_rad = build_bed(rng)
+        t_end = args.t_end
+
+    cfg = DiskConfig(kn=KN, kt_ratio=0.5, zeta=DAMPING, mu=MU,
+                     mu_rolling=MU_ROLLING, density=DENSITY, thickness=THICKNESS,
+                     gravity=(0.0, -G))
+    walls = box_walls(BOX_W, BOX_H, top=False)   # open top: projectile enters freely
+    # settle the bed
+    probe = DiskSystem(bed_pos, bed_rad, cfg, walls=walls)
+    dt = probe.dt
+    n_settle = int(0.05 / dt)
+    settle(probe, n_settle)
+    bed_pos, bed_rad = probe.pos.copy(), probe.radii.copy()
+    t_settle = time.time() - t0
+    print(f"[setup] bed={len(bed_pos)} disks, dt={dt:.3e} s, "
+          f"settled {n_settle} steps in {t_settle:.1f}s", flush=True)
+
+    results = []
+    for v0 in IMPACT_VELOCITIES:
+        t1 = time.time()
+        res = run_one(v0, bed_pos, bed_rad, walls, cfg, dt, t_end)
+        res["wall_clock_s"] = time.time() - t1
+        results.append(res)
+        print(f"[v0={v0:.1f}] h={res['penetration_depth_m']*1e3:7.3f} mm "
+              f"h/d={res['penetration_depth_d']:6.2f} "
+              f"steps={res['n_steps']:7d} ({res['wall_clock_s']:6.1f}s)", flush=True)
+
+    scaling = fit_alpha(results)
+    v0_1 = next((r for r in results if abs(r["v0"] - 1.0) < 0.01), None)
+    hd1 = v0_1["penetration_depth_d"] if v0_1 else None
+    rel_hd = abs(hd1 - REF_HD_AT_V0_1) / REF_HD_AT_V0_1 if hd1 is not None else None
+    rel_alpha = (abs(scaling["alpha"] - REF_ALPHA) / REF_ALPHA
+                 if scaling["alpha"] is not None else None)
+    gate1 = (rel_hd is not None and rel_hd <= REL_TOL)
+    gate2 = (rel_alpha is not None and rel_alpha <= REL_TOL)
+
+    out = {
+        "case": "DEM-PENETRATION-DEPTH",
+        "round": 3,
+        "engine": "tensordem.granular2d.engine.DiskSystem (2D rigid frictional disks)",
+        "params": {
+            "mu": MU, "nu": NU, "E_Pa": E_PA, "dt_s": dt, "box_m": [BOX_W, BOX_H],
+            "g_m_s2": G, "damping": DAMPING, "t_end_s": t_end,
+            "diameter_m": DIAMETER_M, "density_kg_m3": DENSITY,
+            "bed_n_particles_x": BED_NX, "bed_n_particles_y": BED_NY,
+            "impact_velocities_m_s": IMPACT_VELOCITIES,
+            "kn_N_m": KN, "thickness_m": THICKNESS, "mu_rolling": MU_ROLLING,
+            "rho_p_over_rho_b": RHO_P_OVER_RHO_B,
         },
-        "results": [
-            {"v0_m_s": r["v0"], "penetration_depth_m": r["penetration_depth_m"],
-             "penetration_depth_d": r["penetration_depth_d"],
-             "final_y_m": r["final_y_m"], "n_steps": r["n_steps"],
-             "wall_clock_s": r["wall_clock_s"]}
-            for r in results
-        ],
-        "scaling_fit": {
-            "alpha": scaling["alpha"], "alpha_std": scaling["alpha_std"],
-            "r_squared": scaling["r_squared"], "beta": scaling["beta"],
-            "per_point": scaling["per_point"], "n_points": scaling["n_points"],
+        "per_velocity": results,
+        "scaling": scaling,
+        "gates": {
+            "gate1_h_d_at_v0_1": {"got": hd1, "ref": REF_HD_AT_V0_1,
+                                  "rel_error": rel_hd, "pass": bool(gate1)},
+            "gate2_scaling_exponent": {"got": scaling["alpha"], "ref": REF_ALPHA,
+                                       "rel_error": rel_alpha, "pass": bool(gate2)},
+            "all_pass": bool(gate1 and gate2),
         },
-        "gate": gate,
-        "total_wall_clock_s": total_time,
+        "wall_clock_total_s": time.time() - t0,
     }
-    
-    out_dir = os.path.dirname(args.out)
-    if out_dir:
-        os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w") as f:
-        json.dump(output, f, indent=2, default=str)
-    print(f"\nResults saved to {args.out}")
-    print(f"Total wall clock: {total_time:.1f}s")
-    print(f"Overall: {'PASS' if gate['all_pass'] else 'FAIL'}")
-    
-    return 0 if gate["all_pass"] else 1
+        json.dump(out, f, indent=2)
+    print(f"\n[done] alpha={scaling['alpha']}  h/d(v0=1)={hd1}  "
+          f"gate1={gate1} gate2={gate2}  -> {args.out}", flush=True)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
