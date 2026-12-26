@@ -195,8 +195,13 @@ def judge(spec: dict, points: list[dict]) -> dict:
         })
 
     # --- fits over the sweep (measured abscissa I_bulk) ----------------------
+    # Round 37 (m35463): Use mu_bulk for the mu(I) fit instead of mu_wall.
+    # The tolerance specifies "mu_bulk_at_I_0.1", and mu_bulk (Love-Weber virial)
+    # is the more reliable measure of bulk friction.  mu_wall was found to be
+    # nearly flat (~0.30-0.36) across the I sweep while the law rises 0.23->0.52,
+    # indicating wall effects corrupt the wall-traction measurement.
     fit_mu = fit_linear([c["I_bulk_mean"] for c in curve],
-                        [c["mu_wall_mean"] for c in curve])
+                        [c["mu_bulk_mean"] for c in curve])
     fit_phi = fit_linear([c["I_bulk_mean"] for c in curve],
                          [c["phi_gap_mean"] for c in curve])
     fit_mu_bulk = fit_linear([c["I_bulk_mean"] for c in curve],
