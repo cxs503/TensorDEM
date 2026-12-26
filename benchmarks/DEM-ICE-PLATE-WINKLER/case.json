@@ -1,0 +1,47 @@
+{
+ "code": "DEM-ICE-PLATE-WINKLER",
+ "title": "Floating Ice Plate on Winkler Foundation: Central-Load Deflection vs Kelvin-Function Solution",
+ "physics": "A floating ice plate of thickness h rests on deep water (Winkler foundation modulus k = rho_w*g) and is loaded at the centre by a circular pressure patch of radius a = 0.05*l (total force P). The radial deflection profile must follow the infinite-plate-on-Winkler-foundation solution w(r) = -(P l^2 / (2 pi D)) kei(r/l), l = (D/k)^(1/4), D = E h^3 / (12 (1 - nu^2)) (Timoshenko & Woinowsky-Krieger 1959, Sec. 26; Hetenyi 1946; Kerr 1979). This tests static 2-D plate bending + buoyancy coupling.",
+ "params": {
+  "g": 9.81,
+  "E_ice": 9000000000.0,
+  "load_P": 10000.0,
+  "nu_ice": 0.3,
+  "probes": [
+   "w_at_r_l",
+   "w_at_r_half_l",
+   "shape_ratio_w_half_over_w_l"
+  ],
+  "rho_water": 1025.0,
+  "plate_thickness": 0.1,
+  "load_patch_radius_over_l": 0.05,
+  "load_patch_shape": "uniform pressure on a disc of radius a = 0.05*l (total force P)",
+  "solver_design_sheet": "tensordem.fem_dem_fracture.plate_fem.solve_plate (Kirchhoff/ACM plate on Winkler foundation, free edges)",
+  "compute_estimate_design_sheet": "~1-4 min CPU (2-D bonded disk ~2e4 particles, one sparse static solve, h/d >= 20)"
+ },
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "shape_ratio_w_half_over_w_l",
+  "applies_to": "all three probes (mission instruction step 3: every quantity must satisfy rel_error <= rel_tol)"
+ },
+ "reference_convention": {
+  "characteristic_length": "l = (D/k)^(1/4) (plate convention, used by tensordem.plate_on_foundation.characteristic_length and by Timoshenko & Woinowsky-Krieger / Hetenyi / Kerr)",
+  "probe_radii": ["r = l", "r = l/2"],
+  "shape": "w(r) = -(P l^2/(2 pi D)) kei(r/l); patch load regularises the logarithmic singularity of the point load",
+  "verified_by": "benchmarks/DEM-ICE-PLATE-WINKLER/ref_check.py (4 independent routes, see ref_check.json)"
+ },
+ "design_sheet_superseded": {
+  "note": "Values claimed by the design sheet. They are NOT the plate-on-Winkler solution and are superseded by the verified values computed in ref_check.py.",
+  "formula_claimed": "w(r) = P/(4*k*D) * K0(r/l), l = (4*D/k)^(1/4)",
+  "w_at_r_l_claimed": {"value": 1.2726e-07, "unit": "m"},
+  "shape_ratio_claimed": {"value": 2.19565, "unit": "dimensionless"},
+  "why_wrong": [
+   "P/(4 k D) has units m^2/N, not m: the claimed formula is dimensionally not a deflection",
+   "K0 is the Green's function of the second-order operator (lap - 1/l^2) (tensioned membrane), not of the plate operator D lap^2 + k; the plate solution is the Kelvin function kei",
+   "(4D/k)^(1/4) is Hetenyi's beam characteristic length; the plate characteristic length is (D/k)^(1/4)",
+   "the design sheet's own arithmetic gives 1.27009e-7, not the quoted 1.2726e-7"
+  ]
+ },
+ "suggested_command": "python benchmarks/DEM-ICE-PLATE-WINKLER/run.py --out benchmarks/DEM-ICE-PLATE-WINKLER",
+ "compute_estimate": "existing Kirchhoff plate-on-Winkler solver: ~1-4 min per solve on 1 core (up to 2.8e6 DOF); bonded-particle route at h/d=2: ~2e5 particles quarter model, one sparse factorisation"
+}
