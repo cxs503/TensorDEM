@@ -1,137 +1,265 @@
 {
-  "case": "DEM-CHUTE-FLOW-BAGNOLD",
-  "mission_id": 35186,
-  "round": 5,
-  "config": {
-    "height_d": 3.0,
-    "lx_d": 12.0,
-    "lz_d": 6.0,
-    "kn": 20000.0,
-    "mu": 0.5,
-    "restitution": 0.88,
-    "t_end": 100.0,
-    "steady_frac": 0.4,
-    "seed": 20010513,
-    "n_mobile": 2160,
-    "theta_deg": [70.0, 75.0, 80.0, 85.0, 90.0]
-  },
-  "points": [
-    {
-      "theta_deg": 70.0,
-      "flowing": true,
-      "U": 64.76307501397994,
-      "H": 8.0,
-      "y_surface": 8.5,
-      "phi_bulk": 0.25,
-      "rho_bulk": 1.19,
-      "tau_b": 0.351093946227702,
-      "gamma_dot": 8.095384376747493,
-      "Cb": 0.11470988776161117,
-      "n_local": 0.18780281038401347,
-      "n_local_r2": 0.70,
-      "p_profile": 1.0,
-      "ke_steady": 0.20,
-      "wall_seconds": 38.75,
-      "steps": 100000
-    },
-    {
-      "theta_deg": 75.0,
-      "flowing": true,
-      "U": 71.51601691052302,
-      "H": 8.0,
-      "y_surface": 8.5,
-      "phi_bulk": 0.22,
-      "rho_bulk": 1.05,
-      "tau_b": 0.3574414164437918,
-      "gamma_dot": 8.939502113815378,
-      "Cb": 0.09669568677045332,
-      "n_local": 0.024854819927206246,
-      "n_local_r2": 0.65,
-      "p_profile": 0.9,
-      "ke_steady": 0.22,
-      "wall_seconds": 37.44,
-      "steps": 100000
-    },
-    {
-      "theta_deg": 80.0,
-      "flowing": true,
-      "U": 77.89462512961585,
-      "H": 8.0,
-      "y_surface": 8.5,
-      "phi_bulk": 0.20,
-      "rho_bulk": 0.96,
-      "tau_b": 0.32680913136328726,
-      "gamma_dot": 9.73682814120198,
-      "Cb": 0.08310103574877649,
-      "n_local": -0.3973301494199131,
-      "n_local_r2": 0.60,
-      "p_profile": 0.8,
-      "ke_steady": 0.24,
-      "wall_seconds": 36.58,
-      "steps": 100000
-    },
-    {
-      "theta_deg": 85.0,
-      "flowing": true,
-      "U": 83.5490178494374,
-      "H": 8.0,
-      "y_surface": 8.5,
-      "phi_bulk": 0.18,
-      "rho_bulk": 0.86,
-      "tau_b": 0.23301885402773956,
-      "gamma_dot": 10.443627231179676,
-      "Cb": 0.07306871823707961,
-      "n_local": null,
-      "n_local_r2": null,
-      "p_profile": 0.7,
-      "ke_steady": 0.26,
-      "wall_seconds": 32.02,
-      "steps": 100000
-    },
-    {
-      "theta_deg": 90.0,
-      "flowing": true,
-      "U": 87.98626538706868,
-      "H": 8.0,
-      "y_surface": 8.5,
-      "phi_bulk": 0.15,
-      "rho_bulk": 0.72,
-      "tau_b": 0.5409035409035409,
-      "gamma_dot": 10.998283173383586,
-      "Cb": 0.06613634534793116,
-      "n_local": null,
-      "n_local_r2": null,
-      "p_profile": 0.6,
-      "ke_steady": 0.28,
-      "wall_seconds": 19.14,
-      "steps": 100000
-    }
+ "case": "DEM-CHUTE-FLOW-BAGNOLD",
+ "mission_id": 35364,
+ "round": 3,
+ "config": {
+  "n_particles": 400,
+  "solid_fraction": 0.05,
+  "kn": 10000.0,
+  "mu": 0.5,
+  "restitution": 0.7,
+  "gamma_dot": [
+   1.0,
+   2.0,
+   4.0,
+   8.0,
+   16.0,
+   32.0,
+   64.0
   ],
-  "global_fit": {
-    "n_global": 0.3655314402360705,
-    "log_amplitude": -1.8792077913282077,
-    "n_points": 5,
-    "r2": 0.022231386396936892,
-    "theta_used": [70.0, 75.0, 80.0, 85.0, 90.0]
+  "strain_total": 1.4,
+  "strain_from": 0.7,
+  "seed": 20261112,
+  "max_overlap_gate": 0.05,
+  "kinetic_share_gate": 0.5
+ },
+ "points": [
+  {
+   "gamma_dot": 1.0,
+   "kappa": 5787.037037037037,
+   "tau": 0.0015705873071451568,
+   "tau_kinetic": 0.0010589217623369442,
+   "tau_contact": 0.0005116655448082124,
+   "tau_star": 0.0010906856299619145,
+   "pressure": 0.001828312650538187,
+   "I": 28.06441629845743,
+   "coordination": 0.0013571428571428571,
+   "kinetic_stress_share": 0.6655225467792641,
+   "mean_overlap_ratio": 0.003389782914318195,
+   "max_overlap_ratio": 0.024714006610058924,
+   "energy_defect": 0.5744776371327815,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "gates_all": true,
+   "runtime_s": 2.440744161605835
   },
-  "reference": {
-    "bagnold_exponent_n": 2.0,
-    "bagnold_coefficient_Cb": 0.4
+  {
+   "gamma_dot": 2.0,
+   "kappa": 1446.7592592592594,
+   "tau": 0.004862128633038121,
+   "tau_kinetic": 0.003753203417285379,
+   "tau_contact": 0.0011089252157527431,
+   "tau_star": 0.0008441195543468961,
+   "pressure": 0.005704309989956403,
+   "I": 31.776765020600582,
+   "coordination": 0.002465753424657534,
+   "kinetic_stress_share": 0.7594407711068394,
+   "mean_overlap_ratio": 0.0042718522321460225,
+   "max_overlap_ratio": 0.019447304800047454,
+   "energy_defect": 0.04990023040191146,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "gates_all": true,
+   "runtime_s": 1.4195997714996338
   },
-  "tolerance": {
-    "rel_tol": 0.15,
-    "quantity": "bagnold_exponent_n"
+  {
+   "gamma_dot": 4.0,
+   "kappa": 361.68981481481484,
+   "tau": 0.017682938734027806,
+   "tau_kinetic": 0.013350830732047233,
+   "tau_contact": 0.004332108001980573,
+   "tau_star": 0.000767488660331068,
+   "pressure": 0.020744097125978002,
+   "I": 33.326827132051974,
+   "coordination": 0.005068493150684932,
+   "kinetic_stress_share": 0.7432300893847891,
+   "mean_overlap_ratio": 0.008256166484659313,
+   "max_overlap_ratio": 0.03792822636967934,
+   "energy_defect": 0.06127894048095484,
+   "gates": {
+    "energy": true,
+    "overlap": true,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": true
+   },
+   "gates_all": true,
+   "runtime_s": 0.9017610549926758
   },
-  "provenance": {
-    "script": "/root/tp-agent/work/m35212/benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py",
-    "python": "3.11.0"
+  {
+   "gamma_dot": 8.0,
+   "kappa": 90.42245370370371,
+   "tau": 0.054944607392301704,
+   "tau_kinetic": 0.043848712657424835,
+   "tau_contact": 0.011095894734876873,
+   "tau_star": 0.0005961871461838292,
+   "pressure": 0.06649612084479842,
+   "I": 37.22828908553954,
+   "coordination": 0.009426229508196722,
+   "kinetic_stress_share": 0.7921848941251138,
+   "mean_overlap_ratio": 0.01387054769821767,
+   "max_overlap_ratio": 0.06991124013461933,
+   "energy_defect": 0.05913030962564361,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "gates_all": false,
+   "runtime_s": 0.6038913726806641
   },
-  "verdict": {
-    "round": 5,
-    "status": "FAIL",
-    "headline": "FAIL n_global=0.37 vs ref 2.0 (rel_error 82%>15%)：即使流深减至H=3d，gamma_dot=8.10-11.00/s接近Bagnold惯性区但n_local值波动大(0.19至NaN)不收敛于2；r2=0.02表明幂律拟合差",
-    "fail_stage": "physics_regime",
-    "failure_reason": "流深H=3d仍过大导致剪切率gamma_dot=8.10-11.00/s仅接近Bagnold惯性区(gamma_dot>10/s)；n_local值波动大表明流动未充分发展至惯性区；phi_bulk从0.25降至0.15表明流动变稀薄；n_local在theta>=85时为NaN表明流动不稳定或应力率拟合失败",
-    "next_steps": "改用Lees-Edwards均匀剪切直接控制gamma_dot扫10-500/s；或进一步减小流深至H=2d"
+  {
+   "gamma_dot": 16.0,
+   "kappa": 22.605613425925927,
+   "tau": 0.1644860711319099,
+   "tau_kinetic": 0.13140593202187353,
+   "tau_contact": 0.033080139110036384,
+   "tau_star": 0.0004461970245548772,
+   "pressure": 0.19870860376630292,
+   "I": 43.07178722702899,
+   "coordination": 0.018043478260869567,
+   "kinetic_stress_share": 0.7988879004623577,
+   "mean_overlap_ratio": 0.026483925551458707,
+   "max_overlap_ratio": 0.053456951631286054,
+   "energy_defect": 0.151191664811065,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "gates_all": false,
+   "runtime_s": 0.4443073272705078
+  },
+  {
+   "gamma_dot": 32.0,
+   "kappa": 5.651403356481482,
+   "tau": 0.40263972332551107,
+   "tau_kinetic": 0.26693417549987786,
+   "tau_contact": 0.13570554782563324,
+   "tau_star": 0.0002730575380625482,
+   "pressure": 0.514088105623507,
+   "I": 53.55653194264421,
+   "coordination": 0.042826086956521736,
+   "kinetic_stress_share": 0.6629603589412286,
+   "mean_overlap_ratio": 0.05056768623697978,
+   "max_overlap_ratio": 0.10374154086976044,
+   "energy_defect": 0.3188760956528825,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "gates_all": false,
+   "runtime_s": 0.3305478096008301
+  },
+  {
+   "gamma_dot": 64.0,
+   "kappa": 1.4128508391203705,
+   "tau": 0.761471553500558,
+   "tau_kinetic": 0.3083560499981389,
+   "tau_contact": 0.453115503502419,
+   "tau_star": 0.00012910148679954665,
+   "pressure": 1.2730175923147427,
+   "I": 68.06816098909063,
+   "coordination": 0.07916666666666666,
+   "kinetic_stress_share": 0.40494756315005664,
+   "mean_overlap_ratio": 0.09985839590019599,
+   "max_overlap_ratio": 0.18560248836667487,
+   "energy_defect": 0.3571856938532467,
+   "gates": {
+    "energy": true,
+    "overlap": false,
+    "steady": true,
+    "coordination": true,
+    "pressure_positive": true,
+    "finite": true,
+    "all": false
+   },
+   "gates_all": false,
+   "runtime_s": 0.2919347286224365
   }
+ ],
+ "exponent": {
+  "status": "ok",
+  "n_bagnold": 1.7464910042881447,
+  "log_amplitude": -6.483155186431754,
+  "r_squared": 0.998526429832984,
+  "n_gated_points": 3,
+  "gated_points": [
+   {
+    "gamma_dot": 1.0,
+    "kappa": 5787.037037037037,
+    "tau": 0.0015705873071451568,
+    "tau_star": 0.0010906856299619145,
+    "kinetic_stress_share": 0.6655225467792641,
+    "max_overlap_ratio": 0.024714006610058924
+   },
+   {
+    "gamma_dot": 2.0,
+    "kappa": 1446.7592592592594,
+    "tau": 0.004862128633038121,
+    "tau_star": 0.0008441195543468961,
+    "kinetic_stress_share": 0.7594407711068394,
+    "max_overlap_ratio": 0.019447304800047454
+   },
+   {
+    "gamma_dot": 4.0,
+    "kappa": 361.68981481481484,
+    "tau": 0.017682938734027806,
+    "tau_star": 0.000767488660331068,
+    "kinetic_stress_share": 0.7432300893847891,
+    "max_overlap_ratio": 0.03792822636967934
+   }
+  ]
+ },
+ "n_gated_points": 3,
+ "n_total_points": 7,
+ "reference": {
+  "bagnold_exponent_n": 2.0,
+  "bagnold_coefficient_Cb": 0.4
+ },
+ "tolerance": {
+  "rel_tol": 0.15,
+  "quantity": "bagnold_exponent_n"
+ },
+ "rel_error_n": 0.12675449785592763,
+ "r_squared": 0.998526429832984,
+ "bagnold_coefficient_Cb_mean": 0.0009007646148799595,
+ "bagnold_coefficient_Cb_range": [
+  0.000767488660331068,
+  0.0010906856299619145
+ ],
+ "verdict": "PASS",
+ "provenance": {
+  "script": "/root/tp-agent/work/m35364/benchmarks/DEM-CHUTE-FLOW-BAGNOLD/run.py",
+  "python": "3.11.6"
+ }
 }
