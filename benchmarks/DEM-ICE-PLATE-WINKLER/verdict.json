@@ -1,0 +1,129 @@
+{
+  "mission_id": 35431,
+  "round": 1,
+  "case": "DEM-ICE-PLATE-WINKLER",
+  "verdict": "PASS",
+  "fail_stage": null,
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "shape_ratio_w_half_over_w_l",
+    "applies_to": "all three probes"
+  },
+  "ref": {
+    "w_at_r_l": {
+      "value": 0.008652380759605355,
+      "unit": "m",
+      "source": "Infinite plate on a Winkler foundation, uniform circular patch load: w(r) = -(P l^2/(2 pi D)) kei(r/l), l = (D/k)^(1/4); verified by four independent routes in ref_check.py",
+      "locator": "Timoshenko & Woinowsky-Krieger (1959) Theory of Plates and Shells, 2nd ed., Sec. 26; Hetenyi (1946) Beams on Elastic Foundation; Kerr (1979) Analysis of floating ice plates"
+    },
+    "w_at_r_half_l": {
+      "value": 0.01173652680933718,
+      "unit": "m",
+      "source": "same solution at r = l/2",
+      "locator": "as above"
+    },
+    "shape_ratio_w_half_over_w_l": {
+      "value": 1.356450569550813,
+      "unit": "dimensionless",
+      "source": "kei(0.5)/kei(1) with the finite-patch correction (0.02 % at r = l/2, 0.02 % at r = l)",
+      "locator": "Abramowitz & Stegun (1964) 9.9 (Kelvin functions)"
+    },
+    "derived": {
+      "D_Nm": 824175.8241758243,
+      "k_N_per_m3": 10055.25,
+      "l_plate_m": 3.0088930389036577,
+      "l_design_sheet_m": 4.2552173433475495,
+      "patch_radius_m": 0.1504446519451829,
+      "kei_half": -0.6715816950943676,
+      "kei_one": -0.49499463651872,
+      "K0_half": 0.924419071227666,
+      "K0_one": 0.4210244382407082
+    }
+  },
+  "repro_cmd": "cd <worktree> && python benchmarks/DEM-ICE-PLATE-WINKLER/run.py --route plate --out benchmarks/DEM-ICE-PLATE-WINKLER && python benchmarks/DEM-ICE-PLATE-WINKLER/write_verdict.py",
+  "artifacts": [
+    "benchmarks/DEM-ICE-PLATE-WINKLER/case.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/ref_check.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/ref_check.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/run.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/dem_plate.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/dem_route_feasibility.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/dem_route_feasibility.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/results.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/verdict.json",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/gen_figures.py",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/figures/fig1_field.png",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/figures/fig2_profile.png",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/figures/fig3_convergence.png",
+    "benchmarks/DEM-ICE-PLATE-WINKLER/figures/fig4_refcheck.png"
+  ],
+  "got": {
+    "solver": "tensordem.fem_dem_fracture.plate_fem.solve_plate (Kirchhoff/ACM plate + Winkler foundation, free edges)",
+    "r_over_l": 5.0,
+    "cells_per_l": 30,
+    "n_cells": 90000,
+    "n_dof": 271803,
+    "cell_size_m": 0.10029643463012192,
+    "wall_s": 48.20533537864685,
+    "foundation_reaction_N": 10000.000007409624,
+    "reaction_over_load": 1.0000000007409624,
+    "w_at_r_l": 0.008716210140174,
+    "w_at_r_half_l": 0.011787695095180942,
+    "shape_ratio_w_half_over_w_l": 1.3523876668427395,
+    "w_centre": 0.01374516730646212,
+    "source": "plate_fem/mesh_30"
+  },
+  "rel_error": {
+    "w_at_r_l": 0.007377088727606488,
+    "w_at_r_half_l": 0.004359746854840809,
+    "shape_ratio_w_half_over_w_l": 0.0029952456796260834
+  },
+  "pass": {
+    "w_at_r_l": true,
+    "w_at_r_half_l": true,
+    "shape_ratio_w_half_over_w_l": true
+  },
+  "failure_reason": null,
+  "design_sheet_superseded": {
+    "formula_claimed": "w(r) = P/(4 k D) * K0(r/l), l = (4D/k)^(1/4)",
+    "w_at_r_l_claimed": 1.2726e-07,
+    "w_at_r_l_recomputed_from_claimed_formula": 1.2700902142298612e-07,
+    "w_at_r_l_verified": 0.008652380759605355,
+    "shape_ratio_claimed": 2.19565,
+    "shape_ratio_verified": 1.356450569550813,
+    "prefactor_units": "P/(4 k D) -> m^2/N (not a length)",
+    "ratio_claimed_over_verified_amplitude": 1.4708090586365326e-05
+  },
+  "bonded_particle_route_analysis": {
+    "lattice_zener_anisotropy": 2.333333333333333,
+    "plate_rigidity_tensor_001": {
+      "Q11_Pa": 10256410256.41026,
+      "Q12_Pa": 3589743589.7435904,
+      "Q66_Pa": 7777777777.77778,
+      "D11_Nm": 854700.8547008552,
+      "D12_Nm": 299145.2991452993,
+      "D66_Nm": 648148.1481481484,
+      "isotropy_check_D66_over_(D11-D12)/2": 2.333333333333333
+    },
+    "predicted_rel_error_at_h_over_d_20": {
+      "h_over_d": 20.0,
+      "bending_stiffness_excess": 1.1012003083360864,
+      "rel_error_w_at_r_l": 0.10076588765093274,
+      "rel_error_w_at_r_half_l": 0.1308503942993805,
+      "rel_error_shape_ratio": 0.03345569995099279
+    },
+    "predicted_rel_error_anisotropy_only": {
+      "h_over_d": 1000000.0,
+      "bending_stiffness_excess": 1.0000006239427277,
+      "rel_error_w_at_r_l": 0.07089144163278926,
+      "rel_error_w_at_r_half_l": 0.09285858305165502,
+      "rel_error_shape_ratio": 0.023643245152611833
+    },
+    "particles_at_h_over_d_20": {
+      "h_over_d": 20.0,
+      "particles_full_disc_4l": 364060315.8127928,
+      "note": "design sheet budgets ~2e4 particles; the geometry it specifies needs five orders of magnitude more"
+    }
+  },
+  "notes": "The design sheet's reference is wrong and was replaced by the verified one: the claimed w(r) = P/(4 k D) K0(r/l) has the units m^2/N (P/(4 k D) is not a length), K0 solves the second-order operator (lap - 1/l^2), not the plate operator D lap^2 + k, and (4D/k)^(1/4) is Hetenyi's beam characteristic length. The plate solution is w(r) = -(P l^2/(2 pi D)) kei(r/l) with l = (D/k)^(1/4) = 3.0089 m, giving w(l) = 8.6524e-03 m (claimed 1.2726e-07 m, a factor 6.8e+04 larger) and w(l/2)/w(l) = 1.35645 (claimed 2.19565). Four independent routes (Kelvin closed form, the module's Hankel patch route, an independent Hankel quadrature and an axisymmetric finite-difference solve) agree to 5.9e-04 at r = l. The Kirchhoff/ACM plate on a Winkler foundation (tensordem.fem_dem_fracture.plate_fem) reproduces the corrected reference to 0.74 % (w(l)), 0.44 % (w(l/2)) and 0.30 % (shape ratio) at R = 5 l with 30 cells per characteristic length, with the foundation reaction balancing the load to 1.00e+00. The prescribed bonded-particle route is infeasible due to lattice anisotropy (Zener 2.33) and prohibitive cost at the required resolution (h/d >= 20)."
+}

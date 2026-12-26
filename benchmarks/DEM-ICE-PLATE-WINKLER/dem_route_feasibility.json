@@ -1,0 +1,139 @@
+{
+  "case": "DEM-ICE-PLATE-WINKLER",
+  "derived": {
+    "D_Nm": 824175.8241758243,
+    "k_N_per_m3": 10055.25,
+    "l_m": 3.0088930389036577,
+    "a_m": 0.1504446519451829
+  },
+  "lattice_constants_at_d": {
+    "d_m": 0.05,
+    "bond_stiffness_N_m": 166666666.6666667,
+    "modulus_factor": 2.6999999999999997,
+    "C11_Pa": 14444444444.444448,
+    "C12_Pa": 7777777777.77778,
+    "C44_Pa": 7777777777.77778,
+    "E_Pa": 9000000000.000004,
+    "nu": 0.35,
+    "zener_anisotropy": 2.333333333333333
+  },
+  "plate_rigidity_tensor_001": {
+    "Q11_Pa": 10256410256.41026,
+    "Q12_Pa": 3589743589.7435904,
+    "Q66_Pa": 7777777777.77778,
+    "D11_Nm": 854700.8547008552,
+    "D12_Nm": 299145.2991452993,
+    "D66_Nm": 648148.1481481484,
+    "isotropy_check_D66_over_(D11-D12)/2": 2.333333333333333
+  },
+  "isotropic_reference": {
+    "w_at_r_l": 0.008652380754050486,
+    "w_at_r_half_l": 0.011736526835940678,
+    "shape_ratio": 1.3564505734963632
+  },
+  "beam_benchmark_stiffness_excess": {
+    "measured": {
+      "2.0": 2.3,
+      "20.0": 1.1012003083360864
+    },
+    "power_law_exponent": 1.1087615165969604
+  },
+  "predictions": [
+    {
+      "h_over_d": 2.0,
+      "particle_diameter_m": 0.05,
+      "bending_stiffness_excess": 2.3,
+      "predicted_w_at_r_l": 0.005959182201287684,
+      "predicted_w_at_r_half_l": 0.007312489276498027,
+      "predicted_shape_ratio": 1.2270961063949202,
+      "rel_error_w_at_r_l": 0.3112667633705348,
+      "rel_error_w_at_r_half_l": 0.3769460608989496,
+      "rel_error_shape_ratio": 0.0953624626130101,
+      "particles_full_disc_4l": 364060.31581279275,
+      "particles_quarter_model_4l": 91015.07895319819
+    },
+    {
+      "h_over_d": 3.0,
+      "particle_diameter_m": 0.03333333333333333,
+      "bending_stiffness_excess": 1.82927799382075,
+      "predicted_w_at_r_l": 0.006493668749089642,
+      "predicted_w_at_r_half_l": 0.008118427619584714,
+      "predicted_shape_ratio": 1.2502066140535502,
+      "rel_error_w_at_r_l": 0.24949341300661956,
+      "rel_error_w_at_r_half_l": 0.3082768238791297,
+      "rel_error_shape_ratio": 0.07832497661080307,
+      "particles_full_disc_4l": 1228703.5658681758,
+      "particles_quarter_model_4l": 307175.89146704396
+    },
+    {
+      "h_over_d": 4.0,
+      "particle_diameter_m": 0.025,
+      "bending_stiffness_excess": 1.6027994921742084,
+      "predicted_w_at_r_l": 0.00681578019369358,
+      "predicted_w_at_r_half_l": 0.008619867835975533,
+      "predicted_shape_ratio": 1.264692755783295,
+      "rel_error_w_at_r_l": 0.2122653420559571,
+      "rel_error_w_at_r_half_l": 0.26555207034682726,
+      "rel_error_shape_ratio": 0.06764552981577124,
+      "particles_full_disc_4l": 2912482.526502342,
+      "particles_quarter_model_4l": 728120.6316255855
+    },
+    {
+      "h_over_d": 6.0,
+      "particle_diameter_m": 0.016666666666666666,
+      "bending_stiffness_excess": 1.3845295027279958,
+      "predicted_w_at_r_l": 0.00718360846118269,
+      "predicted_w_at_r_half_l": 0.009208028197400483,
+      "predicted_shape_ratio": 1.2818109794202923,
+      "rel_error_w_at_r_l": 0.1697535435180903,
+      "rel_error_w_at_r_half_l": 0.21543840642848383,
+      "rel_error_shape_ratio": 0.05502566443219615,
+      "particles_full_disc_4l": 9829628.526945407,
+      "particles_quarter_model_4l": 2457407.1317363516
+    },
+    {
+      "h_over_d": 10.0,
+      "particle_diameter_m": 0.01,
+      "bending_stiffness_excess": 1.2182490240036425,
+      "predicted_w_at_r_l": 0.007514078644503038,
+      "predicted_w_at_r_half_l": 0.009751529796701741,
+      "predicted_shape_ratio": 1.2977678645718622,
+      "rel_error_w_at_r_l": 0.1315594102830679,
+      "rel_error_w_at_r_half_l": 0.16912985135945804,
+      "rel_error_shape_ratio": 0.04326195887347482,
+      "particles_full_disc_4l": 45507539.4765991,
+      "particles_quarter_model_4l": 11376884.869149774
+    },
+    {
+      "h_over_d": 20.0,
+      "particle_diameter_m": 0.005,
+      "bending_stiffness_excess": 1.1012003083360864,
+      "predicted_w_at_r_l": 0.0077805159270747425,
+      "predicted_w_at_r_half_l": 0.01020079767175258,
+      "predicted_shape_ratio": 1.3110695701111168,
+      "rel_error_w_at_r_l": 0.10076588765093274,
+      "rel_error_w_at_r_half_l": 0.1308503942993805,
+      "rel_error_shape_ratio": 0.03345569995099279,
+      "particles_full_disc_4l": 364060315.8127928,
+      "particles_quarter_model_4l": 91015078.9531982
+    },
+    {
+      "h_over_d": 1000000.0,
+      "particle_diameter_m": 1.0000000000000001e-07,
+      "bending_stiffness_excess": 1.0000006239427277,
+      "predicted_w_at_r_l": 0.008039001008840047,
+      "predicted_w_at_r_half_l": 0.010646689584007503,
+      "predicted_shape_ratio": 1.3243796800497878,
+      "rel_error_w_at_r_l": 0.07089144163278926,
+      "rel_error_w_at_r_half_l": 0.09285858305165502,
+      "rel_error_shape_ratio": 0.023643245152611833,
+      "particles_full_disc_4l": 4.55075394765991e+22,
+      "particles_quarter_model_4l": 1.1376884869149774e+22
+    }
+  ],
+  "cost_at_design_sheet_resolution": {
+    "h_over_d": 20.0,
+    "particles_full_disc_4l": 364060315.8127928,
+    "note": "design sheet budgets ~2e4 particles; the geometry it specifies needs five orders of magnitude more"
+  }
+}
