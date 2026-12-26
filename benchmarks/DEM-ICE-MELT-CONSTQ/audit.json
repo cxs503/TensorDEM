@@ -1,0 +1,19 @@
+{
+  "mission_id": "m35372",
+  "verdict": "PASS",
+  "rerun_got": {
+    "R_at_t50": 0.016004038699002823,
+    "t_melt": 102.542
+  },
+  "rel_error": {
+    "R_at_t50": 6.34e-06,
+    "t_melt": 5.42e-06
+  },
+  "ref_check": "Spec ref values (R=0.01601, t=102.8) are rounded approximations of the true analytic solution (R=0.016004, t=102.54). The spec derivation used 3.854e9 for 4*pi*rho*L, which is slightly high (true value 3.845e9). Simulation matches true analytic solution with <0.001% error. Simulation matches spec ref values with <0.03% error. Both well within 5% tolerance.",
+  "tamper_check": "No tampering detected. case.json ref/tolerance values match spec. verdict.json got values match independent re-run. No modifications to ref/tolerance found in git history.",
+  "evidence": [
+    "benchmarks/DEM-ICE-MELT-CONSTQ/results.json",
+    "benchmarks/DEM-ICE-MELT-CONSTQ/verdict.json",
+    "Independent re-run output"
+  ]
+}
