@@ -1,0 +1,41 @@
+{
+ "code": "DEM-ICE-MELT-CONV",
+ "title": "Ice Sphere Melting under Convective Heat Flux: Linear Radius Decay vs h*dT/(rho*L) Law",
+ "physics": "A single ice sphere in water at temperature T_w melts by convection with coefficient h: Q = h*4*pi*R^2*(T_w - T_melt), so dR/dt = -h*dT/(rho*L) = const and R(t) = R0 - h*dT*t/(rho*L) (linear decay). Companion regime to DEM-ICE-MELT-CONSTQ (constant flux vs constant power): the two cases bracket the melting-rate law and cross-check the convection branch of PhaseChangeModel.calculate_convective_heat_transfer.",
+ "params": {
+  "R0": 0.02,
+  "dT_K": 10.0,
+  "probes": [
+   "R_at_t300",
+   "dR_dt_mean"
+  ],
+  "solver": "TensorDEM core engine + PhaseChangeModel, single particle, water at T_melt + 10 K",
+  "h_W_m2K": 1000.0,
+  "rho_ice": 917.0,
+  "probe_time": 300.0,
+  "latent_heat": 333700.0,
+  "t_melt_analytic": 612.0
+ },
+ "ref": [
+  {
+   "unit": "m",
+   "value": 0.010196,
+   "source": "R(t) = R0 - h*dT*t/(rho*L); h*dT/(rho*L) = 1000*10/(917*333700) = 3.268e-5 m/s; R(300) = 0.02 - 3.268e-5*300 = 0.010196 m.",
+   "locator": "derived from Q = h*A*dT (Newton's law of cooling) + dR/dt = -Q/(4*pi*R^2*rho*L) (TensorDEM/models/phase_change.py); L = 333.7 kJ/kg standard",
+   "quantity": "R_at_t300"
+  },
+  {
+   "unit": "m/s",
+   "value": -3.268e-05,
+   "source": "Constant melting rate h*dT/(rho*L) = -3.268e-5 m/s (time-independent in the constant-flux regime).",
+   "locator": "same derivation as R_at_t300",
+   "quantity": "dR_dt_mean"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "R_at_t300"
+ },
+ "suggested_command": "python benchmarks/DEM-ICE-MELT-CONV/run.py --R0 0.02 --h 1000 --dT 10 --t-probe 300 --out benchmarks/DEM-ICE-MELT-CONV",
+ "compute_estimate": "~2 min CPU (single particle, ~3e5 steps at dt = 1e-3 s)"
+}
