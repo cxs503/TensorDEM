@@ -1,0 +1,16 @@
+{
+  "note": "independent domain-size convergence check (m35450): error vs independent 2D ref decreases as domain grows",
+  "independent_ref_w_l_design_m": 0.006245373088153381,
+  "baseline_R5l": {
+    "w_l_design": 0.006283548207750256,
+    "w_half_l_design": 0.010510685812130837,
+    "ratio_design": 1.6727309896607052
+  },
+  "domain_r6_R6l": {
+    "w_l_design": 0.00624100986,
+    "w_half_l_design": 0.0104723772,
+    "ratio_design": 1.677994
+  },
+  "rel_err_baseline_w_l_design": 0.006112544288072791,
+  "rel_err_domain_r6_w_l_design": 0.0006986337071931648
+}
