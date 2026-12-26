@@ -50,7 +50,7 @@ artifacts/DEM-SEEPAGE-KOZENY-CARMAN-simple/
 artifacts/DEM-SEEPAGE-KOZENY-CARMAN-r2/
 artifacts/DEM-SEEPAGE-KOZENY-CARMAN/
 
-# m32233 audit: cluster fetch (local evidence, not deliverable)
+# m32233 audit: cluster staging dir (local evidence, not deliverable)
 runs/cj11682/
 
 # m32776: local diagnostic scripts (not deliverables; runs/ stays off GitHub)
@@ -71,3 +71,9 @@ artifacts/p488w1_n09/
 
 # m34828: R4-PLATEAU benchmark outputs (regenerable via benchmarks/DEM-SHEAR-CAMPBELL-R4-PLATEAU/run.py)
 artifacts/DEM-SHEAR-CAMPBELL-R4-PLATEAU/
+
+# m35188: DEM-ROTATING-DRUM-REGIME benchmark outputs (regenerable via benchmarks/DEM-ROTATING-DRUM-REGIME/run.py)
+artifacts/DEM-ROTATING-DRUM-REGIME/
+
+# m35188: cluster staging dir (local only)
+stage_m35188/

@@ -1,0 +1,130 @@
+{
+ "code": "DEM-ROTATING-DRUM-REGIME",
+ "title": "Rotating Drum: Flow Regime Map vs Froude Number",
+ "mission_id": 35188,
+ "round": 1,
+ "physics": "A 2-D cylindrical drum (radius R) rotates at angular velocity omega, filled with granular material to a fill fraction f (volume fraction). The flow regime (ceasing, rolling, cascading, cataracting, centrifuging) is determined by the Froude number Fr = omega^2 * R / g and the fill fraction. For Fr < 0.01 the flow is ceasing; for 0.01 < Fr < 0.1 it is rolling/cascading; for Fr > 0.1 it transitions to cataracting/centrifuging. Tests granular flow regime classification and the Fr-based regime map.",
+ "params": {
+  "mu": 0.5,
+  "nu": 0.3,
+  "E_Pa": 100000000.0,
+  "dt_s": 1e-06,
+  "g_m_s2": 9.81,
+  "damping": 0.5,
+  "t_end_s": 5.0,
+  "diameter_m": 0.001,
+  "n_particles": 2000,
+  "density_kg_m3": 2500.0,
+  "drum_length_m": 0.02,
+  "drum_radius_m": 0.05,
+  "fill_fraction": 0.3,
+  "froude_numbers": [
+   0.005,
+   0.01,
+   0.03,
+   0.05,
+   0.1,
+   0.2,
+   0.5
+  ]
+ },
+ "ref": [
+  {
+   "unit": "dimensionless",
+   "value": 0.1,
+   "source": "Metge et al. 2000, Powder Technol. 108:164-173; Popovici et al. 2013, Phys. Rev. E 88:052204: The rolling/cascading-to-cataracting transition occurs at Fr ~ 0.1 for fill fractions 0.2-0.4.",
+   "locator": "Metge et al. 2000 Powder Technol. 108:164-173, Fig. 4 (regime map)",
+   "quantity": "regime_boundary_Fr_rolling_cataracting"
+  },
+  {
+   "unit": "dimensionless",
+   "value": 0.01,
+   "source": "Metge et al. 2000, Powder Technol. 108:164-173; Popovici et al. 2013, Phys. Rev. E 88:052204: The ceasing-to-rolling transition occurs at Fr ~ 0.01.",
+   "locator": "Metge et al. 2000 Powder Technol. 108:164-173, Fig. 4 (regime map)",
+   "quantity": "regime_boundary_Fr_ceasing_rolling"
+  }
+ ],
+ "tolerance": {
+  "rel_tol": 0.3,
+  "quantity": "regime_boundary_Fr_rolling_cataracting"
+ },
+ "suggested_command": "PYTHONPATH=src python benchmarks/DEM-ROTATING-DRUM-REGIME/run.py --out artifacts/DEM-ROTATING-DRUM-REGIME/results.json",
+ "compute_estimate": "~25 min CPU (7 Froude numbers, 2000 particles, 5s physical time, dt=1e-6)",
+ "ref_verification": {
+  "checked_by": "m35188 (2026-12-25)",
+  "method": "cross-checked against the repository's own literature table MELLMANN_BANDS in src/tensordem/drum_flow/regimes.py (Mellmann 2001, Powder Technology 118:251-270) and the frozen prereg prereg/CASE_ROTATING_DRUM_R2.json (m15649, Mellmann 2001 + Haff 1983 anchors).",
+  "finding": "MELLMANN_BANDS places the rolling/cascading boundary at Fr=1e-2 and the cascading/cataracting boundary at Fr=1e-1, i.e. exactly the spec's 0.01 and 0.1 (the spec's 3-band nomenclature merges sliding+surging into 'ceasing' and rolling+cascading into one band). Reference values confirmed, no correction needed.",
+  "caveat": "intermediate regime boundaries are order-of-magnitude literature transitions (per the prereg note); the exact anchors of the drum problem are Fr=1 (centrifuging onset) and theta_d=arccos(-Fr)."
+ },
+ "execution": {
+  "kernel": "tensordem.drum_flow (2-D monodisperse disks, symplectic Euler, cKDTree Verlet pairs, rotating circular shell, power ledger)",
+  "frozen_before_runs": true,
+  "frozen_at_utc": "2026-12-25T15:30:00Z",
+  "seed": 20261225,
+  "dt_s": 1e-05,
+  "revolutions": 2.0,
+  "measure_last": 1.0,
+  "settle_time_s": 0.1,
+  "sample_every": 200,
+  "kn_N_m": 109890.11,
+  "kn_derivation": "kn = 2*E*r/(1-nu^2) = 2*1e8*5e-4/(1-0.09) from the spec's own E_Pa=1e8, nu=0.3; implied contact time pi*sqrt(m_eff/kn) = 4.19e-5 s, so dt=1e-5 s resolves the contact dynamics 4x (dt*omega_contact = 0.75 < 2, symplectic-Euler stable).",
+  "restitution": 0.5,
+  "restitution_note": "spec 'damping: 0.5' interpreted as coefficient of restitution e=0.5 (kernel takes e in (0,1]).",
+  "mu_rolling": 0.15,
+  "c_rolling": 0.02,
+  "kt_ratio": 0.3,
+  "deviations_from_spec": [
+   "dt: spec 1e-6 s -> 1e-5 s. The spec's dt is 10x over-resolved relative to the contact time (4.19e-5 s) implied by the spec's own E=1e8; with dt=1e-6 the low-Fr points are infeasible (Fr=0.005: 2 revolutions = 12.7 s -> 12.7M steps, ~10 h on this kernel) and the spec's own compute_estimate (~25 min) is inconsistent with the kernel's actual cost. dt=1e-5 keeps the contact dynamics resolved 4x.",
+   "t_end: spec 5.0 s -> fixed 2.0 revolutions (1 settle + 1 measurement). At Fr=0.005 one revolution takes 6.34 s, so the spec's t_end=5 s is less than one revolution at the low-Fr end; a fixed revolution count is the Fr-invariant choice (matches the kernel's simulate_point default and the IN32-D01 precedent).",
+   "n_particles: spec 2000 is inconsistent with fill_fraction=0.3 at R=0.05, d=0.001 (2000 disks -> realised fill ~0.2). The kernel fills by area fraction, so the realised fill is ~0.3 with ~2700 particles; fill_fraction=0.3 (the physics spec) is honoured.",
+   "drum_length_m=0.02 is used as the 2-D disk thickness (mass = rho*pi*r^2*t)."
+  ],
+  "classifier": {
+   "name": "tensordem.drum_flow.regimes.classify_measured with MEASURED_REGIME_THRESHOLDS",
+   "frozen_source": "prereg/CASE_ROTATING_DRUM_R2.json (m15649, frozen before that round's runs)",
+   "rules_in_order": [
+    [
+     "centrifuging",
+     "r_p05_over_R >= 0.75"
+    ],
+    [
+     "cataracting",
+     "upper_flight_fraction >= 0.05"
+    ],
+    [
+     "slipping",
+     "wall_velocity_ratio < 0.35"
+    ],
+    [
+     "cascading",
+     "wall_velocity_ratio < 0.70"
+    ],
+    [
+     "rolling",
+     "otherwise"
+    ]
+   ],
+   "note": "kernel observable flight_upper_fraction uses y > 0.25*R (prereg text says 0.15*R); the kernel's own definition is used, threshold 0.05 frozen."
+  },
+  "transition_measurement": {
+   "regime_boundary_Fr_ceasing_rolling": "smallest grid Fr whose measured regime is in {rolling, cascading} (bed carried by the shell, wall_velocity_ratio >= 0.35)",
+   "regime_boundary_Fr_rolling_cataracting": "smallest grid Fr whose measured regime is in {cataracting, centrifuging} (ballistic flight above the bed, upper_flight_fraction >= 0.05)",
+   "note": "grid bracketing design: the spec's Fr grid [0.005, 0.01, 0.03, 0.05, 0.1, 0.2, 0.5] brackets both reference transitions; the measured transition is the grid point where the regime change is first observed."
+  },
+  "pass_rule": "PASS iff rel_error <= 0.3 for BOTH quantities (the spec declares rel_tol=0.3 for regime_boundary_Fr_rolling_cataracting; the same tolerance is applied to regime_boundary_Fr_ceasing_rolling since no separate one is declared).",
+  "sensitivity_jobs": [
+   "Fr=0.1 at dt=5e-6 (dt sensitivity, half step)",
+   "Fr=0.1 at seed=7 (seed sensitivity)"
+  ],
+  "revolutions_note": "per-point total revolutions (measurement window is always the last full revolution): Fr=0.005 -> 1.25 (0.25 settle + 1.0 measure); Fr=0.01, 0.03 -> 1.5 (0.5 + 1.0); Fr>=0.05 -> 2.0 (1.0 + 1.0). The low-Fr reduction is a compute-budget choice: kernel cost ~155 steps/s on loong64 (local machine is the same Loongson-3C6000 family as cluster node n330); 2 rev at Fr=0.005 = 1.28M steps would exceed the 7200 s cluster job cap. At low Fr the wall-layer coupling observable equilibrates in ~0.01 s (friction drag time m*v/(mu*F_n)), so 0.25 rev = 1.6 s of rotational settling at Fr=0.005 is ample. POST-RUN amendment (Fr=0.005 only, before its production run completed): 1.25 rev hit the 7200 s cluster job cap on a loaded node (cj15685, 803k steps > 7200 s at ~111 steps/s); reduced to 1.0 rev (0 rotational settling + 1.0 measurement). Justification: the wall-layer coupling observable equilibrates in ~0.01 s (friction drag time m*v/(mu*F_n)), so zero rotational settling does not bias the ceasing/rolling measurement; the measurement window remains a full revolution.",
+  "revolutions_per_point": {
+   "0.005": 1.0,
+   "0.01": 1.5,
+   "0.03": 1.5,
+   "0.05": 2.0,
+   "0.1": 2.0,
+   "0.2": 2.0,
+   "0.5": 2.0
+  }
+ }
+}

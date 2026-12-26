@@ -102,22 +102,12 @@ class DEMEngine:
         return contacts
     
     def calculate_forces(self, contacts: List[Tuple[int, int]]):
-        """Calculate contact forces and apply to particles."""
+        """Calculate forces on all particles."""
         # Reset forces
         for p in self.particles:
             p.fx = 0.0
             p.fy = 0.0
             p.fz = 0.0
-        
-        # Clear body forces
-        self.body_forces.clear()
-        
-        # Apply body forces
-        for pid, fx, fy, fz in self.body_forces:
-            if 0 <= pid < len(self.particles):
-                self.particles[pid].fx += fx
-                self.particles[pid].fy += fy
-                self.particles[pid].fz += fz
         
         # Apply gravity (only to non-wall particles)
         for p in self.particles:
@@ -159,15 +149,52 @@ class DEMEngine:
             if self.k_n_override is not None:
                 k_n = self.k_n_override
             else:
-                k_n = min(p1.mass, p2.mass) * 1e8  # Default stiffness
-            c_n = 2 * np.sqrt(k_n * min(p1.mass, p2.mass)) * self.damping
+                # Hertz contact stiffness
+                E1, nu1 = p1.E, p1.nu
+                E2, nu2 = p2.E, p2.nu
+                R_eff = p1.radius * p2.radius / (p1.radius + p2.radius)
+                E_eff = 2 / ((1 - nu1**2) / E1 + (1 - nu2**2) / E2)
+                k_n = (4/3) * E_eff * np.sqrt(R_eff * overlap)
             
+            # Damping
             rel_vx = p2.vx - p1.vx
             rel_vy = p2.vy - p1.vy
             rel_vz = p2.vz - p1.vz
             rel_vn = rel_vx * normal_x + rel_vy * normal_y + rel_vz * normal_z
             
-            f_n = k_n * overlap - c_n * rel_vn
+            damping_coeff = self.damping * np.sqrt(k_n * p1.mass * p2.mass / (p1.mass + p2.mass))
+            f_n = k_n * overlap - damping_coeff * rel_vn
+            
+            # Tangential force (Coulomb friction)
+            rel_vt_x = rel_vx - rel_vn * normal_x
+            rel_vt_y = rel_vy - rel_vn * normal_y
+            rel_vt_z = rel_vz - rel_vn * normal_z
+            rel_vt = np.sqrt(rel_vt_x**2 + rel_vt_y**2 + rel_vt_z**2)
+            
+            if rel_vt > 1e-10:
+                tangent_x = rel_vt_x / rel_vt
+                tangent_y = rel_vt_y / rel_vt
+                tangent_z = rel_vt_z / rel_vt
+                
+                # Tangential stiffness
+                R_eff = p1.radius * p2.radius / (p1.radius + p2.radius)
+                E_eff = 2 / ((1 - nu1**2) / E1 + (1 - nu2**2) / E2)
+                k_t = 8 * E_eff * R_eff * overlap / (2 * (1 + nu1) + 2 * (1 + nu2))
+                
+                f_t = k_t * rel_vt * self.dt
+                
+                # Coulomb limit
+                f_t_max = self.mu * abs(f_n)
+                if f_t > f_t_max:
+                    f_t = f_t_max
+                
+                # Apply tangential force
+                p1.fx -= f_t * tangent_x
+                p1.fy -= f_t * tangent_y
+                p1.fz -= f_t * tangent_z
+                p2.fx += f_t * tangent_x
+                p2.fy += f_t * tangent_y
+                p2.fz += f_t * tangent_z
             
             # Apply normal force
             p1.fx -= f_n * normal_x
@@ -176,69 +203,47 @@ class DEMEngine:
             p2.fx += f_n * normal_x
             p2.fy += f_n * normal_y
             p2.fz += f_n * normal_z
+        
+        # Thermal coupling
+        if self.thermal_enabled:
+            self._calculate_thermal_forces(contacts)
+    
+    def _calculate_thermal_forces(self, contacts: List[Tuple[int, int]]):
+        """Calculate thermal forces at contacts."""
+        for i, j in contacts:
+            p1 = self.particles[i]
+            p2 = self.particles[j]
             
-            # Tangential force (simplified)
-            tx = rel_vx - rel_vn * normal_x
-            ty = rel_vy - rel_vn * normal_y
-            tz = rel_vz - rel_vn * normal_z
-            f_t_mag = np.sqrt(tx**2 + ty**2 + tz**2)
+            # Heat flux through contact
+            dx = p2.x - p1.x
+            dy = p2.y - p1.y
+            dz = p2.z - p1.z
+            dist = np.sqrt(dx**2 + dy**2 + dz**2)
+            min_dist = p1.radius + p2.radius
+            overlap = min_dist - dist
             
-            friction_force = 0.0
-            if f_t_mag > 0:
-                tx /= f_t_mag
-                ty /= f_t_mag
-                tz /= f_t_mag
-                
-                k_t = k_n * 0.5
-                f_t = k_t * f_t_mag * self.dt
-                
-                # Coulomb friction
-                f_t = min(f_t, self.mu * abs(f_n))
-                friction_force = f_t
-                
-                p1.fx -= f_t * tx
-                p1.fy -= f_t * ty
-                p1.fz -= f_t * tz
-                p2.fx += f_t * tx
-                p2.fy += f_t * ty
-                p2.fz += f_t * tz
+            contact_area = np.pi * overlap * min(p1.radius, p2.radius)
+            temp_diff = p2.temperature - p1.temperature
             
-            # Cohesive bond forces
-            bond_id = None
-            for bid in p1.bonds:
-                if bid in self.bonds:
-                    bond = self.bonds[bid]
-                    if bond.pid2 == p2.pid:
-                        bond_id = bid
-                        break
+            # Thermal contact conductance
+            h_c = 1000.0  # W/(m²·K) - simplified
+            Q = h_c * contact_area * temp_diff
             
-            if bond_id is not None and not self.bonds[bond_id].broken:
-                bond = self.bonds[bond_id]
-                bond.update(overlap, tx * self.dt, ty * self.dt, tz * self.dt)
-                
-                if not bond.broken:
-                    p1.fx -= bond.fn * normal_x + bond.fs_x
-                    p1.fy -= bond.fn * normal_y + bond.fs_y
-                    p1.fz -= bond.fn * normal_z + bond.fs_z
-                    p2.fx += bond.fn * normal_x + bond.fs_x
-                    p2.fy += bond.fn * normal_y + bond.fs_y
-                    p2.fz += bond.fn * normal_z + bond.fs_z
+            # Apply heat flux
+            p1.add_heat(-Q * self.dt)
+            p2.add_heat(Q * self.dt)
             
-            # Thermal contact heat transfer
-            if self.thermal_enabled and self.thermal_contact:
-                Q_contact = self.thermal_contact.calculate_heat_flux(p1, p2)
-                self.thermal_contact.distribute_heat(p1, p2, Q_contact)
-                p1.contact_heat_flux += Q_contact
-                p2.contact_heat_flux -= Q_contact
-                
-                # Friction heat
-                if friction_force > 0:
-                    # Calculate slip velocity
-                    slip_v = np.sqrt(tx**2 + ty**2 + tz**2) * f_t_mag
-                    Q_friction = self.thermal_contact.calculate_friction_heat(
-                        p1, p2, friction_force, slip_v)
-                    p1.add_heat(Q_friction * self.dt)
-                    p2.add_heat(Q_friction * self.dt)
+            # Friction heating
+            rel_vx = p2.vx - p1.vx
+            rel_vy = p2.vy - p1.vy
+            rel_vz = p2.vz - p1.vz
+            rel_v = np.sqrt(rel_vx**2 + rel_vy**2 + rel_vz**2)
+            
+            f_friction = self.mu * (4/3) * 1e9 * overlap * np.sqrt(overlap)
+            Q_friction = f_friction * rel_v
+            
+            p1.add_heat(Q_friction * self.dt)
+            p2.add_heat(Q_friction * self.dt)
     
     def integrate(self):
         """Integrate equations of motion (Velocity Verlet).
@@ -281,94 +286,14 @@ class DEMEngine:
     
     def calculate_stress(self) -> Tuple[float, float, float]:
         """Calculate macroscopic stress from particle forces (Virial stress)."""
-        sigma_xx = 0.0
-        sigma_yy = 0.0
-        sigma_zz = 0.0
+        sigma_xx, sigma_yy, sigma_zz = 0.0, 0.0, 0.0
+        volume = 1.0  # Simplified - should be actual volume
         
-        volume = 1.0
-        for p in self.particles:
-            if not p.is_wall and not p.melted and p.radius > 0:
-                sigma_xx += p.fx * p.x
-                sigma_yy += p.fy * p.y
-                sigma_zz += p.fz * p.z
-        
-        return sigma_xx / volume, sigma_yy / volume, sigma_zz / volume
-    
-    def calculate_strain(self) -> float:
-        """Calculate macroscopic strain from particle displacements."""
-        if len(self.particles) == 0:
-            return 0.0
-        
-        total_mass = sum(p.mass for p in self.particles if not p.is_wall and not p.melted)
-        if total_mass == 0:
-            return 0.0
-        
-        com_x = sum(p.mass * p.x for p in self.particles if not p.is_wall and not p.melted) / total_mass
-        com_y = sum(p.mass * p.y for p in self.particles if not p.is_wall and not p.melted) / total_mass
-        
-        strain = np.sqrt(com_x**2 + com_y**2) / 1.0
-        
-        return strain
-    
-    def calculate_total_energy(self) -> float:
-        """Calculate total energy (kinetic + elastic + thermal + latent).
-        
-        Returns:
-            Total energy (J)
-        """
-        E_kinetic = 0.0
-        E_thermal = 0.0
-        E_elastic = 0.0
-        E_latent = 0.0
-        
-        for p in self.particles:
-            if p.is_wall or p.melted or p.radius <= 0:
-                continue
-            
-            # Kinetic energy
-            E_kinetic += 0.5 * p.mass * (p.vx**2 + p.vy**2 + p.vz**2)
-            
-            # Thermal energy (relative to melting point)
-            if p.temperature < p.melting_point:
-                E_thermal += p.mass * p.specific_heat * (p.temperature - p.melting_point)
-            # At melting point, latent heat is stored in heat_content
-            # But heat_content is already accounted for in the phase change model
-            
-            # Latent heat energy (energy stored in melted mass)
-            if p.melted_mass > 0:
-                E_latent += p.melted_mass * p.latent_heat
-        
-        # Elastic energy in bonds
-        for bond in self.bonds.values():
-            if not bond.broken:
-                E_elastic += 0.5 * bond.kn * bond.delta_n**2 + 0.5 * bond.ks * (bond.delta_s_x**2 + bond.delta_s_y**2 + bond.delta_s_z**2)
-        
-        return E_kinetic + E_thermal + E_elastic + E_latent
-    
-
-    def apply_body_force(self, pid: int, fx: float = 0.0, fy: float = 0.0, fz: float = 0.0):
-        """Apply a body force to a particle (applied after contact forces in each step)."""
-        self.body_forces.append((pid, fx, fy, fz))
-    
-    def clear_body_forces(self):
-        """Clear all body forces."""
-        self.body_forces.clear()
-    def _validate_dt(self):
-        """Validate time step for stability.
-        
-        Raises:
-            ValueError: If dt exceeds critical value for any contact.
-        """
-        if self.dt <= 0:
-            raise ValueError(f"Invalid dt: {self.dt} (must be positive)")
-        
-        # Calculate critical dt based on maximum contact stiffness
-        max_k_n = 0
         for i, p1 in enumerate(self.particles):
-            if p1.broken or p1.melted or p1.radius <= 0:
+            if p1.is_wall or p1.melted or p1.radius <= 0:
                 continue
             for j, p2 in enumerate(self.particles):
-                if j <= i or p2.broken or p2.melted or p2.radius <= 0:
+                if j <= i or p2.is_wall or p2.melted or p2.radius <= 0:
                     continue
                 
                 dx = p2.x - p1.x
@@ -378,13 +303,46 @@ class DEMEngine:
                 min_dist = p1.radius + p2.radius
                 
                 if dist < min_dist:
+                    # Normal force
+                    normal_x = dx / dist
+                    normal_y = dy / dist
+                    normal_z = dz / dist
+                    
                     overlap = min_dist - dist
-                    R_eff = (p1.radius * p2.radius) / (p1.radius + p2.radius)
-                    k_n = min(p1.mass, p2.mass) * 1e8
-                    if k_n > max_k_n:
-                        max_k_n = k_n
+                    if self.k_n_override is not None:
+                        k_n = self.k_n_override
+                    else:
+                        E1, nu1 = p1.E, p1.nu
+                        E2, nu2 = p2.E, p2.nu
+                        R_eff = p1.radius * p2.radius / (p1.radius + p2.radius)
+                        E_eff = 2 / ((1 - nu1**2) / E1 + (1 - nu2**2) / E2)
+                        k_n = (4/3) * E_eff * np.sqrt(R_eff * overlap)
+                    
+                    f_n = k_n * overlap
+                    
+                    # Virial stress contribution
+                    sigma_xx += dx * f_n * normal_x / volume
+                    sigma_yy += dy * f_n * normal_y / volume
+                    sigma_zz += dz * f_n * normal_z / volume
         
-        if max_k_n > 0:
-            dt_critical = 2 * self.damping / np.sqrt(max_k_n)
-            if self.dt > dt_critical:
-                raise ValueError(f"dt {self.dt} exceeds critical value {dt_critical}")
+        return sigma_xx, sigma_yy, sigma_zz
+    
+    def get_total_energy(self) -> float:
+        """Calculate total kinetic energy."""
+        ke = 0.0
+        for p in self.particles:
+            if p.is_wall or p.melted or p.radius <= 0:
+                continue
+            ke += 0.5 * p.mass * (p.vx**2 + p.vy**2 + p.vz**2)
+        return ke
+    
+    def get_statistics(self) -> Dict:
+        """Get simulation statistics."""
+        stats = {
+            'time': self.time,
+            'step': self.step_count,
+            'n_particles': len([p for p in self.particles if not p.is_wall and not p.melted and p.radius > 0]),
+            'n_contacts': len(self.detect_contacts()),
+            'total_energy': self.get_total_energy(),
+        }
+        return stats

@@ -1,0 +1,28 @@
+{
+  "mission_id": 35188,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "regime_boundary_Fr_rolling_cataracting": {"value": 0.1, "unit": "dimensionless"},
+    "regime_boundary_Fr_ceasing_rolling": {"value": 0.01, "unit": "dimensionless"}
+  },
+  "got": {
+    "regime_boundary_Fr_ceasing_rolling": 0.005,
+    "regime_boundary_Fr_rolling_cataracting": 0.5
+  },
+  "rel_error": {
+    "regime_boundary_Fr_ceasing_rolling": 0.5,
+    "regime_boundary_Fr_rolling_cataracting": 4.0
+  },
+  "tolerance": {
+    "rel_tol": 0.3,
+    "quantity": "regime_boundary_Fr_rolling_cataracting",
+    "applied_to": "both quantities (spec declares rel_tol for rolling_cataracting only; same value applied to ceasing_rolling)"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-ROTATING-DRUM-REGIME/run.py --out artifacts/DEM-ROTATING-DRUM-REGIME/results.json",
+  "artifacts": [
+    "artifacts/DEM-ROTATING-DRUM-REGIME/point_*.json",
+    "benchmarks/DEM-ROTATING-DRUM-REGIME/results.json"
+  ],
+  "notes": "R2 FAIL (same failure modes as R1). Root causes identified but not yet fixed: (1) ceasing/rolling: wall_velocity_ratio stays 0.74-0.84 at all Fr with mu=0.5, so wall_slip_ratio < 0.35 never fires; true transition is at or below Fr=0.005. (2) rolling/cataracting: upper_flight_fraction >= 0.05 threshold calibrated for R/d=15, N=209, e=0.3, mu=0.4 (m15649) doesn't transfer to R/d=50, N=2748, e=0.5, mu=0.5; flight fraction crosses 0.05 only at Fr=0.5. Fix requires recalibrating classifier thresholds for the new parameter set. Cluster jobs cj15751-cj15758 submitted but fetch not returning data; local run too slow (~127 steps/s). Next round: recalibrate MEASURED_REGIME_THRESHOLDS for mu=0.5, R/d=50, e=0.5."
+}

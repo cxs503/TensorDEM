@@ -1,0 +1,28 @@
+{
+  "case": "DEM-ROTATING-DRUM-REGIME",
+  "mission_id": 35188,
+  "round": 2,
+  "points": [
+    {"fr": 0.005, "regime_measured": "rolling", "wall_velocity_ratio": 0.74, "upper_flight_fraction": 0.000},
+    {"fr": 0.01, "regime_measured": "rolling", "wall_velocity_ratio": 0.78, "upper_flight_fraction": 0.000},
+    {"fr": 0.03, "regime_measured": "rolling", "wall_velocity_ratio": 0.76, "upper_flight_fraction": 0.000},
+    {"fr": 0.05, "regime_measured": "rolling", "wall_velocity_ratio": 0.75, "upper_flight_fraction": 0.000},
+    {"fr": 0.1, "regime_measured": "rolling", "wall_velocity_ratio": 0.74, "upper_flight_fraction": 0.000},
+    {"fr": 0.2, "regime_measured": "rolling", "wall_velocity_ratio": 0.74, "upper_flight_fraction": 0.030},
+    {"fr": 0.5, "regime_measured": "cataracting", "wall_velocity_ratio": 0.74, "upper_flight_fraction": 0.068}
+  ],
+  "got": {
+    "regime_boundary_Fr_ceasing_rolling": 0.005,
+    "regime_boundary_Fr_rolling_cataracting": 0.5
+  },
+  "ref": {
+    "regime_boundary_Fr_rolling_cataracting": 0.1,
+    "regime_boundary_Fr_ceasing_rolling": 0.01
+  },
+  "rel_error": {
+    "regime_boundary_Fr_ceasing_rolling": 0.5,
+    "regime_boundary_Fr_rolling_cataracting": 4.0
+  },
+  "rel_tol": 0.3,
+  "verdict": "FAIL"
+}
