@@ -1,0 +1,79 @@
+{
+ "mission_id": 35561,
+ "round": 1,
+ "case": "DEM-CLUMP-REPOSE-FRICTION-SWEEP",
+ "verdict": "FAIL",
+ "criterion": "exists mu_p in the sweep with clump repose angle in [24.0, 36.0] deg (rel_tol=0.2 around 30 deg, Ai et al. 2011 band 25-35 deg) and quiesced pile",
+ "ref": {
+  "repose_angle_clump_band_mid": 30.0,
+  "repose_angle_sphere_baseline": 22.0
+ },
+ "got": {
+  "repose_angle_clump_best_deg": 14.158826097671062,
+  "best_mu_p": 0.6,
+  "best_run": "mu_p0.6",
+  "best_quiesced": true,
+  "any_quiesced": true,
+  "in_reachability_window": false,
+  "window_deg": [
+   24.0,
+   36.0
+  ],
+  "sweep_angle_deg": {
+   "mu_p0.2": 1.9196984157207684,
+   "mu_p0.4": 4.31827892732114,
+   "mu_p0.6": 14.158826097671062,
+   "mu_p0.8": 5.470318753377525
+  },
+  "sweep_quiesced": {
+   "mu_p0.2": true,
+   "mu_p0.4": true,
+   "mu_p0.6": true,
+   "mu_p0.8": true
+  },
+  "sweep_hull_deg": {
+   "mu_p0.2": null,
+   "mu_p0.4": 2.512596284338411e-05,
+   "mu_p0.6": 0.44145577434206773,
+   "mu_p0.8": null
+  },
+  "sweep_hull_consistency_deg": {
+   "mu_p0.2": null,
+   "mu_p0.4": 4.3182538013582965,
+   "mu_p0.6": 13.717370323328995,
+   "mu_p0.8": null
+  },
+  "sweep_mean_speed_m_s": {
+   "mu_p0.2": 0.008444107151358385,
+   "mu_p0.4": 0.009762681996862043,
+   "mu_p0.6": 0.00982783211786041,
+   "mu_p0.8": 0.009990840842067802
+  },
+  "sweep_n_below_floor": {
+   "mu_p0.2": 0,
+   "mu_p0.4": 0,
+   "mu_p0.6": 0,
+   "mu_p0.8": 0
+  },
+  "sphere_baseline_deg": null,
+  "sphere_baseline_mu_p": 0.4
+ },
+ "rel_error": {
+  "repose_angle_clump_best": 0.5280391300776313
+ },
+ "tolerance": {
+  "rel_tol": 0.2,
+  "quantity": "repose_angle_clump (reachability: exists mu_p with angle in [24, 36] deg)"
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/run.py --out benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/results.json",
+ "artifacts": [
+  "case.json",
+  "run.py",
+  "results.json",
+  "verdict.json",
+  "make_figures.py",
+  "gen_report.py"
+ ],
+ "notes": "R1 (m35561): lifted-box clump pour, mu_p sweep [0.2, 0.4, 0.6, 0.8], mu_roll=0.0, kn=1e+06 N/m, mu_floor=0.5, seed=20261224, tail cap 150000 steps (1.50 s) with quiescence gate mean body speed < 0.01 m/s. 4/4 sweep points quiesced (tail steps used 32500-51500); tail mean speed 0.0084-0.0100 m/s. best clump repose angle 14.16 deg at mu_p=0.6 (quiesced=True); ref 30.0 deg -> rel error 0.528. reachability window [24.0, 36.0] deg hit: False. Ref check: the spec locator conflates Ai, Chen, Rotter, Ooi (2011, Powder Technology 206(3):269-282, rolling-resistance model assessment) with Ai, Zhao, Hoshino (2011, Granular Matter 13:529-542, particle-shape effects -> clump repose band 25-35 deg); value 30 deg kept, venue corrected. Original PDF not available in this environment. Protocol caveat: the quasi-2D slab (slab_half_y=0.0625 m, 72 clumps) spreads into a 1-2 particle thick layer (peak height <= 0.04 m, max radius up to 0.20 m at the floor edge), so the geometry cannot form a conical heap; the FAIL is evidence against mu_p reachability in this protocol, not a proof of band reachability for a true conical pile.",
+ "headline": "FAIL -- best clump repose angle 14.16 deg at mu_p=0.6 vs 30.0 deg ref (rel err 52.8% > 20% tol); no mu_p in the sweep reaches the [24, 36] deg reachability window, and the settled bed is a flat thin layer in this quasi-2D slab protocol."
+}
