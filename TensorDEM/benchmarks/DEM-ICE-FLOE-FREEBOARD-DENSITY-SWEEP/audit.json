@@ -1,0 +1,52 @@
+{
+  "mission_id": 35581,
+  "reviewed_mission_id": 35565,
+  "review_round": 1,
+  "code": "DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP",
+  "verdict": "FAIL",
+  "headline": "FAIL: round-1 PASS is a tautological closed-form evaluation, not a DEM validation; benchmark also sits in a stale nested package copy, ignores n_particles, and its per-particle buoyancy path misses the 5% gate by 19%-155%.",
+  "rerun_got": {
+    "freeboard_fraction": {
+      "0.7": 0.30000019073486317,
+      "0.8": 0.20000076293945324,
+      "0.9": 0.10000038146972631,
+      "0.95": 0.049999237060546764
+    }
+  },
+  "rel_error": {
+    "0.7": 6.357828770860625e-07,
+    "0.8": 3.814697266402157e-06,
+    "0.9": 3.8146972633490436e-06,
+    "0.95": 1.525878906560861e-05
+  },
+  "ref_check": "ARCHIMEDES RELATION CONFIRMED; CITED LOCATORS NOT INDEPENDENTLY VERIFIABLE OFFLINE. Independent recomputation: freeboard/thickness = 1 - rho_i/rho_w is the hydrostatic force balance rho_w g A_wp d = rho_i A_wp t g. At rho_i/rho_w=0.9 -> 0.1 (matches the spec ref value 0.1). In-repo independent corroboration of the same anchor: docs/m31829/report.md (draft=h*917/1025=0.894634, freeboard=0.105366 at ratio 0.8946), docs/m30655/audit_report.md (freeboard_fraction ref 0.1), docs/H1_BROKEN_ICE_DEM_ROUND2.md (V_sub/V = rho_i/rho_w), benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/case.json (draft=d=ratio*t ladder on the same 4 ratios). The cited ISO 19906:2010 Annex A and Faltinsen 1990 Ch.4 locators could not be opened from this sandbox (no network/standard copy; knowledge_base and negative_knowledge_ledger tables return permission denied for this role), and the Faltinsen title 'Ocean Hydrodynamics' does not match the standard work 'Sea Loads on Ships and Offshore Structures' (1990) - citation hygiene defect, not a value defect.",
+  "tamper_check": "NO TAMPERING OF REF/TOLERANCE OR HARDCODED GOT. git diff main...HEAD touches only 5 files (case.json, run.py, verdict.json, results.json under TensorDEM/benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/ and report.json). case.json ref value 0.1 and tolerance rel_tol 0.05 match the mission spec verbatim; no existing test, model or gate file was modified (git diff shows no edits to models/floe_buoyancy.py, src/tensordem/** or tests/**). run.py computes got by bisection on the model's net_force (not a literal); the reported rel_errors are reproduced bit-for-bit (6.36e-07, 3.81e-06, 3.81e-06, 1.53e-05). Minor: verdict.json rounds got to one decimal and writes rel_error 0.0 while results.json carries the exact figures - cosmetic, not fabrication.",
+  "failure_reason": "Benchmark produces a PASS with no independent numerical content: run.py never steps DEMEngine, never uses n_particles (declared 500; actual cluster 11742), and bisects the exact closed-form cylinder buoyancy V_sub = A_wp*(wl - y_com + h/2), whose root is algebraically identical to the ref f/t = 1 - rho_i/rho_w. The DEM-facing device (submerged_volume_particles) is unused and, when exercised, is internally inconsistent (particle volume sum 0.3935 m^3 vs exact 0.6283 m^3, ratio 0.626; weight > max buoyancy so no equilibrium exists at any ratio) or, with a consistent mass, gives freeboard errors of 19.1%/21.3%/86.6%/154.7% - all outside the 5% gate. In addition the case was placed under the stale nested package copy TensorDEM/benchmarks/... (import TensorDEM.models.floe_buoyancy) instead of the shipping package src/tensordem, so the spec's suggested_command (PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py) fails with file-not-found from the repo root, and the case duplicates the already-PASSing canonical benchmark DEM-ICE-FLOE-ARCHIMEDES-SWEEP (m31684 R3).",
+  "fail_stage": "independent_validation",
+  "evidence": [
+    "Tautological closed-form: TensorDEM/models/floe_buoyancy.py:RigidHeaveFloe.submerged_volume returns area_wp*(wl-bot); net_force = rho_w g V_sub - m g; solving it for y_com yields exactly freeboard = (1-ratio)*t, so the 0.00%-error PASS restates the ref formula.",
+    "No DEM integration: run.py constructs DEMEngine(dt=1e-5, ...) but never calls engine.step(); measured engine.time = 0.0 after rerun; case.json params.settle explicitly says 'static bisection'.",
+    "Dead parameter: case.json declares n_particles=500; the actual locked cluster has 11742 particles (particle_radius=0.02), n_particles is never read by run.py.",
+    "Discrete DEM device fails: RigidHeaveFloe.submerged_volume_particles is never called by run.py; with the class's own total_mass (density*V_cylinder) the discrete body has no equilibrium (bisection collapses fully submerged, freeboard_fraction -2.0, rel err > 700%); with internally consistent mass (density*sum(V_particles)) the freeboard errors are 19.1% (0.7), 21.3% (0.8), 86.6% (0.9), 154.7% (0.95) - all > 5% tolerance.",
+    "Cluster volume deficit: sum(particle volumes)=0.39348 m^3 vs exact cylinder pi R^2 t = 0.62832 m^3 (ratio 0.6262) - the per-particle device under-fills the floe by ~37%.",
+    "Wrong package tree: round-1 files live in TensorDEM/benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/ and import the legacy nested package TensorDEM.models.*; the shipping package is src/tensordem (contains FlatDiskHeaveFloe and the flat-disk anchors). Running the spec suggested_command PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py from repo root fails: no such file. The verdict repro_cmd only works after cd into the nested TensorDEM/ directory (PYTHONPATH=..), and even then relies on PYTHONPATH rather than the run.py sys.path.insert, which points one level too shallow.",
+    "Duplicate coverage: canonical benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP (m31684 R3 PASS, rerun 0.52 s) already sweeps the same ratios [0.7,0.8,0.9,0.95] for R=1, t=0.2 with draft + heave-period gates on the shipping FlatDiskHeaveFloe; this new case adds no capability.",
+    "Reproduction: PYTHONPATH=.. python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py (cwd=TensorDEM) reproduces results.json exactly: rel_error 6.3578e-07 / 3.8147e-06 / 3.8147e-06 / 1.5259e-05; independent recomputation from 1-rho_i/rho_w matches verdict.json rel_error values.",
+    "Reference corroborated independently in-repo: docs/m31829/report.md, docs/m30655/audit_report.md, docs/H1_BROKEN_ICE_DEM_ROUND2.md, benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/case.json.",
+    "Audit artifacts: docs/m35581/independent_check.py, docs/m35581/independent_check.json, docs/m35581/freeboard_audit.png, docs/m35581/audit_report.md."
+  ],
+  "repro_cmd_verified": "cd TensorDEM && PYTHONPATH=.. python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py --out /tmp/audit_rerun.json",
+  "spec_suggested_command_from_repo_root": "PYTHONPATH=src python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py -> FileNotFoundError (case not in repo-root benchmarks/)",
+  "disposition": {
+    "round1_verdict": "PASS",
+    "round1_claim_supported": false,
+    "action": "request_changes",
+    "required_remediation": [
+      "Relocate the case to repo-root benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/ and import the shipping package src/tensordem (FlatDiskHeaveFloe / flat_disk anchors), not the nested TensorDEM/ legacy copy.",
+      "Measure freeboard from a time-integrated settling of the production floe (as done by benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP / m31684) rather than bisecting the same closed-form law used as the reference; report the force residual and dy/dt convergence.",
+      "Either remove n_particles from case.json or implement it; fix the per-particle cluster (volume deficit 37%) and validate submerged_volume_particles so the DEM device itself meets the 5% gate.",
+      "Do not claim 0% error validates the buoyancy implementation: state that the current case only re-derives f/t = 1 - rho_i/rho_w.",
+      "Correct the reference locator (Faltinsen 1990 title/chapter; ISO 19906 clause) or cite a verifiable open source."
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "probes": {
+    "P1_archimedes_vs_rerun": {
+      "ratios": [
+        0.7,
+        0.8,
+        0.9,
+        0.95
+      ],
+      "ref_freeboard_fraction": {
+        "0.7": 0.30000000000000004,
+        "0.8": 0.19999999999999996,
+        "0.9": 0.09999999999999998,
+        "0.95": 0.050000000000000044
+      },
+      "rerun_got_freeboard_fraction": {
+        "0.7": 0.30000019073486317,
+        "0.8": 0.20000076293945324,
+        "0.9": 0.10000038146972631,
+        "0.95": 0.049999237060546764
+      },
+      "independent_rel_error": {
+        "0.7": 6.357828770860625e-07,
+        "0.8": 3.814697266402157e-06,
+        "0.9": 3.8146972633490436e-06,
+        "0.95": 1.525878906560861e-05
+      },
+      "all_within_5pct": true
+    },
+    "P2_dem_integration_exercised": {
+      "engine_step_called_by_run_py": false,
+      "engine_time_s": 0.0,
+      "engine_particles_present": 11742
+    },
+    "P4_cluster_volume_consistency": {
+      "n_particles_declared_in_case_json": 500,
+      "n_particles_actual_cluster": 11742,
+      "exact_cylinder_volume_m3": 0.6283185307179586,
+      "particle_volume_sum_m3": 0.393478196676764,
+      "ratio": 0.6262399999999197
+    },
+    "P3_discrete_particle_device": {
+      "0.70": {
+        "ref_freeboard_fraction": 0.30000000000000004,
+        "a_class_mass_freeboard_fraction": -2.0,
+        "a_rel_error": 7.666666666666665,
+        "b_consistent_mass_freeboard_fraction": 0.2425718549166502,
+        "b_rel_error": 0.19142715027783277
+      },
+      "0.80": {
+        "ref_freeboard_fraction": 0.19999999999999996,
+        "a_class_mass_freeboard_fraction": -2.0,
+        "a_rel_error": 11.000000000000004,
+        "b_consistent_mass_freeboard_fraction": 0.15742814508334133,
+        "b_rel_error": 0.2128592745832932
+      },
+      "0.90": {
+        "ref_freeboard_fraction": 0.09999999999999998,
+        "a_class_mass_freeboard_fraction": -2.0,
+        "a_rel_error": 21.000000000000007,
+        "b_consistent_mass_freeboard_fraction": 0.013413784570450865,
+        "b_rel_error": 0.8658621542954913
+      },
+      "0.95": {
+        "ref_freeboard_fraction": 0.050000000000000044,
+        "a_class_mass_freeboard_fraction": -2.0,
+        "a_rel_error": 40.99999999999996,
+        "b_consistent_mass_freeboard_fraction": -0.027348501781906676,
+        "b_rel_error": 1.546970035638133
+      }
+    },
+    "P5_package_identity": {
+      "canonical_module_exists": true,
+      "nested_module_exists": true,
+      "imported_by_run_py": "TensorDEM.models.floe_buoyancy (nested legacy copy)",
+      "benchmark_dir_checked": "TensorDEM/benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP",
+      "root_benchmark_dir_exists": false
+    }
+  }
+}
