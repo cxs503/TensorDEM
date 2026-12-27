@@ -86,7 +86,7 @@ def run_benchmark(case_file, out_file):
             mu=0.5
         )
         
-        # Create floe
+        # Create floe (uses discrete particle sum for buoyancy)
         floe = RigidHeaveFloe(
             engine=engine,
             R=R,
@@ -94,32 +94,25 @@ def run_benchmark(case_file, out_file):
             density=rho_ice,
             water_density=rho_water,
             water_level=0.0,
-            particle_radius=0.02
+            n_particles=n_particles
         )
         
-        # Bisection to find equilibrium
+        # Bisection to find equilibrium using discrete particle sum
         # y_com range: from fully submerged (-t/2) to fully above (t/2)
-        # At y_com = -t/2, floe is fully submerged, net_force > 0 (upward)
-        # At y_com = t/2, floe is fully above water, net_force < 0 (downward)
         y_low = -t  # fully submerged (net_force > 0)
         y_high = t  # fully above water (net_force < 0)
         
-        for iteration in range(50):
+        # Fixed iterations for discrete function (avoids oscillation on plateaus)
+        for iteration in range(60):
             y_mid = (y_low + y_high) / 2
             
             # Place floe at y_mid
             floe.place(y_mid)
             
-            # Calculate net force
+            # Calculate net force (discrete)
             net_force = floe.net_force(y_mid)
             
-            # Check convergence
-            if abs(net_force) / (floe.total_mass * g) < 1e-6:
-                break
-            
             # Bisection: net_force is a decreasing function of y_com
-            # If net_force > 0 (upward), root is in [y_mid, y_high], so y_low = y_mid
-            # If net_force < 0 (downward), root is in [y_low, y_mid], so y_high = y_mid
             if net_force > 0:
                 y_low = y_mid
             else:
