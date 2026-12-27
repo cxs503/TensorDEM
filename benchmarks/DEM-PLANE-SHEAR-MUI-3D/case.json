@@ -1,0 +1,53 @@
+{
+  "code": "DEM-PLANE-SHEAR-MUI-3D",
+  "title": "Plane-Shear mu(I) in 3D: Bulk Friction vs Jop et al. 2006 Law",
+  "physics": "A 3D plane-shear cell (periodic in x, Lees-Edwards or moving-wall shear in y, gravity-free) of monodisperse spheres is sheared at controlled inertial number I = gdot*d/sqrt(P/rho); the bulk friction mu_bulk = tau/P is compared to the Jop et al. 2006 mu(I) law mu = mu_s + (mu_2 - mu_s)/(I0/I + 1). The 2D disk mu(I) cases in this repo failed the da Cruz linear-law gate (up to 59% at I=0.2); the 3D sphere rheology is the better-established reference and tests whether the bulk (not wall) friction is captured.",
+  "params": {
+    "kn": 1000000.0,
+    "cell": "periodic 3D, Lx=Ly=Lz=20R",
+    "mu_p": 0.5,
+    "seed": 20261224,
+    "I_sweep": [0.01, 0.05, 0.1, 0.2],
+    "measurement": "time-averaged tau and P over 2000 steps after steady state",
+    "n_particles": 8000,
+    "restitution": 0.5,
+    "particle_type": "monodisperse 3D spheres (R=1 mm, rho=2500 kg/m3)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.407,
+      "source": "Jop et al. 2006 mu(I) law for 3D granular flows: mu = mu_s + (mu_2 - mu_s)/(I0/I + 1) with mu_s=0.32, mu_2=0.65, I0=0.28 (glass beads); at I=0.1 gives mu=0.407 (independent closed-form evaluation)",
+      "locator": "Jop P, Forterre Y, Pouliquen O. 'A constitutive law for dense granular flows.' Nature 441 (2006) 727-730, Fig. 2 (mu(I) vs I)",
+      "quantity": "mu_bulk_at_I_0.1"
+    },
+    {
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "da Cruz et al. 2005 linear mu(I) = mu_s + b*I for small I (2D/3D disks); the low-I slope b is the linear-law coefficient",
+      "locator": "da Cruz F, Emam S, Prochnow M, Roux J-N, Chevoir F. 'Rheophysics of dense granular materials: discrete simulation of plane shear flows.' Phys. Rev. E 72 (2005) 021309, Eqs. (13)-(14)",
+      "quantity": "mu_law_slope_low_I"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_bulk_at_I_0.1"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-PLANE-SHEAR-MUI-3D/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-3D/results.json",
+  "compute_estimate": "~20 min CPU (4 I points x ~5 min each; cluster_queue if >10 min)",
+  "resolved_protocol": {
+    "note": "The design sheet is internally inconsistent (see verdict.notes / docs). Deviations are listed here and are the only deviations from the spec.",
+    "radius_m": 0.001,
+    "density_kg_m3": 2500.0,
+    "pressure_target_Pa": 1000000.0,
+    "stiffness_ratio_kappa": "kn/(P*d) = 500 at P = 1 MPa (overlap/d ~ 1.8e-3)",
+    "cell": "cubic, periodic in x and z, Lees-Edwards in the x-y plane; the design cell Lx=Ly=Lz=20R cannot hold 8000 spheres (solid fraction 4.19), so the initial cell is L = 13 * a_FCC with a_FCC = 2.95 R (L = 38.35 R, phi0 = 0.594) and the normal-stress barostat lets Ly find phi(I).",
+    "barostat": "sigma_yy servo: dLy/Ly = clip((P_ema - P_target)/(P_target * tau_b), +-0.2*gdot) * dt, tau_b = 0.5/gdot, EMA window 100 steps",
+    "shear": "Lees-Edwards, v_x = gdot * y, gdot = I * sqrt(P/rho) / d (I controlled because P is controlled)",
+    "integrator": "velocity Verlet, dt = t_c/20 (kernel Material3D.timestep)",
+    "contact": "tensordem.granular3d_core (linear spring-dashpot normal, Cundall-Strack tangential spring, mu_rolling = 0, kt = 0.5 kn, tangential dashpot matched to the normal damping ratio)",
+    "initial_state": "FCC lattice with 9% random vacancies (N=8000 exactly), +-0.02 R uniform jitter, random peculiar velocities (0.3 sqrt(P/rho) per component), seed 20261224",
+    "measurement": "pre-shear gamma_pre = 2.0, then gamma_meas = 1.0 (the spec's 2000-step window is reported separately as mu_bulk_spec_window; 2000 steps are only 0.14 strain at I = 0.01)",
+    "stress_estimator": "Irving-Kirkwood virial: sigma = (1/V) [sum_pairs f_total (x) branch + sum_i m u_i (x) u_i], u = peculiar velocity (streaming v_x = gdot*y removed); P = sigma_yy, tau = sigma_xy"
+  }
+}
