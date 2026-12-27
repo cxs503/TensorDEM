@@ -89,11 +89,11 @@
     ],
     [
      "cataracting",
-     "upper_flight_fraction >= 0.05"
+     "upper_flight_fraction >= 0.01"
     ],
     [
      "slipping",
-     "wall_velocity_ratio < 0.35"
+     "wall_velocity_ratio < 0.80"
     ],
     [
      "cascading",
