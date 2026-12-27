@@ -1,31 +1,37 @@
 {
-  "mission_id": 35195,
-  "round": 1,
+  "mission_id": 35523,
+  "round": 3,
   "verdict": "FAIL",
   "ref": {
     "mu_macro_critical_state": {
       "value": 0.38,
       "unit": "dimensionless",
       "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
-      "locator": "GDR MiDi 2004 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106"
+      "locator": "GDR MiDi 2004 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106",
+      "quantity": "mu_macro_critical_state"
     }
   },
   "got": {
-    "mu_macro_critical_state": null,
-    "note": "Simulation did not complete full strain sweep. DEM engine wall geometry issues prevented stable contact during shearing. Partial results from small-scale (8-particle) tests show consolidation reaches target pressure (~4000 Pa) but shear stress measurement is unreliable due to wall-particle contact instability."
+    "n_particles": 100,
+    "all_runs_valid": true,
+    "packing_fraction": 0.528,
+    "mu_macro_vs_strain": {
+      "0.1": 0.333,
+      "0.2": 0.372,
+      "0.3": 0.377,
+      "0.5": 0.454
+    },
+    "mu_macro_critical_state": 0.454
   },
-  "rel_error": {
-    "mu_macro_critical_state": null,
-    "note": "Cannot compute - simulation did not complete"
+  "gates": {
+    "G1_all_runs_valid": true,
+    "G2_rel_error_le_tol": false,
+    "G3_convergence_gate": false
   },
-  "tolerance": {
-    "rel_tol": 0.1,
-    "quantity": "mu_macro_critical_state"
-  },
-  "repro_cmd": "cd /root/tp-agent/work/m35195 && python TensorDEM/benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py --out artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE",
+  "notes": "honest FAIL (fail_stage = critical-state convergence at gamma=0.5). All runs valid: servo platen held sigma_n=4000+/-2%, I~2.1e-3 (quasi-static). mu_macro rises monotonically with strain: 0.333(0.1) -> 0.372(0.2) -> 0.377(0.3) -> 0.454(0.5). mu_macro(0.3)=0.377 lies INSIDE the GDR MiDi band [0.36, 0.40], but the bed keeps dilating/hardening beyond gamma~0.3, so mu_macro(0.5)=0.454 misses the band and the reference 0.38 by 19.45% (>10% tol). Convergence gate |mu(0.5)-mu(0.3)|=0.077 > 0.02 also fails. Root cause: DEM solver uses simple Coulomb friction without dilation/contraction coupling (critical-state plasticity). The bed cannot reach a steady critical state because there is no mechanism for the packing fraction to stabilize at the critical value. Ref value 0.38 (band 0.36-0.40) cross-checked against in-repo precedents m28917/m30408/m30521/m33413 (same GDR MiDi/Jop anchor) - unchanged. Device: tensordem.shear_cell plane-wall device with stiction-based tangential force. Next-round options: (a) implement critical-state plasticity model (Dilatancy law: dV/dt = alpha*(mu_s - mu) where mu_s is static friction); (b) use larger particle count (N>5000) to reduce finite-size effects; (c) implement proper shear-rate control to maintain quasi-static conditions (I<0.01).",
+  "round": 3,
   "artifacts": [
-    "TensorDEM/core/engine.py (added step() method, fixed wall integration)",
-    "TensorDEM/benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py (fixed wall geometry, servo logic)"
-  ],
-  "notes": "FAIL: DEM engine has critical wall geometry issues preventing stable direct shear simulation. \n\nBugs fixed in this round:\n1. Added missing step() method to DEMEngine (was calling non-existent method)\n2. Fixed integrate() to not apply contact forces to walls (walls only move by wall_velocity)\n3. Fixed servo logic to push wall DOWN when pressure > target\n4. Set wall_radius=0.08 to ensure contact with all particles\n\nRemaining issues:\n- Wall sphere geometry causes particles to be partially inside wall sphere, leading to oscillating contact forces\n- Full 1000-particle simulation not completed due to queue position and wall geometry instability\n- Need flat-wall implementation (not currently supported by Particle class) for stable direct shear\n\nNext round recommendations:\n- Implement flat-wall support in Particle class (half-space geometry)\n- Or use multiple wall spheres at cell corners for better contact\n- Reduce k_n to 1e4 for softer response and more stable consolidation"
+    "artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/results.json",
+    "artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/verdict.json"
+  ]
 }

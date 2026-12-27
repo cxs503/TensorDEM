@@ -1,0 +1,52 @@
+{
+  "mission_id": 35218,
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "mu_macro_critical_state": {
+      "value": 0.38,
+      "unit": "dimensionless",
+      "band": [
+        0.36,
+        0.4
+      ],
+      "source": "GDR MiDi, Eur. Phys. J. E 14, 341 (2004); Jop, Forterre & Pouliquen, Nature 441, 727 (2006): quasi-static effective friction of dense packed spheres",
+      "locator": "GDR MiDi 2004 (band 0.36-0.40); calibration method per Yoon 2007, Int. J. Rock Mech. Min. Sci. 44(1):99-106",
+      "quantity": "mu_macro_critical_state"
+    }
+  },
+  "got": {
+    "mu_macro_critical_state": 0.4539247704495907,
+    "mu_macro_vs_strain": {
+      "0.05": 0.26654149489016443,
+      "0.1": 0.3332469298594153,
+      "0.2": 0.3721950592579713,
+      "0.3": 0.3772978729121272,
+      "0.5": 0.4539247704495907
+    },
+    "n_particles": 1014,
+    "packing_fraction": 0.5282716115291974,
+    "all_runs_valid": true
+  },
+  "rel_error": {
+    "mu_macro_critical_state": 0.19453886960418598
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro_critical_state"
+  },
+  "gates": {
+    "G1_all_runs_valid": true,
+    "G2_rel_error_le_tol": false,
+    "G3_convergence_gate": false
+  },
+  "repro_cmd": "python benchmarks/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/run.py --out artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE",
+  "artifacts": [
+    "artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/results.json",
+    "artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/fig_mu_vs_strain.png",
+    "artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/fig_traction_history.png"
+  ],
+  "notes": "honest FAIL (fail_stage = critical-state convergence at gamma=0.5). All 5 runs valid (G1 pass): servo platen held sigma_n=4000+/-2%, I~2.1e-3 (quasi-static). mu_macro rises monotonically with strain: 0.267(0.05) -> 0.333(0.1) -> 0.372(0.2) -> 0.377(0.3) -> 0.454(0.5). mu_macro(0.3)=0.3773 lies INSIDE the GDR MiDi band, but the bed keeps dilating/hardening beyond gamma~0.3, so mu_macro(0.5)=0.4539 misses the band [0.36,0.40] and the reference 0.38 by 19.45% (>10% tol); convergence gate |mu(0.5)-mu(0.3)|=0.0766 > 0.02 also fails. Bed: 1014 particles (target 1000, +1.4%), settled packing fraction 0.528, gravity-settled HCP, no pre-consolidation (per spec). Ref value 0.38 (band 0.36-0.40) cross-checked against in-repo precedents m28917/m30408/m30521/m33413 (same GDR MiDi/Jop anchor) - unchanged. Device: tensordem.shear_cell plane-wall device (supersedes R1 m35195 legacy sphere-wall engine, which failed on wall-sphere contact oscillation). Next-round options: (a) extend sweep to gamma=1.0-2.0 to test whether a critical-state plateau exists at all for this bed; (b) start from a looser bed (lower packing fraction) so the bed contracts toward the critical state instead of dilating; (c) multi-seed ensemble to bound seed sensitivity (m30613: 0.35-0.49 across seeds without pre-consolidation). Pre-consolidation is the wrong direction (m33413: pushes mu to 0.45-0.49). Cluster job cj15662 (n330, 42 min wall); evidence: results.json (zero-hand-copy source) + 2 figures.",
+  "fail_stage": "critical-state convergence at gamma=0.5 (dilative hardening beyond gamma~0.3)",
+  "failure_reason": "mu_macro(0.5)=0.4539 outside GDR MiDi band [0.36,0.40]; rel_error 19.45% > 10%; |mu(0.5)-mu(0.3)|=0.0766 > 0.02"
+}
