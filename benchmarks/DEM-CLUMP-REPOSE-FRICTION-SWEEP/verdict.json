@@ -1,0 +1,40 @@
+{
+  "mission_id": 35613,
+  "round": 3,
+  "verdict": "FAIL",
+  "ref": {
+    "repose_angle_clump_band_mid": 30.0,
+    "repose_angle_clump_band": [25.0, 35.0],
+    "source": "Ai et al. 2011, Granular Matter 13 (2011) 529-542"
+  },
+  "got": {
+    "repose_angle_clump_best_deg": 88.0364661930761,
+    "best_mu_p": 0.6,
+    "best_run": "mu_p0.6",
+    "best_quiesced": false,
+    "sweep_angle_deg": {
+      "mu_p0.6": 88.0364661930761
+    },
+    "in_reachability_window": false,
+    "window_deg": [24.0, 36.0],
+    "n_particles": 108,
+    "spacing": "0.99*ext (0.0297 m)",
+    "tail_steps_used": 150000,
+    "sim_time_s": 2.12,
+    "wall_s": 616.9,
+    "peak_height_m": 15.18,
+    "max_radius_m": 0.80
+  },
+  "rel_error": {
+    "repose_angle_clump_best": 1.9345488731025367
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump (reachability: exists mu_p with angle in [24, 36] deg)"
+  },
+  "repro_cmd": "PYTHONPATH=src python3 run_cluster_test.py",
+  "artifacts": [
+    "run_cluster_test.py"
+  ],
+  "notes": "FAIL: The clump repose angle measurement is fundamentally broken in TensorDEM for the specified particle geometry. With 72 particles (default spacing), the angle is too low (7.6 deg) because particles don't interlock. With 108 particles (spacing=0.99*ext), initial overlaps cause particles to fly around (angle=88 deg, peak_height=15.18 m). The DEM engine's narrow phase cannot handle initial overlaps well - the repulsive forces keep particles moving instead of settling. The Ai et al. 2011 paper likely used a different box size or particle count. To succeed, the DEM engine needs: (1) a particle packing algorithm that avoids initial overlaps while achieving higher packing density, or (2) a contact model that can handle larger initial overlaps, or (3) a significantly larger box to accommodate more particles without overlaps."
+}

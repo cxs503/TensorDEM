@@ -1,0 +1,76 @@
+{
+ "mission_id": 35561,
+ "round": 1,
+ "case": "DEM-CLUMP-REPOSE-FRICTION-SWEEP",
+ "verdict": "FAIL",
+ "criterion": "exists mu_p in the sweep with clump repose angle in [24.0, 36.0] deg (rel_tol=0.2 around 30 deg, Ai et al. 2011 band 25-35 deg) and quiesced pile",
+ "ref": {
+  "repose_angle_clump_band_mid": 30.0,
+  "repose_angle_sphere_baseline": 22.0
+ },
+ "got": {
+  "repose_angle_clump_best_deg": 3.5126135165970656,
+  "best_mu_p": 0.2,
+  "best_run": "mu_p0.2",
+  "best_quiesced": false,
+  "any_quiesced": false,
+  "in_reachability_window": false,
+  "window_deg": [
+   24.0,
+   36.0
+  ],
+  "sweep_angle_deg": {
+   "mu_p0.2": 3.5126135165970656,
+   "mu_p0.4": null,
+   "mu_p0.6": 2.528799061501892,
+   "mu_p0.8": null
+  },
+  "sweep_quiesced": {
+   "mu_p0.2": false,
+   "mu_p0.4": false,
+   "mu_p0.6": false,
+   "mu_p0.8": false
+  },
+  "sweep_hull_deg": {
+   "mu_p0.2": 7.67476310289836e-06,
+   "mu_p0.4": 0.0008493902389695126,
+   "mu_p0.6": null,
+   "mu_p0.8": null
+  },
+  "sweep_hull_consistency_deg": {
+   "mu_p0.2": 3.5126058418339627,
+   "mu_p0.4": null,
+   "mu_p0.6": null,
+   "mu_p0.8": null
+  },
+  "sweep_mean_speed_m_s": {
+   "mu_p0.2": 0.11667049744953435,
+   "mu_p0.4": 0.1244605049374111,
+   "mu_p0.6": 0.14705171008508294,
+   "mu_p0.8": 0.15424833368192883
+  },
+  "sweep_n_below_floor": {
+   "mu_p0.2": 0,
+   "mu_p0.4": 0,
+   "mu_p0.6": 0,
+   "mu_p0.8": 0
+  },
+  "sphere_baseline_deg": null,
+  "sphere_baseline_mu_p": 0.4
+ },
+ "rel_error": {
+  "repose_angle_clump_best": 0.8829128827800978
+ },
+ "tolerance": {
+  "rel_tol": 0.2,
+  "quantity": "repose_angle_clump (reachability: exists mu_p with angle in [24, 36] deg)"
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/run.py --out benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/results.json",
+ "artifacts": [
+  "case.json",
+  "run.py",
+  "results.json",
+  "verdict.json"
+ ],
+ "notes": "R1 (m35561): mu_p sweep {0.2,0.4,0.6,0.8} with mu_roll=0.0 on the lifted-box clump pour. No sweep point quiesced within the tail cap (mean body speed 0.117-0.154 m/s vs 0.01 m/s gate), the settled layer is flat (peak height 0.034-0.042 m over max radius 0.138-0.153 m)."
+}

@@ -1,0 +1,87 @@
+{
+ "case": "DEM-CLUMP-REPOSE-FRICTION-SWEEP",
+ "mission_id": 35561,
+ "round": 1,
+ "geometry": {
+  "clump": {
+   "n_members": 4,
+   "volume_m3": 5.749421296296295e-06,
+   "volume_expected_m3": 5.759586531581288e-06,
+   "volume_rel_err": 0.001764924483598574,
+   "mass_kg": 0.015235966435185183,
+   "bounding_radius_m": 0.023774662470244776
+  },
+  "sphere_baseline": {
+   "n_members": 1,
+   "volume_m3": 5.7494212962962995e-06,
+   "mass_kg": 0.015235966435185194,
+   "radius_m": 0.011113354672210583
+  },
+  "volume_match_rel": 7.366245258457127e-16,
+  "protocol": "lifted_box_repose (settle -> lift walls -> flow out; quiescence-gated tail)",
+  "box_half_x_m": 0.15,
+  "slab_half_y_m": 0.0625,
+  "wall_height_m": 1.5,
+  "fill_height_m": 0.15,
+  "settle_steps": 2000,
+  "lift_steps": 10000,
+  "lift_speed_m_s": 0.3,
+  "quiescence_mean_speed_m_s": 0.01,
+  "dt_s": 1e-05,
+  "kn_N_m": 1000000.0,
+  "zeta": 0.5,
+  "mu_roll": 0.0,
+  "mu_floor": 0.5,
+  "seed": 20261224
+ },
+ "sweep_mu_p": [
+  0.4
+ ],
+ "dt_s": 5e-06,
+ "max_tail_steps_case_dt": 15000,
+ "runs": {
+  "clump": {
+   "mu_p0.4": {
+    "label": "mu_p0.4",
+    "mu_p": 0.4,
+    "mu_roll": 0.0,
+    "dt_s": 5e-06,
+    "max_tail_steps": 30000,
+    "step_scale": 2.0,
+    "measurement": {
+     "angle_profile_deg": 4.702518294128797,
+     "angle_hull_deg": 0.15798045396975513,
+     "peak_height": 0.035317417317067806,
+     "max_radius": 0.14339191344675106,
+     "flank_points": 13,
+     "hull_edge_span": 0.0624042933487974,
+     "hull_consistency_deg": 4.544537840159042
+    },
+    "n_particles": 72,
+    "n_members": 288,
+    "solid_volume_m3": 0.00041395833333333324,
+    "mass_kg": 1.0969895833333332,
+    "sim_time_s": 0.2700000000000886,
+    "steps": 54000,
+    "tail_steps_used": 30000,
+    "quiesced": false,
+    "quiescence_mean_speed_m_s": 0.01,
+    "tail_mean_speed_m_s": 0.13996730780804334,
+    "tail_max_speed_m_s": 0.6150805941336277,
+    "n_below_floor": 0,
+    "pos_z_min_m": 0.010292648742180947,
+    "pos_z_max_m": 0.04561006605924875,
+    "wall_s": 91.1,
+    "seed": 20261224,
+    "angle_deg": 4.702518294128797
+   }
+  },
+  "sphere": {}
+ },
+ "wall_s_total": 91.1,
+ "environment": {
+  "python": "3.12.3",
+  "numpy": "2.4.6",
+  "platform": "Linux-5.15.0-43-generic-x86_64-with-glibc2.39"
+ }
+}
