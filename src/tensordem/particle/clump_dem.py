@@ -539,6 +539,10 @@ class ClumpDEM:
             fn_all = np.concatenate(rec["fn"])
             self.last_contacts = {
                 "fn": fn_all,
+                # m35562: expose the tangential force (already computed above)
+                # so wall-traction measurements (direct-shear tau) can be read
+                # off the step output without re-deriving the force law.
+                "ft": np.concatenate(rec["ft"]),
                 "body_i": np.concatenate(rec["bi"]),
                 "body_j": np.concatenate(rec["bj"]),
                 "point": np.concatenate(rec["point"]),
@@ -549,6 +553,7 @@ class ClumpDEM:
         else:
             self.last_contacts = {
                 "fn": np.zeros(0),
+                "ft": np.zeros((0, 3)),
                 "body_i": np.zeros(0, dtype=int),
                 "body_j": np.zeros(0, dtype=int),
                 "point": np.zeros((0, 3)),

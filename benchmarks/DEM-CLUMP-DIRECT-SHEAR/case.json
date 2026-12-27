@@ -1,0 +1,89 @@
+{
+  "code": "DEM-CLUMP-DIRECT-SHEAR",
+  "title": "Direct-Shear Calibration with Clump Particles: Macroscopic mu vs Target mu_p",
+  "mission_id": "m35618",
+  "round": 2,
+  "physics": "A direct-shear box (rough base + frictionless side walls + stress-servo top plate) is filled with multi-sphere clump particles instead of spheres; the macroscopic friction mu_macro = tau/sigma_n at critical state is compared to the target particle friction mu_p. Clumps interlock more than spheres, so mu_macro should be closer to (or above) the sphere-case value and the calibration less degenerate than the sphere direct-shear (which failed the <10% gate at 10.3%).",
+  "params": {
+    "dt": 2.542e-05,
+    "kn": 100000.0,
+    "box": [
+      0.08,
+      0.064,
+      0.08
+    ],
+    "seed": 6107,
+    "sigma_n": 4000.0,
+    "kt_ratio": 0.5,
+    "mu_p_target": 0.5,
+    "n_particles_spec": 390,
+    "n_particles": 140,
+    "restitution": 0.3,
+    "particle_type": "2-sphere dumbbell clump (R=5 mm, gap=2 mm, rho=2500 kg/m3)",
+    "stationarity_tol": 0.15,
+    "shear_strain_target": 1.0
+  },
+  "spec_correction": {
+    "field": "n_particles",
+    "spec_value": 390,
+    "used_value": 140,
+    "reason": "390 two-sphere dumbbells (R=5mm, 22mm long) would require a packing fraction of 0.997 in the 0.08x0.064x0.08 m box -- physically impossible (dense random packing limit ~0.55). The spec value was copied from the 390-sphere reference bed without accounting for the doubled clump volume. 140 is the number of random-orientation dumbbells that settle by gravity into a disordered bed of top height ~72 mm (packing fraction ~0.40), comparable to the 390-sphere reference bed (top 73.4 mm, pf 0.508). R1 (m35562) used a 126-clump x-aligned lattice with a 14 mm empty strip and pf 0.376; R2 replaces it with gravity-deposited random orientations so the bed is disordered and fills the footprint.",
+    "geometry": "member spheres R=5mm at +/-6mm about the clump centre (centre-to-centre 12mm = 2R + 2mm surface gap); union volume = 2 x (4/3) pi R^3 (disjoint members)"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (ratio)",
+      "value": 1.0,
+      "source": "Yoon 2007 DEM direct-shear calibration: the macroscopic friction mu_macro must equal the calibrated target mu_p (within tolerance); for a non-degenerate (bulk) shear the ratio mu_macro/mu_p is the calibration identity",
+      "locator": "Yoon J. 'Application of experimental design and optimization to PFC model calibration in uniaxial compression simulation.' Int. J. Rock Mech. Min. Sci. 44 (2007) 871-889; GDR MiDi 2004 (dense sphere-bed mu ~0.38)",
+      "quantity": "mu_macro_vs_mu_p"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "mu_macro_vs_mu_p"
+  },
+  "protocol_knots_not_in_spec": {
+    "shear_velocity": 0.05,
+    "consol_time": 0.2,
+    "settle_collapse_time": 0.2,
+    "settle_damping_time": 0.15,
+    "servo_plate_mass_frac": 0.5,
+    "servo_v_limit": 0.2,
+    "wall_mu": 0.0,
+    "gravity": 9.81,
+    "mu_rolling": 0.05,
+    "sample_every": 25,
+    "shear_strain_max": 1.5,
+    "stationarity_stop": true,
+    "stationarity_check_every": 2000,
+    "mu_p_ladder": [
+      0.3,
+      0.4,
+      0.5,
+      0.7
+    ],
+    "sigma_n_levels_Pa": [
+      2000,
+      4000,
+      8000
+    ],
+    "headline_point": {
+      "mu_p": 0.5,
+      "sigma_n_pa": 4000.0
+    },
+    "settle_damping_tau": 0.0003,
+    "prep_column_height": 0.18,
+    "prep_wall_height": 0.25,
+    "servo_damping_ratio": 0.7
+  },
+  "gates": {
+    "G1_validity": "sigma_measured >= 0.5 * sigma_target (platen carries the load)",
+    "G2_stationarity": "|shear_stress_drift_rel| <= stationarity_tol (0.15)",
+    "G3_bulkness": "bed thickness >= 3 particle layers (bulk, not interface-dominated)",
+    "headline": "|mu_macro/mu_p - 1.0| <= 0.10",
+    "G4_platen": "platen bottom face stays above the floor (min platen_z - half_z > 0) at every sample"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-CLUMP-DIRECT-SHEAR/run.py --out-dir artifacts/DEM-CLUMP-DIRECT-SHEAR",
+  "compute_estimate": "~9 min CPU for the headline point (140-clump clump DEM); full 6-point ladder ~50 min -> cluster"
+}
