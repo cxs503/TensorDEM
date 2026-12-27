@@ -1,0 +1,43 @@
+{
+ "mission_id": 35580,
+ "round": 1,
+ "anchor": "BENCH-DEM-PLANE-SHEAR-MUI-3D",
+ "audited_mission": 35563,
+ "verdict": "PASS",
+ "rerun_got": {
+  "mu_bulk_at_I_0.1": 0.40915817252439135,
+  "mu_bulk_se_at_gate": 0.0023544774528404776,
+  "mu_bulk_spec_window_2000steps": 0.4091581725243913,
+  "I_measured_at_gate": 0.09928973849225432,
+  "p_err_at_gate": 0.014358017638153746,
+  "phi_at_gate": 0.5735389563405296,
+  "Z_at_gate": 3.5752369999999987,
+  "mu_block_means_at_gate": [0.4109, 0.4063, 0.4047, 0.4151],
+  "mu_bulk_at_I_0.01": 0.36055233989426555,
+  "mu_bulk_at_I_0.05": 0.3887607835445314,
+  "mu_law_slope_low_I_secant_0.01_0.05": 0.7416455893529684,
+  "reproducibility": "bit-identical to m35563 values (delta = 0.0 on all three rerun points; fixed seed 20261224, deterministic integrator)"
+ },
+ "rel_error": {
+  "mu_bulk_at_I_0.1": 0.00530263519506481,
+  "mu_law_slope_low_I": 0.2583544106470316,
+  "note": "gate quantity mu_bulk_at_I_0.1: 0.53% < tol 10% -> PASS. mu_law_slope_low_I is supplementary (not named in the tolerance block): da Cruz 2005 b=1.0 is a 2D-disk (mu_p=0.4) result, this case is 3D spheres (mu_p=0.5); the mu(I) curve is concave so the 0.01->0.05 secant underestimates the local low-I slope. Not gating."
+ },
+ "ref_check": "PASS. (i) Independent closed-form evaluation of the Jop et al. 2006 law with the design triple (mu_s=0.32, mu_2=0.65, I0=0.28): mu(0.1) = 0.32 + 0.33/(0.28/0.1+1) = 0.4068421, i.e. the design ref 0.407 is arithmetically consistent (0.04% apart). (ii) The triple is consistent with Jop, Forterre, Pouliquen, Nature 441 (2006) 727-730 (3D glass-bead mu(I) experiments); no in-repo archived source contradicts it. Caveat (inherited, honestly disclosed by m35563): the repo carries two other Jop-form triples, (0.36,0.84,0.30) -> mu(0.1)=0.480 and (0.379,0.641,0.279) -> mu(0.1)=0.448, both flagged QUOTED/ATTRIBUTED-NOT-ARCHIVED in benchmarks/plane_shear_mu_i/reference_provenance.py; the provenance spread (+-9% about the midpoint) is comparable to the 10% tolerance, so the gate value is defensible but not uniquely anchored. (iii) Supplementary ref b=1.0 (da Cruz et al. 2005, PRE 72 021309, Eq. 14) is confirmed by the in-repo verbatim archive benchmarks/plane_shear_mu_i/runs/provenance_archive/sources.json (arXiv:cond-mat/0503682): 'mu* ~ mu*_min + bI, with mu*_min ~ 0.22 and b ~ 1.0 (for mu != 0)'.",
+ "tamper_check": "CLEAN. git diff main...HEAD = 29 files, ALL new additions (benchmarks/DEM-PLANE-SHEAR-MUI-3D/*, docs/m35563/*, artifacts/DEM-PLANE-SHEAR-MUI-3D/results.json); zero modifications to pre-existing repo code. No ref value changed (case.json ref 0.407 matches the task spec verbatim), no tolerance loosened (case.json rel_tol=0.1 matches the spec), no test edited to force a pass (test_case.py only asserts the ref follows from its own triple, |mu_law(0.1)-0.407|<5e-4). No hardcoded got: run.py computes mu_bulk = tau_mean/P_mean from the Irving-Kirkwood virial stress (peculiar-velocity corrected) and the gate rel_error from the measured value; the rerun reproduced m35563's numbers bit-for-bit, which a hardcoded got could not do across independent cluster nodes (a100, n330).",
+ "rerun_procedure": "Merged agent/m35563 (fast-forward, no conflicts). Reran with unchanged configuration (case.json untouched): full-sweep job cj16272 (node a100, 8 cores) completed I=0.01 and I=0.05 before hitting the 3600 s timeout (the I=0.01 point needs 41733 steps, ~4x the others); gate point rerun as dedicated job cj16288 (node n330, 8 cores, 19.5 min wall). All three rerun points bit-identical to m35563. Sensitivity points (dt0.5_p1, dt1_p0.25) not rerun (supplementary; m35563 values 0.4281/0.4354 stand, both within 5.4%/6.9% of the gate value).",
+ "evidence": [
+  "docs/m35580/rerun_gate_I0.1.json (cj16288, node n330)",
+  "docs/m35580/rerun_point_I0.01.json (cj16272, node a100)",
+  "docs/m35580/rerun_point_I0.05.json (cj16272, node a100)",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-3D/verdict.json (m35563, audited)",
+  "benchmarks/plane_shear_mu_i/runs/provenance_archive/sources.json (da Cruz 2005 verbatim, Eq. 14)",
+  "benchmarks/plane_shear_mu_i/reference_provenance.py (Jop-triple provenance candidates)",
+  "cluster jobs: cj16272 (sweep, timeout after 2/4 points), cj16288 (gate point, succeeded)"
+ ],
+ "checks_not_run": [
+  "sensitivity points (0.1_nfull_dt0.5_p1, 0.1_nfull_dt1_p0.25) not independently rerun (supplementary, non-gating)",
+  "I=0.2 point not rerun in this round (non-gating; m35563 value 0.4628 stands)",
+  "oss_solutions ledger query: endpoint not found (404) on :8010; knowledge_base and negative_knowledge_ledger queried via psql (tensorplatform db) - no entry specific to this benchmark"
+ ]
+}

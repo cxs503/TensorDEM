@@ -1,0 +1,101 @@
+{
+ "mission_id": 35563,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "mu_bulk_at_I_0.1": {
+   "value": 0.407,
+   "unit": "dimensionless",
+   "source": "Jop et al. 2006 mu(I) law for 3D granular flows: mu = mu_s + (mu_2 - mu_s)/(I0/I + 1) with mu_s=0.32, mu_2=0.65, I0=0.28 (glass beads); at I=0.1 gives mu=0.407 (independent closed-form evaluation)"
+  },
+  "mu_law_slope_low_I": {
+   "value": 1.0,
+   "unit": "dimensionless",
+   "source": "da Cruz et al. 2005 linear mu(I) = mu_s + b*I for small I (2D/3D disks); the low-I slope b is the linear-law coefficient"
+  }
+ },
+ "got": {
+  "mu_bulk_at_I_0.1": 0.40915817252439135,
+  "mu_law_slope_low_I": 0.7416455893529684,
+  "mu_law_slope_low_I_se": 0.11805942175539351,
+  "mu_law_slope_low_I_span": "I=0.01->0.05",
+  "mu_law_slope_linear_fit_full_sweep": 0.5188209733437988,
+  "I_measured_at_gate": 0.09928973849225432,
+  "mu_bulk_se_at_gate": 0.0023544774528404776,
+  "mu_bulk_spec_window_2000steps": 0.4091581725243913,
+  "p_err_at_gate": 0.014358017638153746,
+  "phi_at_gate": 0.5735389563405296,
+  "Z_at_gate": 3.5752369999999987,
+  "curve": {
+   "0.01": {
+    "I_measured": 0.009700141418379596,
+    "mu_bulk": 0.36055233989426555,
+    "mu_bulk_se": 0.00395543757359138,
+    "phi": 0.6130205780799601,
+    "Z": 4.66399784343327,
+    "p_err": 0.0627812118278942
+   },
+   "0.05": {
+    "I_measured": 0.04773507893466102,
+    "mu_bulk": 0.3887607835445314,
+    "mu_bulk_se": 0.0021255706669933185,
+    "phi": 0.5916334935584886,
+    "Z": 4.111267972681516,
+    "p_err": 0.09714674394512479
+   },
+   "0.1": {
+    "I_measured": 0.09928973849225432,
+    "mu_bulk": 0.40915817252439135,
+    "mu_bulk_se": 0.0023544774528404776,
+    "phi": 0.5735389563405296,
+    "Z": 3.5752369999999987,
+    "p_err": 0.014358017638153746
+   },
+   "0.2": {
+    "I_measured": 0.20105941311594586,
+    "mu_bulk": 0.46281337950252566,
+    "mu_bulk_se": 0.002831139167069371,
+    "phi": 0.5577604260528459,
+    "Z": 2.95796475,
+    "p_err": 0.01051054505596205
+   }
+  },
+  "sensitivity": {
+   "0.1_nfull_dt0.5_p1": {
+    "mu_bulk": 0.42810666365856337,
+    "kappa": 500.0,
+    "dt_s": 3.5943402663249515e-07,
+    "p_err": 0.009234051571258227
+   },
+   "0.1_nfull_dt1_p0.25": {
+    "mu_bulk": 0.4353867521008349,
+    "kappa": 2000.0,
+    "dt_s": 7.188680532649903e-07,
+    "p_err": 0.057646033651074395
+   }
+  }
+ },
+ "rel_error": {
+  "mu_bulk_at_I_0.1": 0.00530263519506481,
+  "mu_law_slope_low_I": 0.2583544106470316
+ },
+ "tolerance": {
+  "rel_tol": 0.1,
+  "quantity": "mu_bulk_at_I_0.1",
+  "supplementary_not_gated": [
+   "mu_law_slope_low_I"
+  ]
+ },
+ "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-PLANE-SHEAR-MUI-3D/run.py --out artifacts/DEM-PLANE-SHEAR-MUI-3D/results.json && PYTHONPATH=src python benchmarks/DEM-PLANE-SHEAR-MUI-3D/finalize.py",
+ "artifacts": [
+  "benchmarks/DEM-PLANE-SHEAR-MUI-3D/case.json",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-3D/run.py",
+  "benchmarks/DEM-PLANE-SHEAR-MUI-3D/finalize.py",
+  "artifacts/DEM-PLANE-SHEAR-MUI-3D/results.json",
+  "/root/tp-agent/work/m35563/artifacts/DEM-PLANE-SHEAR-MUI-3D/figures/fig1_mu_I.png",
+  "/root/tp-agent/work/m35563/artifacts/DEM-PLANE-SHEAR-MUI-3D/figures/fig2_steady_state.png",
+  "/root/tp-agent/work/m35563/artifacts/DEM-PLANE-SHEAR-MUI-3D/figures/fig3_phi_Z.png",
+  "/root/tp-agent/work/m35563/artifacts/DEM-PLANE-SHEAR-MUI-3D/figures/fig4_sensitivity.png"
+ ],
+ "notes": "Low-I caveat (400-step servo interval averages only 0.03 strain at I=0.01): I=0.01: p_err=6.3 %, block drift -5.4 % (0.367->0.347 over the measurement window), spec-window mu=0.3454; I=0.05: p_err=9.7 %, block drift +0.7 % (0.391->0.394 over the measurement window), spec-window mu=0.3876. The gate point I=0.1 is stationary (blocks 0.411/0.406/0.405/0.415, p_err 1.4 %). A strain-scaled interval was implemented and submitted (cj16259/cj16260) then recalled: at I=0.01 it starves the consolidation below the pre-shear budget. Gate quantity mu_bulk_at_I_0.1: DEM 0.4092 (I_measured 0.0993, block SE 0.0024, spec 2000-step window 0.4092) vs design ref 0.407 -> rel_error 0.5 % (tol 10 %). Supplementary ref mu_law_slope_low_I (da Cruz 2005, b=1.0): low-I secant slope 0.742 +- 0.118 over I=0.01->0.05 -> rel_error 25.8 % (least-squares slope over the whole concave sweep 0.519); NOT the gating quantity because the tolerance block names mu_bulk_at_I_0.1 only and the da Cruz linear law is a 2-D disk (mu_p=0.4) result, while this case is 3-D spheres with mu_p=0.5. Ref check: (i) 0.407 is arithmetically consistent with the triple stated on the design sheet (0.32+0.33/(2.8+1)=0.40684); (ii) b=1.0 is confirmed by the in-repo verbatim archive of da Cruz et al. 2005 (benchmarks/plane_shear_mu_i/runs/provenance_archive/sources.json: 'mu_min ~ 0.22 and b ~ 1.0'); (iii) the mu(I) triple itself is NOT anchored: the repository carries two other Jop-form triples (0.379,0.641,0.279) and (0.36,0.84,0.30), both flagged QUOTED/ATTRIBUTED-NOT-ARCHIVED in reference_provenance.py, which give mu(0.1)=0.448 and 0.480 -- i.e. the reference itself carries a +-10 % provenance spread comparable to the tolerance. The design value was kept as the gate (no archived source contradicts it); the alternative readings are plotted in fig1. Spec deviations (all recorded in case.json/resolved_protocol): the design cell Lx=Ly=Lz=20R cannot hold 8000 spheres (solid fraction 4.19), so the cell is L=13*a_FCC with a barostat-controlled Ly; P=1 MPa is a free parameter of the design sheet (kappa=kn/(Pd)=500, overlap/d~1.8e-3); the measurement window is gamma=1 (the spec's 2000 steps are only 0.14 strain at I=0.01, so the 2000-step value is reported separately); mu_rolling=0. Sensitivity: 0.1_nfull_dt0.5_p1: mu=0.4281 (kappa=500, p_err=0.9 %); 0.1_nfull_dt1_p0.25: mu=0.4354 (kappa=2000, p_err=5.8 %). Servo: p_err=1.4 %, Z=3.58, phi=0.5735 at the gate point. Compute: 6 cluster jobs (cj16234-cj16239), stage_dir /tmp/stage_m35563."
+}
