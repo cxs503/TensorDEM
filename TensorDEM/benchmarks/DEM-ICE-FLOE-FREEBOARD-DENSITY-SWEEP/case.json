@@ -1,0 +1,27 @@
+{
+  "code": "DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP",
+  "title": "Floating Ice Floe: Archimedes Freeboard vs Density-Ratio Sweep (0.7-0.95)",
+  "physics": "A rigid circular-disk ice floe (R=1 m, t=0.2 m) is settled at four ice/water density ratios [0.7, 0.8, 0.9, 0.95]; the settled freeboard (height above waterline) must equal the Archimedes value f = (1 - rho_i/rho_w)*t at every ratio.",
+  "params": {
+    "g": 9.81,
+    "seed": 20261224,
+    "settle": "static bisection to |net force|/(m*g) < 1e-6",
+    "rho_water": 1025.0,
+    "floe_shape": "circular disk, R=1 m, t=0.2 m (rigid, single-DOF heave)",
+    "n_particles": 500,
+    "density_ratio_sweep": [0.7, 0.8, 0.9, 0.95]
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (fraction of thickness)",
+      "value": 0.1,
+      "source": "Archimedes principle: freeboard/thickness = 1 - rho_ice/rho_water; at rho_ice/rho_water = 0.9, freeboard = 0.1*t",
+      "locator": "ISO 19906:2010, Annex A; Faltinsen, Ocean Hydrodynamics, 1990, Ch. 4",
+      "quantity": "freeboard_fraction"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "freeboard_fraction (at every density ratio)"
+  }
+}

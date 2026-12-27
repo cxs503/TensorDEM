@@ -1,0 +1,66 @@
+{
+  "benchmark_code": "DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP",
+  "benchmark_title": "Floating Ice Floe: Archimedes Freeboard vs Density-Ratio Sweep (0.7-0.95)",
+  "parameters": {
+    "g": 9.81,
+    "seed": 20261224,
+    "settle": "static bisection to |net force|/(m*g) < 1e-6",
+    "rho_water": 1025.0,
+    "floe_shape": "circular disk, R=1 m, t=0.2 m (rigid, single-DOF heave)",
+    "n_particles": 500,
+    "density_ratio_sweep": [
+      0.7,
+      0.8,
+      0.9,
+      0.95
+    ]
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "freeboard_fraction (at every density ratio)"
+  },
+  "results": [
+    {
+      "density_ratio": 0.7,
+      "rho_ice": 717.5,
+      "expected_freeboard_fraction": 0.30000000000000004,
+      "expected_freeboard": 0.06000000000000001,
+      "got_freeboard_fraction": 0.30000019073486317,
+      "got_freeboard": 0.060000038146972634,
+      "rel_error": 6.357828770860625e-07,
+      "passed": true
+    },
+    {
+      "density_ratio": 0.8,
+      "rho_ice": 820.0,
+      "expected_freeboard_fraction": 0.19999999999999996,
+      "expected_freeboard": 0.039999999999999994,
+      "got_freeboard_fraction": 0.20000076293945324,
+      "got_freeboard": 0.04000015258789065,
+      "rel_error": 3.814697266402157e-06,
+      "passed": true
+    },
+    {
+      "density_ratio": 0.9,
+      "rho_ice": 922.5,
+      "expected_freeboard_fraction": 0.09999999999999998,
+      "expected_freeboard": 0.019999999999999997,
+      "got_freeboard_fraction": 0.10000038146972631,
+      "got_freeboard": 0.020000076293945263,
+      "rel_error": 3.8146972633490436e-06,
+      "passed": true
+    },
+    {
+      "density_ratio": 0.95,
+      "rho_ice": 973.75,
+      "expected_freeboard_fraction": 0.050000000000000044,
+      "expected_freeboard": 0.010000000000000009,
+      "got_freeboard_fraction": 0.049999237060546764,
+      "got_freeboard": 0.009999847412109353,
+      "rel_error": 1.525878906560861e-05,
+      "passed": true
+    }
+  ],
+  "verdict": "PASS",
+  "repro_cmd": "PYTHONPATH=.. python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py --out artifacts/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/results.json"
+}
