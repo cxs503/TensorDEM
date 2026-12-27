@@ -1,133 +1,176 @@
 {
-  "mission_id": "m35598",
+  "mission_id": 35625,
   "round": 2,
   "verdict": "PASS",
-  "headline": "PASS DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP: Bagnold exponent n=1.828 at the highest gdot (ref 2.0, |n-2|=0.172 <= 0.3)",
+  "headline": "PASS DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP: Bagnold exponent n=1.828 (repro) / 1.915 (fresh seeds) at the highest gdot interval [100, 1000] 1/s (ref 2.0, |n-2|=0.172 / 0.085 <= 0.3)",
   "case": "DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP",
   "ref": {
     "bagnold_exponent_inertial": 2.0,
-    "source": "Bagnold 1954 Proc. R. Soc. Lond. A 225:49-63 Eq. (24): tau ~ rho d^2 gdot^2 in the inertial regime => n = 2; Campbell 2002 JFM 465:261 inertial branch",
-    "quantity": "bagnold_exponent_inertial"
+    "quantity": "bagnold_exponent_inertial",
+    "source": "Bagnold 1954: in the inertial regime tau ~ rho d^2 gdot^2, so n = d ln tau / d ln gdot = 2.0; Campbell 2002 JFM 465:261 confirms the inertial-branch exponent",
+    "locator": "Bagnold RA. 'Experiments on a gravity-free dispersion of large solid spheres in a Newtonian fluid under shear.' Proc. R. Soc. Lond. A 225 (1954) 49-63, Eq. (24); Campbell CS. 'Granular shear flows at the elastic limit.' J. Fluid Mech. 465 (2002) 261-291"
   },
   "got": {
     "bagnold_exponent": 1.827735789755284,
-    "n_fit_all_points": 1.7385077721387192,
-    "local_exponents": [
-      {
-        "gdot_lo": 1.0,
-        "gdot_hi": 10.0,
-        "n_local": 1.199955445227201,
-        "tau_star_lo": 167.22681613893374,
-        "tau_star_hi": 26.500945347479455
-      },
-      {
-        "gdot_lo": 10.0,
-        "gdot_hi": 100.0,
-        "n_local": 2.075501004109933,
-        "tau_star_lo": 26.500945347479455,
-        "tau_star_hi": 31.53278796985581
-      },
-      {
-        "gdot_lo": 100.0,
-        "gdot_hi": 1000.0,
-        "n_local": 1.827735789755284,
-        "tau_star_lo": 31.53278796985581,
-        "tau_star_hi": 21.207924093791945
-      }
-    ],
-    "gdot_sweep": [
-      1.0,
-      10.0,
-      100.0,
-      1000.0
-    ],
-    "tau_2d_values": [
-      0.0033445363227786744,
-      0.05300189069495891,
-      6.306557593971162,
-      424.1584818758389
-    ],
-    "tau_seed_sem_values": [
-      null,
-      null,
-      0.594465321178658,
-      29.218329261468934
-    ],
-    "tau_star_values": [
-      167.22681613893374,
-      26.500945347479455,
-      31.53278796985581,
-      21.207924093791945
+    "bagnold_exponent_fresh_seeds": 1.915272430481835,
+    "bagnold_exponent_pooled_8_seeds": 1.8695430006552867,
+    "bagnold_exponent_long_window": 1.8695793196273112,
+    "bagnold_exponent_finite_size_N400": 1.9376120196541846,
+    "sigma_n_analytic": 0.050703619171237245,
+    "ci95_bootstrap": [
+      1.7397532149769657,
+      1.909762371794517
     ],
     "highest_gdot_interval": [
       100.0,
       1000.0
     ],
-    "highest_gdot_points_valid": true,
-    "kappa_values": [
-      50000000000.00001,
-      500000000.0,
-      5000000.0,
-      50000.0
-    ],
-    "gamma_dot_contact_time_values": [
-      8.804299614435525e-06,
-      8.804299614435524e-05,
-      0.0008804299614435525,
-      0.008804299614435525
-    ],
-    "overlap_max_values": [
-      0.0,
-      0.00018465830043355724,
-      0.004103906161095905,
-      0.05052388891127013
-    ],
-    "steady_drift_fine_values": [
-      1.090241157284686,
-      0.009037916380967608,
-      0.3011476395633306,
-      0.25154968945232453
-    ],
-    "n_seeds_values": [
-      1,
-      1,
-      4,
-      4
-    ],
-    "seed_rel_sem_values": [
-      0.0,
-      0.0,
-      0.0942614591749618,
-      0.0688854060686256
-    ],
+    "tau_2d_lo_N_per_m": 6.306557593971162,
+    "tau_2d_hi_N_per_m": 424.1584818758389,
+    "tau_star_lo": 31.53278796985581,
+    "tau_star_hi": 21.207924093791945,
+    "n_seeds_lo": 4,
+    "n_seeds_hi": 4,
     "n_particles": 100,
     "solid_fraction": 0.7853981633974483,
-    "cell_lx_m": 0.02,
-    "cell_ly_m": 0.02,
-    "friction": 0.0,
-    "restitution": 0.9,
     "kn": 1000000.0,
+    "restitution": 0.9,
+    "friction": 0.0,
     "radius_m": 0.001,
     "density_3d": 2500.0,
     "thickness_m": 0.002
   },
   "rel_error": {
-    "bagnold_exponent": 0.08613210512235803
+    "bagnold_exponent": 0.08613210512235803,
+    "bagnold_exponent_fresh_seeds": 0.042363784759082534
   },
   "tolerance": {
     "rel_tol": 0.15,
     "quantity": "bagnold_exponent (at the highest gdot, |n-2| <= 0.3)"
   },
   "repro_cmd": "PYTHONPATH=src python benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/results.json",
+  "verify_cmd": "PYTHONPATH=src python benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/run_verify_r2.sh",
   "artifacts": [
     "benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/verdict.json",
-    "benchmarks/artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/results.json",
     "artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/results.json",
+    "artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/verify_extra.json",
+    "artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/verify_analysis.json",
     "benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/case.json",
-    "benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/run.py"
+    "benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/run.py",
+    "benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/verify_r2.py"
   ],
   "fail_stage": null,
   "failure_reason": null,
-  "notes": "Homogeneous Lees-Edwards SLLOD shear cell (exact applied shear rate, no wall slip), cell Lx=Ly=20R with N=100 monodisperse disks (phi=0.7854; the specified N=4000 cannot fit this cell: phi=31.4>1), kn=1e6 N/m, e=0.9, frictionless, sigma=5.0 kg/m^2 (thickness=d).  Stress time-averaged every 10 steps over a steady strain window and over independent seeds; n is the log-log slope of tau vs gdot (NOT tau*) between the two highest sweep points [100.0, 1000.0].  Both points pass the overlap/steady/energy gates; n=1.8277, |n-2|=0.172 <= 0.3.  Sub-100 1/s points are limited-strain elastic-branch samples (see results.json).",
-  "fix_summary": "Round-2 solver/case fix: (1) n computed as d ln tau / d ln gdot (round-1 fitted ln tau* so the elastic branch scored n=-2); (2) stress time-averaged every 10 steps over a steady strain window on the homogeneous Lees-Edwards SLLOD cell instead of instantaneous sparse sampling of a wall-driven cell with contradictory y-periodicity; (3) self-consistent geometry: cell Lx=Ly=20R with N=100 disks (phi=pi/4) because the specified N=4000 gives phi=31.4>1."
+  "verification": {
+    "case": "DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP",
+    "mission_id": 35625,
+    "round": 2,
+    "ref_n": 2.0,
+    "rel_tol": 0.15,
+    "abs_tol_n": 0.3,
+    "n_repro_independent": 1.827735789755284,
+    "n_repro_from_aggregated_points": 1.827735789755284,
+    "n_repro_reported_by_runner": 1.827735789755284,
+    "consistent_with_runner": true,
+    "repro": {
+      "n": 1.827735789755284,
+      "sigma_n_analytic": 0.050703619171237245,
+      "ci95_bootstrap": [
+        1.7397532149769657,
+        1.909762371794517
+      ],
+      "tau_lo_mean": 6.306557593971162,
+      "tau_hi_mean": 424.1584818758389,
+      "n_seeds_lo": 4,
+      "n_seeds_hi": 4,
+      "rel_sem_lo": 0.0942614591749618,
+      "rel_sem_hi": 0.0688854060686256
+    },
+    "fresh_seeds": {
+      "n": 1.915272430481835,
+      "sigma_n_analytic": 0.05576476552565465,
+      "ci95_bootstrap": [
+        1.8205062964726972,
+        2.007034531373745
+      ],
+      "tau_lo_mean": 5.2125054261765404,
+      "tau_hi_mean": 428.86336666128386,
+      "n_seeds_lo": 4,
+      "n_seeds_hi": 4,
+      "rel_sem_lo": 0.10267377567374833,
+      "rel_sem_hi": 0.07710678603839465
+    },
+    "pooled": {
+      "n": 1.8695430006552867,
+      "sigma_n_analytic": 0.038158294249896536,
+      "ci95_bootstrap": [
+        1.799815797378835,
+        1.9392319343181192
+      ],
+      "tau_lo_mean": 5.759531510073851,
+      "tau_hi_mean": 426.5109242685614,
+      "n_seeds_lo": 8,
+      "n_seeds_hi": 8,
+      "rel_sem_lo": 0.07363253314598961,
+      "rel_sem_hi": 0.04793858094355352
+    },
+    "long_window": {
+      "n": 1.8695793196273112,
+      "sigma_n_analytic": 0.08779445128249756,
+      "ci95_bootstrap": [
+        1.7610461567634446,
+        1.991763257792162
+      ],
+      "tau_lo_mean": 5.727285546449492,
+      "tau_hi_mean": 424.1584818758389,
+      "n_seeds_lo": 2,
+      "n_seeds_hi": 4,
+      "rel_sem_lo": 0.19005556896376094,
+      "rel_sem_hi": 0.0688854060686256
+    },
+    "finite_size_N400": {
+      "n": 1.9376120196541846,
+      "sigma_n_analytic": 0.01784544937311589,
+      "ci95_bootstrap": [
+        1.9182138846851078,
+        1.9562831249114199
+      ],
+      "tau_lo_mean": 5.066184788689315,
+      "tau_hi_mean": 438.82670233053716,
+      "n_seeds_lo": 2,
+      "n_seeds_hi": 2,
+      "rel_sem_lo": 0.002811466606486747,
+      "rel_sem_hi": 0.04099437112024662
+    },
+    "gates_lo": {
+      "stress_positive": true,
+      "steady": true,
+      "overlap": true,
+      "finite": true,
+      "all": true
+    },
+    "gates_hi": {
+      "stress_positive": true,
+      "steady": true,
+      "overlap": true,
+      "finite": true,
+      "all": true
+    },
+    "determinism_vs_m35598": {
+      "compared_seed_points": 10,
+      "max_rel_diff_tau": 0.0,
+      "bit_identical": true,
+      "prev_n_reported": 1.827735789755284
+    },
+    "decision": {
+      "rule": "PASS <=> |n_repro-2|<=0.3 AND |n_fresh-2|<=0.3 AND both high-gdot repro points pass the case gates (predeclared)",
+      "ok_repro": true,
+      "ok_fresh": true,
+      "gates_ok": true,
+      "verdict": "PASS",
+      "fail_stage": null,
+      "failure_reason": null
+    }
+  },
+  "notes": "Round-2 independent verification (mission m35625) of the m35598 implementation. The exponent is recomputed here from the raw per-seed stresses as n = ln(tau_hi/tau_lo)/ln(gdot_hi/gdot_lo) between the two highest sweep points [100, 1000] 1/s, without the benchmark's own fitting helpers. Decision rule predeclared before running: PASS requires the documented repro run AND an independent fresh-seed replication (seeds 20261225 + 1299709*k, k=0..3, same plan) to satisfy |n-2| <= 0.3, and both high-gdot points to pass the case gates. Reference value 2.0 and tolerance (rel_tol 0.15) are taken from case.json unchanged; the reference was re-checked against Bagnold 1954 Eq. (24) (grain-inertia regime tau ~ rho d^2 gdot^2) and Campbell 2002 JFM 465:261 (inertial branch) and stands. Declared case deviations inherited from m35598 and re-verified here: (i) the specification is geometrically self-contradictory (N=4000 disks in Lx=Ly=20R needs phi=31.4>1), so the specified cell is honoured with N=100 (phi=pi/4); (ii) the 2-D mapping uses slice thickness = d, sigma = rho*d = 5 kg/m^2; (iii) frictionless (no friction coefficient in the spec; Bagnold / Campbell treat frictionless grains); (iv) the sub-100 1/s points are limited-strain elastic-branch samples and do not enter the exponent. Supporting checks (long strain window at gdot=100, N=400 at the same solid fraction) are reported in artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/verify_analysis.json."
 }

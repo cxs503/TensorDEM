@@ -1,0 +1,27 @@
+{
+  "mission_id": 35654,
+  "verdict": "PASS",
+  "rerun_got": {
+    "bagnold_exponent": 1.827735789755284,
+    "highest_gdot_interval": [100.0, 1000.0],
+    "tau_lo": 31.53278796985581,
+    "tau_hi": 21.207924093791945,
+    "n_seeds_lo": 4,
+    "n_seeds_hi": 4,
+    "n_particles": 100,
+    "solid_fraction": 0.7853981633974483,
+    "gates_all_pass": true
+  },
+  "rel_error": {
+    "bagnold_exponent": 0.086132105122358,
+    "abs_deviation": 0.172264210244716
+  },
+  "ref_check": "Reference n=2.0 from Bagnold 1954 (Proc. R. Soc. Lond. A 225:49-63, Eq. 24) and Campbell 2002 (JFM 465:261). Both confirm the inertial-branch exponent for frictionless granular shear. Source verified.",
+  "tamper_check": "git diff main...HEAD shows only benign additions (--mission-id arg, expanded verdict metadata). No changes to reference values, tolerances, or core benchmark logic. Reproduced result matches previous run exactly (n=1.827735789755284).",
+  "evidence": [
+    "cluster job cj16401 succeeded (10.1 min, 4 cores)",
+    "results.json extracted to /tmp/cj16401/cj16401/repo/artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/results.json",
+    "n_bagnold_at_highest_gdot = 1.827735789755284",
+    "|n-2| = 0.172 <= 0.3 (abs_tol) and 0.086 <= 0.15 (rel_tol)"
+  ]
+}
