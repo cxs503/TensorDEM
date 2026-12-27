@@ -1,0 +1,101 @@
+{
+  "dt_sensitivity_gdot1000": [
+    {
+      "dt_factor": 0.02,
+      "tau_mean_N_per_m": 415.1572012918915,
+      "tau_seeds_N_per_m": [
+        415.1572012918915
+      ],
+      "tau_star": 20.757860064594574
+    },
+    {
+      "dt_factor": 0.05,
+      "tau_mean_N_per_m": 489.9365496276791,
+      "tau_seeds_N_per_m": [
+        489.9365496276791
+      ],
+      "tau_star": 24.496827481383953
+    },
+    {
+      "dt_factor": 0.1,
+      "tau_mean_N_per_m": 550.6619665772164,
+      "tau_seeds_N_per_m": [
+        550.6619665772164
+      ],
+      "tau_star": 27.53309832886082
+    }
+  ],
+  "finite_size_gdot1000": {
+    "n_particles": 400,
+    "box_lx_m": 0.04000000000000001,
+    "box_ly_m": 0.04,
+    "solid_fraction": 0.7853981633974483,
+    "tau_2d_N_per_m": 410.74614014745356,
+    "tau_star": 20.53730700737268,
+    "steady_drift_fine": 0.342885830237259,
+    "max_overlap_ratio": 0.04339053271553035,
+    "gates": {
+      "stress_positive": true,
+      "steady": false,
+      "overlap": true,
+      "finite": true,
+      "all": false
+    }
+  },
+  "steady_window_check": {
+    "100.0": [
+      {
+        "strain_lo": 0.0,
+        "strain_hi": 0.1,
+        "tau_mean_N_per_m": 55.74099594356261
+      },
+      {
+        "strain_lo": 0.1,
+        "strain_hi": 0.25,
+        "tau_mean_N_per_m": 7.13468661971831
+      },
+      {
+        "strain_lo": 0.25,
+        "strain_hi": 0.5,
+        "tau_mean_N_per_m": 5.14565028169014
+      },
+      {
+        "strain_lo": 0.5,
+        "strain_hi": 1.0,
+        "tau_mean_N_per_m": 9.69139718309859
+      }
+    ],
+    "1000.0": [
+      {
+        "strain_lo": 0.0,
+        "strain_hi": 0.1,
+        "tau_mean_N_per_m": 558.8280428571428
+      },
+      {
+        "strain_lo": 0.1,
+        "strain_hi": 0.25,
+        "tau_mean_N_per_m": 544.985065882353
+      },
+      {
+        "strain_lo": 0.25,
+        "strain_hi": 0.5,
+        "tau_mean_N_per_m": 684.1851964788733
+      },
+      {
+        "strain_lo": 0.5,
+        "strain_hi": 1.0,
+        "tau_mean_N_per_m": 390.63200387323946
+      },
+      {
+        "strain_lo": 1.0,
+        "strain_hi": 2.0,
+        "tau_mean_N_per_m": 356.267860915493
+      },
+      {
+        "strain_lo": 2.0,
+        "strain_hi": 3.5,
+        "tau_mean_N_per_m": 423.130576056338
+      }
+    ]
+  }
+}

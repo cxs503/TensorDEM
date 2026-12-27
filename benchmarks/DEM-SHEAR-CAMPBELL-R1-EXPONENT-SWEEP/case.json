@@ -1,0 +1,31 @@
+{
+  "code": "DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP",
+  "title": "Campbell Elastic Limit: Bagnold Exponent vs Shear-Rate Sweep (Inertial Reach)",
+  "physics": "A 2D/3D periodic shear cell of elastic disks/spheres is sheared at increasing shear rate gdot; the dimensionless shear stress tau* = tau/(rho d^2 gdot^2) is measured and the Bagnold exponent n = d ln tau / d ln gdot is extracted from the gdot sweep. In the inertial limit (Bagnold 1954, Campbell 2002) n must approach 2.0 (tau ~ rho d^2 gdot^2); the existing R1 single-point case measured n=1.01 (elastic-dominated), so this case sweeps gdot to find where the inertial branch is reached.",
+  "params": {
+   "kn": 1000000.0,
+   "cell": "periodic 2D, Lx=Ly=20R",
+   "seed": 20261224,
+   "gdot_sweep": [1.0, 10.0, 100.0, 1000.0],
+   "kappa_range": "kn/(rho d^2 gdot^2) from 1e6 (elastic) to 1 (inertial)",
+   "measurement": "time-averaged tau over 2000 steps after steady state",
+   "n_particles": 4000,
+   "restitution": 0.9,
+   "particle_type": "monodisperse elastic disks (2D, R=1 mm, rho=2500 kg/m3)"
+  },
+  "ref": [
+   {
+    "unit": "dimensionless",
+    "value": 2.0,
+    "source": "Bagnold 1954: in the inertial regime tau ~ rho d^2 gdot^2, so n = d ln tau / d ln gdot = 2.0; Campbell 2002 JFM 465:261 confirms the inertial-branch exponent",
+    "locator": "Bagnold RA. 'Experiments on a gravity-free dispersion of large solid spheres in a Newtonian fluid under shear.' Proc. R. Soc. Lond. A 225 (1954) 49-63, Eq. (24); Campbell CS. 'Granular shear flows at the elastic limit.' J. Fluid Mech. 465 (2002) 261-291",
+    "quantity": "bagnold_exponent_inertial"
+   }
+  ],
+  "tolerance": {
+   "rel_tol": 0.15,
+   "quantity": "bagnold_exponent (at the highest gdot, |n-2| <= 0.3)"
+  },
+  "suggested_command": "PYTHONPATH=src python benchmarks/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/run.py --out artifacts/DEM-SHEAR-CAMPBELL-R1-EXPONENT-SWEEP/results.json",
+  "compute_estimate": "~15 min CPU (4 gdot points x ~3 min each)"
+}
