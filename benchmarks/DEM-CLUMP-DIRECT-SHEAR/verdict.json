@@ -1,20 +1,20 @@
 {
-  "mission_id": "m35618",
-  "round": 2,
-  "verdict": "PASS",
+  "mission_id": "m35562",
+  "round": 1,
+  "verdict": "FAIL",
   "ref": {
     "mu_macro_vs_mu_p": 1.0,
     "source": "Yoon 2007 DEM direct-shear calibration: the macroscopic friction mu_macro must equal the calibrated target mu_p (within tolerance); for a non-degenerate (bulk) shear the ratio mu_macro/mu_p is the calibration identity",
     "locator": "Yoon J. 'Application of experimental design and optimization to PFC model calibration in uniaxial compression simulation.' Int. J. Rock Mech. Min. Sci. 44 (2007) 871-889; GDR MiDi 2004 (dense sphere-bed mu ~0.38)"
   },
   "got": {
-    "mu_macro": 0.49893774065246704,
-    "mu_macro_vs_mu_p": 0.9978754813049341,
-    "sigma_pa": 3975.0461487391904,
-    "tau_pa": 1983.3005444412222,
-    "usable": true
+    "mu_macro": 0.34779365417510755,
+    "mu_macro_vs_mu_p": 0.6955873083502151,
+    "sigma_pa": 1504.035977528501,
+    "tau_pa": 523.0941686354673,
+    "usable": false
   },
-  "rel_error": 0.0021245186950659134,
+  "rel_error": 0.3044126916497849,
   "tolerance": {
     "rel_tol": 0.1,
     "quantity": "mu_macro_vs_mu_p"
@@ -23,8 +23,8 @@
   "spec_correction": {
     "field": "n_particles",
     "spec_value": 390,
-    "used_value": 140,
-    "reason": "390 two-sphere dumbbells (R=5mm, 22mm long) would require a packing fraction of 0.997 in the 0.08x0.064x0.08 m box -- physically impossible (dense random packing limit ~0.55). The spec value was copied from the 390-sphere reference bed without accounting for the doubled clump volume. 140 is the number of random-orientation dumbbells that settle by gravity into a disordered bed of top height ~72 mm (packing fraction ~0.40), comparable to the 390-sphere reference bed (top 73.4 mm, pf 0.508). R1 (m35562) used a 126-clump x-aligned lattice with a 14 mm empty strip and pf 0.376; R2 replaces it with gravity-deposited random orientations so the bed is disordered and fills the footprint.",
+    "used_value": 126,
+    "reason": "390 two-sphere dumbbells (R=5mm, 22mm long) would require a packing fraction of 0.997 in the 0.08x0.064x0.08 m box -- physically impossible (dense random packing limit ~0.64). The spec value was copied from the 390-sphere reference bed without accounting for the doubled clump volume. 126 is the maximum non-overlapping x-aligned (shear-direction) lattice fill, giving a 7-layer bed (top at 70 mm) comparable to the 390-sphere reference bed (top 73.4 mm, 7.3 layers). The elongated (surface-gap=2mm, aspect 2.2) geometry is retained because the design's interlocking hypothesis requires non-spherical clumps.",
     "geometry": "member spheres R=5mm at +/-6mm about the clump centre (centre-to-centre 12mm = 2R + 2mm surface gap); union volume = 2 x (4/3) pi R^3 (disjoint members)"
   },
   "ladder": [
@@ -35,14 +35,14 @@
         "sigma_n_pa": 4000.0
       },
       "ref": 1.0,
-      "got": 0.9995186859406263,
-      "mu_macro": 0.2998556057821879,
-      "abs_rel_error": 0.0004813140593736831,
-      "signed_rel_error": -0.0004813140593736831,
+      "got": 0.8322848646130708,
+      "mu_macro": 0.24968545938392123,
+      "abs_rel_error": 0.16771513538692917,
+      "signed_rel_error": -0.16771513538692917,
       "tolerance": 0.1,
-      "within_tolerance": true,
-      "usable": true,
-      "pass": true
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
     },
     {
       "quantity": "mu_macro_vs_mu_p (calibration identity)",
@@ -51,46 +51,14 @@
         "sigma_n_pa": 4000.0
       },
       "ref": 1.0,
-      "got": 0.9724695490136088,
-      "mu_macro": 0.38898781960544354,
-      "abs_rel_error": 0.027530450986391175,
-      "signed_rel_error": -0.027530450986391175,
+      "got": 0.6696112368053527,
+      "mu_macro": 0.2678444947221411,
+      "abs_rel_error": 0.3303887631946473,
+      "signed_rel_error": -0.3303887631946473,
       "tolerance": 0.1,
-      "within_tolerance": true,
-      "usable": true,
-      "pass": true
-    },
-    {
-      "quantity": "mu_macro_vs_mu_p (calibration identity)",
-      "case": {
-        "mu_p": 0.5,
-        "sigma_n_pa": 4000.0
-      },
-      "ref": 1.0,
-      "got": 0.9978754813049341,
-      "mu_macro": 0.49893774065246704,
-      "abs_rel_error": 0.0021245186950659134,
-      "signed_rel_error": -0.0021245186950659134,
-      "tolerance": 0.1,
-      "within_tolerance": true,
-      "usable": true,
-      "pass": true
-    },
-    {
-      "quantity": "mu_macro_vs_mu_p (calibration identity)",
-      "case": {
-        "mu_p": 0.7,
-        "sigma_n_pa": 4000.0
-      },
-      "ref": 1.0,
-      "got": 0.9656711189029767,
-      "mu_macro": 0.6759697832320837,
-      "abs_rel_error": 0.034328881097023256,
-      "signed_rel_error": -0.034328881097023256,
-      "tolerance": 0.1,
-      "within_tolerance": true,
-      "usable": true,
-      "pass": true
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
     },
     {
       "quantity": "mu_macro_vs_mu_p (calibration identity)",
@@ -99,13 +67,29 @@
         "sigma_n_pa": 2000.0
       },
       "ref": 1.0,
-      "got": 0.8324598270919328,
-      "mu_macro": 0.4162299135459664,
-      "abs_rel_error": 0.16754017290806722,
-      "signed_rel_error": -0.16754017290806722,
+      "got": 0.7262461679881709,
+      "mu_macro": 0.36312308399408544,
+      "abs_rel_error": 0.2737538320118291,
+      "signed_rel_error": -0.2737538320118291,
       "tolerance": 0.1,
       "within_tolerance": false,
-      "usable": true,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro_vs_mu_p (calibration identity)",
+      "case": {
+        "mu_p": 0.5,
+        "sigma_n_pa": 4000.0
+      },
+      "ref": 1.0,
+      "got": 0.6955873083502151,
+      "mu_macro": 0.34779365417510755,
+      "abs_rel_error": 0.3044126916497849,
+      "signed_rel_error": -0.3044126916497849,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
       "pass": false
     },
     {
@@ -115,21 +99,39 @@
         "sigma_n_pa": 8000.0
       },
       "ref": 1.0,
-      "got": 0.9904285993660347,
-      "mu_macro": 0.49521429968301733,
-      "abs_rel_error": 0.009571400633965332,
-      "signed_rel_error": -0.009571400633965332,
+      "got": 0.8090135646821429,
+      "mu_macro": 0.40450678234107146,
+      "abs_rel_error": 0.19098643531785708,
+      "signed_rel_error": -0.19098643531785708,
       "tolerance": 0.1,
-      "within_tolerance": true,
-      "usable": true,
-      "pass": true
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
+    },
+    {
+      "quantity": "mu_macro_vs_mu_p (calibration identity)",
+      "case": {
+        "mu_p": 0.7,
+        "sigma_n_pa": 4000.0
+      },
+      "ref": 1.0,
+      "got": 0.7303709977540327,
+      "mu_macro": 0.5112596984278228,
+      "abs_rel_error": 0.2696290022459673,
+      "signed_rel_error": -0.2696290022459673,
+      "tolerance": 0.1,
+      "within_tolerance": false,
+      "usable": false,
+      "pass": false
     }
   ],
   "bed": {
-    "n_particles": 140,
-    "bed_top": 0.07479881718497576,
-    "packing_fraction": 0.3826531408568824,
-    "steps": 13769
+    "n_particles": 126,
+    "bed_top": 0.0686,
+    "packing_fraction": 0.376,
+    "steps": 12294
   },
-  "notes": ""
+  "fail_stage": "shear",
+  "failure_reason": "platen tunneling: the 4 mm-thick servo platen sinks through the loose x-aligned clump bed (pf 0.376) once the shear strain exceeds ~0.9. Diagnostic run (cj16326) tracks platen_z and bed_top: through strain 0.87 the platen holds sigma_n=4000 Pa (gap +2..3 mm); at strain 1.0 the platen centre is already 3.6 mm BELOW the bed top, and by strain 1.5 it has sunk to z=-22 mm (below the floor) with sigma_n=0. The bed itself stays intact (bed_top 68.3 mm, all velocities 0 at the end), so this is a platen/bed contact resolution failure, not a bed collapse. All 6 ladder points fail G1 validity (sigma_measured < 0.5*target), so mu_macro is not measured at a stationary critical state.",
+  "notes": "n_particles corrected 390->126 (see spec_correction). Headline ratio 0.696 (mu_macro 0.348) is a transient, not a critical-state value: the platen lost valid contact before stationarity. The sphere reference bed (390 spheres, pf 0.508) held sigma_n=4000 Pa to strain 0.40 (mu_macro 0.4193, ratio 0.839, failed the 10% gate at 10.3%); the clump bed is looser (pf 0.376) and is sheared to 2.5x the strain, which exposes the platen-tunneling failure. Next steps: (a) densify the bed (mixed orientations / denser lattice / pre-consolidation), (b) thicken the platen or sub-step the platen motion, (c) reduce the shear strain toward the sphere-case 0.40."
 }

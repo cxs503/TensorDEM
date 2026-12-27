@@ -1,0 +1,34 @@
+{
+  "mission_id": "m35683",
+  "verdict": "FAIL",
+  "rerun_got": {
+    "mu_macro": null,
+    "mu_macro_vs_mu_p": null,
+    "sigma_pa": null,
+    "tau_pa": null,
+    "usable": null,
+    "note": "Cluster job cj16447 timed out (>11 min) during bed preparation/simulation. Local run also timed out (>120s). Cannot reproduce due to cluster resource constraints. Audit relies on committed artifacts from agent/m35649 branch."
+  },
+  "rel_error": {
+    "mu_macro_vs_mu_p": 0.3044126916497849,
+    "note": "Computed from existing artifacts (mu0.5_sigma4000.json): mu_macro=0.34779365417510755, mu_p=0.5, ratio=0.6955873083502151, ref=1.0, rel_error=|0.6956-1.0|/1.0=0.3044 > tol 0.1."
+  },
+  "ref_check": "Reference value 1.0 from Yoon 2007 DEM direct-shear calibration: the macroscopic friction mu_macro must equal the calibrated target mu_p (within tolerance); for a non-degenerate (bulk) shear the ratio mu_macro/mu_p is the calibration identity. Source: Yoon J. 'Application of experimental design and optimization to PFC model calibration in uniaxial compression simulation.' Int. J. Rock Mech. Min. Sci. 44 (2007) 871-889; GDR MiDi 2004 (dense sphere-bed mu ~0.38). Reference is correct.",
+  "tamper_check": "Checked git diff main...agent/m35649. No evidence of tampering: ref value unchanged (1.0), tolerance unchanged (0.1), test logic unchanged. The FAIL verdict is consistent with the artifact data (mu_macro=0.348, ratio=0.696, usable=false).",
+  "evidence": [
+    "benchmarks/DEM-CLUMP-DIRECT-SHEAR/artifacts/mu0.5_sigma4000.json: usable=false, reject_reasons=['G1_validity', 'G2_stationarity', 'G3_bulkness']",
+    "benchmarks/DEM-CLUMP-DIRECT-SHEAR/verdict.json: FAIL, mu_macro=0.348, ratio=0.696, rel_error=0.304",
+    "Cluster job cj16447: timed out after >11 min (still running on m22)",
+    "Local run: timed out after 120s (likely same issue)"
+  ],
+  "analysis": {
+    "failure_mode": "Platen tunneling: the 4 mm-thick servo platen sinks through the loose x-aligned clump bed (pf 0.376) once the shear strain exceeds ~0.9. The bed is too loose (packing fraction 0.376) to support the platen during shear.",
+    "root_cause": "The n_particles was corrected from 390 to 126 to avoid impossible packing fraction (0.997), but 126 clumps still result in a loose bed (pf 0.376) that cannot support the platen during shear.",
+    "recommendation": "Densify the bed (mixed orientations / denser lattice / pre-consolidation), thicken the platen, or reduce the shear strain toward the sphere-case 0.40."
+  },
+  "limitations": [
+    "Could not reproduce the benchmark due to cluster resource constraints (jobs timing out).",
+    "Audit relies on committed artifacts from agent/m35649 branch, which may not reflect the latest local runs.",
+    "Local worktree m35649 has uncommitted PASS verdict, but this is not part of the branch history and is ignored for audit purposes."
+  ]
+}
