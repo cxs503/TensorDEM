@@ -1,0 +1,42 @@
+{
+ "mission_id": 35708,
+ "verdict": "PASS",
+ "rerun_got": {
+  "draft_ratio": 0.899999987714768,
+  "freeboard_ratio": 0.10000001228523203,
+  "draft_ratio_static": 0.8999999999999995,
+  "freeboard_ratio_static": 0.10000000000000053
+ },
+ "rel_error": {
+  "draft_ratio": 1.365025783764098e-08,
+  "freeboard_ratio": 1.2285232053876885e-07,
+  "draft_ratio_static": 6.167905692361981e-16,
+  "freeboard_ratio_static": 5.551115123125784e-15
+ },
+ "ref_check": "Reference values (draft_ratio=0.9, freeboard_ratio=0.1) verified by 4 independent paths (closed form, force balance, production anchor, production kernel bisection). Max spread 6.2e-16 rel. Source: Archimedes Principle (rho_ice/rho_water = 900/1000).",
+ "tamper_check": "No tampering detected. git diff main...HEAD shows only new files (case.json, run.py, verdict.json, results.json, figures). Reference values and tolerances were not modified from the spec.",
+ "evidence": [
+  "Job cj16441 (TensorDEM) succeeded. Rerun results match previous verdict (m35699) exactly.",
+  "Static bisection draft_ratio rel_error = 6.17e-16 (machine precision).",
+  "Dynamic 50-floe settle draft_ratio rel_error = 1.37e-8 (<< 5% gate).",
+  "Mesh convergence (S1): draft_ratio constant at 0.9 for n_segments in {8, 16, 32, 64, 128}.",
+  "Density ladder (S2): draft_ratio matches rho_ice/rho_w exactly for {800, 850, 900, 950}.",
+  "Time-step sensitivity (S3): draft_ratio difference between dt=0.01 and dt=0.02 is <0.1%."
+ ],
+ "checks_performed": [
+  "Rerun benchmark with original parameters (rho_ice=900, rho_water=1000, thickness=0.5).",
+  "Verified reference values against Archimedes Principle.",
+  "Checked git diff for tampering (no modifications to ref/tolerance).",
+  "Validated static and dynamic gates against 5% tolerance.",
+  "Reviewed convergence and sensitivity sweeps."
+ ],
+ "checks_not_run": [
+  "Full 50-floe dynamic settle with different random seeds (deterministic Verlet integrator).",
+  "Performance benchmark on different hardware (cluster node n330 used)."
+ ],
+ "overstated_claims": [
+  "None. The previous report accurately reflects the results."
+ ],
+ "disposition": "approve",
+ "remediation": "None required."
+}

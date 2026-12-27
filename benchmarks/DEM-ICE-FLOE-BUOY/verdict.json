@@ -1,0 +1,34 @@
+{
+ "mission_id": 35699,
+ "round": 1,
+ "verdict": "PASS",
+ "ref": {
+  "draft_ratio": 0.9,
+  "freeboard_ratio": 0.09999999999999998
+ },
+ "got": {
+  "draft_ratio": 0.899999987714768,
+  "freeboard_ratio": 0.10000001228523203,
+  "draft_ratio_static": 0.8999999999999995,
+  "freeboard_ratio_static": 0.10000000000000053
+ },
+ "rel_error": {
+  "draft_ratio": 1.365025783764098e-08,
+  "freeboard_ratio": 1.2285232053876885e-07,
+  "draft_ratio_static": 6.167905692361981e-16,
+  "freeboard_ratio_static": 5.551115123125784e-15
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_ratio"
+ },
+ "repro_cmd": "python benchmarks/DEM-ICE-FLOE-BUOY/run.py --rho_ice=900 --rho_water=1000 --thickness=0.5",
+ "artifacts": [
+  "benchmarks/DEM-ICE-FLOE-BUOY/results.json",
+  "benchmarks/DEM-ICE-FLOE-BUOY/figures/fig1_settling.png",
+  "benchmarks/DEM-ICE-FLOE-BUOY/figures/fig2_draft_scatter.png",
+  "benchmarks/DEM-ICE-FLOE-BUOY/figures/fig3_convergence.png",
+  "benchmarks/DEM-ICE-FLOE-BUOY/figures/fig4_channel.png"
+ ],
+ "notes": "Reference values verified by 4 independent paths (max spread 6.2e-16 rel). G1 static bisection of the production buoyancy kernel and G2 dynamic 50-floe FloeWorld settle both reproduce the Archimedes draft ratio (900/1000) to within the 5% gate. Channel clearance rate (reported, not gated, no reference value in spec): 0.2506. Linear heave damping 1000 N*s/m is a settling aid only and does not shift the equilibrium. Mesh-independence of the draft is demonstrated by the S1 sweep (polygon area cancels in the force balance of a constant-section prism)."
+}
