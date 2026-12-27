@@ -77,3 +77,6 @@ artifacts/DEM-ROTATING-DRUM-REGIME/
 
 # m35188: cluster staging dir (local only)
 stage_m35188/
+
+# m35218 R2: cluster run evidence (local only, not pushed)
+artifacts/DEM-DIRECT-SHEAR-STRAIN-CONVERGENCE/
