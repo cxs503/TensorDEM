@@ -581,11 +581,18 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, default=None,
                     help="override number of independent seeds per point")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--mission-id", type=str, default=None,
+                    help="mission id stamped into results.json / verdict.json "
+                         "(default: the module constant MISSION_ID)")
     ap.add_argument("--out", type=str,
                     default=str(REPO / "benchmarks" / "artifacts" / BENCH_CODE / "results.json"))
     ap.add_argument("--verdict", type=str,
                     default=str(HERE / "verdict.json"))
     args = ap.parse_args(argv)
+
+    global MISSION_ID
+    if args.mission_id:
+        MISSION_ID = args.mission_id
 
     gdots = ([float(v) for v in args.gdot.split(",")]
              if args.gdot else list(GDOT_SWEEP))

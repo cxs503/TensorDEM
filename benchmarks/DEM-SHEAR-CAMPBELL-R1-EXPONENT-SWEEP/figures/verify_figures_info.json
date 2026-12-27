@@ -1,0 +1,21 @@
+{
+  "snapshot": {
+    "n_particles": 100,
+    "coordination": 0.9432214765100673,
+    "tau": 364.8009674682886,
+    "tau_star": 18.240048373414425,
+    "max_overlap_ratio": 0.03725345942974176,
+    "v_pec_rms": 5.9098075676116375,
+    "v_profile_max_abs_mean": 5.82017862780479,
+    "v_profile_max_sem": 1.969622280179448,
+    "strain_total": 3.0,
+    "dt_factor": 0.02
+  },
+  "sweep": {
+    "n_local_high": 1.827735789755284
+  },
+  "ci": {
+    "bootstrap_mean": 1.8281195384715538,
+    "bootstrap_std": 0.04419659742437272
+  }
+}
