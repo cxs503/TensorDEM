@@ -334,8 +334,8 @@ MELLMANN_BANDS = (
 #: contain Fr, so the resulting label is an independent measurement.
 MEASURED_REGIME_THRESHOLDS = {
     "pinned_r_p05_over_R": 0.75,      # load pinned as an annulus -> centrifuging
-    "ballistic_upper_fraction": 0.05,  # free flight above the centre -> cataracting
-    "wall_slip_ratio": 0.35,           # bed lags the shell -> slipping
+    "ballistic_upper_fraction": 0.01,  # free flight above the centre -> cataracting
+    "wall_slip_ratio": 0.80,           # bed lags the shell -> slipping
     "cascading_wall_ratio": 0.70,      # partial wall coupling -> cascading
 }
 
