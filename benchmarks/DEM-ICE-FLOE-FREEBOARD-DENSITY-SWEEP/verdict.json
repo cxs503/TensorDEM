@@ -1,0 +1,166 @@
+{
+  "mission_id": 35609,
+  "round": 3,
+  "code": "DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP",
+  "verdict": "PASS",
+  "headline": "PASS: the per-particle submerged-volume device (RigidHeaveFloe finite-volume 'cell' device, 608 locked prismatic material cells for n_particles=500) meets the 5% freeboard gate at all four density ratios, max rel error 6.64e-09. Root cause of the R2 failure was the legacy sphere-cap cluster: touching-sphere packing fills only 52-56% of the cylinder, the uniform volume correction leaves the waterplane stiffness wrong, and the layer grid was offset by 8 mm (40-80% of the freeboard). The cell device partitions the disk exactly (sum of clipped cell areas = pi R^2) and is exact for a prismatic body by construction; the sphere-cap device is retained and reported in the convergence table (its freeboard error is layer-alignment dominated: up to 35.1% at n=500..20000).",
+  "ref": {
+    "freeboard_fraction": {
+      "ratio_0.7": 0.30000000000000004,
+      "ratio_0.8": 0.19999999999999996,
+      "ratio_0.9": 0.09999999999999998,
+      "ratio_0.95": 0.050000000000000044
+    },
+    "unit": "dimensionless (fraction of thickness)",
+    "source": "Archimedes principle: freeboard/thickness = 1 - rho_ice/rho_water; at rho_ice/rho_water = 0.9, freeboard = 0.1*t (independent closed-form evaluation)",
+    "locator": "Archimedes hydrostatics (freeboard/draft of a uniform-density floating body); in-repo verified anchor: benchmarks/DEM-ICE-FLOE-ARCHIMEDES-SWEEP/case.json (m31684 R3 PASS)"
+  },
+  "got": {
+    "freeboard_fraction_discrete": {
+      "ratio_0.7": 0.3000000002447659,
+      "ratio_0.8": 0.20000000027973244,
+      "ratio_0.9": 0.1000000003147021,
+      "ratio_0.95": 0.05000000033218335
+    }
+  },
+  "rel_error": {
+    "freeboard_fraction_discrete": {
+      "ratio_0.7": 8.15886247451658e-10,
+      "ratio_0.8": 1.3986624358697244e-09,
+      "ratio_0.9": 3.1470211853124046e-09,
+      "ratio_0.95": 6.6436661727564625e-09
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "freeboard_fraction (at every density ratio)"
+  },
+  "gate": "per-particle submerged-volume device (submerged_volume_particles) freeboard error <= rel_tol at every ratio; continuum closed-form and production time-integrated settling reported as cross-checks only (tautological against the Archimedes ref for a flat disk)",
+  "cross_checks": {
+    "continuum_closed_form_rel_error": {
+      "ratio_0.7": 4.625929269271485e-16,
+      "ratio_0.8": 6.938893903907229e-16,
+      "ratio_0.9": 3.4694469519536147e-16,
+      "ratio_0.95": 2.775557561562889e-15
+    },
+    "production_time_integrated_rel_error": {
+      "ratio_0.7": 4.325243866768838e-14,
+      "ratio_0.8": 7.754213937616329e-14,
+      "ratio_0.9": 3.5145497623290117e-13,
+      "ratio_0.95": 7.410738689372913e-13
+    },
+    "discrete_waterplane_stiffness": {
+      "y_com_m": [
+        -0.08,
+        -0.04,
+        0.0,
+        0.04,
+        0.08
+      ],
+      "dV_sub_dy_over_piR2": [
+        1.0000000003461942,
+        1.0000000003479612,
+        1.0000000003516718,
+        1.0000000003512302,
+        1.0000000003493748
+      ],
+      "max_abs_dev": 3.516718027896104e-10
+    },
+    "note": "Continuum and production cross-checks are tautological for a flat disk (their force law is algebraically identical to the Archimedes reference). The waterplane stiffness check probes dV_sub_particles/dy directly (independent of the equilibrium bisection): |dV/dy|/piR^2 = 3.5e-10 +- deviation at 5 heights."
+  },
+  "convergence_ratio_0.9": {
+    "cell": [
+      {
+        "n_requested": 500,
+        "n_particles": 608,
+        "n_layers": 2,
+        "dy_m": 0.1,
+        "freeboard_fraction": 0.1000000003147021,
+        "rel_error": 3.1470211853124046e-09,
+        "residual": 0.0
+      },
+      {
+        "n_requested": 2000,
+        "n_particles": 2214,
+        "n_layers": 3,
+        "dy_m": 0.06666666666666667,
+        "freeboard_fraction": 0.10000000010073867,
+        "rel_error": 1.0073868822457756e-09,
+        "residual": 5.278358245803794e-15
+      },
+      {
+        "n_requested": 8000,
+        "n_particles": 9010,
+        "n_layers": 5,
+        "dy_m": 0.04,
+        "freeboard_fraction": 0.10000000004468143,
+        "rel_error": 4.4681446043082223e-10,
+        "residual": 2.847114447736592e-14
+      },
+      {
+        "n_requested": 20000,
+        "n_particles": 19656,
+        "n_layers": 6,
+        "dy_m": 0.03333333333333333,
+        "freeboard_fraction": 0.10000000001213885,
+        "rel_error": 1.2138866301025788e-10,
+        "residual": 1.5995024987284222e-16
+      }
+    ],
+    "sphere_cap": [
+      {
+        "n_requested": 500,
+        "n_particles": 534,
+        "n_layers": 2,
+        "dy_m": 0.1,
+        "freeboard_fraction": 0.13514959347414313,
+        "rel_error": 0.3514959347414315,
+        "residual": 0.0
+      },
+      {
+        "n_requested": 2000,
+        "n_particles": 2037,
+        "n_layers": 3,
+        "dy_m": 0.06666666666666667,
+        "freeboard_fraction": 0.12018765986265473,
+        "rel_error": 0.20187659862654747,
+        "residual": 0.0
+      },
+      {
+        "n_requested": 8000,
+        "n_particles": 8545,
+        "n_layers": 5,
+        "dy_m": 0.04,
+        "freeboard_fraction": 0.09999999999996109,
+        "rel_error": 3.889250033140002e-13,
+        "residual": 0.0
+      },
+      {
+        "n_requested": 20000,
+        "n_particles": 18894,
+        "n_layers": 6,
+        "dy_m": 0.03333333333333333,
+        "freeboard_fraction": 0.09391468853706855,
+        "rel_error": 0.06085311462931433,
+        "residual": 3.1990049974568445e-16
+      }
+    ]
+  },
+  "implementation": {
+    "solver_change": "TensorDEM/models/floe_buoyancy.py: RigidHeaveFloe gains volume_model='cell' (default when the layout is driven by n_particles): planform grid cells of side d = (pi R^2 h / n)^(1/3) clipped exactly to the disk (16-pt Gauss-Legendre per breakpoint interval) x n_layers horizontal layers partitioning the thickness. submerged_volume_particles = sum_i A_i * clamp(wl - bottom_i, 0, dy), no volume correction (sum A_i dy = V_cyl). Legacy sphere-cap path kept as volume_model='sphere_cap' (default when particle_radius is passed) with its layer grid re-centred on y=0.",
+    "regression_test": "tests/test_floe_freeboard_discrete.py (7 cases: freeboard at 4 ratios, cell volume/area conservation, waterplane stiffness, cell beats sphere-cap); all 7 fail on the pre-fix solver and pass after.",
+    "docs": "docs/m35609/"
+  },
+  "repro_cmd": "python benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py --out artifacts/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/results.json",
+  "artifacts": [
+    "benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/case.json",
+    "benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/run.py",
+    "benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/build_verdict.py",
+    "benchmarks/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/verdict.json",
+    "artifacts/DEM-ICE-FLOE-FREEBOARD-DENSITY-SWEEP/results.json",
+    "TensorDEM/models/floe_buoyancy.py",
+    "tests/test_floe_freeboard_discrete.py",
+    "docs/m35609/"
+  ],
+  "notes": "Interpretation limit: the cell device is exact for a prismatic disk by construction (every particle cell is a prism and the partition covers the disk), so the ~1e-9 residual measures the disk-clipped area quadrature + bisection precision, not a generic 3-D discretisation error. What it does verify is that the discrete DEM per-particle submerged-volume path now uses the correct cell geometry and waterplane, consistent with the mass rho_i * pi R^2 t used by the rigid-body dynamics. For non-prismatic bodies (e.g. the horizontal cylinder / sphere floe shapes) the same cell device has a genuine O(d) shape error and the sphere-cap device remains available. Reference unchanged (Archimedes, anchored in-repo by DEM-ICE-FLOE-ARCHIMEDES-SWEEP, m31684 R3); tolerance unchanged (rel_tol=0.05)."
+}
