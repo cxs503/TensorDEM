@@ -1,0 +1,62 @@
+{
+ "code": "DEM-ICE-FLOE-BUOY",
+ "title": "Floating Ice Floe Buoyancy and Draft vs Archimedes (50-floe channel field)",
+ "mission_id": 35699,
+ "round": 1,
+ "physics": "A field of 50 vertical-cylinder ice floes (16-gon prisms, R=0.5 m, t=0.5 m, rho_i=900 kg/m3) floats in still water (rho_w=1000 kg/m3, g=9.81 m/s2) inside a channel of width 2.0 m. Layout: 2 columns (x=+-0.5 m) x 25 rows (1.05 m spacing). Each floe is released 0.05 m above its Archimedes equilibrium height and settles under the production 6-DOF rigid-floe device (tensordem.floe_rigid6dof.FloeWorld, velocity-Verlet, added-mass ratio 0.5, quadratic drag C_d=1.2, linear heave damping 1000 N*s/m used only as a settling aid -- it does not shift the equilibrium). The settled draft of every floe must equal the Archimedes value d = t * rho_i/rho_w, i.e. draft_ratio = d/t = 0.9 and freeboard_ratio = 1 - 0.9 = 0.1. A secondary, non-gated statistic is the channel clearance rate: the fraction of the channel cross-section (width 2.0 m x field span) not covered by floe footprints, computed from the settled positions.",
+ "params": {
+  "num_floes": 50,
+  "floe_shape": "cylinder",
+  "ice_density": 900,
+  "channel_width": 2.0,
+  "water_density": 1000,
+  "floe_thickness": 0.5,
+  "floe_radius_m": 0.5,
+  "mesh_n_segments": 16,
+  "layout": {"columns_x_m": [-0.5, 0.5], "rows": 25, "row_spacing_m": 1.05},
+  "release_offset_m": 0.05,
+  "t_end_s": 15.0,
+  "dt_s": 0.02,
+  "integrator": "verlet",
+  "hydro": {"added_mass_ratio": 0.5, "drag_coefficient": 1.2, "linear_heave_damping": 1000.0, "rotational_damping": 0.0},
+  "gravity_m_s2": 9.81,
+  "module": "tensordem.floe_rigid6dof (FloeWorld + floe_buoyancy + regular_prism_mesh, production 6-DOF device) + tensordem.floe_buoyancy.flat_disk_draft (production anchor)"
+ },
+ "reference": [
+  {
+   "quantity": "draft_ratio",
+   "value": 0.9,
+   "unit": "dimensionless",
+   "source": "Archimedes Principle",
+   "locator": "rho_ice / rho_water = 900/1000"
+  },
+  {
+   "quantity": "freeboard_ratio",
+   "value": 0.1,
+   "unit": "dimensionless",
+   "source": "Archimedes Principle",
+   "locator": "1 - rho_ice / rho_water"
+  }
+ ],
+ "reference_verification": {
+  "note": "Step-0 check: every reference quantity is recomputed four independent ways before the solver is run; agreement tolerance 1e-9 relative (deterministic paths).",
+  "draft": {
+   "A_closed_form": "d = t * rho_i/rho_w (Archimedes, constant cross-section body)",
+   "B_force_balance": "bisection on rho_w*g*pi*R^2*d = rho_i*g*pi*R^2*t with the exact circular section (area cancels)",
+   "C_production_anchor": "tensordem.floe_buoyancy.flat_disk_draft(rho_i, rho_w, t)",
+   "D_production_kernel": "bisection of the production divergence-theorem wet integral tensordem.floe_rigid6dof.floe_buoyancy against the weight (16-gon prism)"
+  }
+ },
+ "tolerance": {
+  "rel_tol": 0.05,
+  "quantity": "draft_ratio",
+  "gate": "PASS iff (G1) static bisection draft_ratio and freeboard_ratio within 5% of Archimedes AND (G2) dynamic 50-floe settle: every floe's draft_ratio and freeboard_ratio within 5% AND the field means within 5%. channel_clearance_rate is reported, not gated (no reference value in the spec)."
+ },
+ "convergence_sensitivity": [
+  "S1 mesh: static bisection draft_ratio at n_segments in {8, 16, 32, 64, 128} (expect mesh-independence: the polygon area cancels in the force balance of a constant-section prism)",
+  "S2 density ladder: static bisection draft_ratio at rho_i in {800, 850, 900, 950} (expect exact linearity d/t = rho_i/rho_w)",
+  "S3 time step: 5-floe dynamic settle at dt in {0.01, 0.02} for 5 s (expect <0.1% draft difference)"
+ ],
+ "suggested_command": "python benchmarks/DEM-ICE-FLOE-BUOY/run.py --rho_ice=900 --rho_water=1000 --thickness=0.5",
+ "compute_estimate": "~8 min CPU single-threaded (50-floe 15 s settle at dt=0.02 with 16-gon prisms + static sweeps); submitted to the cluster queue (no node specified)"
+}
