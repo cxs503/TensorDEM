@@ -66,13 +66,13 @@ if REPO_ROOT not in sys.path:
 
 import numpy as np  # noqa: E402
 
-from tensordem.particle.clump import (  # noqa: E402
+from TensorDEM.tensor_dem.particle.clump import (  # noqa: E402
     ClumpParticle,
     SphereMember,
     quat_to_matrix,
 )
-from tensordem.particle.clump_dem import ClumpDEM  # noqa: E402
-from tensordem.contact.clump_contact import BoxObstacle, ContactParams  # noqa: E402
+from TensorDEM.tensor_dem.particle.clump_dem import ClumpDEM  # noqa: E402
+from TensorDEM.tensor_dem.contact.clump_contact import BoxObstacle, ContactParams  # noqa: E402
 
 CASE_PATH = os.path.join(BENCHMARK_DIR, "case.json")
 ARTIFACTS_DIR = os.path.join(BENCHMARK_DIR, "artifacts")
