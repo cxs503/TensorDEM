@@ -1,0 +1,77 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensordem.clump_contact.dem_clump_contact_impulse",
+    "name": "Clump Contact: Impulse-Momentum Identity for Multi-Sphere Member Summation",
+    "domain": "discrete_element_method",
+    "version": "1.0.0",
+    "owner": "TensorDEM",
+    "description": "A rigid 2-sphere dumbbell clump collides head-on with a flat rigid wall; the clump contact force is the sum over member-sphere contacts. Verify the impulse-momentum identity sum(F*dt) = m*(v_after - v_before) for the clump centre of mass over a substep ladder n = 1..128, and that the member-summed contact force equals the analytic single-sphere-equivalent Hertz force at the same penetration. Reference: analytic impulse-momentum identity (Newton's 2nd law integrated over time), cf. DEM-BINDING-CONTRACT-IMPULSE (single-sphere case, PASS).",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "clump_wall_impact_hertz",
+    "version": "1.0.0",
+    "command": [
+      "python",
+      "benchmarks/DEM-CLUMP-CONTACT-IMPULSE/run.py",
+      "--out",
+      "artifacts/DEM-CLUMP-CONTACT-IMPULSE/results.json"
+    ],
+    "parameters": {
+      "seed": 20261224,
+      "wall": "flat rigid",
+      "clump": "2-sphere dumbbell, member R = 1 mm, aspect 2, rho = 2500 kg/m3",
+      "substeps": [1, 2, 4, 8, 16, 32, 64, 128],
+      "v_impact_m_s": 1.0,
+      "contact_law": "Hertz normal (member-sphere summation)",
+      "E_young_Pa": 70000000000,
+      "nu": 0.3
+    }
+  },
+  "metrics": [
+    {
+      "name": "impulse_momentum_ratio",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "max_over_substeps",
+      "description": "sum(F*dt) / (m*(v_after - v_before)) for the clump centre of mass, per substep resolution n = 1..128; reported as the worst (max) value across the ladder"
+    },
+    {
+      "name": "max_rel_error",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "max_over_substeps",
+      "description": "max |impulse_momentum_ratio - 1.0| over the substep ladder"
+    },
+    {
+      "name": "member_sum_vs_analytic_hertz",
+      "unit": "N",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "description": "Member-summed clump contact force at peak penetration vs the analytic single-sphere-equivalent Hertz force F = (4/3) E* R*^(1/2) delta^(3/2) at the same penetration (informational cross-check of the member-summation contact law)"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "impulse_momentum_identity",
+        "metric": "max_rel_error",
+        "comparator": "<=",
+        "threshold": 1e-06,
+        "unit": "dimensionless",
+        "rationale": "Reference value 1.0 is the analytic impulse-momentum identity sum(F*dt) = m*(v_n - v_0), exact to machine precision for a rigid body (Newton's 2nd law integrated over time). cf. DEM-BINDING-CONTRACT-IMPULSE (single-sphere case, PASS); this case extends the identity to the multi-sphere clump member-summation contact. Pre-registered gate: |sum(F*dt) - m*dv| / (m*|dv|) <= 1e-6 for every substep resolution n = 1..128."
+      }
+    ]
+  },
+  "execution": {
+    "runtime": "python3",
+    "dependencies": ["numpy"],
+    "estimated_wall_clock_s": 180,
+    "deterministic": true
+  },
+  "protocol": {
+    "repetitions": 1,
+    "aggregation": "single_run",
+    "notes": "Deterministic single-run identity check; the substep ladder n = 1..128 acts as the internal sweep. No stochastic input (seed fixed at 20261224 for provenance)."
+  }
+}
