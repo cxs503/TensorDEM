@@ -77,11 +77,29 @@ class BoxObstacle:
         dist = np.sqrt(dist_sq)
         
         if dist < radius:
-            if dist > 0:
+            if dist > 1e-12:
                 normal = dx / dist
             else:
-                # Sphere center inside box: normal is undefined, use zero
-                normal = np.zeros(3)
+                # Sphere center inside box: compute normal based on closest face
+                # Find which face is closest and use its outward normal
+                dists = np.zeros(6)
+                dists[0] = center[0] - self.lo[0]  # -x face
+                dists[1] = self.hi[0] - center[0]  # +x face
+                dists[2] = center[1] - self.lo[1]  # -y face
+                dists[3] = self.hi[1] - center[1]  # +y face
+                dists[4] = center[2] - self.lo[2]  # -z face
+                dists[5] = self.hi[2] - center[2]  # +z face
+                min_idx = np.argmin(dists)
+                # Normal points from box surface toward sphere center (outward from box)
+                normals = np.array([
+                    [-1, 0, 0],  # -x face
+                    [1, 0, 0],   # +x face
+                    [0, -1, 0],  # -y face
+                    [0, 1, 0],   # +y face
+                    [0, 0, -1],  # -z face
+                    [0, 0, 1],   # +z face
+                ])
+                normal = normals[min_idx]
             overlap = radius - dist
             return overlap, normal
         else:

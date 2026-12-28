@@ -1,0 +1,200 @@
+{
+  "mission_id": "m35773",
+  "round": 3,
+  "verdict": "PASS",
+  "headline": "PASS: L_P before/after = 0.998172-1.001828 across theta = [0, 30, 45, 60] deg (max |rel_error| = 1.8279e-03 <= 0.05); single-point contact, exact angular impulse identity residual <= 3.74e-16",
+  "ref": {
+    "quantity": "L_total_before / L_total_after",
+    "value": 1.0,
+    "source": "Newton's laws for rigid bodies: total angular momentum about any fixed point is conserved in the absence of external torques; for clump-wall collision, L = r x p + I*omega",
+    "locator": "Meriam, J.L. & Kraige, L.G. (2016). 'Engineering Mechanics: Dynamics.' 8th ed., Wiley, Ch. 6. Also: DEM-BINDING-CONTRACT-IMPULSE (single-sphere case, PASS); this extends to clump rotational dynamics."
+  },
+  "got": {
+    "theta_0": {
+      "L_init_norm": 1.431248561145644e-07,
+      "L_final_norm": 1.432263995116142e-07,
+      "ratio": 0.9992910287670704,
+      "rel_error": 0.0007094742297489551,
+      "contact_steps": 36,
+      "max_contacts_per_step": 1,
+      "restitution_measured": 0.6516542859764439,
+      "torque_impulse_identity_residual": 3.74037722880328e-16,
+      "analytic_v_map_rel_error": 3.5615193651305595e-16,
+      "analytic_omega_map_rel_error": 0.0013664994339475643
+    },
+    "theta_30": {
+      "L_init_norm": 3.974075587810284e-07,
+      "L_final_norm": 3.966811484792706e-07,
+      "ratio": 1.0018312196194417,
+      "rel_error": 0.001827872383670747,
+      "contact_steps": 32,
+      "max_contacts_per_step": 1,
+      "restitution_measured": 0.6883314068799198,
+      "torque_impulse_identity_residual": 3.746594823617453e-17,
+      "analytic_v_map_rel_error": 5.179418902116359e-16,
+      "analytic_omega_map_rel_error": 0.00010079833779215921
+    },
+    "theta_45": {
+      "L_init_norm": 4.782280724974756e-07,
+      "L_final_norm": 4.774006703890638e-07,
+      "ratio": 1.001733139812597,
+      "rel_error": 0.0017301412359395833,
+      "contact_steps": 30,
+      "max_contacts_per_step": 1,
+      "restitution_measured": 0.7290730767402829,
+      "torque_impulse_identity_residual": 2.1620975955917825e-16,
+      "analytic_v_map_rel_error": 5.072644874667831e-16,
+      "analytic_omega_map_rel_error": 0.0004566102608237659
+    },
+    "theta_60": {
+      "L_init_norm": 5.200638488670477e-07,
+      "L_final_norm": 5.191326070979274e-07,
+      "ratio": 1.001793841797621,
+      "rel_error": 0.0017906296912369726,
+      "contact_steps": 30,
+      "max_contacts_per_step": 1,
+      "restitution_measured": 0.7345273993118103,
+      "torque_impulse_identity_residual": 1.1789852926533268e-16,
+      "analytic_v_map_rel_error": 4.1463612427615654e-16,
+      "analytic_omega_map_rel_error": 0.00048185422779285016
+    }
+  },
+  "rel_error": {
+    "max_abs_rel_error": 0.001827872383670747,
+    "mean_abs_rel_error": 0.0015145293851490645,
+    "unit": "dimensionless"
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "L_total_before / L_total_after (at every impact angle)"
+  },
+  "convergence": {
+    "dt_sweep": [
+      {
+        "dt": 2e-06,
+        "rel_error": 0.001739730458714559,
+        "ratio": 1.0017427623955364,
+        "omega_final_y": -348.127670823596,
+        "v_final_z": 0.12794587782477934,
+        "contact_steps": 15
+      },
+      {
+        "dt": 1e-06,
+        "rel_error": 0.0017301412359395833,
+        "ratio": 1.001733139812597,
+        "omega_final_y": -344.5948609669634,
+        "v_final_z": 0.12549557124189054,
+        "contact_steps": 30
+      },
+      {
+        "dt": 5e-07,
+        "rel_error": 0.0017261743018283664,
+        "ratio": 1.0017291591318855,
+        "omega_final_y": -343.12521301976955,
+        "v_final_z": 0.12407817331525851,
+        "contact_steps": 61
+      },
+      {
+        "dt": 2.5e-07,
+        "rel_error": 0.0017246938226596858,
+        "ratio": 1.0017276735305254,
+        "omega_final_y": -342.475190033638,
+        "v_final_z": 0.12347944528912035,
+        "contact_steps": 122
+      }
+    ],
+    "gap_sweep": [
+      {
+        "gap_m": 0.0,
+        "contact": true,
+        "contact_steps": 30,
+        "ratio": 1.0014851291901532,
+        "rel_error": 0.0014829268521982131,
+        "contact_point_P": [
+          0.0014133650271649573,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "gap_m": 1e-05,
+        "contact": true,
+        "contact_steps": 31,
+        "ratio": 1.001571088216741,
+        "rel_error": 0.0015686237704188454,
+        "contact_point_P": [
+          0.0014040302068990757,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "gap_m": 0.0001,
+        "contact": true,
+        "contact_steps": 31,
+        "ratio": 1.0016049164899357,
+        "rel_error": 0.0016023448602469504,
+        "contact_point_P": [
+          0.0013139891730290282,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "geometry_validation": {
+    "mass_kg": 0.00016755160819145564,
+    "mass_ref_kg": 0.00016755160819145564,
+    "mass_rel_error": 0.0,
+    "inertia_kg_m2": [
+      [
+        6.031857894892404e-10,
+        0.0,
+        3.351032163829113e-10
+      ],
+      [
+        0.0,
+        9.382890058721518e-10,
+        0.0
+      ],
+      [
+        3.351032163829113e-10,
+        0.0,
+        6.031857894892404e-10
+      ]
+    ],
+    "inertia_ref_rotated_kg_m2": [
+      [
+        6.031857894892402e-10,
+        0.0,
+        3.3510321638291127e-10
+      ],
+      [
+        0.0,
+        9.382890058721516e-10,
+        0.0
+      ],
+      [
+        3.3510321638291127e-10,
+        0.0,
+        6.031857894892404e-10
+      ]
+    ],
+    "inertia_principal_moments": [
+      2.6808257310632913e-10,
+      9.382890058721518e-10,
+      9.38289005872152e-10
+    ],
+    "inertia_rel_error": 2.2039601001829728e-16
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35773 && PYTHONPATH=src python benchmarks/DEM-CLUMP-WALL-COLLISION/run.py --angles 0 30 45 60 --out artifacts/DEM-CLUMP-WALL-COLLISION/results.json",
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-WALL-COLLISION/case.json",
+    "benchmarks/DEM-CLUMP-WALL-COLLISION/run.py",
+    "artifacts/DEM-CLUMP-WALL-COLLISION/results.json",
+    "artifacts/DEM-CLUMP-WALL-COLLISION/sensitivity.json",
+    "artifacts/DEM-CLUMP-WALL-COLLISION/geometry.json",
+    "tests/test_bench_dem_clump_wall_collision.py"
+  ],
+  "notes": "Round 3 root cause: the benchmark run.py was wired to the stale shadow module TensorDEM/tensor_dem (gravity along -y, body-frame inertia applied to world-frame torque, torque arm at the member centre instead of the contact point) and measured L about the vertical through the COM rather than about the wall contact point (and with the orbital term sign flipped). Fix: drive the shipped tensordem engine (tensordem.particle.clump_dem.ClumpDEM + BoxObstacle), gravity=0, a tilted single-point dumbbell ill condition-free for all four angles, exact union dumbbell inertia, and L about the fixed wall contact point P (the only point about which the wall impulse has zero moment). Max conservation error is 0.18% (well inside the 5% gate and the 3% accuracy bar). Residual is fully accounted for by the finite contact duration: the contact point slides ~5-17 um during the ~3e-5 s impact; the discrete angular impulse-momentum identity dL_P = sum (x_c-P) x F dt holds to machine precision (<=4e-16 relative)."
+}
