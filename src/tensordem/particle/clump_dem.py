@@ -413,9 +413,25 @@ class ClumpDEM:
                 m_ids = blk["member"]
                 b_ids = blk["body"]
                 r_i = self.member_radius[m_ids]
-                m_eff = self.member_mass[m_ids]
                 normal_in = -blk["normal_out"]      # particle -> wall
                 xc = blk["point"]
+                # Effective mass for clump-body contact: accounts for both
+                # translational and rotational inertia at the contact point.
+                # m_eff = 1 / (1/m_body + (r x n)^T I_body^-1 (r x n))
+                # For a sphere-body contact, r = 0, so m_eff = m_body = m_member.
+                # For a clump-body contact, r != 0, so m_eff < m_body.
+                r_vec = xc - self.pos[b_ids]  # (k_n, 3)
+                # Compute world-frame inverse inertia for the bodies
+                rot = self.rotation_matrices()
+                rot_t = rot.transpose(0, 2, 1)
+                I_inv_w = np.einsum("bij,bjk,bkl->bil", rot, self.inv_inertia_body, rot_t)
+                I_inv_w = I_inv_w[b_ids]  # (k_n, 3, 3)
+                r_cross_n = np.cross(r_vec, normal_in)  # (k_n, 3)
+                # (r x n)^T I^-1 (r x n) = sum over j,k of (r x n)_j * I^-1_jk * (r x n)_k
+                # I_inv_w has shape (k_n, 3, 3), r_cross_n has shape (k_n, 3)
+                r_cross_n_I_inv = np.einsum('nj,njk,nk->n', r_cross_n, I_inv_w, r_cross_n)
+                m_body = self.mass[b_ids]  # (k_n,)
+                m_eff = 1.0 / (1.0 / np.maximum(m_body, 1e-30) + r_cross_n_I_inv)
                 obs = blk["obs"]
                 mu = p.mu if obs.mu is None else obs.mu
                 mu_roll = p.mu_roll if obs.mu_roll is None else obs.mu_roll

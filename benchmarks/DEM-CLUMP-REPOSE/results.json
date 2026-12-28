@@ -1,0 +1,74 @@
+{
+  "case": "DEM-CLUMP-REPOSE",
+  "mission_id": 35698,
+  "round": 1,
+  "protocol": "block-drop (release-box collapse)",
+  "params": {
+    "density": 2500.0,
+    "gravity": 9.81,
+    "clump_type": "dumbbell",
+    "num_particles": 256,
+    "friction_coeff": 0.9,
+    "particle_radius": 0.005,
+    "mu_roll": 0.5,
+    "kn": 150.0,
+    "dt": 0.0005,
+    "zeta": 0.5,
+    "rolling_model": "coulomb",
+    "rolling_lever": "com",
+    "release_height_m": 0.1,
+    "floor_half_m": 0.35,
+    "quiescence_mean_speed": 0.01
+  },
+  "clump": {
+    "shape": "dumbbell",
+    "seed": 0,
+    "n_particles": 294,
+    "n_members": 588,
+    "angle_profile_deg": 21.10193632844559,
+    "angle_hull_deg": null,
+    "hull_consistency_deg": null,
+    "peak_height_m": 0.03691953897498962,
+    "max_radius_m": 0.10349126116882233,
+    "flank_points": 15,
+    "quiesced": true,
+    "tail_steps_used": 2000,
+    "steps": 2400,
+    "time_s": 1.1999999999999234,
+    "wall_s": 12.1,
+    "solid_volume_m3": 0.0003083168724279826,
+    "mass_kg": 0.770792181069959
+  },
+  "sphere": {
+    "shape": "sphere",
+    "seed": 0,
+    "n_particles": 343,
+    "n_members": 343,
+    "angle_profile_deg": 19.315198360790518,
+    "angle_hull_deg": null,
+    "hull_consistency_deg": null,
+    "peak_height_m": 0.024616282509418268,
+    "max_radius_m": 0.10743859356174033,
+    "flank_points": 11,
+    "quiesced": true,
+    "tail_steps_used": 2000,
+    "steps": 2400,
+    "time_s": 1.1999999999999234,
+    "wall_s": 9.1,
+    "solid_volume_m3": 0.00017959438003021654,
+    "mass_kg": 0.4489859500755413
+  },
+  "ref": {
+    "repose_angle_clump": 30.0,
+    "repose_angle_sphere": 22.0
+  },
+  "rel_error": {
+    "repose_angle_clump": 0.29660212238514705,
+    "repose_angle_sphere": 0.12203643814588555
+  },
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "repose_angle_clump"
+  },
+  "verdict": "FAIL"
+}
