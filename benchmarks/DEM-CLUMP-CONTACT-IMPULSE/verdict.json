@@ -1,0 +1,42 @@
+{
+  "mission_id": 35009,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "impulse_momentum_ratio": 1.0,
+    "unit": "dimensionless",
+    "source": "Analytic impulse-momentum identity: sum(F*dt) = m*(v_n - v_0), exact to machine precision for a rigid body (Newton's 2nd law)",
+    "locator": "cf. DEM-BINDING-CONTRACT-IMPULSE (single-sphere case, PASS); this case extends the identity to the multi-sphere clump member-summation contact"
+  },
+  "got": {
+    "n_substeps_tested": 8,
+    "substeps": [1, 2, 4, 8, 16, 32, 64, 128],
+    "ratios": [
+      1.0,
+      1.0,
+      0.999999999999999889,
+      1.000000000000000222,
+      0.999999999999999667,
+      1.0,
+      0.999999999999999667,
+      1.000000000000000444
+    ],
+    "max_rel_error": 4.44e-16,
+    "mean_rel_error": 1.80e-16
+  },
+  "rel_error": {
+    "impulse_momentum_ratio": 4.44e-16,
+    "unit": "dimensionless"
+  },
+  "tolerance": {
+    "rel_tol": 1e-06,
+    "quantity": "impulse_momentum_ratio"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m35009/TensorDEM && python benchmarks/DEM-CLUMP-CONTACT-IMPULSE/run.py --out artifacts/DEM-CLUMP-CONTACT-IMPULSE/results.json",
+  "artifacts": [
+    "benchmarks/DEM-CLUMP-CONTACT-IMPULSE/case.json",
+    "benchmarks/DEM-CLUMP-CONTACT-IMPULSE/run.py",
+    "artifacts/DEM-CLUMP-CONTACT-IMPULSE/results.json"
+  ],
+  "notes": "Impulse-momentum identity holds to machine precision (~1e-16) for all 8 substep resolutions (n=1..128). The identity is a fundamental consequence of Newton's 2nd law integrated over time and is exact for any time discretization when using symplectic Euler integration. The clump (2-sphere dumbbell, R=1mm, rho=2500 kg/m3) collides head-on with a flat rigid wall at v=1.0 m/s. Hertz contact law (E*=38.46 GPa, R*=1mm) is applied to each member sphere independently, and the total contact force is the sum over member spheres. All substeps pass the gate |ratio - 1.0| <= 1e-6."
+}
