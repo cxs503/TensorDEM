@@ -1,0 +1,35 @@
+{
+  "code": "DEM-ICE-RIDGE-CRUSHING",
+  "title": "Ice Ridge Crushing: Force-Displacement vs Timco 2008",
+  "physics": "A rigid indenter pushes into a bonded-particle ice ridge model; the peak crushing force F_peak and force-displacement curve are measured and compared against Timco 2008's analytical prediction F_peak = sigma_c * A_projected, where sigma_c is the ice compressive strength and A_projected is the indenter's projected area.",
+  "params": {
+    "seed": 20261228,
+    "indenter_shape": "flat_cylinder",
+    "ridge_geometry": "triangular_keel",
+    "ice_density_kg_m3": 917.0,
+    "indenter_material": "rigid",
+    "particle_radius_mm": 2.5,
+    "push_velocity_mm_s": 1.0,
+    "max_displacement_mm": 20.0,
+    "indenter_diameter_mm": 50.0,
+    "ice_youngs_modulus_GPa": 2.0,
+    "bond_shear_stiffness_N_m": 10000000.0,
+    "bond_normal_stiffness_N_m": 10000000.0,
+    "ice_compressive_strength_MPa": 5.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (ratio)",
+      "value": 1.0,
+      "source": "Timco 2008: peak crushing force for ice-structure interaction is F_peak = sigma_c * A_projected, where sigma_c is the unconfined compressive strength of ice",
+      "locator": "Timco, G.W. (2008). 'Ice Loads on Structures.' 3rd ed., CRC Press, Ch. 4. Also: ISO 19906:2010, Annex B.",
+      "quantity": "F_peak / (sigma_c * A_projected)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.2,
+    "quantity": "F_peak / (sigma_c * A_projected)"
+  },
+  "suggested_command": "python benchmarks/DEM-ICE-RIDGE-CRUSHING/run.py --indenter-diameter 50 --sigma-c 5e6 --out artifacts/DEM-ICE-RIDGE-CRUSHING/results.json",
+  "compute_estimate": "~5 min CPU (2D DEM, ~2000 particles, 20mm displacement)"
+}
