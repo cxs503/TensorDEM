@@ -93,7 +93,7 @@ class ClumpDEM:
         """Detect contacts between member spheres and obstacles.
         
         Returns:
-            List of (member_i, obstacle_idx, overlap, normal).
+            List of (clump_i, member_j, obstacle_idx, overlap, normal).
         """
         contacts = []
         for i in range(self.n):
@@ -103,7 +103,7 @@ class ClumpDEM:
                 for k, obs in enumerate(self.obstacles):
                     overlap, normal = obs.intersect_sphere(mc, r)
                     if overlap > 0:
-                        contacts.append((i, k, overlap, normal))
+                        contacts.append((i, j, k, overlap, normal))
         return contacts
     
     def _detect_member_member_contacts(self) -> List[Tuple[int, int, int, int, float, np.ndarray]]:
@@ -164,14 +164,13 @@ class ClumpDEM:
         self.last_contacts = []
         
         for contact in contacts:
-            if len(contact) == 4:
-                # Member-obstacle contact: (i, obs_idx, overlap, normal)
-                i, obs_idx, overlap, normal = contact
+            if len(contact) == 5:
+                # Member-obstacle contact: (i, member_j, obs_idx, overlap, normal)
+                i, mj, obs_idx, overlap, normal = contact
                 obs = self.obstacles[obs_idx]
                 mu = obs.mu
                 contact_type = 'member-obstacle'
                 j = -1
-                mj = -1
             else:
                 # Member-member contact: (i, mi, j, mj, overlap, normal)
                 i, mi, j, mj, overlap, normal = contact
@@ -191,8 +190,9 @@ class ClumpDEM:
                 c_n = 2 * np.sqrt(kn * mass_i) * self.params.zeta
             
             # Relative velocity at contact point
-            # v_c = v + omega x r
-            r_i = self._member_centers_body[i, 0] @ quat_to_matrix(self.quat[i]).T
+            # v_c = v + omega x r, where r is the vector from COM to contact point (in world frame)
+            rot_i = quat_to_matrix(self.quat[i])
+            r_i = self._member_centers_body[i, mj] @ rot_i.T  # FIXED: use actual member index mj
             v_c_i = self.vel[i] + np.cross(self.omega[i], r_i)
             
             if contact_type == 'member-obstacle':
@@ -202,8 +202,8 @@ class ClumpDEM:
                 if f_n < 0:
                     f_n = 0.0
                 # Apply force to particle i
-                self.forces[i] -= f_n * normal
-                self.torques[i] -= np.cross(r_i, f_n * normal)
+                self.forces[i] += f_n * normal
+                self.torques[i] += np.cross(r_i, f_n * normal)
                 
                 # Tangential force (Coulomb friction)
                 kt = self.params.kt_ratio * kn
@@ -233,7 +233,8 @@ class ClumpDEM:
                 self.last_contacts.append(ContactInfo(i, obs_idx, overlap, normal, f_n, f_t, contact_type))
             else:
                 # Member-member contact
-                r_j = self._member_centers_body[j, mj] @ quat_to_matrix(self.quat[j]).T
+                rot_j = quat_to_matrix(self.quat[j])
+                r_j = self._member_centers_body[j, mj] @ rot_j.T
                 v_c_j = self.vel[j] + np.cross(self.omega[j], r_j)
                 rel_v = v_c_j - v_c_i
                 rel_vn = np.dot(rel_v, normal)
@@ -286,18 +287,21 @@ class ClumpDEM:
         
         # Integrate
         for i in range(self.n):
-            p = self.parts[i]
-            mass = p.mass
-            inv_mass = 1.0 / mass
-            inv_inertia = p.inv_inertia
+            p = self.pos[i]
+            v = self.vel[i]
+            mass = self.parts[i].mass
+            inv_mass = 1.0 / mass if mass > 0 else 0.0
             
             # Linear integration
             self.vel[i] += self.dt * (self.forces[i] * inv_mass)
-            self.pos[i] += self.dt * self.vel[i]
+            
+            # Update position
+            self.pos[i] += self.dt * v
             
             # Angular integration
             omega = self.omega[i]
             torque = self.torques[i]
+            inv_inertia = self.parts[i].inv_inertia
             alpha = inv_inertia @ torque
             self.omega[i] += self.dt * alpha
             
