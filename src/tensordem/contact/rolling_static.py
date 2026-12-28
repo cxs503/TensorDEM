@@ -1,6 +1,6 @@
 """Rate-independent (static-capable) and shape-aware rolling resistance.
 
-Motivation (GAP-DEM-CLUMB round-2, see ``docs/GAP_DEM_CLUMP_ROUND2.md``)
+Motivation (GAP-DEM-CLUMB round-2, see ``docs/GAP_DEM_CLUMB_ROUND2.md``)
 ------------------------------------------------------------------------
 The legacy rolling branch in :mod:`tensordem.particle.clump_dem` is
 
@@ -11,7 +11,7 @@ delivers only ~31 % of the Coulomb limit and it vanishes as ``|w| -> 0``.  A
 rolling friction law built this way cannot *support* a body on a slope, so any
 repose-angle trend measured with it cannot be attributed to rolling resistance
 as the literature comparison assumes (round-2 diagnosis, ``docs/
-GAP_DEM_CLUMP_REPOSE_PROTOCOL_V2.md`` §3).
+GAP_DEM_CLUMB_REPOSE_PROTOCOL_V2.md`` §3).
 
 Two independent defects are fixed here, both without introducing a tuning knob:
 
@@ -50,7 +50,7 @@ All functions are pure and unit-tested in ``tests/test_rolling_static.py``.
 
 from __future__ import annotations
 
-from typing import Iterable
+from typing import Iterable, Optional
 
 import numpy as np
 
@@ -74,7 +74,15 @@ def check_lever(lever: str) -> str:
     return lever
 
 
-def rolling_lever_arm(contact_point, body_com, member_radius, lever: str = "member"):
+def rolling_lever_arm(
+    contact_point,
+    body_com,
+    member_radius,
+    lever: str = "member",
+    *,
+    body_mass: Optional[np.ndarray] = None,
+    body_inertia_mean: Optional[np.ndarray] = None,
+) -> np.ndarray:
     """Moment arm ``R_roll`` of the rolling resistance, per contact.
 
     Parameters
@@ -89,16 +97,39 @@ def rolling_lever_arm(contact_point, body_com, member_radius, lever: str = "memb
         ``member`` reproduces the legacy law (arm = member radius);
         ``com`` uses the contact-to-COM distance (shape aware, identical to
         ``member`` for a single sphere).
+    body_mass : (n,) array, optional
+        Total mass of each body.  When provided together with
+        ``body_inertia_mean``, the minimum lever arm is raised to the
+        *effective rolling radius* ``R_eff = sqrt(5/2 * I_mean / m)``,
+        which scales the rolling resistance by the body's shape factor.
+    body_inertia_mean : (n,) array, optional
+        Mean principal moment of inertia of each body
+        (``trace(I) / 3``).  Required together with ``body_mass``.
+
+    Returns
+    -------
+    (n,) array of lever arms.
     """
     check_lever(lever)
     r_mem = np.asarray(member_radius, dtype=float).reshape(-1)
     if lever == "member":
         return r_mem
-    arm = np.linalg.norm(np.asarray(contact_point, dtype=float).reshape(-1, 3)
-                         - np.asarray(body_com, dtype=float).reshape(-1, 3), axis=1)
+    arm = np.linalg.norm(
+        np.asarray(contact_point, dtype=float).reshape(-1, 3)
+        - np.asarray(body_com, dtype=float).reshape(-1, 3),
+        axis=1,
+    )
     # A contact can only sit on the member surface, so |x - com| >= r_mem for a
     # single-sphere body (equality) and >= r_mem inside a clump; clip for safety
     # against round-off so the sphere case is recovered exactly.
+    if body_mass is not None and body_inertia_mean is not None:
+        # Effective rolling radius from the body's inertia tensor.
+        # For a sphere: I_mean = 2/5 * m * R^2, so R_eff = sqrt(5/2 * I_mean / m).
+        # A clump has I_mean > 2/5 * m * r_mem^2, so R_eff > r_mem.
+        inert = np.asarray(body_inertia_mean, dtype=float).reshape(-1)
+        mass = np.asarray(body_mass, dtype=float).reshape(-1)
+        r_eff = np.sqrt(np.maximum(5.0 / 2.0 * inert / np.maximum(mass, _TINY), 0.0))
+        return np.maximum(arm, r_eff)
     return np.maximum(arm, r_mem)
 
 
