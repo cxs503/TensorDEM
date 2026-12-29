@@ -28,3 +28,37 @@ a cross-check of penetration only against src/tensordem/polygon_contact.py.
 Separated distances, Python witness equivalence, tangential memory, cohesion,
 continuous collision detection and 3D rafting are outside this implementation.
 Validate timestep against the smallest mass and contact stiffness in each use.
+
+## Polygon interface bonds v1
+
+Run `node web/cpu/bonds.test.mjs`. See that file for a two-cell load test.
+This is a polygon extension of TensorDEM's irreversible tensile/shear
+bond and failure ledger approach. It has rotating shared faces and differs
+from the PyTorch bonded disk lattice. The public API is `lattice(cells,
+{h,modulus,strength})`, then `applyBonds(graph, stepNumber, allowDamage)`.
+Use touching, counterclockwise cells, zero initial angles and unique IDs.
+Match opposite edge endpoints on a micrometre grid. The caller supplies
+normal repulsion throughout using polygon overlap and resolve. Apply
+sliding friction after rupture. A new force step consumes and resets any
+externally supplied positive bending stress `edge.bending` in Pa.
+
+The co-rotated interface frame resolves midpoint separation into opening
+and slip. Positive opening stiffness is EA/L, slip stiffness 0.4 EA/L,
+relative rotation stiffness EA b²/(12 L), b edge length, A = b h and L the
+normal centroid separation. The signed axial stress plus maximum rotational
+fibre stress plus imposed flexure gives the tensile demand after clipping
+at zero. Combine its strength ratio and the shear ratio by Euclidean norm.
+At utilization 1, damage begins. Softening ends at 1.65 by default. With
+maximum historical utilization r and endpoint f the intermediate damage
+is f(r−1)/(r(f−1)). Unloading preserves damage. On rupture remove that
+edge once and recompute the surviving connected components. No impulses,
+deletion, or healing. All cells retain their own mass and velocity.
+
+The in-plane damage work estimate sums undamaged strain energy times
+each damage increment. It excludes external bending, kinetic, friction
+and damping work. The two-cell test integrates a triangular pure opening
+law with known 1000 J area and checks the damage estimate within 8 J.
+Other checks cover rigid rotation/spin, balanced force and moment, shear,
+crack closure, load reversal, disabling damage and a redundant load path.
+This demonstration has mesh-dependent paths and uncalibrated parameters.
+It cannot establish an ice fracture energy or a predictive fragment size.
