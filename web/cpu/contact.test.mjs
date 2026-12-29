@@ -7,7 +7,7 @@ const box=(id,x)=>body(id,[[x,-1],[x+2,-1],[x+2,1],[x,1]],500);
 const close=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<=tol,JSON.stringify({a,b}));
 test('isolated impact agrees with implicit spring, unilateral and fixed limits',()=>{
   for(const fixed of [false,true]){
-    const dt=.0025,a=box(1,0),b=box(2,1.99),s=contacts(dt);
+    const dt=.0025,a=box(1,0),b=box(2,1.99),s=contacts(dt,{history:new Map([['1,2',100]])});
     a.vx=2;b.fixed=fixed;
     const r=s.pair(a,b);
     const stat=s.solve(),inv=fixed?1/a.mass:2/a.mass;
@@ -34,4 +34,14 @@ test('tangential impulse is bounded and conserves angular momentum',()=>{
   const r=s.pair(a,b,.12);s.solve();
   assert.ok(r.T>0&&r.T<=.12*r.N);
   close(a.mz+b.mz+a.x*a.fy+b.x*b.fy,0);
+});
+test('history cannot create contact energy on stiffness or witness change',()=>{
+  const a=box(1,0),b=box(2,1.95),history=new Map(),dt=.0025;
+  a.vx=2;
+  const first=contacts(dt,{history,stiffness:1e6});first.pair(a,b);
+  const stat=first.solve();
+  assert.ok(stat.stored>0&&stat.defect<1e-8);
+  const second=contacts(dt,{history,stiffness:1e8}),r=second.pair(a,b);
+  close(.5*r.k*r.elastic**2,stat.stored);
+  contacts(dt,{history}).solve();assert.equal(history.size,0);
 });
