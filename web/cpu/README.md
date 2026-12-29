@@ -62,3 +62,9 @@ Other checks cover rigid rotation/spin, balanced force and moment, shear,
 crack closure, load reversal, disabling damage and a redundant load path.
 This demonstration has mesh-dependent paths and uncalibrated parameters.
 It cannot establish an ice fracture energy or a predictive fragment size.
+
+### contact-cpu/1
+
+Use `contacts(dt)`, then register `edge(liveBond)` or `pair(a,b,mu)` once per pair, assemble external forces, call `solve()` once, then advance non-fixed bodies. Endpoints are two half springs on an intact interface. Other convex contacts use one SAT witness. SI effective mass includes rotation and fixed supports. The projected normal impulses solve backward Euler for a unilateral Kelvin–Voigt law. Friction is bounded by the current Coulomb cone. No post-step speed clamp. `change` is the final sweep's largest impulse update in N s, not a force error. Stored compression is sampled before advance. `loss` estimates contact dashpot/slip work, excluding algorithmic damping, switching, bonds and support reactions. It is not a closed system energy budget.
+
+Run `node --test web/cpu/*.test.mjs`. Tests include a closed-form implicit impact, fixed wall, opening, edge symmetry, momentum and friction. Check time step, iterations, penetration and work for each application. This soft contact law is not calibrated to any particular ice.
