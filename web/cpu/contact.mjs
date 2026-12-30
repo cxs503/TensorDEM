@@ -2,13 +2,14 @@
 // Input: pre-step poses and external forces. Output: contact forces added
 // at common world witnesses. Advance once with polygon.advance afterwards.
 import {force,overlap} from './polygon.mjs';
-export const version='tensordem.contact-cpu/1';
+export const version='tensordem.contact-cpu/2';
 const eps=1e-9;
-export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map()}={}){
+export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null}={}){
   if(![dt,stiffness,damping].every(Number.isFinite)||!(dt>0&&stiffness>0&&damping>=0&&Number.isInteger(iterations)&&iterations>0))
     throw RangeError('invalid contact settings');
   const rows=[];
   let maxDepth=0;
+  // Opt-in scratch storage. Rows and edge witnesses expire at the next step.
   function add(a,b,p,mu=0,weight=1,key=null){
     if(a.fixed&&b.fixed)return;
     const {nx,ny,x,y,depth}=p;
@@ -29,8 +30,19 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
     const elastic=Math.min(depth,saved?saved/Math.sqrt(k):0);
     const soft=1/(dt*(c+dt*k)),bias=k*elastic/(c+dt*k);
     maxDepth=Math.max(maxDepth,depth);
-    const r={a,b,p,A,B,key,elastic,ma,mb,ia,ib,an,bn,at,bt,nx,ny,mu,k,c,soft,bias,
-      mn:1/(inv+soft),mt:1/(ma+mb+ia*at*at+ib*bt*bt),N:0,T:0};
+    const i=rows.length;
+    let r=pool?.[i];
+    if(!r){
+      r={a,b,p,A,B,key,elastic,ma,mb,ia,ib,an,bn,at,bt,nx,ny,mu,k,c,soft,bias,
+        mn:0,mt:0,N:0,T:0,fx:0,fy:0,plan:null,ratio:0,flex:0,witness:null};
+      if(pool)pool[i]=r;
+    }else{
+      r.a=a;r.b=b;r.p=p;r.A=A;r.B=B;r.key=key;r.elastic=elastic;
+      r.ma=ma;r.mb=mb;r.ia=ia;r.ib=ib;r.an=an;r.bn=bn;r.at=at;r.bt=bt;
+      r.nx=nx;r.ny=ny;r.mu=mu;r.k=k;r.c=c;r.soft=soft;r.bias=bias;
+      r.N=r.T=r.fx=r.fy=r.ratio=r.flex=0;r.plan=null;
+    }
+    r.mn=1/(inv+soft);r.mt=1/(ma+mb+ia*at*at+ib*bt*bt);
     rows.push(r);return r;
   }
   // Bonded material edges have two common witnesses. This removes the
@@ -47,7 +59,10 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
       const depth=i?d1:d0;
       if(depth<=eps)continue;
       const l=i?q:p,h=i?s:r;
-      add(a,b,{x:(l[0]+h[0])*.5,y:(l[1]+h[1])*.5,nx:u,ny:v,depth},0,.5,2*e.id+i);
+      const w=pool?.[rows.length]?.witness??{x:0,y:0,nx:0,ny:0,depth:0};
+      w.x=(l[0]+h[0])*.5;w.y=(l[1]+h[1])*.5;w.nx=u;w.ny=v;w.depth=depth;
+      const row=add(a,b,w,0,.5,2*e.id+i);
+      if(pool&&row)row.witness=w;
     }
   }
   function pair(a,b,mu=.18){
@@ -56,34 +71,18 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
     if(p&&p.depth>eps)return add(a,b,p,mu);
   }
   function solve(){
-    for(const r of rows)for(const b of [r.a,r.b]){
+    for(const r of rows)for(let j=0;j<2;j++){
+      const b=j?r.b:r.a;
       b.cx=b.fixed?0:b.vx+dt*b.fx/b.mass;
       b.cy=b.fixed?0:b.vy+dt*b.fy/b.mass;
       b.cw=b.fixed?0:b.omega+dt*b.mz/b.inertia;
     }
     for(const r of rows)if(r.A){r.A.init(dt);r.B.init(dt);}
     let change=0,sweeps=0;
-    for(;sweeps<iterations&&rows.length;sweeps++){
+    if(pool&&rows.length>=32)({change,sweeps}=packed(rows,iterations,pool));
+    else for(;sweeps<iterations&&rows.length;sweeps++){
       change=0;
-      for(const r of rows){
-        if(r.A){
-          const dn=Math.max(-r.N,(r.A.speed()-r.B.speed()+r.bias-r.soft*r.N)*r.mn);
-          r.N+=dn;r.A.apply(-dn);r.B.apply(dn);
-          change=Math.max(change,Math.abs(dn));continue;
-        }
-        const {a,b,nx,ny,an,bn,at,bt,ma,mb,ia,ib}=r;
-        const vn=(a.cx-b.cx)*nx+(a.cy-b.cy)*ny+an*a.cw-bn*b.cw;
-        const dn=Math.max(-r.N,(vn+r.bias-r.soft*r.N)*r.mn);
-        r.N+=dn;
-        const limit=r.mu*r.N;
-        const vt=(a.cy-b.cy)*nx-(a.cx-b.cx)*ny+at*a.cw-bt*b.cw;
-        const ds=r.mu?Math.max(-limit,Math.min(limit,r.T+(vt-dn*(ia*an*at+ib*bn*bt))*r.mt))-r.T:0;
-        r.T+=ds;
-        const x=dn*nx-ds*ny,y=dn*ny+ds*nx;
-        a.cx-=ma*x;a.cy-=ma*y;a.cw-=ia*(an*dn+at*ds);
-        b.cx+=mb*x;b.cy+=mb*y;b.cw+=ib*(bn*dn+bt*ds);
-        change=Math.max(change,Math.abs(dn),Math.abs(ds));
-      }
+      for(const r of rows)change=Math.max(change,iterate(r));
       if(change<1e-5){sweeps++;break;}
     }
     let stored=0,loss=0,defect=0;
@@ -134,4 +133,75 @@ function arm(b,p){
       if(free){b.fz+=f*N[2];b.mx+=f*M[0];b.my+=f*M[1];}
     }
   };
+}
+
+function iterate(r){
+  if(r.A){
+    const dn=Math.max(-r.N,(r.A.speed()-r.B.speed()+r.bias-r.soft*r.N)*r.mn);
+    r.N+=dn;r.A.apply(-dn);r.B.apply(dn);
+    return Math.abs(dn);
+  }
+  const {a,b,nx,ny,an,bn,at,bt,ma,mb,ia,ib}=r;
+  const vn=(a.cx-b.cx)*nx+(a.cy-b.cy)*ny+an*a.cw-bn*b.cw;
+  const dn=Math.max(-r.N,(vn+r.bias-r.soft*r.N)*r.mn);
+  r.N+=dn;
+  const limit=r.mu*r.N;
+  const vt=(a.cy-b.cy)*nx-(a.cx-b.cx)*ny+at*a.cw-bt*b.cw;
+  const ds=r.mu?Math.max(-limit,Math.min(limit,r.T+(vt-dn*(ia*an*at+ib*bn*bt))*r.mt))-r.T:0;
+  r.T+=ds;
+  const x=dn*nx-ds*ny,y=dn*ny+ds*nx;
+  a.cx-=ma*x;a.cy-=ma*y;a.cw-=ia*(an*dn+at*ds);
+  b.cx+=mb*x;b.cy+=mb*y;b.cw+=ib*(bn*dn+bt*ds);
+  return Math.max(Math.abs(dn),Math.abs(ds));
+}
+// Large systems use the same projected Gauss-Seidel order. Pack normal-only
+// planar rows once per step. Mixed spatial/friction rows stay in place and
+// exchange their two endpoint velocities with the packed state.
+function packed(rows,iterations,pool){
+  const stride=14;
+  if(!pool.scratch||pool.scratch.length<stride*rows.length){
+    pool.scratch=new Float64Array(stride*rows.length*2);
+    pool.speed=new Float64Array(12*rows.length);
+  }
+  const q=pool.scratch,u=pool.speed,ids=pool.indices??=new Map();
+  ids.clear();
+  function slot(b){
+    let i=ids.get(b);
+    if(i!==undefined)return i;
+    i=3*ids.size;ids.set(b,i);
+    put(i,b);return i;
+  }
+  function put(i,b){u[i]=b.cx;u[i+1]=b.cy;u[i+2]=b.cw;}
+  function get(i,b){b.cx=u[i];b.cy=u[i+1];b.cw=u[i+2];}
+  for(let j=0,k=0;j<rows.length;j++,k+=stride){
+    const r=rows[j];
+    q[k]=slot(r.a);q[k+1]=slot(r.b);q[k+2]=r.nx;q[k+3]=r.ny;
+    q[k+4]=r.an;q[k+5]=r.bn;q[k+6]=r.ma;q[k+7]=r.mb;
+    q[k+8]=r.ia;q[k+9]=r.ib;q[k+10]=r.bias;q[k+11]=r.soft;
+    q[k+12]=r.A||r.mu?0:r.mn;q[k+13]=0;
+  }
+  let change=0,sweeps=0;
+  for(;sweeps<iterations;sweeps++){
+    change=0;
+    for(let j=0,k=0;j<rows.length;j++,k+=stride){
+      const a=q[k],b=q[k+1],mn=q[k+12];
+      if(!mn){
+        const r=rows[j];
+        get(a,r.a);get(b,r.b);change=Math.max(change,iterate(r));
+        put(a,r.a);put(b,r.b);continue;
+      }
+      const nx=q[k+2],ny=q[k+3],an=q[k+4],bn=q[k+5],N=q[k+13];
+      const vn=(u[a]-u[b])*nx+(u[a+1]-u[b+1])*ny+an*u[a+2]-bn*u[b+2];
+      const dn=Math.max(-N,(vn+q[k+10]-q[k+11]*N)*mn);
+      q[k+13]+=dn;
+      const x=dn*nx,y=dn*ny;
+      u[a]-=q[k+6]*x;u[a+1]-=q[k+6]*y;u[a+2]-=q[k+8]*(an*dn);
+      u[b]+=q[k+7]*x;u[b+1]+=q[k+7]*y;u[b+2]+=q[k+9]*(bn*dn);
+      change=Math.max(change,Math.abs(dn));
+    }
+    if(change<1e-5){sweeps++;break;}
+  }
+  for(const [b,i] of ids)get(i,b);
+  for(let j=0,k=0;j<rows.length;j++,k+=stride)if(q[k+12])rows[j].N=q[k+13];
+  return {change,sweeps};
 }

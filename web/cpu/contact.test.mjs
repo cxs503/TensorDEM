@@ -45,3 +45,22 @@ test('history cannot create contact energy on stiffness or witness change',()=>{
   close(.5*r.k*r.elastic**2,stat.stored);
   contacts(dt,{history}).solve();assert.equal(history.size,0);
 });
+
+test('packed rows preserve mixed spatial, friction, normal order and fresh history',()=>{
+  function run(pool){
+    const history=new Map(),traces=[];
+    for(const n of [65,33,6,102]){
+      const bodies=Array.from({length:n+1},(_,i)=>box(i+1,1.99*i));
+      const s=contacts(.0025,{history,pool,iterations:6});
+      for(let j=0;j<n;j++){
+        const a=bodies[j],b=bodies[j+1];
+        a.vx=Math.sin(j);a.vy=Math.cos(j);a.omega=.03*j;
+        if(j%11===0)s.add(a,b,{nx:.8,ny:0,nz:.6,x:a.x+1,y:0,z:0,depth:.001});
+        else s.pair(a,b,j%7===0?.25:0);
+      }
+      traces.push([s.solve(),s.rows.map(r=>[r.N,r.T,r.fx,r.fy]),bodies.map(b=>[b.fx,b.fy,b.mz])]);
+    }
+    return traces;
+  }
+  assert.deepEqual(run([]),run(null));
+});
