@@ -1,0 +1,89 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {body} from './polygon.mjs';
+import {activate,attitude,advancePrism,intersect,polyhedron} from './prism.mjs';
+import {lattice,applyBonds,bindSpatial} from './bonds.mjs';
+const h=.5,modulus=2e7,props={h,modulus,strength:2e5,softening:2};
+const close=(x,y,tol=1e-7)=>assert.ok(Math.abs(x-y)<tol,x+' vs '+y);
+function pair(damping=0){
+  const box=x=>body(x,[[x,0],[x+1,0],[x+1,1],[x,1]],450);
+  const a=box(0),b=box(1),g=lattice([a,b],{...props,damping}),e=g.bonds[0];
+  assert.throws(()=>bindSpatial(e));
+  for(const v of [a,b])activate(v,h,1000);
+  bindSpatial(e);assert.throws(()=>bindSpatial(e));
+  return {a,b,g,e};
+}
+function bend(b,q){
+  b.solid.R=attitude(0,0,q);
+  b.x=1+.5*Math.cos(q);b.z=h/2-.45-.5*Math.sin(q);
+}
+test('3D seam matches EI/span pure bending moment and energy about the edge',()=>{
+  const {a,b,g,e}=pair(),q=.01,K=modulus*h**3/12;
+  bend(b,q);
+  assert.deepEqual(applyBonds(g,1),[]);
+  close(e.spatial.angle,q);close(g.stored,K*(1-Math.cos(q)));
+  close(b.my,-K*Math.sin(q));close(a.my,-b.my);
+  for(const v of [a.fx,a.fy,a.fz,a.mx,a.mz])close(v,0);
+  close(e.spatial.opening,h*Math.sin(q/2));
+});
+test('spatial damage is irreversible and one broken seam gives two contactable bodies',()=>{
+  const {b,g,e,a}=pair();
+  b.x+=.015;
+  applyBonds(g,1,false);close(g.spatialWork,0);close(e.peak,0);
+  applyBonds(g,2);close(e.damage,2/3);close(g.spatialWork,750);
+  b.x-=.013;applyBonds(g,3);close(e.damage,2/3);close(g.spatialWork,750);
+  b.x+=.021;
+  const [event]=applyBonds(g,4);
+  assert.equal(event.cause,'tension');assert.equal(event.initiated,2);
+  assert.equal(event.secondary,true);assert.equal(g.secondary,1);
+  assert.equal(g.components,2);close(g.work,0);close(g.spatialWork,event.work);
+  b.x=1.49;
+  for(const v of [a,b])advancePrism(v,0);
+  const volume=v=>polyhedron(v.upper,v.lower);
+  close(intersect(volume(a),volume(b)).depth,.01);
+  assert.deepEqual(applyBonds(g,5),[]);assert.equal(e.damage,1);
+});
+test('rigid tilt and spin are objective, off-axis load balances and damping dissipates',()=>{
+  const {a,b,g}=pair(.25),R=attitude(.51,.37,-.42);
+  for(const [v,d] of [[a,-.5],[b,.5]]){
+    v.solid.R=R;v.x=3+d*R[0][0];v.y=-4+d*R[0][1];v.z=7+d*R[0][2];
+    v.wx=1;v.wy=2;v.omega=3;
+    v.vx=2*v.z-3*v.y;v.vy=3*v.x-v.z;v.vz=v.y-2*v.x;
+  }
+  applyBonds(g,1);close(g.stored,0);
+  for(const v of [a,b])for(const f of [v.fx,v.fy,v.fz,v.mx,v.my,v.mz])close(f,0);
+  b.vz+=.7;b.wx+=2;
+  applyBonds(g,2);
+  for(const k of ['fx','fy','fz'])close(a[k]+b[k],0);
+  const sum=f=>f(a)+f(b);
+  close(sum(v=>v.mx+v.y*v.fz-v.z*v.fy),0);
+  close(sum(v=>v.my+v.z*v.fx-v.x*v.fz),0);
+  close(sum(v=>v.mz+v.x*v.fy-v.y*v.fx),0);
+  assert.ok(sum(v=>v.fx*v.vx+v.fy*v.vy+v.fz*v.vz+v.mx*v.wx+v.my*v.wy+v.mz*v.omega)<0);
+});
+test('corner criterion separates flexural and shear failure',()=>{
+  for(const mode of ['flexure','shear']){
+    const {g,b}=pair();
+    if(mode==='flexure')bend(b,.09);else b.z+=.029;
+    assert.equal(applyBonds(g,1)[0].cause,mode);
+  }
+});
+test('free axial oscillator converges to the reduced-mass solution without momentum drift',()=>{
+  const error=dt=>{
+    const {a,b,e,g}=pair(),speed=.1,time=.01;
+    a.vx=-speed/2;b.vx=speed/2;
+    const w=Math.sqrt(2*e.kn/a.mass),E0=a.mass*speed**2/4;
+    let peak=0;
+    for(let i=0;i<Math.round(time/dt);i++){
+      applyBonds(g,i);
+      const energy=g.stored+.5*a.mass*(a.vx**2+b.vx**2);
+      peak=Math.max(peak,Math.abs(energy/E0-1));
+      for(const v of [a,b])advancePrism(v,dt);
+    }
+    close(a.vx+b.vx,0);close(a.x+b.x,2);
+    assert.ok(peak<.03&&e.alive);
+    return Math.abs(b.x-a.x-1-speed*Math.sin(w*time)/w);
+  };
+  const errors=[.0002,.0001,.00005].map(error);
+  assert.ok(errors[2]<1e-8&&errors[0]>3.9*errors[1]&&errors[1]>3.9*errors[2],errors.join(','));
+});

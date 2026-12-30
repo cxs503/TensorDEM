@@ -113,3 +113,35 @@ Seven alternating pairs of 60 frames, two warm-up pairs, six sweeps maximum. Eac
 All 25 CPU tests passed. On a shared Xeon Platinum 8573C, one alternating run measured medians of 915 vs 1220 ms wall and 1100 vs 1267 ms CPU. An earlier timing-only experiment reversed the wall ordering (878 vs 672 ms). Treat this as a reproducibility fixture, with no guaranteed speedup.
 
 contact-cpu/5 corrects a v4 packed predictor ordering error for free 3D endpoints. Copy yaw speed into the shared sweep buffer after the full inverse inertia has acted on external torque. The off-axis torque test fails on 689baca and matches the scalar path exactly on v5. All 26 CPU checks passed under Node v24.22.3.
+
+### Spatial cohesive seams, polygon-bonds-cpu/3
+
+For two newly released independent prisms sharing a surviving lattice edge,
+call `bindSpatial(edge)` once after seating both with `activate`. Accumulate
+`applyBonds(graph, step, allowDamage)` before external loads and
+`advancePrism`. Skip other contact laws for each live spatial pair. On
+failure allow contact immediately. Do not use a rigid carrier for these cells.
+
+The reference rectangle has the original edge length and thickness at the
+mean of the two seated edge centres. Damage history survives transfer, but
+planar prestress is reset. The isotropic vector spring layer uses kn/area
+for all three directions, including compression (unlike the planar law).
+For a pure relative rotation q about the edge, the restoring moment is
+kn h² sin(q)/12. Four Gauss points transfer equal opposite forces through
+common witnesses, with damping based on their relative velocities.
+At all four corners, combine positive tensile traction and shear magnitude
+normalised by the two strengths in quadrature. The maximum drives the
+existing irreversible softening rule. g.spatialWork (J) counts only additional
+spatial damage, separately from planar g.work. Spatial event.work sums both
+for that edge. Each secondary event contains upper-face coordinates in 3D.
+The angle field is relative plate tilt (radians), not total relative yaw.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs` from the root.
+On Node 24.22.3 the suite passes 31 checks. The two 450 kg unit prisms
+(0.5 m thick, modulus 20 MPa) match the analytical moment and energy at
+0.01 rad within 1e-7 SI. The axial oscillator displacement error at 10 ms
+drops by >3.9× per halving of 0.2 ms and is below 1e-8 m at 0.05 ms.
+Also tested common rotation, dissipation, torque balance, mixed loading,
+unloading, separation and geometric recontact. Explicit integration requires
+step refinement per case. No pressure-dependent crushing, continuum
+fracture energy regularisation, sub-cell cracks or ice calibration.
