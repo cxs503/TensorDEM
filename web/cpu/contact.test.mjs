@@ -64,3 +64,19 @@ test('packed rows preserve mixed spatial, friction, normal order and fresh histo
   }
   assert.deepEqual(run([]),run(null));
 });
+
+test('implicit elastic velocity shares normal impulse and expires on row reuse',()=>{
+  const pool=[],p={x:2,y:0,z:0,nx:1,ny:0,nz:0,depth:.001},dt=.0025;
+  const a=box(1,0),b=box(2,1.999);a.vx=1;
+  let speed=.1;
+  const port={effective:.002,apply(j){speed+=.002*j;},speed(){return speed;}};
+  const solver=contacts(dt,{pool}),row=solver.add(a,b,p,0,1,null,port);
+  solver.solve();
+  close(row.N,1.1/(1/a.mass+1/b.mass+row.soft+port.effective));
+  close(a.fx+b.fx,0);close(speed,.1-.002*row.N);
+  const old=speed;
+  a.fx=b.fx=0;
+  const bare=contacts(dt,{pool});bare.add(a,b,p);bare.solve();
+  assert.equal(speed,old);
+  assert.throws(()=>bare.add(a,b,p,0,1,null,{...port,effective:-1}));
+});
