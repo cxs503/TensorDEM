@@ -80,3 +80,16 @@ test('implicit elastic velocity shares normal impulse and expires on row reuse',
   assert.equal(speed,old);
   assert.throws(()=>bare.add(a,b,p,0,1,null,{...port,effective:-1}));
 });
+
+test('packed spatial prediction retains inverse tensor yaw after off-axis torque',()=>{
+  function run(pool){
+    const s=contacts(.0025,{pool}),a=box(20,0),b=box(21,2);
+    Object.assign(a,{z:0,vz:0,wx:0,wy:0,mx:2e5,my:0,fz:0,
+      inverseMoment:([x,y,z])=>[(x+.2*z)/a.inertia,y/a.inertia,(.2*x+z)/a.inertia]});
+    a.vx=1;b.fixed=true;
+    const first=s.add(a,b,{x:2,y:-1,z:0,nx:1,ny:0,nz:0,depth:.002});
+    for(let i=0;i<32;i++)s.pair(box(i*2+30,0),box(i*2+31,1.99),0);
+    return [s.solve(),first.N,a.cx,a.cy,a.cw];
+  }
+  assert.deepEqual(run([]),run(null));
+});

@@ -2,7 +2,7 @@
 // Input: pre-step poses and external forces. Output: contact forces added
 // at common world witnesses. Advance once with polygon.advance afterwards.
 import {force,overlap} from './polygon.mjs';
-export const version='tensordem.contact-cpu/4';
+export const version='tensordem.contact-cpu/5';
 const eps=1e-9;
 export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null}={}){
   if(![dt,stiffness,damping].every(Number.isFinite)||!(dt>0&&stiffness>0&&damping>=0&&Number.isInteger(iterations)&&iterations>0))
@@ -186,7 +186,11 @@ function packed(rows,iterations,pool,dt){
   for(let j=0,k=0;j<rows.length;j++,k+=stride){
     const r=rows[j];
     q[k]=slot(r.a);q[k+1]=slot(r.b);q[k+2]=r.nx;q[k+3]=r.ny;
-    if(r.A){r.A.init(dt);r.B.init(dt);}
+    if(r.A){
+      // Spatial inertia can couple off-axis torque into yaw. Refresh the
+      // packed predictor before the first sweep reads it.
+      r.A.init(dt);r.B.init(dt);put(q[k],r.a);put(q[k+1],r.b);
+    }
     q[k+4]=r.an;q[k+5]=r.bn;q[k+6]=r.ma;q[k+7]=r.mb;
     q[k+8]=r.ia;q[k+9]=r.ib;q[k+10]=r.bias;q[k+11]=r.soft;
     q[k+12]=r.A||r.mu?0:r.mn;q[k+13]=0;

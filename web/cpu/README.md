@@ -111,3 +111,5 @@ node web/cpu/sweep-bench.mjs /tmp/dem-old35
 Seven alternating pairs of 60 frames, two warm-up pairs, six sweeps maximum. Each pair checks the final forces and moments, solver diagnostics and total row count for exact equality. The timing arrays contain wall and process CPU milliseconds. Shared-host timings are noisy and exclude the other solvers.
 
 All 25 CPU tests passed. On a shared Xeon Platinum 8573C, one alternating run measured medians of 915 vs 1220 ms wall and 1100 vs 1267 ms CPU. An earlier timing-only experiment reversed the wall ordering (878 vs 672 ms). Treat this as a reproducibility fixture, with no guaranteed speedup.
+
+contact-cpu/5 corrects a v4 packed predictor ordering error for free 3D endpoints. Copy yaw speed into the shared sweep buffer after the full inverse inertia has acted on external torque. The off-axis torque test fails on 689baca and matches the scalar path exactly on v5. All 26 CPU checks passed under Node v24.22.3.
