@@ -2,7 +2,7 @@
 // Input: pre-step poses and external forces. Output: contact forces added
 // at common world witnesses. Advance once with polygon.advance afterwards.
 import {force,overlap} from './polygon.mjs';
-export const version='tensordem.contact-cpu/3';
+export const version='tensordem.contact-cpu/4';
 const eps=1e-9;
 export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null}={}){
   if(![dt,stiffness,damping].every(Number.isFinite)||!(dt>0&&stiffness>0&&damping>=0&&Number.isInteger(iterations)&&iterations>0))
@@ -76,15 +76,13 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
     if(p&&p.depth>eps)return add(a,b,p,mu);
   }
   function solve(){
-    for(const r of rows)for(let j=0;j<2;j++){
-      const b=j?r.b:r.a;
-      b.cx=b.fixed?0:b.vx+dt*b.fx/b.mass;
-      b.cy=b.fixed?0:b.vy+dt*b.fy/b.mass;
-      b.cw=b.fixed?0:b.omega+dt*b.mz/b.inertia;
+    const large=pool&&rows.length>=32;
+    if(!large){
+      for(const r of rows){predict(r.a,dt);predict(r.b,dt);}
+      for(const r of rows)if(r.A){r.A.init(dt);r.B.init(dt);}
     }
-    for(const r of rows)if(r.A){r.A.init(dt);r.B.init(dt);}
     let change=0,sweeps=0;
-    if(pool&&rows.length>=32)({change,sweeps}=packed(rows,iterations,pool));
+    if(large)({change,sweeps}=packed(rows,iterations,pool,dt));
     else for(;sweeps<iterations&&rows.length;sweeps++){
       change=0;
       for(const r of rows)change=Math.max(change,iterate(r));
@@ -162,25 +160,33 @@ function iterate(r){
 // Large systems use the same projected Gauss-Seidel order. Pack normal-only
 // planar rows once per step. Mixed spatial/friction rows stay in place and
 // exchange their two endpoint velocities with the packed state.
-function packed(rows,iterations,pool){
+function predict(b,dt){
+  b.cx=b.fixed?0:b.vx+dt*b.fx/b.mass;
+  b.cy=b.fixed?0:b.vy+dt*b.fy/b.mass;
+  b.cw=b.fixed?0:b.omega+dt*b.mz/b.inertia;
+}
+function packed(rows,iterations,pool,dt){
   const stride=14;
   if(!pool.scratch||pool.scratch.length<stride*rows.length){
     pool.scratch=new Float64Array(stride*rows.length*2);
     pool.speed=new Float64Array(12*rows.length);
   }
-  const q=pool.scratch,u=pool.speed,ids=pool.indices??=new Map();
-  ids.clear();
+  const q=pool.scratch,u=pool.speed,ids=pool.indices??=new WeakMap();
+  // Initialize each unique endpoint once. Clear the strong references at
+  // the end of the solve, so a changing body set does not grow this cache.
+  const bodies=pool.endpoints??=[];bodies.length=0;
   function slot(b){
     let i=ids.get(b);
-    if(i!==undefined)return i;
-    i=3*ids.size;ids.set(b,i);
-    put(i,b);return i;
+    if(i!==undefined&&bodies[i]===b)return 3*i;
+    i=bodies.length;ids.set(b,i);bodies.push(b);predict(b,dt);
+    put(3*i,b);return 3*i;
   }
   function put(i,b){u[i]=b.cx;u[i+1]=b.cy;u[i+2]=b.cw;}
   function get(i,b){b.cx=u[i];b.cy=u[i+1];b.cw=u[i+2];}
   for(let j=0,k=0;j<rows.length;j++,k+=stride){
     const r=rows[j];
     q[k]=slot(r.a);q[k+1]=slot(r.b);q[k+2]=r.nx;q[k+3]=r.ny;
+    if(r.A){r.A.init(dt);r.B.init(dt);}
     q[k+4]=r.an;q[k+5]=r.bn;q[k+6]=r.ma;q[k+7]=r.mb;
     q[k+8]=r.ia;q[k+9]=r.ib;q[k+10]=r.bias;q[k+11]=r.soft;
     q[k+12]=r.A||r.mu?0:r.mn;q[k+13]=0;
@@ -206,7 +212,8 @@ function packed(rows,iterations,pool){
     }
     if(change<1e-5){sweeps++;break;}
   }
-  for(const [b,i] of ids)get(i,b);
+  for(let i=0;i<bodies.length;i++)get(3*i,bodies[i]);
+  bodies.length=0;
   for(let j=0,k=0;j<rows.length;j++,k+=stride)if(q[k+12])rows[j].N=q[k+13];
   return {change,sweeps};
 }

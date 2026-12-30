@@ -86,3 +86,28 @@ Run `node --test --test-isolation=none web/cpu/*.test.mjs`. Node 24.22.3 passed 
 The final optional argument to add(a,b,p,mu,weight,key,port) is a normal elastic response for endpoint a. For spatial frictionless rows the port supplies effective inverse mass in kg⁻¹ and speed() in m/s, and accepts apply(signedImpulse) in N s. Positive speed closes the contact. The solver applies the negative of the normal impulse increment and re-reads the shared trial state on every sweep. The external deformation is relative to rigid motion. Material damping still references the original rigid mass. Omit port to use the prior law. The caller owns prediction and finalization as well as any position correction.
 
 Node 24.22.3 passed 19 checks with node --test --test-isolation=none web/cpu/*.test.mjs. The analytic scalar two-body contact checks the updated impulse, equal and opposite reactions and clearing of stale response on pool reuse. This does not establish crack path convergence.
+
+### Rigid components, prism-cpu/2 and polygon-bonds-cpu/2
+
+`compound(parts,h,water,settlement=0)` activates two or more previously planar free polygons of equal areal density. Supply a disconnected island of coplanar cells after a planar step, with loads cleared. This projects the velocities onto a rigid twist at the common centre of mass, conserves linear and vertical angular momentum, uses exact rotated polygon mass moments plus parallel axes and reports the lost kinetic energy in projectionLoss (J). Settlement is positive down. No external placement work is included. A single free cell still uses activate.
+
+Children keep their original convex surfaces and mass. Apply buoyancy and pressure on each child, then call gather(group) once. Refer SAT contacts to `child.carrier ?? child` with separate material keys per child pair. Skip self contacts and internal edge springs. Advance each group once via advancePrism. Never step a child separately. applyBonds skips locked internal pairs and retains their topology and damage. The rigid projection excludes further internal fracture, slip or bond energy evolution. Breaking an external constraint and seating a group in its surroundings remain application decisions.
+
+Node v24.22.3, `node --test --test-isolation=none web/cpu/*.test.mjs`. Tests include a nonconvex L with an empty corner, off-centre reactions, wet equilibrium, rotated unequal cells, force and moment transfer, and momentum conservation. For 1 s of uniform free fall without fluid, a semi-implicit step gives position errors 0.04905, 0.024525, 0.0122625 m at 10, 5 and 2.5 ms. This checks integration order without claiming ice validation.
+
+### Coherent sweep and endpoint reuse
+
+polygon-cpu/3 accepts optional run-owned scratch in candidates(bodies,visit,scratch). Bodies have unique IDs. A coherent sweep retains the previous ordering and handles membership changes and large reversals. contact-cpu/4 predicts each distinct endpoint once on the packed path. The non-pooled scalar path is retained. Use a separate contact pool and scratch per run. The callback order and solver law are unchanged.
+
+Reproduce the 576-cell synthetic contact comparison from the repository root with Node v24.22.3
+
+```sh
+mkdir -p /tmp/dem-old35
+git show e962ed4:web/cpu/polygon.mjs > /tmp/dem-old35/polygon.mjs
+git show e962ed4:web/cpu/contact.mjs > /tmp/dem-old35/contact.mjs
+node web/cpu/sweep-bench.mjs /tmp/dem-old35
+```
+
+Seven alternating pairs of 60 frames, two warm-up pairs, six sweeps maximum. Each pair checks the final forces and moments, solver diagnostics and total row count for exact equality. The timing arrays contain wall and process CPU milliseconds. Shared-host timings are noisy and exclude the other solvers.
+
+All 25 CPU tests passed. On a shared Xeon Platinum 8573C, one alternating run measured medians of 915 vs 1220 ms wall and 1100 vs 1267 ms CPU. An earlier timing-only experiment reversed the wall ordering (878 vs 672 ms). Treat this as a reproducibility fixture, with no guaranteed speedup.

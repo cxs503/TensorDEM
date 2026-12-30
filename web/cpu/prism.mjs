@@ -1,6 +1,6 @@
 // Free homogeneous polygonal prisms, world angular momentum, SI, z up.
 // Rotation matrix in column form. Contact faces are planar and convex.
-export const version='tensordem.prism-cpu/1';
+export const version='tensordem.prism-cpu/2';
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=([x,y,z],[X,Y,Z])=>[y*Z-z*Y,z*X-x*Z,x*Y-y*X];
 const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -77,7 +77,7 @@ export function advancePrism(b,dt){
   a.L=plus(a.L,[b.mx,b.my,b.mz],dt);
   a.R=rotate(a.R,inverse(b,a.L),dt);
   b.fx=b.fy=b.fz=b.mx=b.my=b.mz=0;
-  update(b);
+  if(b.parts)reconstruct(b);else update(b);
   b.angle=Math.atan2(a.R[0][1],a.R[0][0]);
   if(!Number.isFinite(b.x+b.y+b.z+b.tilt))throw Error('non-finite prism');
 }
@@ -157,4 +157,67 @@ export function intersect(a,b){
   const patch=points.length?points:u.length<v.length?u:v;
   const [x,y,z]=scale(patch.reduce((acc,p)=>plus(acc,p),[0,0,0]),1/patch.length);
   return {x,y,z,nx:normal[0],ny:normal[1],nz:normal[2],depth};
+}
+
+// A detached bonded component is projected onto one rigid twist. Children
+// retain their individual convex contact surfaces and wet quadratures.
+// Initially coplanar, equal density, yaw rotations only. SI everywhere.
+export function compound(parts,h,water,settlement=0){
+  if(!Array.isArray(parts)||parts.length<2||new Set(parts).size!==parts.length||
+     ![h,water,settlement].every(Number.isFinite)||Math.min(h,water)<=0||
+     parts.some(p=>p.fixed||p.solid||p.carrier||!(p.mass>0)||p.density!==parts[0].density||
+       ![p.x,p.y,p.angle,p.vx,p.vy,p.omega,p.inertia,p.mass,p.density].every(Number.isFinite)))
+    throw RangeError('coplanar free polygons required');
+  let mass=0,x=0,y=0,px=0,py=0;
+  for(const p of parts){
+    mass+=p.mass;x+=p.mass*p.x;y+=p.mass*p.y;px+=p.mass*p.vx;py+=p.mass*p.vy;
+  }
+  x/=mass;y/=mass;
+  let inertia=0,L=0,xx=0,yy=0,xy=0,initial=0;
+  for(const p of parts){
+    const X=p.x-x,Y=p.y-y;
+    activate(p,h,water,0,0,settlement);
+    const a=p.solid,[c,s]=a.R[0];
+    // Rotate each exact planar inertia and translate to the common COM.
+    xx+=a.xx*c*c+a.yy*s*s-2*a.xy*s*c+p.mass*Y*Y;
+    yy+=a.yy*c*c+a.xx*s*s+2*a.xy*s*c+p.mass*X*X;
+    xy+=(a.xx-a.yy)*s*c+a.xy*(c*c-s*s)-p.mass*X*Y;
+    inertia+=p.inertia+p.mass*(X*X+Y*Y);
+    L+=p.inertia*p.omega+p.mass*(X*p.vy-Y*p.vx);
+    initial+=.5*(p.inertia*p.omega**2+p.mass*(p.vx**2+p.vy**2));
+    p.mount={r:[X,Y,0],R:a.R};
+  }
+  const b={parts:parts.slice(),id:parts[0].id,x,y,z:parts[0].z,angle:0,mass,inertia,
+    vx:px/mass,vy:py/mass,vz:0,fx:0,fy:0,fz:0,mx:0,my:0,mz:0,
+    solid:{R:attitude(0),L:[0,0,L],xx,yy,xy,h,water},
+    projectionLoss:initial-.5*((px*px+py*py)/mass+L*L/inertia)};
+  b.inverseMoment=M=>inverse(b,M);
+  for(const p of parts)p.carrier=b;
+  reconstruct(b);
+  return b;
+}
+// Gather distributed hydrostatic, drag and pressure wrenches once. Contact
+// rows address the carrier directly, using the original world witnesses.
+export function gather(b){
+  for(const p of b.parts){
+    const x=p.x-b.x,y=p.y-b.y,z=p.z-b.z;
+    b.fx+=p.fx;b.fy+=p.fy;b.fz+=p.fz;
+    b.mx+=p.mx+y*p.fz-z*p.fy;
+    b.my+=p.my+z*p.fx-x*p.fz;
+    b.mz+=p.mz+x*p.fy-y*p.fx;
+    p.fx=p.fy=p.fz=p.mx=p.my=p.mz=0;
+  }
+}
+function reconstruct(b){
+  const {R,L}=b.solid,w=inverse(b,L);
+  [b.wx,b.wy,b.omega]=w;b.tilt=Math.acos(Math.max(-1,Math.min(1,R[2][2])));
+  for(const p of b.parts){
+    const a=p.solid,r=mul(R,p.mount.r),v=cross(w,r);
+    p.x=b.x+r[0];p.y=b.y+r[1];p.z=b.z+r[2];
+    p.vx=b.vx+v[0];p.vy=b.vy+v[1];p.vz=b.vz+v[2];
+    a.R=p.mount.R.map(u=>mul(R,u));
+    const [u,vv,t]=a.R.map(axis=>dot(axis,w));
+    a.L=mul(a.R,[a.xx*u+a.xy*vv,a.xy*u+a.yy*vv,p.inertia*t]);
+    update(p);p.angle=Math.atan2(a.R[0][1],a.R[0][0]);
+  }
 }
