@@ -2,7 +2,7 @@
 // All initial angles are zero. Each edge keeps its two material sides, including
 // after rupture. Contacts between released cells are handled by polygon.mjs.
 import {force} from './polygon.mjs';
-export const version='tensordem.polygon-bonds-cpu/1';
+export const version='tensordem.polygon-bonds-cpu/2';
 const key=([x,y])=>Math.round(x*1e6)+','+Math.round(y*1e6);
 const midpoint=(a,b)=>.5*(a+b);
 export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=1.65,damping=.18}){
@@ -59,6 +59,7 @@ export function applyBonds(g,step,allowDamage=true){
   g.damaged=0;g.stored=0;g.maxUtilization=0;
   for(const e of g.bonds){
     if(!e.alive)continue;
+    if(e.a.carrier&&e.a.carrier===e.b.carrier){e.bending=0;if(e.damage>0)g.damaged++;continue;}
     const {a,b,p,q,r,s,kn,kt,kr,area}=e;
     const ax=midpoint(p[0],q[0]),ay=midpoint(p[1],q[1]);
     const bx=midpoint(r[0],s[0]),by=midpoint(r[1],s[1]);

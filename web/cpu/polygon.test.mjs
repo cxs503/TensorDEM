@@ -46,3 +46,13 @@ test('sweep and prune agrees with brute force',()=>{
   const ref=[];for(const a of v)for(const b of v)if(a.id<b.id&&overlap(a,b))ref.push([a.id,b.id]);
   assert.deepEqual(pairs,ref);
 });
+test('coherent sweep preserves exact order on ties, reversal and replacement',()=>{
+  const scratch={},bodies=Array.from({length:54},(_,i)=>body(i,box(i%5,Math.sin(i)),1));
+  function run(cache){
+    const ids=[];candidates(bodies,(a,b)=>ids.push([a.id,b.id]),cache);return ids;
+  }
+  const check=()=>assert.deepEqual(run(scratch),run());
+  check();
+  for(const b of bodies){b.x=4-b.x;transform(b);}
+  check();bodies[3]=body(3,box(.5,.1),1);check();bodies.pop();check();bodies.reverse();check();
+});

@@ -1,6 +1,6 @@
-// TensorDEM polygon-cpu/2. SI, convex CCW rings, world x/y, positive spin CCW.
+// TensorDEM polygon-cpu/3. SI, convex CCW rings, world x/y, positive spin CCW.
 // Overlapping branch of the separating-axis test. No bounding disk contacts.
-export const version='tensordem.polygon-cpu/2';
+export const version='tensordem.polygon-cpu/3';
 export function measure(points){
   if(points.length<3)throw RangeError('polygon needs three vertices');
   const [ox,oy]=points[0];
@@ -85,8 +85,24 @@ export function overlap(a,b){
   const mid=(lo+hi)/2;
   return {nx:nx*sign,ny:ny*sign,depth,x:p[0]-ny*mid-nx*depth/2,y:p[1]+nx*mid-ny*depth/2};
 }
-export function candidates(bodies,visit){
-  const order=bodies.slice().sort((a,b)=>a.left-b.left||a.id-b.id);
+// Optional caller-owned sweep cache. Keep the exact deterministic order,
+// including ID tie breaks. Invalidate on insertion/removal or replacement.
+const compare=(a,b)=>a.left-b.left||a.id-b.id;
+export function candidates(bodies,visit,scratch){
+  let order=scratch?.order;
+  if(!order||order.length!==bodies.length||bodies.some((b,i)=>scratch.input[i]!==b)){
+    order=bodies.slice().sort(compare);
+    if(scratch){scratch.input=bodies.slice();scratch.order=order;}
+  }else{
+    // Adjacent time levels usually differ by only a handful of inversions.
+    let shifts=0;
+    for(let i=1;i<order.length;i++){
+      const b=order[i];let j=i;
+      while(j&&compare(order[j-1],b)>0){order[j]=order[j-1];j--;shifts++;}
+      order[j]=b;
+      if(shifts>order.length*4){order.sort(compare);break;}
+    }
+  }
   for(let i=0;i<order.length;i++)for(let j=i+1;j<order.length&&order[j].left<order[i].right;j++){
     const a=order[i],b=order[j];
     if(a.top>b.bottom&&b.top>a.bottom)visit(a,b);
