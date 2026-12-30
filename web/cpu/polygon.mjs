@@ -1,6 +1,6 @@
-// TensorDEM polygon-cpu/1. SI, convex CCW rings, world x/y, positive spin CCW.
+// TensorDEM polygon-cpu/2. SI, convex CCW rings, world x/y, positive spin CCW.
 // Overlapping branch of the separating-axis test. No bounding disk contacts.
-export const version='tensordem.polygon-cpu/1';
+export const version='tensordem.polygon-cpu/2';
 export function measure(points){
   if(points.length<3)throw RangeError('polygon needs three vertices');
   const [ox,oy]=points[0];
@@ -51,6 +51,7 @@ export function body(id,points,density){
   const {x,y,area,polar}=measure(points);
   const local=points.map(([u,v])=>[u-x,v-y]);
   return transform({id,x,y,angle:0,vx:0,vy:0,omega:0,fx:0,fy:0,mz:0,area,
+    left:0,right:0,top:0,bottom:0,cx:0,cy:0,cw:0,
     mass:density*area,inertia:density*polar,density,local,ring:points.map(()=>[0,0])});
 }
 export function overlap(a,b){
