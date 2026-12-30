@@ -2,7 +2,7 @@
 // Input: pre-step poses and external forces. Output: contact forces added
 // at common world witnesses. Advance once with polygon.advance afterwards.
 import {force,overlap} from './polygon.mjs';
-export const version='tensordem.contact-cpu/2';
+export const version='tensordem.contact-cpu/3';
 const eps=1e-9;
 export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null}={}){
   if(![dt,stiffness,damping].every(Number.isFinite)||!(dt>0&&stiffness>0&&damping>=0&&Number.isInteger(iterations)&&iterations>0))
@@ -10,7 +10,7 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
   const rows=[];
   let maxDepth=0;
   // Opt-in scratch storage. Rows and edge witnesses expire at the next step.
-  function add(a,b,p,mu=0,weight=1,key=null){
+  function add(a,b,p,mu=0,weight=1,key=null,port=null){
     if(a.fixed&&b.fixed)return;
     const {nx,ny,x,y,depth}=p;
     if(!(depth>=0&&mu>=0&&weight>0&&Number.isFinite(x+y+depth+mu+weight)&&Math.abs(nx*nx+ny*ny+(p.nz??0)**2-1)<1e-6))throw RangeError('invalid contact');
@@ -21,6 +21,10 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
     const inv=A?A.effective+B.effective:ma+mb+ia*an*an+ib*bn*bn;
     if(!(inv>0))return;
     if(A&&(mu!==0||!Number.isFinite(p.z)))throw RangeError('spatial rows require z and zero friction');
+    // Optional scalar elastic response at endpoint A. Rigid motion is
+    // already accounted for above. Keep the material damping law unchanged.
+    if(port&&(!A||!Number.isFinite(port.effective)||port.effective<0||
+       typeof port.apply!=='function'||typeof port.speed!=='function'))throw RangeError('elastic port');
     const k=weight*stiffness,c=2*damping*Math.sqrt(k/inv);
     // A SAT feature change must not create spring energy. At most reuse the
     // previous elastic compression for this material pair, and discard it
@@ -42,7 +46,8 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
       r.nx=nx;r.ny=ny;r.mu=mu;r.k=k;r.c=c;r.soft=soft;r.bias=bias;
       r.N=r.T=r.fx=r.fy=r.ratio=r.flex=0;r.plan=null;
     }
-    r.mn=1/(inv+soft);r.mt=1/(ma+mb+ia*at*at+ib*bt*bt);
+    r.port=port;
+    r.mn=1/(inv+soft+(port?.effective??0));r.mt=1/(ma+mb+ia*at*at+ib*bt*bt);
     rows.push(r);return r;
   }
   // Bonded material edges have two common witnesses. This removes the
@@ -93,7 +98,7 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
       force(a,p.x,p.y,-r.fx,-r.fy);force(b,p.x,p.y,r.fx,r.fy);
 
       if(r.A){r.A.transfer(-N/dt);r.B.transfer(N/dt);}
-      const vn=r.A?r.A.speed()-r.B.speed():(a.cx-b.cx)*nx+(a.cy-b.cy)*ny+r.an*a.cw-r.bn*b.cw;
+      const vn=r.A?r.A.speed()-r.B.speed()+(r.port?r.port.speed():0):(a.cx-b.cx)*nx+(a.cy-b.cy)*ny+r.an*a.cw-r.bn*b.cw;
       const vt=(a.cy-b.cy)*nx-(a.cx-b.cx)*ny+r.at*a.cw-r.bt*b.cw;
       const end=Math.max(0,r.elastic+dt*vn);
       if(end>0)history.set(r.key,end*Math.sqrt(r.k));
@@ -137,8 +142,8 @@ function arm(b,p){
 
 function iterate(r){
   if(r.A){
-    const dn=Math.max(-r.N,(r.A.speed()-r.B.speed()+r.bias-r.soft*r.N)*r.mn);
-    r.N+=dn;r.A.apply(-dn);r.B.apply(dn);
+    const dn=Math.max(-r.N,(r.A.speed()-r.B.speed()+(r.port?r.port.speed():0)+r.bias-r.soft*r.N)*r.mn);
+    r.N+=dn;r.A.apply(-dn);r.B.apply(dn);if(r.port)r.port.apply(-dn);
     return Math.abs(dn);
   }
   const {a,b,nx,ny,an,bn,at,bt,ma,mb,ia,ib}=r;
