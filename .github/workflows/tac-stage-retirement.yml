@@ -1,0 +1,80 @@
+name: TAC stage retirement evidence
+on:
+  pull_request:
+    paths:
+      - 'docs/architecture/tac-stage-retirement.json'
+      - '.github/workflows/tac-stage-retirement.yml'
+permissions:
+  contents: read
+env:
+  TORCH_DEVICE_BACKEND_AUTOLOAD: "0"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+jobs:
+  retirement:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reuse merged immutable TensorPlatform retirement policy
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cxs503/TensorPlatform
+          ref: 6bd01292564440a4e16b58dd1ad4bdaf76bb8c57
+          path: tac-policy
+          sparse-checkout: tools/audit/source_snapshot_retirement.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prove Git tree disposition and absence of surviving literal references
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python tac-policy/tools/audit/source_snapshot_retirement.py --repo target --json retirement-structure.json check --base "$BASE_SHA" --head HEAD --manifest docs/architecture/tac-stage-retirement.json --allow-addition .github/workflows/tac-stage-retirement.yml
+      - name: Install actual solver test dependencies
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'numpy>=1.24' 'scipy>=1.10' 'pytest>=8.3' 'matplotlib>=3.8' 'pillow>=10.0'
+          python -m pip install 'git+https://github.com/cxs503/TensorPhysics.git'
+          python -m pip freeze > retirement-environment.txt
+      - name: Run identical real CPU regression on base and candidate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git -C target worktree add --detach "$RUNNER_TEMP/dem-baseline" "$BASE_SHA"
+          tests=(tests/test_rolling_static.py tests/test_clump_particle.py tests/test_clump_contact_conservation.py tests/test_case_dem_clump_repose_friction_sweep_r2.py)
+          rc=0
+          (cd "$RUNNER_TEMP/dem-baseline" && PYTHONPATH="$PWD/src" python -m pytest -q "${tests[@]}" --junitxml="$GITHUB_WORKSPACE/retirement-base.xml") || rc=1
+          (cd target && PYTHONPATH="$PWD/src" python -m pytest -q "${tests[@]}" --junitxml="$GITHUB_WORKSPACE/retirement-head.xml") || rc=1
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          def cases(path):
+              results = {}
+              for case in ET.parse(path).iter('testcase'):
+                  key = (case.get('classname'), case.get('name'))
+                  assert key not in results, f'duplicate case: {key}'
+                  outcome = next((child.tag for child in case if child.tag in ('failure', 'error', 'skipped')), 'passed')
+                  results[key] = outcome
+              assert results and any(v == 'passed' for v in results.values()), 'no real passed cases'
+              assert all(v not in ('failure','error') for v in results.values()), 'regression failure'
+              return results
+          base, head = cases('retirement-base.xml'), cases('retirement-head.xml')
+          assert base == head, 'case coverage or outcome changed'
+          print('Matched CPU cases:', len(head), 'passed:', sum(v=='passed' for v in head.values()), 'skipped:', sum(v=='skipped' for v in head.values()))
+          PY
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tac-retirement-evidence
+          path: |
+            retirement-structure.json
+            retirement-environment.txt
+            retirement-base.xml
+            retirement-head.xml
+          if-no-files-found: warn
