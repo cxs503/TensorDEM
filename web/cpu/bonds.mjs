@@ -2,7 +2,7 @@
 // All initial angles are zero. Each edge keeps its two material sides, including
 // after rupture. Contacts between released cells are handled by polygon.mjs.
 import {force} from './polygon.mjs';
-export const version='tensordem.polygon-bonds-cpu/3';
+export const version='tensordem.polygon-bonds-cpu/4';
 const key=([x,y])=>Math.round(x*1e6)+','+Math.round(y*1e6);
 const midpoint=(a,b)=>.5*(a+b);
 export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=1.65,damping=.18}){
@@ -114,7 +114,24 @@ export function applyBonds(g,step,allowDamage=true){
 // Promote a surviving planar seam ONCE after both prisms are seated.
 // Four corresponding material points on each face share a reference
 // rectangle. Its world location follows the mean of the two edge centres.
-// Damage survives the change of model, planar prestress does not.
+// The default reference is stress free. Capture BEFORE activating or
+// moving either prism to transfer the in-plane elastic wrench instead.
+export function capturePlanar(e){
+  const {a,b,p,q,r,s,kn,kt,kr,damage}=e;
+  if(!e.alive||e.spatial||a.solid||b.solid)throw RangeError('expected live planar seam');
+  const angle=midpoint(a.angle,b.angle),c=Math.cos(angle),t=Math.sin(angle);
+  const nx=c*e.nx-t*e.ny,ny=t*e.nx+c*e.ny;
+  const x=midpoint(r[0],s[0])-midpoint(p[0],q[0]);
+  const y=midpoint(r[1],s[1])-midpoint(p[1],q[1]);
+  const opening=Math.max(0,x*nx+y*ny),slip=y*nx-x*ny,yaw=b.angle-a.angle;
+  if(!Number.isFinite(opening+slip+yaw))throw RangeError('nonfinite strain');
+  const intact=1-damage;
+  const before_J=.5*intact*(kn*opening**2+kt*slip**2+kr*yaw**2);
+  // Spatial traction uses kn also in shear. Matching force costs less
+  // energy than matching strain. Record that difference outside damage.
+  const removed_J=.5*intact*kt*(1-kt/kn)*slip**2;
+  return Object.freeze({edge:e,damage,opening,slip,yaw,before_J,removed_J});
+}
 const dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
 const local=(b,p)=>b.solid.R.map(u=>dot(u,p));
 const world=({solid:{R}},[x,y,z])=>[0,1,2].map(i=>x*R[0][i]+y*R[1][i]+z*R[2][i]);
@@ -127,7 +144,7 @@ function load(b,r,F){
   const M=cross(r,F);
   b.fx+=F[0];b.fy+=F[1];b.fz+=F[2];b.mx+=M[0];b.my+=M[1];b.mz+=M[2];
 }
-export function bindSpatial(e){
+export function bindSpatial(e,pre=null){
   const {a,b,p,q,r,s}=e,h=e.area/e.length;
   if(!e.alive||e.spatial||[a,b].some(v=>!v.solid||v.carrier||Math.abs(v.solid.h-h)>1e-9))
     throw RangeError('expected live seam between two independent prisms of matching thickness');
@@ -145,7 +162,25 @@ export function bindSpatial(e){
   const n=unit(add(normal(a),normal(b)));
   const t=unit(cross(add(a.solid.R[2],b.solid.R[2]),n)),z=cross(n,t);
   const side=v=>[add(mid,centre(v),-1),scale(t,e.length/2),scale(z,h/2),n].map(p=>local(v,p));
-  e.spatial={a:side(a),b:side(b),angle:0,usage:0,opening:0,slip:0,work:0};
+  const j={a:side(a),b:side(b),angle:0,usage:0,opening:0,slip:0,work:0};
+  if(pre){
+    const {edge,damage,opening,slip,yaw,before_J,removed_J}=pre;
+    if(edge!==e||damage!==e.damage||![opening,slip,yaw,before_J,removed_J].every(Number.isFinite))
+      throw RangeError('incompatible seam history');
+    // Split offsets symmetrically so both witnesses and their moment
+    // arms stay centred on the seated face. The linear normal gradient
+    // integrates to kn L² yaw/12 about the thickness direction.
+    const gap=add(scale(n,opening),t,slip*e.kt/e.kn);
+    const gradient=scale(n,-yaw*e.length/2);
+    for(const [v,w,k] of [[a,j.a,-.5],[b,j.b,.5]]){
+      w[0]=add(w[0],local(v,gap),k);
+      w[1]=add(w[1],local(v,gradient),k);
+    }
+    const intact=1-damage;
+    j.transfer={before_J,after_J:before_J-removed_J,removed_J,
+      tension_N:intact*e.kn*opening,shear_N:intact*e.kt*slip,yaw_Nm:intact*e.kr*yaw};
+  }
+  e.spatial=j;
   e.bending=0;
 }
 function spatialBond(g,e,step,allowDamage,events){

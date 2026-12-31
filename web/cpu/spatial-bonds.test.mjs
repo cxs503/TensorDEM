@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {body} from './polygon.mjs';
+import {body,transform} from './polygon.mjs';
 import {activate,attitude,advancePrism,intersect,polyhedron} from './prism.mjs';
-import {lattice,applyBonds,bindSpatial} from './bonds.mjs';
+import {lattice,applyBonds,bindSpatial,capturePlanar} from './bonds.mjs';
 const h=.5,modulus=2e7,props={h,modulus,strength:2e5,softening:2};
 const close=(x,y,tol=1e-7)=>assert.ok(Math.abs(x-y)<tol,x+' vs '+y);
 function pair(damping=0){
@@ -86,4 +86,32 @@ test('free axial oscillator converges to the reduced-mass solution without momen
   };
   const errors=[.0002,.0001,.00005].map(error);
   assert.ok(errors[2]<1e-8&&errors[0]>3.9*errors[1]&&errors[1]>3.9*errors[2],errors.join(','));
+});
+
+test('seated seam retains the damaged axial, shear and yaw wrench without injecting energy',()=>{
+  for(const gap of [.004,-.002]){
+    const box=x=>body(x,[[x,0],[x+1,0],[x+1,1],[x,1]],450);
+    const a=box(0),b=box(1),g=lattice([a,b],{...props,damping:0}),e=g.bonds[0];
+    e.damage=.25;
+    a.angle=.003;b.angle=-.003;b.x+=gap;b.y+=.002;
+    for(const v of g.cells)transform(v);
+    applyBonds(g,1,false);
+    const pre=capturePlanar(e),U=g.stored;
+    const {fx,fy,mz}=a;
+    const centre=(v,i)=>(v.ring[1][i]+v.ring[2][i])/2;
+    const x=(centre(a,0)+(b.ring[0][0]+b.ring[3][0])/2)/2;
+    const y=(centre(a,1)+(b.ring[0][1]+b.ring[3][1])/2)/2;
+    const couple=mz-(x-a.x)*fy+(y-a.y)*fx;
+    for(const v of g.cells){v.fx=v.fy=v.mz=0;activate(v,h,1000);}
+    b.x+=.02;advancePrism(b,0);
+    assert.throws(()=>capturePlanar(e));assert.throws(()=>bindSpatial(e,{...pre,damage:.1}));
+    bindSpatial(e,pre);applyBonds(g,2,false);
+    const j=e.spatial.transfer;
+    close(a.fx,fx);close(a.fy,fy);close(a.mz-(x+.01-a.x)*fy+(y-a.y)*fx,couple);
+    close(j.before_J,U);close(j.after_J,g.stored);
+    close(j.removed_J,.5*.75*e.kt*(1-e.kt/e.kn)*pre.slip**2);
+    assert.ok(g.stored<U&&j.removed_J>0&&j.yaw_Nm!==0&&e.damage===.25);
+    close(a.fx+b.fx,0);close(a.fy+b.fy,0);close(g.spatialWork,0);
+    if(gap<0)close(j.tension_N,0);
+  }
 });

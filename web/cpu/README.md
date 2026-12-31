@@ -145,3 +145,27 @@ Also tested common rotation, dissipation, torque balance, mixed loading,
 unloading, separation and geometric recontact. Explicit integration requires
 step refinement per case. No pressure-dependent crushing, continuum
 fracture energy regularisation, sub-cell cracks or ice calibration.
+
+### Planar preload transfer, polygon-bonds-cpu/4
+
+Call `const pre = capturePlanar(edge)` after advancing the planar geometry
+and before activating either prism. Seat both and call
+`bindSpatial(edge, pre)` once. Omitting pre keeps the v3 stress-free
+reference. The short-lived handle belongs to that edge and damage state.
+The caller must not advance the material between capture and activation.
+
+Symmetric material offsets leave the common witness fixed. In the seated
+local frame the initial jump at normalized length coordinate u is
+`n (max(0,dn) − u L Δyaw/2) + t (kt/kn) ds`. Integration recovers the
+damaged tensile and signed shear resultants and the signed yaw couple.
+No planar compression, dashpot force or unsigned plate stress is imported.
+The spatial shear law is stiffer. Matching shear force removes
+`(1−damage) kt (1−kt/kn) ds²/2` joules. Inspect edge.spatial.transfer
+for before_J, after_J, removed_J, tension_N, shear_N and yaw_Nm.
+That difference is separate from damage work. This is a constitutive
+handover, without conservation of the entire sheet energy.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs`. Node 24.22.3
+passed 32 tests, including comparison of actual spatial and planar forces,
+couple and elastic energy to 1e−7 SI on a damaged, translated pair under
+both closure and opening. No tank or full-scale validation.
