@@ -115,3 +115,34 @@ test('seated seam retains the damaged axial, shear and yaw wrench without inject
     if(gap<0)close(j.tension_N,0);
   }
 });
+
+test('surviving plate strain loads a through-thickness mode orthogonal to in-plane preload',()=>{
+  for(const sign of [1,-1]){
+    const box=x=>body(x,[[x,0],[x+1,0],[x+1,1],[x,1]],450);
+    const a=box(0),b=box(1),g=lattice([a,b],{...props,damping:0}),e=g.bonds[0];
+    e.damage=.25;b.x+=.002;b.y+=.002;transform(b);
+    const pre=capturePlanar(e);
+    for(const v of [a,b])activate(v,h,1000);
+    assert.throws(()=>bindSpatial(e,pre,{angle:0,energy:1}));
+    bindSpatial(e,pre,{angle:sign*.008,energy:3.5});
+    applyBonds(g,1,false);
+    const j=e.spatial.transfer;
+    close(j.bending_J,3.5);close(g.stored,j.after_J+3.5);close(e.spatial.angle,0);
+    close(a.fx+b.fx,0);close(a.my+b.my,0);
+    close(Math.abs(a.my),h*Math.sqrt((1-e.damage)*e.kn*3.5/6));
+    assert.ok(e.a.my*e.nx*sign>0);
+  }
+});
+test('vertical slip contributes to failure and transfers elastic energy and signed force',()=>{
+  for(const sign of [1,-1]){
+    const box=x=>body(x,[[x,0],[x+1,0],[x+1,1],[x,1]],450);
+    const a=box(0),b=box(1),g=lattice([a,b],{...props,damping:0}),e=g.bonds[0];
+    e.transverse=sign*g.shear*1.5;applyBonds(g,1);close(e.damage,2/3);
+    const pre=capturePlanar(e),vertical=sign*.002,k=(1-e.damage)*e.kn;
+    for(const v of [a,b])activate(v,h,1000);
+    assert.throws(()=>bindSpatial(e,pre,{vertical,energy:0}));
+    bindSpatial(e,pre,{vertical,energy:.5*k*vertical**2});applyBonds(g,2,false);
+    close(g.stored,.5*k*vertical**2);close(e.spatial.transfer.vertical_J,g.stored);
+    close(e.a.fz,k*vertical);close(e.b.fz,-e.a.fz);
+  }
+});

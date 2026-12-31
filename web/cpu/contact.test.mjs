@@ -93,3 +93,28 @@ test('packed spatial prediction retains inverse tensor yaw after off-axis torque
   }
   assert.deepEqual(run([]),run(null));
 });
+test('finite travel arrests closure at the stop, never injects a separating impulse',()=>{
+  const dt=.0025,pool=[];
+  for(const [travel,v,limit] of [[.011,2,.4],[.005,2,0],[.005,-1,-1],[null,2,2]]){
+    const a=box(0,0),b=box(1,1.99),s=contacts(dt,{pool,stiffness:100,damping:0});
+    const p={x:2,y:0,z:0,nx:1,ny:0,nz:0,depth:.01};
+    a.vx=v;
+    assert.throws(()=>s.add(a,b,p,0,1,null,null,-1));
+    const r=s.add(a,b,p,0,1,null,null,travel),stat=s.solve();
+    const vn=a.cx-b.cx;
+    if(travel!=null)close(vn,limit);
+    else assert.ok(vn>1.99);
+    assert.ok(stat.defect<1e-8&&r.N>=0);close(a.fx+b.fx,0);
+  }
+});
+test('finite travel applies to all normal rows in packed and scalar sweeps',()=>{
+  for(const pool of [null,[]]){
+    const dt=.0025,s=contacts(dt,{pool,stiffness:100,damping:0,travel:.011});
+    for(let i=0;i<40;i++){
+      const a=box(2*i,0),b=box(2*i+1,1.99);a.vx=2;
+      s.pair(a,b,0);
+    }
+    const stats=s.solve();assert.ok(stats.defect<1e-8);
+    for(const {a,b} of s.rows){close(a.cx-b.cx,.4);close(a.fx+b.fx,0);}
+  }
+});

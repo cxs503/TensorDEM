@@ -2,15 +2,16 @@
 // Input: pre-step poses and external forces. Output: contact forces added
 // at common world witnesses. Advance once with polygon.advance afterwards.
 import {force,overlap} from './polygon.mjs';
-export const version='tensordem.contact-cpu/5';
+export const version='tensordem.contact-cpu/6';
 const eps=1e-9;
-export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null}={}){
+export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new Map(),pool=null,travel=null}={}){
   if(![dt,stiffness,damping].every(Number.isFinite)||!(dt>0&&stiffness>0&&damping>=0&&Number.isInteger(iterations)&&iterations>0))
     throw RangeError('invalid contact settings');
+  if(travel!=null&&(!Number.isFinite(travel)||travel<0))throw RangeError('contact travel');
   const rows=[];
   let maxDepth=0;
   // Opt-in scratch storage. Rows and edge witnesses expire at the next step.
-  function add(a,b,p,mu=0,weight=1,key=null,port=null){
+  function add(a,b,p,mu=0,weight=1,key=null,port=null,stop=travel){
     if(a.fixed&&b.fixed)return;
     const {nx,ny,x,y,depth}=p;
     if(!(depth>=0&&mu>=0&&weight>0&&Number.isFinite(x+y+depth+mu+weight)&&Math.abs(nx*nx+ny*ny+(p.nz??0)**2-1)<1e-6))throw RangeError('invalid contact');
@@ -25,6 +26,7 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
     // already accounted for above. Keep the material damping law unchanged.
     if(port&&(!A||!Number.isFinite(port.effective)||port.effective<0||
        typeof port.apply!=='function'||typeof port.speed!=='function'))throw RangeError('elastic port');
+    if(stop!=null&&(!Number.isFinite(stop)||stop<0))throw RangeError('contact travel');
     const k=weight*stiffness,c=2*damping*Math.sqrt(k/inv);
     // A SAT feature change must not create spring energy. At most reuse the
     // previous elastic compression for this material pair, and discard it
@@ -47,6 +49,8 @@ export function contacts(dt,{stiffness=1e8,damping=.8,iterations=8,history=new M
       r.N=r.T=r.fx=r.fy=r.ratio=r.flex=0;r.plan=null;
     }
     r.port=port;
+    r.limit=stop==null?Infinity:Math.max(0,stop-depth)/dt;
+    r.hard=stop==null?0:1/(inv+(port?.effective??0));
     r.mn=1/(inv+soft+(port?.effective??0));r.mt=1/(ma+mb+ia*at*at+ib*bt*bt);
     rows.push(r);return r;
   }
@@ -140,13 +144,18 @@ function arm(b,p){
 
 function iterate(r){
   if(r.A){
-    const dn=Math.max(-r.N,(r.A.speed()-r.B.speed()+(r.port?r.port.speed():0)+r.bias-r.soft*r.N)*r.mn);
+    const vn=r.A.speed()-r.B.speed()+(r.port?r.port.speed():0);
+    // Optional parallel unilateral stop at a finite compression.
+    // It only arrests further closure. No separation energy is supplied.
+    let dn=Math.max(-r.N,(vn+r.bias-r.soft*r.N)*r.mn);
+    if(r.hard)dn=Math.max(dn,(vn-r.limit)*r.hard);
     r.N+=dn;r.A.apply(-dn);r.B.apply(dn);if(r.port)r.port.apply(-dn);
     return Math.abs(dn);
   }
   const {a,b,nx,ny,an,bn,at,bt,ma,mb,ia,ib}=r;
   const vn=(a.cx-b.cx)*nx+(a.cy-b.cy)*ny+an*a.cw-bn*b.cw;
-  const dn=Math.max(-r.N,(vn+r.bias-r.soft*r.N)*r.mn);
+  let dn=Math.max(-r.N,(vn+r.bias-r.soft*r.N)*r.mn);
+  if(r.hard)dn=Math.max(dn,(vn-r.limit)*r.hard);
   r.N+=dn;
   const limit=r.mu*r.N;
   const vt=(a.cy-b.cy)*nx-(a.cx-b.cx)*ny+at*a.cw-bt*b.cw;
@@ -166,7 +175,7 @@ function predict(b,dt){
   b.cw=b.fixed?0:b.omega+dt*b.mz/b.inertia;
 }
 function packed(rows,iterations,pool,dt){
-  const stride=14;
+  const stride=16;
   if(!pool.scratch||pool.scratch.length<stride*rows.length){
     pool.scratch=new Float64Array(stride*rows.length*2);
     pool.speed=new Float64Array(12*rows.length);
@@ -193,7 +202,7 @@ function packed(rows,iterations,pool,dt){
     }
     q[k+4]=r.an;q[k+5]=r.bn;q[k+6]=r.ma;q[k+7]=r.mb;
     q[k+8]=r.ia;q[k+9]=r.ib;q[k+10]=r.bias;q[k+11]=r.soft;
-    q[k+12]=r.A||r.mu?0:r.mn;q[k+13]=0;
+    q[k+12]=r.A||r.mu?0:r.mn;q[k+13]=0;q[k+14]=r.limit;q[k+15]=r.hard;
   }
   let change=0,sweeps=0;
   for(;sweeps<iterations;sweeps++){
@@ -207,7 +216,8 @@ function packed(rows,iterations,pool,dt){
       }
       const nx=q[k+2],ny=q[k+3],an=q[k+4],bn=q[k+5],N=q[k+13];
       const vn=(u[a]-u[b])*nx+(u[a+1]-u[b+1])*ny+an*u[a+2]-bn*u[b+2];
-      const dn=Math.max(-N,(vn+q[k+10]-q[k+11]*N)*mn);
+      let dn=Math.max(-N,(vn+q[k+10]-q[k+11]*N)*mn);
+      if(q[k+15])dn=Math.max(dn,(vn-q[k+14])*q[k+15]);
       q[k+13]+=dn;
       const x=dn*nx,y=dn*ny;
       u[a]-=q[k+6]*x;u[a+1]-=q[k+6]*y;u[a+2]-=q[k+8]*(an*dn);

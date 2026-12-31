@@ -2,7 +2,7 @@
 // All initial angles are zero. Each edge keeps its two material sides, including
 // after rupture. Contacts between released cells are handled by polygon.mjs.
 import {force} from './polygon.mjs';
-export const version='tensordem.polygon-bonds-cpu/4';
+export const version='tensordem.polygon-bonds-cpu/5';
 const key=([x,y])=>Math.round(x*1e6)+','+Math.round(y*1e6);
 const midpoint=(a,b)=>.5*(a+b);
 export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=1.65,damping=.18}){
@@ -73,7 +73,8 @@ export function applyBonds(g,step,allowDamage=true){
     const normal=kn*dn/area,rot=6*Math.abs(kr*dr)/(area*e.length);
     const tau=kt*ds/area,flex=e.bending;e.bending=0;
     const tension=Math.max(0,normal+rot+flex);
-    const qn=tension/g.strength,qs=tau/g.shear;
+    const transverse=e.transverse??0;
+    const qn=tension/g.strength,qs=(transverse?Math.hypot(tau,transverse):tau)/g.shear;
     const usage=Math.sqrt(qn*qn+qs*qs);
     g.maxUtilization=Math.max(g.maxUtilization,usage);
     const U=.5*(kn*Math.max(0,dn)**2+kt*ds**2+kr*dr**2);
@@ -87,7 +88,7 @@ export function applyBonds(g,step,allowDamage=true){
         if(d===1){
           e.alive=false;e.brokenAt=step;g.broken++;g.crackLength+=e.length;
           events.push({step,initiated:e.initiated,bond:e.id,cells:[a.id,b.id],length:e.length,
-            normal,rotation:rot,shear:tau,bending:flex,usage,work:e.work,
+            normal,rotation:rot,shear:tau,...(transverse?{transverse}:{}),bending:flex,usage,work:e.work,
             cause:Math.abs(qs)>qn?'shear':flex>rot+Math.max(0,normal)?'flexure':'tension',
             faces:[[p.slice(),q.slice()],[r.slice(),s.slice()]]});
           continue;
@@ -144,7 +145,7 @@ function load(b,r,F){
   const M=cross(r,F);
   b.fx+=F[0];b.fy+=F[1];b.fz+=F[2];b.mx+=M[0];b.my+=M[1];b.mz+=M[2];
 }
-export function bindSpatial(e,pre=null){
+export function bindSpatial(e,pre=null,bend=null){
   const {a,b,p,q,r,s}=e,h=e.area/e.length;
   if(!e.alive||e.spatial||[a,b].some(v=>!v.solid||v.carrier||Math.abs(v.solid.h-h)>1e-9))
     throw RangeError('expected live seam between two independent prisms of matching thickness');
@@ -180,6 +181,27 @@ export function bindSpatial(e,pre=null){
     j.transfer={before_J,after_J:before_J-removed_J,removed_J,
       tension_N:intact*e.kn*opening,shear_N:intact*e.kt*slip,yaw_Nm:intact*e.kr*yaw};
   }
+  if(bend?.vertical!==undefined){
+    const {vertical,energy}=bend,k=(1-e.damage)*e.kn;
+    if(!pre||![energy,vertical].every(Number.isFinite)||Math.abs(.5*k*vertical**2-energy)>1e-7+1e-12*energy)
+      throw RangeError('invalid transverse history');
+    j.a[0]=add(j.a[0],local(a,z),-.5*vertical);
+    j.b[0]=add(j.b[0],local(b,z),.5*vertical);
+    const gap=add(add(centre(b),world(b,j.b[0])),add(centre(a),world(a,j.a[0])),-1);
+    j.transfer.vertical_J=.5*k*dot(gap,z)**2;
+  }else if(bend){
+    // Convert a surviving internal flexural mode to an energy-equivalent
+    // linear opening through the thickness. Its cross terms with both
+    // the mean jump and the length gradient integrate to zero.
+    const {angle,energy}=bend,stiffness=(1-e.damage)*e.kn;
+    if(!pre||!(stiffness>0&&energy>=0)||!Number.isFinite(energy)||!Number.isFinite(angle)||
+        (energy>0&&!angle))throw RangeError('invalid bending history');
+    const dz=scale(n,Math.sign(angle)*Math.sqrt(6*energy/stiffness));
+    j.a[2]=add(j.a[2],local(a,dz),-.5);
+    j.b[2]=add(j.b[2],local(b,dz),.5);
+    const measured=add(world(b,j.b[2]),world(a,j.a[2]),-1);
+    j.transfer.bending_J=stiffness*dot(measured,measured)/6;
+  }
   e.spatial=j;
   e.bending=0;
 }
@@ -190,7 +212,8 @@ function spatialBond(g,e,step,allowDamage,events){
   const dt=add(U,T,-1),dz=add(W,Z,-1);
   const avg=add(N,M),size=Math.sqrt(dot(avg,avg)),n=size>1e-9?scale(avg,1/size):N;
   const pa=kn/e.area,normal=pa*dot(gap,n),rot=pa*Math.abs(dot(dt,n)),flex=pa*Math.abs(dot(dz,n));
-  j.angle=Math.acos(Math.max(-1,Math.min(1,dot(Z,W)/Math.sqrt(dot(Z,Z)*dot(W,W)))));
+  const za=j.transfer?.bending_J?a.solid.R[2]:Z,zb=j.transfer?.bending_J?b.solid.R[2]:W;
+  j.angle=Math.acos(Math.max(-1,Math.min(1,dot(za,zb)/Math.sqrt(dot(za,za)*dot(zb,zb)))));
   // Corner extrema of the convex mixed-mode failure envelope.
   let usage=0,shear=0,cause='tension';
   j.opening=j.slip=0;
