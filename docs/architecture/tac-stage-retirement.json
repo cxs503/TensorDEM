@@ -1,0 +1,78 @@
+{
+  "schema": "tensor.source-snapshot-retirement/v1",
+  "origin_commit": "232aa6d0a3b897db260894b5a9fcb2b80ea06380",
+  "roots": [
+    {
+      "root": ".stage_diag",
+      "tree_oid": "900779c4aa1d60ec450604bb6480613884cab482",
+      "file_count": 1007,
+      "exact_relative_matches": 1004,
+      "divergent": [
+        {
+          "path": ".stage_diag/src/tensordem/contact/rolling_static.py",
+          "mode": "100644",
+          "oid": "7f16896624488898c902b847f649d4b498b35060",
+          "canonical_path": "src/tensordem/contact/rolling_static.py",
+          "canonical_mode": "100644",
+          "canonical_oid": "94bf2a548a63555cf30862d6941728bb269feaed"
+        },
+        {
+          "path": ".stage_diag/src/tensordem/particle/clump_dem.py",
+          "mode": "100644",
+          "oid": "4a20c89ecea26c3a31affbbb3e6f9e539cbcce45",
+          "canonical_path": "src/tensordem/particle/clump_dem.py",
+          "canonical_mode": "100644",
+          "canonical_oid": "9288fec1783e4b838547f5ce75f7afc33ecd32cc"
+        },
+        {
+          "path": ".stage_diag/src/tensordem/particle/clump_dem.py.bak",
+          "mode": "100644",
+          "oid": "39609ffba38575f7392b07441b1be736e0a56f30",
+          "canonical_path": "src/tensordem/particle/clump_dem.py.bak",
+          "canonical_mode": null,
+          "canonical_oid": null
+        }
+      ]
+    },
+    {
+      "root": ".stage_sweep",
+      "tree_oid": "ed0edf9836ea9b56ca4fc33152d25316b840df2b",
+      "file_count": 1012,
+      "exact_relative_matches": 1008,
+      "divergent": [
+        {
+          "path": ".stage_sweep/benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/verdict.json",
+          "mode": "100644",
+          "oid": "a84db4d5575f88b59b47a8ec77ab473ae4e03ed2",
+          "canonical_path": "benchmarks/DEM-CLUMP-REPOSE-FRICTION-SWEEP/verdict.json",
+          "canonical_mode": "100644",
+          "canonical_oid": "547997cbf8e0f2f21c4b8b529e29fa8354d0e973"
+        },
+        {
+          "path": ".stage_sweep/src/tensordem/contact/rolling_static.py",
+          "mode": "100644",
+          "oid": "7f16896624488898c902b847f649d4b498b35060",
+          "canonical_path": "src/tensordem/contact/rolling_static.py",
+          "canonical_mode": "100644",
+          "canonical_oid": "94bf2a548a63555cf30862d6941728bb269feaed"
+        },
+        {
+          "path": ".stage_sweep/src/tensordem/particle/clump_dem.py",
+          "mode": "100644",
+          "oid": "4a20c89ecea26c3a31affbbb3e6f9e539cbcce45",
+          "canonical_path": "src/tensordem/particle/clump_dem.py",
+          "canonical_mode": "100644",
+          "canonical_oid": "9288fec1783e4b838547f5ce75f7afc33ecd32cc"
+        },
+        {
+          "path": ".stage_sweep/src/tensordem/particle/clump_dem.py.bak",
+          "mode": "100644",
+          "oid": "39609ffba38575f7392b07441b1be736e0a56f30",
+          "canonical_path": "src/tensordem/particle/clump_dem.py.bak",
+          "canonical_mode": null,
+          "canonical_oid": null
+        }
+      ]
+    }
+  ]
+}
