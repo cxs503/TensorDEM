@@ -169,3 +169,38 @@ Run `node --test --test-isolation=none web/cpu/*.test.mjs`. Node 24.22.3
 passed 32 tests, including comparison of actual spatial and planar forces,
 couple and elastic energy to 1e−7 SI on a damaged, translated pair under
 both closure and opening. No tank or full-scale validation.
+
+### Vertical ligaments, internal bending and finite travel
+
+polygon-bonds-cpu/5 accepts optional e.transverse, the signed undamaged
+vertical shear traction in Pa from an external plate. It enters the shear
+failure norm in quadrature. The plate owns its applied forces and damage
+energy while attached. Set e.transverse each step if using this input.
+
+For a released pair use bindSpatial(e, pre, mode) with a v4 planar history
+captured before seating. Omit mode for the original v4 response. Pass a
+signed upward displacement jump and energy as {vertical,energy} to restore
+transverse slip. Its spring stiffness must match the intact fraction of kn.
+Alternatively pass {angle,energy} for a surviving hinge. A linear normal
+gap through the thickness with endpoint magnitude
+sqrt(6 energy/((1−damage)kn)) gives the transferred elastic energy.
+These modes are orthogonal to planar opening, tangential slip and yaw.
+Read vertical_J or bending_J on spatial.transfer. The angle selects sign
+only. This is an energy-equivalent bending mode without exact preservation
+of a continuum moment tensor. The v4 planar shear conversion still has
+its own separate energy difference.
+
+contact-cpu/6 supports optional positive or zero travel (m) in contacts
+or as the final argument of add. The normal impulse is constrained also
+by v_close ≤ max(0,travel−depth)/dt using the same effective inverse mass
+including the elastic port. An already compressed stop arrests further
+closure without imposing separation. In a multi-contact sweep, later rows
+can disturb earlier ones. Recheck the accepted geometry and monitor the
+last impulse change. This option does not guarantee zero overlap.
+
+Node 24.22.3 passed 36 tests with
+`node --test --test-isolation=none web/cpu/*.test.mjs`. Checks include
+both signs of transferred energy modes, independently integrated energy,
+moment and force, invalid history, softening and the 0.4 m/s closure limit
+at 1 mm remaining travel over 2.5 ms in packed and scalar contact sweeps.
+No laboratory validation of plate damage or crushing parameters.
