@@ -146,3 +146,15 @@ test('vertical slip contributes to failure and transfers elastic energy and sign
     close(e.a.fz,k*vertical);close(e.b.fz,-e.a.fz);
   }
 });
+test('spatial cut records only one new surface and excludes uniform compression from its budget',()=>{
+  const a=body(0,[[0,0],[1,0],[1,1],[0,1]],450),b=body(1,[[1,0],[2,0],[2,1],[1,1]],450);
+  const g=lattice([a,b],{...props,Gc:4000});
+  for(const v of [a,b])activate(v,h,1000);
+  bindSpatial(g.bonds[0]);b.x-=.05;b.y+=.015;
+  assert.deepEqual(applyBonds(g,1),[]);
+  b.y+=.01;
+  const [e]=applyBonds(g,2);
+  assert.ok(e.secondary);close(e.release.surface_J,2000);
+  close(e.release.excluded_J,12500);close(e.release.surplus_J+2000,g.spatialWork);
+  assert.equal(g.secondary,1);close(g.fracture.area_m2,.5);
+});

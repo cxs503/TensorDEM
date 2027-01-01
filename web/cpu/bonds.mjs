@@ -2,12 +2,13 @@
 // All initial angles are zero. Each edge keeps its two material sides, including
 // after rupture. Contacts between released cells are handled by polygon.mjs.
 import {force} from './polygon.mjs';
-export const version='tensordem.polygon-bonds-cpu/5';
+export const version='tensordem.polygon-bonds-cpu/6';
 const key=([x,y])=>Math.round(x*1e6)+','+Math.round(y*1e6);
 const midpoint=(a,b)=>.5*(a+b);
-export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=1.65,damping=.18}){
+export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=1.65,damping=.18,Gc=null}){
   if(!cells.length||![h,modulus,strength,shear,softening,damping].every(Number.isFinite)||
     Math.min(h,modulus,strength,shear)<=0||softening<=1||damping<0)throw RangeError('invalid bond material');
+  if(Gc!=null&&!(Number.isFinite(Gc)&&Gc>0))throw RangeError('fracture energy');
   const bonds=[],edges=new Map(),byId=new Map();
   for(const a of cells){
     if(byId.has(a.id)||a.angle!==0)throw RangeError('expected unique, unrotated cells');
@@ -33,6 +34,7 @@ export function lattice(cells,{h,modulus,strength,shear=1.35*strength,softening=
   }
   const g={cells,bonds,strength,shear,softening,components:0,broken:0,crackLength:0,work:0,
     secondary:0,spatialWork:0,damaged:0,stored:0,maxUtilization:0};
+  if(Gc!=null)g.fracture={Gc,area_m2:0,surface_J:0,surplus_J:0,plate_J:0,blocked:0};
   components(g);
   return g;
 }
@@ -54,7 +56,22 @@ function components(g){
 }
 // Unitless mixed-mode loading. Damage is a maximum-history variable, so
 // unloading, crack closure and re-contact cannot restore lost cohesion.
-export function applyBonds(g,step,allowDamage=true){
+// Strength and discrete Griffith gates. Trial energies are evaluated at
+// fixed poses. Only an accepted cut consumes any elastic energy. The
+// caller supplies the shared plate's stiffness loss in J for this cut.
+function rupture(g,e,usage,U,plate,excluded=0){
+  const z=g.fracture;
+  if(!z)return usage>=g.softening?1:g.softening*(usage-1)/(usage*(g.softening-1));
+  const surface=z.Gc*e.area,available=U-excluded+plate;
+  if(!Number.isFinite(available)||!Number.isFinite(plate)||plate<0||!Number.isFinite(surface))
+    throw RangeError('invalid fracture work');
+  if(available<surface){z.blocked++;return 0;}
+  z.surface_J+=surface;z.plate_J+=plate;z.area_m2+=e.area;
+  z.surplus_J+=U+plate-surface;
+  e.release={surface_J:surface,plate_J:plate,bond_J:U,excluded_J:excluded,surplus_J:U+plate-surface};
+  return 1;
+}
+export function applyBonds(g,step,allowDamage=true,cutEnergy=null){
   const events=[];
   g.damaged=0;g.stored=0;g.maxUtilization=0;
   for(const e of g.bonds){
@@ -78,17 +95,17 @@ export function applyBonds(g,step,allowDamage=true){
     const usage=Math.sqrt(qn*qn+qs*qs);
     g.maxUtilization=Math.max(g.maxUtilization,usage);
     const U=.5*(kn*Math.max(0,dn)**2+kt*ds**2+kr*dr**2);
-    if(allowDamage&&usage>e.peak){
-      e.peak=usage;
+    if(allowDamage&&(g.fracture||usage>e.peak)){
+      e.peak=Math.max(e.peak,usage);
       if(usage>1){
-        const d=usage>=g.softening?1:g.softening*(usage-1)/(usage*(g.softening-1));
+        const d=rupture(g,e,usage,U,g.fracture&&cutEnergy?cutEnergy(e.id):0);
         const loss=(d-e.damage)*U;
-        if(e.damage===0)e.initiated=step;
+        if(d>0&&e.damage===0)e.initiated=step;
         e.damage=d;e.work+=loss;g.work+=loss;
         if(d===1){
           e.alive=false;e.brokenAt=step;g.broken++;g.crackLength+=e.length;
           events.push({step,initiated:e.initiated,bond:e.id,cells:[a.id,b.id],length:e.length,
-            normal,rotation:rot,shear:tau,...(transverse?{transverse}:{}),bending:flex,usage,work:e.work,
+            ...(e.release?{release:e.release}:{}),normal,rotation:rot,shear:tau,...(transverse?{transverse}:{}),bending:flex,usage,work:e.work,
             cause:Math.abs(qs)>qn?'shear':flex>rot+Math.max(0,normal)?'flexure':'tension',
             faces:[[p.slice(),q.slice()],[r.slice(),s.slice()]]});
           continue;
@@ -230,18 +247,19 @@ function spatialBond(g,e,step,allowDamage,events){
   j.usage=usage;g.maxUtilization=Math.max(g.maxUtilization,usage);
   // Exact integral of the squared affine gap over the rectangle.
   const energy=.5*kn*(dot(gap,gap)+(dot(dt,dt)+dot(dz,dz))/3);
-  if(allowDamage&&usage>e.peak){
-    e.peak=usage;
+  if(allowDamage&&(g.fracture||usage>e.peak)){
+    e.peak=Math.max(e.peak,usage);
     if(usage>1){
-      const damage=usage>=g.softening?1:g.softening*(usage-1)/(usage*(g.softening-1));
-      if(!e.damage)e.initiated=step;
+      // Do not fund a crack from uniform normal compression.
+      const damage=rupture(g,e,usage,energy,0,.5*kn*Math.min(0,dot(gap,n))**2);
+      if(damage>0&&!e.damage)e.initiated=step;
       const loss=(damage-e.damage)*energy;
       e.damage=damage;j.work+=loss;g.spatialWork+=loss;
       if(damage===1){
         e.alive=false;e.brokenAt=step;g.broken++;g.secondary++;g.crackLength+=e.length;
         const face=(body,points)=>points.map(p=>body.upper[body.ring.indexOf(p)].slice());
         events.push({step,initiated:e.initiated,bond:e.id,cells:[a.id,b.id],length:e.length,
-          normal,rotation:rot,shear,bending:flex,usage,work:e.work+j.work,cause,secondary:true,
+          ...(e.release?{release:e.release}:{}),normal,rotation:rot,shear,bending:flex,usage,work:e.work+j.work,cause,secondary:true,
           angle_rad:j.angle,opening_m:j.opening,slip_m:j.slip,
           faces:[face(a,[e.p,e.q]),face(b,[e.r,e.s])]});
         return;
