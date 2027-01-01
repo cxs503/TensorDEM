@@ -69,3 +69,39 @@ test('disabled failure retains overcritical bonds, invalid materials rejected',(
   assert.equal(g.maxUtilization,9);
   assert.throws(()=>lattice(g.cells,{...props,softening:1}));
 });
+test('strength and surface energy both gate a cut, repeated blocked loading can subsequently fracture',()=>{
+  const a=box(0,0,0),b=box(1,1,0);
+  for(const Gc of [NaN,-1,0,Infinity])assert.throws(()=>lattice([a,b],{...props,Gc}));
+  const g=lattice([a,b],{...props,Gc:2000}),e=g.bonds[0];
+  const trial=(n,stress,W)=>{
+    e.bending=stress;
+    return applyBonds(g,n,true,id=>{assert.equal(id,0);return W;});
+  };
+  assert.equal(trial(1,1e5,5000).length,0);
+  assert.equal(trial(2,3e5,999).length,0);
+  assert.equal(g.fracture.blocked,1);close(e.damage,0);
+  const [cut]=trial(3,2.1e5,1010);
+  close(cut.release.surface_J,1000);close(cut.release.surplus_J,10);
+  assert.equal(trial(4,4e5,2e3).length,0);
+  close(g.fracture.plate_J,1010);close(g.fracture.area_m2,.5);
+  close(g.work,0);
+});
+test('constant surface work under segmentation, loading refinement reduces unresolved excess',()=>{
+  function trial(n,steps){
+    const cells=[];
+    for(let j=0;j<n;j++)for(let i=0;i<2;i++){
+      const y=j/n,Y=(j+1)/n;
+      cells.push(body(cells.length,[[i,y],[i+1,y],[i+1,Y],[i,Y]],450));
+    }
+    const g=lattice(cells,{...props,Gc:3000});
+    for(let k=1;k<=steps;k++){
+      for(const b of cells)if(b.id%2){b.x=1.5+.025*k/steps;transform(b);}
+      applyBonds(g,k);
+    }
+    close(g.fracture.surface_J,1500);close(g.work,1500+g.fracture.surplus_J);
+    assert.equal(g.broken,n);return g.fracture.surplus_J;
+  }
+  const values=[1,2,4,8].map(n=>trial(n,100));
+  for(const v of values)close(v,values[0]);
+  assert.ok(trial(4,1000)<trial(4,10));
+});

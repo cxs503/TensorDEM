@@ -204,3 +204,33 @@ both signs of transferred energy modes, independently integrated energy,
 moment and force, invalid history, softening and the 0.4 m/s closure limit
 at 1 mm remaining travel over 2.5 ms in packed and scalar contact sweeps.
 No laboratory validation of plate damage or crushing parameters.
+
+## Discrete surface energy gate, polygon-bonds-cpu/6
+
+Pass positive Gc in J/m² to lattice() to opt into brittle cuts with two
+conditions. Omit Gc for the v5 maximum-history softening curve. A cut
+requires both mixed stress utilization > 1 and available elastic energy
+at least Gc times thickness times edge length (one projected crack area).
+For a shared plate, supply `applyBonds(g,step,true,cutEnergy)` with a
+callback returning released plate energy in J for the given link ID.
+The callback must exclude stencils removed by earlier accepted cuts.
+Traversal is by bond insertion order. This sequential law can depend on
+ordering in competing crack clusters. Blocked links remain elastic
+and are tested again even if stress drops below the historical maximum.
+Spatial joints exclude mean compression from the driving budget.
+
+Each accepted event records release.surface_J, plate_J, bond_J,
+excluded_J and surplus_J. The surplus includes any discarded compressive
+energy. A coupled caller can return part of it as kinetic energy and
+must account for the rest. The sum of g.work and g.spatialWork covers
+only the bond portion. g.fracture tracks the projected area, surface
+cost, aggregate plate loss, surplus and number of blocked evaluations.
+The fixed-pose gate does not represent a measured material toughness,
+a mesh-independent crack trajectory or a complete contact energy budget.
+
+Run `node --test --test-isolation=none web/cpu/*.test.mjs` with Node
+24.22.3. All 39 tests passed. In uniaxial extension, splitting a 1 m
+joint of thickness 0.5 m into 1, 2, 4 or 8 segments costs 1500 J at
+Gc=3000 J/m². Refining 10 to 1000 loading increments reduces overshoot.
+The spatial test excludes 12500 J of compressive energy and verifies
+that a secondary cut charges its 2000 J area cost exactly once.
