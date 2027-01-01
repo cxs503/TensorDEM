@@ -11,6 +11,18 @@
 **System-wide overview:** [Tensor Ecosystem System Overview](https://github.com/cxs503/TensorPhysics/blob/main/docs/SYSTEM_OVERVIEW.md) — architecture, repository boundaries, shared contracts, end-to-end workflow and icebreaker application roadmap.
 
 
+## 船冰水联合求解 · TensorDEM 如何从裂缝算到碎冰
+
+MT Uikku 以 2 m/s 的初速驶入 0.55 m 厚的岸固冰。**TensorDEM 计算接触、接缝断裂与碎冰运动**，把接触反力和力矩传回 TensorShip。TensorFEM 提供冰板和船壳变形，TensorFVM 根据排水变化更新水压。
+
+![MT Uikku 破冰航次，显示冰板接缝断裂、碎冰脱离和三维倾转，以及同步的船壳应力和水位](docs/media/tensorship-ice.gif)
+
+**断了多少条接缝，有多少冰块脱离？** 到仿真第 10 秒，累计断开 **97 条黏结**，**8 个冰单元**脱离冰板。相邻多边形之间的黏结断开后，冰单元仍可能通过其他接缝连在冰板上。脱离后，三维棱柱接触模型继续跟踪碰撞与倾转。
+
+[断裂判据](web/cpu/bonds.mjs) · [三维接触](web/cpu/prism.mjs) · [断键测试](web/cpu/bonds.test.mjs)
+
+这段 20 秒动图回放同一次 10 秒 CPU 数值试验，触冰和倾转处慢放。结果对时间步长和边界条件敏感，尚未用实船数据标定。
+
 ## 冰脊触底与海底管道（ridge keel grounding）
 
 `tensordem.ridge_dem` / `ridge_geotech` / `ridge_grounding` 组成二维平面应变
