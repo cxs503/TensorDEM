@@ -35,6 +35,13 @@ jobs:
           sparse-checkout: tools/audit/source_snapshot_retirement.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Checkout only the candidate diagnostic script
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: tac-diagnostic
+          sparse-checkout: scripts/audit_tac_rolling_archive.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -79,6 +86,10 @@ jobs:
           print('Matched CPU cases:', len(head), 'passed:', sum(v=='passed' for v in head.values()), 'skipped:', sum(v=='skipped' for v in head.values()))
           PY
           exit "$rc"
+      - name: Replay source-pinned rolling-law diagnostic
+        if: always()
+        working-directory: target
+        run: python "$GITHUB_WORKSPACE/tac-diagnostic/scripts/audit_tac_rolling_archive.py" > "$GITHUB_WORKSPACE/retirement-rolling-audit.json"
       - name: Enforce the independent structural check
         if: always() && steps.disposition.outcome != 'success'
         run: exit 1
@@ -89,6 +100,7 @@ jobs:
           path: |
             retirement-structure.json
             retirement-environment.txt
+            retirement-rolling-audit.json
             retirement-base.xml
             retirement-head.xml
           if-no-files-found: warn
